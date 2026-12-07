@@ -33,7 +33,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 function normalizeToolResult(toolName: string, raw: unknown): ToolResult {
   if (typeof raw === "string") {
-    return { name: toolName, success: true, data: raw, userNotice: `✓ ${toolName} 执行成功` };
+    return { name: toolName, success: true, data: raw, userNotice: `✓ ${toolName} Berhasil dieksekusi` };
   }
   const record = asRecord(raw);
   const success = record.success === false || record.ok === false ? false : true;
@@ -43,7 +43,7 @@ function normalizeToolResult(toolName: string, raw: unknown): ToolResult {
     name: String(record.name ?? toolName),
     success,
     data: success ? data : undefined,
-    error: success ? undefined : error || "自定义 APP 工具执行失败。",
+    error: success ? undefined : error || "Eksekusi alat APP kustom gagal.",
     userNotice: stringifyToolData(record.userNotice ?? record.notice),
     continueConversation: typeof record.continueConversation === "boolean" ? record.continueConversation : undefined,
     persistToHistory: typeof record.persistToHistory === "boolean" ? record.persistToHistory : undefined,
@@ -108,7 +108,7 @@ async function executeManifestToolActions(
     const expanded = expandActionValue(action, app, tool, args, context);
     const actionRecord = asRecord(expanded);
     if (!actionRecord.type) {
-      throw new Error(`自定义 APP 工具「${tool.name}」的 actions 缺少 type。`);
+      throw new Error(`Alat APP kustom「 ${tool.name} 」actions kehilangan type.`);
     }
     results.push(await executeCustomAppHostAction(app, actionRecord as CustomAppHostAction));
   }
@@ -116,7 +116,7 @@ async function executeManifestToolActions(
     name: tool.name,
     success: true,
     data: stringifyToolData(results),
-    userNotice: `✓ ${tool.name} 执行成功`,
+    userNotice: `✓ ${tool.name} Berhasil dieksekusi`,
   };
 }
 
@@ -188,7 +188,7 @@ export async function executeCustomAppToolCall(
             name: tool.name,
             success: false,
             error: message,
-            userNotice: `✗ ${tool.name}: APP handler 执行失败。`,
+            userNotice: `✗ ${tool.name} : Eksekusi handler APP gagal.`,
           };
         }
         backgroundError = message;
@@ -209,16 +209,16 @@ export async function executeCustomAppToolCall(
         name: tool.name,
         success: true,
         data: expandTemplate(tool.resultTemplate, app, tool, call.args, context),
-        userNotice: `✓ ${tool.name} 执行成功`,
+        userNotice: `✓ ${tool.name} Berhasil dieksekusi`,
       };
     }
     return {
       name: tool.name,
       success: false,
       error: backgroundError
-        ? `自定义 APP「${app.name}」的「${tool.name}」后台 handler 执行失败：${backgroundError}`
-        : `自定义 APP「${app.name}」尚未打开或没有为「${tool.name}」注册 handler。`,
-      userNotice: `✗ ${tool.name}: ${backgroundError && !isRuntimeHandlerMissing(backgroundError) ? "APP handler 执行失败" : "APP handler 未注册"}。`,
+        ? `APP kustom「 ${app.name} 」dari「 ${tool.name} 」handler latar belakang eksekusi gagal： ${backgroundError}`
+        : `APP kustom「 ${app.name} 」belum dibuka atau tidak ada handler yang terdaftar untuk「 ${tool.name} 」。`,
+      userNotice: `✗ ${tool.name}: ${backgroundError && !isRuntimeHandlerMissing(backgroundError) ? "Eksekusi handler APP gagal" : "Handler APP belum terdaftar"}。`,
     };
   } catch (err) {
     return {

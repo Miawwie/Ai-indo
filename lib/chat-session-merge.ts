@@ -63,7 +63,7 @@ function duplicateKey(session: ChatSession): string | null {
 export function findDuplicateSessionGroups(): DuplicateSessionGroup[] {
     const sessions = loadChatSessions();
     const chars = loadCharacters();
-    const nameOf = (id: string) => chars.find(c => c.id === id)?.name || `角色_${id.slice(-4)}`;
+    const nameOf = (id: string) => chars.find(c => c.id === id)?.name || `Karakter_ ${id.slice(-4)}`;
 
     const buckets = new Map<string, ChatSession[]>();
     for (const session of sessions) {
@@ -84,7 +84,7 @@ export function findDuplicateSessionGroups(): DuplicateSessionGroup[] {
             ? (head.participantIds || []).map(nameOf)
             : [nameOf(head.contactId)];
         const label = isGroup
-            ? [...new Set(sorted.map(s => s.groupName?.trim() || "群聊"))].map(name => `「${name}」`).join("")
+            ? [...new Set(sorted.map(s => s.groupName?.trim() || "obrolan grup"))].map(name => `「${name}」`).join("")
             : (head.alias?.trim() || nameOf(head.contactId));
         groups.push({
             key,

@@ -16,7 +16,7 @@ const ts = require('typescript');
 const SK = ts.SyntaxKind;
 
 // ====== PENGATURAN (boleh diubah) ======
-const DIRS = ['app', 'components'];      // folder yang discan. Tambah 'lib' kalau perlu.
+const DIRS = ['.'];                      // '.' = SELURUH repo (kecuali folder yang dikecualikan di bawah)
 const SKIP_PATH = [/prompt/i];           // file yang namanya cocok dilewati (biasanya prompt AI)
 const MAX_LEN = 200;                     // string lebih panjang dari ini dianggap prompt -> dilewati
 const CHUNK = 250;                       // jumlah string per file zh_partN.json
@@ -35,7 +35,7 @@ const CMP = new Set([SK.EqualsEqualsEqualsToken, SK.ExclamationEqualsEqualsToken
 function listFiles(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules' || e.name === '.next' || e.name.startsWith('.')) continue;
+    if (e.name === 'node_modules' || e.name === '.next' || e.name === 'android-shell' || e.name === 'public' || e.name.startsWith('.')) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) listFiles(p, out);
     else if (/\.(ts|tsx)$/.test(e.name) && !e.name.endsWith('.d.ts') && !SKIP_PATH.some(r => r.test(p))) out.push(p);

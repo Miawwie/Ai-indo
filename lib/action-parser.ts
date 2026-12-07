@@ -40,7 +40,7 @@ export type ActionContext = {
 
 // ── Parser ──
 
-const ACTION_TAGS = ["朋友圈", "群消息", "评论", "回复", "消息", "私信"] as const;
+const ACTION_TAGS = ["Momen", "Pesan grup", "Komentar", "membalas", "informasi", "Pesan langsung"] as const;
 
 function normalizeActionQuotes(text: string): string {
     return text.replace(/[\u201C\u201D\u2018\u2019\u300C\u300D]/g, "\"");
@@ -178,7 +178,7 @@ export function parseActionTags(text: string): {
  */
 const KNOWN_ACTION_TAGS = [
     // 中文方括号格式
-    "朋友圈", "评论", "回复", "消息", "群消息", "私信",
+    "Momen", "Komentar", "membalas", "informasi", "Pesan grup", "Pesan langsung",
     // XML 格式 (AI 偶尔幻觉输出)
     "action_chat_message", "action_moments_post",
     "action_comment", "action_reply",
@@ -189,7 +189,7 @@ const KNOWN_ACTION_TAGS = [
     // 合并前旧标签名
     "chat_context", "chat_format", "chat_rich_actions", "chat_output_format",
     // 加好友
-    "add_friend_prompt", "添加好友",
+    "add_friend_prompt", "Tambahkan teman",
 ];
 
 /**
@@ -283,12 +283,12 @@ function ensureCharacterChatContact(characterId: string): void {
 }
 
 function resolveActionCharacterName(action: ActionTag, context: ActionContext): string {
-    return loadCharacters().find(c => c.id === context.characterId)?.name || action.actor || "角色";
+    return loadCharacters().find(c => c.id === context.characterId)?.name || action.actor || "Karakter";
 }
 
 async function dispatchMomentsPost(action: ActionTag, context: ActionContext): Promise<void> {
     // Re-wrap content in [朋友圈]...[/朋友圈] so parseMomentPostResponse can parse it
-    const wrapped = `[朋友圈]${action.content}[/朋友圈]`;
+    const wrapped = `[Beranda] ${action.content} [/Beranda]`;
     const parsed = parseMomentPostResponse(wrapped);
     if (!parsed) {
         console.warn("[ActionParser] Failed to parse moments post content");
@@ -364,7 +364,7 @@ function dispatchMomentsComment(action: ActionTag, context: ActionContext): void
     console.log(`[ActionParser] Created comment on post "${post.content.slice(0, 20)}..." from ${context.sourceEngine}`);
     dispatchMomentsUpdated();
     if (post.authorType === "user") {
-        sendBrowserNotification("朋友圈", { body: `${resolveActionCharacterName(action, context)} 评论了你的动态` });
+        sendBrowserNotification("Momen", { body: `${resolveActionCharacterName(action, context)} mengomentari momen Anda` });
     }
 }
 
@@ -396,7 +396,7 @@ function dispatchMomentsReply(action: ActionTag, context: ActionContext): void {
     console.log(`[ActionParser] Created reply to comment "${comment.content.slice(0, 20)}..." from ${context.sourceEngine}`);
     dispatchMomentsUpdated();
     if (comment.authorType === "user") {
-        sendBrowserNotification("朋友圈", { body: `${resolveActionCharacterName(action, context)} 回复了你的评论` });
+        sendBrowserNotification("Momen", { body: `${resolveActionCharacterName(action, context)} membalas komentar Anda` });
     }
 }
 
@@ -428,7 +428,7 @@ async function dispatchPrivateMessage(action: ActionTag, context: ActionContext)
 }
 
 async function dispatchGroupChatMessage(action: ActionTag, context: ActionContext): Promise<void> {
-    console.log("[ActionParser]", `群消息: target="${action.target}" content="${action.content.slice(0, 60)}"`);
+    console.log("[ActionParser]", `Pesan grup: target=" ${action.target}" content="${action.content.slice(0, 60)}"`);
     if (!action.content) { console.log("[ActionParser]", "SKIP: empty content"); return; }
     if (!action.target) { console.log("[ActionParser]", "SKIP: no target group name"); return; }
 

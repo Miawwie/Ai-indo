@@ -78,17 +78,17 @@ export function recordInterviewMagazineProjectionEvent(input: RecordInterviewMag
   const characterIds = [...new Set(input.characterIds.map((id) => cleanText(id, 160)).filter(Boolean))];
   if (!input.issueId || characterIds.length === 0) return null;
 
-  const userName = cleanText(input.userName, 80) || "共同受访者";
+  const userName = cleanText(input.userName, 80) || "Responden Bersama";
   const summary = normalizeUserNameToMacro(cleanText(input.summary, 1800), userName);
   if (!summary) return null;
 
   const timestamp = input.timestamp || new Date().toISOString();
   const characterNames = input.characterNames.map((name) => cleanText(name, 80)).filter(Boolean);
-  const theme = cleanText(input.theme, 120) || "未命名主题";
-  const title = cleanText(input.title, 80) || "未命名刊物";
+  const theme = cleanText(input.theme, 120) || "Topik Tanpa Nama";
+  const title = cleanText(input.title, 80) || "Publikasi Tanpa Nama";
   const shared = characterIds.length > 1;
-  const guests = characterNames.length > 0 ? characterNames.join("、") : "嘉宾";
-  const content = `[访谈 ${formatChatTimestamp(timestamp)}] ${guests}与${USER_NAME_MACRO}完成了一期访谈，本期成刊《${title}》。${summary}`;
+  const guests = characterNames.length > 0 ? characterNames.join("、") : "Tamu";
+  const content = `[Wawancara ${formatChatTimestamp(timestamp)}] ${guests} dan ${USER_NAME_MACRO} telah menyelesaikan satu sesi wawancara, majalah edisi ini berjudul 《 ${title}》。${summary}`;
 
   const entry: InterviewMagazineProjectionEntry = {
     id: `interview_issue_${input.issueId}`,

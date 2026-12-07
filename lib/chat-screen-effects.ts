@@ -39,11 +39,11 @@ export const CHAT_SCREEN_EFFECT_RULES_EVENT = "chat-screen-effect-rules-updated"
 
 // 表情雨预置规则（可改可删）。顺序即优先级：更具体的触发词放前面。
 const DEFAULT_RAIN_RULES: ChatScreenEffectRule[] = [
-    { id: "preset_birthday", keyword: "生日快乐", emojis: "🎂🎉", enabled: true },
-    { id: "preset_fortune", keyword: "恭喜发财", emojis: "🧧", enabled: true },
-    { id: "preset_kiss", keyword: "么么哒", emojis: "💋", enabled: true },
-    { id: "preset_miss", keyword: "想你了", emojis: "🌟", enabled: true },
-    { id: "preset_night", keyword: "晚安", emojis: "🌙✨", enabled: true },
+    { id: "preset_birthday", keyword: "Selamat ulang tahun", emojis: "🎂🎉", enabled: true },
+    { id: "preset_fortune", keyword: "Semoga sukses dan makmur", emojis: "🧧", enabled: true },
+    { id: "preset_kiss", keyword: "Muah", emojis: "💋", enabled: true },
+    { id: "preset_miss", keyword: "Merindukanmu", emojis: "🌟", enabled: true },
+    { id: "preset_night", keyword: "Selamat malam", emojis: "🌙✨", enabled: true },
 ];
 
 // 内置全屏特效：图标就是唯一触发方式——单独发一条只含该图标的消息（表情面板
@@ -53,11 +53,11 @@ export const BUILTIN_SCREEN_EFFECTS: {
     name: string;
     icon: string;
 }[] = [
-    { type: "fireworks", name: "全屏烟花", icon: "🎆" },
-    { type: "hearts", name: "全屏爱心", icon: "💗" },
-    { type: "confetti", name: "全屏礼花", icon: "🎊" },
-    { type: "bomb", name: "全屏炸弹", icon: "💣" },
-    { type: "dice", name: "掷骰子", icon: "🎲" },
+    { type: "fireworks", name: "Kembang api layar penuh", icon: "🎆" },
+    { type: "hearts", name: "Cinta layar penuh", icon: "💗" },
+    { type: "confetti", name: "Konfeti layar penuh", icon: "🎊" },
+    { type: "bomb", name: "Bom layar penuh", icon: "💣" },
+    { type: "dice", name: "Lempar dadu", icon: "🎲" },
 ];
 
 function notifyRulesUpdated(): void {
@@ -154,7 +154,7 @@ export function rollChatDiceFace(): number {
 }
 
 export function formatChatDiceResultMessage(face: number): string {
-    return `🎲 掷出了 ${face} 点`;
+    return `🎲 Melempar ${face} titik`;
 }
 
 /** 整条消息就是骰子图标（表情面板点出的 🎲）→ 直接转成骰子气泡 */
@@ -171,9 +171,9 @@ export function buildScreenEffectPromptHint(): string {
             || loadChatScreenEffectRules().some(rule => rule.enabled && rule.keyword);
         if (!anyEnabled) return "";
         // 前面留空行与上一板块隔开（挂在自定义 APP 指令之后）
-        return "\n\n### 聊天室全屏特效\n"
-            + "想烘托气氛时，单独发一条只包含对应图标的消息即可触发全屏动画：烟花「🎆」、爱心「💗」、礼花「🎊」、炸弹「💣」、掷骰子「🎲」。图标夹在其他文字里不会触发。"
-            + "掷骰子会掷出 1-6 点，结果由系统旁白公布（「🎲 掷出了 N 点」）。用户掷的点数你能直接看到；你自己掷的结果要到下一轮才可见。请以旁白公布的点数为准回应，不要自行编造点数。\n";
+        return "\n\n### Efek Layar Penuh Ruang Obrolan\n"
+            + "Saat ingin menghidupkan suasana, kirim pesan terpisah yang hanya berisi ikon yang sesuai untuk memicu animasi layar penuh: kembang api \"🎆\", cinta \"💗\", konfeti \"🎊\", bom \"💣\", lempar dadu \"🎲\". Ikon yang diapit di antara teks lain tidak akan memicu."
+            + "Lempar dadu akan menghasilkan angka 1-6, hasilnya diumumkan oleh narator sistem (\"🎲 Melempar N\"). Angka yang dilempar pengguna dapat langsung Anda lihat; hasil lemparan Anda sendiri baru terlihat di ronde berikutnya. Harap tanggapi berdasarkan angka yang diumumkan oleh narator, jangan mengarang angka sendiri.\n";
     } catch {
         return "";
     }

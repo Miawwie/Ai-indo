@@ -61,7 +61,7 @@ export function resolveQaApiConfig(): ApiConfig | null {
 function requireQaApiConfig(): ApiConfig {
     const config = resolveQaApiConfig();
     if (!config) {
-        throw new Error("还没有可用的 API 配置。请先到「设置 → API 设置」添加 LLM API（Base URL + API Key），再回来提问。");
+        throw new Error("Belum ada konfigurasi API yang tersedia. Harap buka \"Pengaturan → Pengaturan API\" untuk menambahkan LLM API (Base URL + API Key) terlebih dahulu, lalu kembali untuk bertanya.");
     }
     return config;
 }
@@ -121,7 +121,7 @@ async function streamQaProviderRequest(
     try {
         const response = await fetchLlmPayload(request, { signal: llmAbort.signal });
         if (!response.ok) throw new Error(`API Stream ${response.status}: ${await response.text()}`);
-        if (!response.body) throw new Error("流式响应没有 body。");
+        if (!response.body) throw new Error("Respons streaming tidak memiliki body.");
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -167,7 +167,7 @@ async function streamQaProviderRequest(
         return { content: stripHallucinatedTimestamps(content), reasoning };
     } catch (error) {
         if (idleAborted && !options?.signal?.aborted) {
-            throw new Error(`流式响应停滞超过 ${Math.round(idleMs / 1000)} 秒（常见于中转站开了响应缓冲），已中断并改用非流式重取`);
+            throw new Error(`Respons streaming berhenti lebih dari ${Math.round(idleMs / 1000)} detik (biasanya terjadi karena stasiun relay mengaktifkan buffer respons), telah dihentikan dan beralih ke pengambilan ulang non-streaming.`);
         }
         throw error;
     } finally {
@@ -358,13 +358,13 @@ async function requestQaCompletion(
     // 工坊调用记录：与角色聊天/记忆等底层日志隔离，只进工坊右上角「调用记录」
     const logQaCall = (entry: { model: string; messages: { role: string; content: string | LLMContentPart[]; marker?: string }[]; rawResponse: string; reasoning?: string }) => {
         pushApiLog({
-            characterName: "工坊",
+            characterName: "Bengkel",
             source: "qa",
             channel: "qa",
             model: entry.model,
             messages: entry.messages.map(m => ({
                 role: m.role,
-                content: typeof m.content === "string" ? m.content : "[vision: 含图片的多模态消息]",
+                content: typeof m.content === "string" ? m.content : "[vision: Pesan multimodal berisi gambar]",
             })),
             rawResponse: entry.rawResponse,
             reasoning: entry.reasoning?.trim() || undefined,
@@ -373,7 +373,7 @@ async function requestQaCompletion(
     try {
         const streamRequest = buildProviderRequest(apiConfig, null, messages, { stream: true, maxTokens });
         const result = await streamQaProviderRequest(streamRequest, { signal: options?.signal }, options?.callbacks);
-        if (!result.content.trim()) throw new Error("LLM 返回了空内容");
+        if (!result.content.trim()) throw new Error("LLM mengembalikan konten kosong");
         logQaCall({ model: apiConfig.defaultModel, messages: streamRequest.messagesForLog, rawResponse: result.content, reasoning: result.reasoning });
         return result;
     } catch (streamError) {
@@ -384,7 +384,7 @@ async function requestQaCompletion(
         if (!response.ok) throw new Error(`API ${response.status}: ${await response.text()}`);
         const parsed = parseProviderResponse(request.providerKind, await response.json());
         const content = stripHallucinatedTimestamps(parsed.content || "").trim();
-        if (!content) throw new Error("LLM 返回了空内容");
+        if (!content) throw new Error("LLM mengembalikan konten kosong");
         const visible = stripThinkBlocks(content);
         if (visible) await options?.callbacks?.onDelta?.(visible);
         logQaCall({ model: apiConfig.defaultModel, messages: request.messagesForLog, rawResponse: content, reasoning: parsed.reasoning });
@@ -431,37 +431,37 @@ export type QaAgentCallbacks = {
 
 // 轮数用尽/输出截断时给用户的可见提示——否则未执行的指令被流过滤器隐藏，
 // 表现为"话说到一半突然断了"。截断本身会自动续接，提示只在轮数预算也用完时出现。
-const QA_ROUNDS_EXHAUSTED_NOTICE = "\n\n（这轮的工具调用次数用完了，还有操作没执行——回复「继续」我会接着完成。）";
-const QA_TRUNCATED_NOTICE = "\n\n（回复被输出长度上限截断，且本轮的自动续写次数也用完了——回复「继续」我会接着写；经常出现的话，建议在工坊配置里调大「单轮工具调用上限」。）";
+const QA_ROUNDS_EXHAUSTED_NOTICE = "\n\n(Jumlah pemanggilan alat untuk putaran ini telah habis, masih ada operasi yang belum dieksekusi—balas \"Lanjut\" dan saya akan menyelesaikannya.)";
+const QA_TRUNCATED_NOTICE = "\n\n(Balasan terpotong oleh batas atas panjang output, dan jumlah kelanjutan otomatis untuk putaran ini juga telah habis—balas \"Lanjut\" dan saya akan terus menulis; jika sering terjadi, disarankan untuk memperbesar \"Batas Pemanggilan Alat Satu Putaran\" di konfigurasi workshop.)";
 
 // 截断/CONTINUE 尾标后的自动接力提示（作为用户不可见的系统消息喂回给模型）
 const QA_AUTO_CONTINUE_TRUNCATED =
     "你上一条输出到达单次输出上限被截断，残缺的工具调用已被安全丢弃（之前已完整生成的调用照常执行了）。请从中断处继续，不要重写已完成的部分：先根据最近一次成功的工具结果确认写到了哪（需要核实内容时用「读取」——应用暂存文件 type=app 带 path、仓库暂存 type=repo 带 path、草稿字段 type=game/theater 带 name，page 翻到最后一页看结尾），然后用「写入」append=true 接着追加。注意：中间段在语句边界断开即可，绝不要提前写 </script>、</body>、</html> 等收尾标签——收尾只属于最后一段，各段拼接后必须恰好是一份完整文件。";
 const QA_AUTO_CONTINUE_MARKED =
-    "收到你的 CONTINUE 标记，请从上次停下的地方继续写；全部完成后正常收尾（不要再输出 CONTINUE）。";
-const QA_CONTINUE_FALLBACK_PROMPT = "请基于以上结果继续回答用户的问题。";
+    "Menerima tanda CONTINUE Anda, harap lanjutkan menulis dari bagian terakhir; selesaikan secara normal setelah semuanya selesai (jangan keluarkan CONTINUE lagi).";
+const QA_CONTINUE_FALLBACK_PROMPT = "Harap terus jawab pertanyaan pengguna berdasarkan hasil di atas.";
 
 // ── 输出预算提示：告诉模型 max_tokens 护栏与分段写入节奏 ──
 function buildQaOutputBudgetPrompt(): string {
-    const lines: string[] = ["===== 输出预算与分段写入 ====="];
+    const lines: string[] = ["===== Anggaran Output & Penulisan Bersegmen ====="];
     const budget = getQaMaxOutputTokens();
     if (budget) {
         lines.push(
-            `本会话你单次回复的输出上限被设置为 ${budget.toLocaleString()} token（约 ${Math.round(budget * 0.75).toLocaleString()}–${budget.toLocaleString()} 个汉字），写超会被服务端安全截断，截断后系统会自动让你续写，不会报废已完成的部分。`,
+            `Batas atas output untuk satu balasan Anda dalam sesi ini telah ditetapkan ke ${budget.toLocaleString()} token (sekitar ${Math.round(budget * 0.75).toLocaleString()}–${budget.toLocaleString()} karakter Mandarin), melebihi batas akan dipotong secara aman oleh server, setelah dipotong sistem akan secara otomatis membiarkan Anda melanjutkan, bagian yang sudah selesai tidak akan rusak.`,
         );
     } else {
-        lines.push("模型单次回复有输出长度上限（max_tokens），一次写太长会被截断。");
+        lines.push("Model memiliki batas atas panjang output (max_tokens) untuk satu balasan, menulis terlalu panjang sekaligus akan terpotong.");
     }
-    lines.push("写入策略按优先级：");
-    lines.push("① 改已有内容一律「编辑」（find/replace）——只输出改动片段，绝不整体重写大文件；");
-    lines.push("② 新写内容正常一次写完即可，多数文件都在预算内，不必刻意分段；APP 的图片/字体/CSS 等资源拆成包内独立文件（「写入」type=app 按 path 多文件暂存），别 base64 塞进 index.html；");
-    lines.push("③ 只有单个文件/字段可能超出输出预算时（大游戏 gameHtml、超长剧场开场等），才用「写入」append=true 分段：首轮写开头、后续轮接着写，全部写完后「发布」；");
-    lines.push("④ 预算判断不准也没关系：写超被截断的残缺调用会被安全丢弃并自动让你续写，已完成的部分不会丢。");
+    lines.push("Strategi penulisan berdasarkan prioritas:");
+    lines.push("① Mengubah konten yang sudah ada selalu gunakan \"Edit\" (find/replace)—hanya keluarkan bagian yang diubah, jangan pernah menulis ulang seluruh file besar;");
+    lines.push("② Konten baru dapat langsung ditulis sekaligus, sebagian besar file berada dalam anggaran, tidak perlu dibagi secara sengaja; sumber daya APP seperti gambar/font/CSS dibagi menjadi file independen dalam paket (\"Tulis\" type=app berdasarkan path untuk penyimpanan multi-file), jangan masukkan base64 ke dalam index.html;");
+    lines.push("③ Hanya ketika satu file/kolom mungkin melebihi anggaran output (gameHtml game besar, pembuka teater super panjang, dll.), gunakan \"Tulis\" append=true untuk bersegmen: putaran pertama menulis awal, putaran berikutnya melanjutkan, setelah semuanya selesai baru \"Publikasikan\";");
+    lines.push("④ Tidak apa-apa jika penilaian anggaran tidak akurat: pemanggilan cacat yang terpotong karena melebihi anggaran akan dibuang dengan aman dan Anda akan otomatis diminta melanjutkan, bagian yang sudah selesai tidak akan hilang.");
     lines.push(
-        "分段的本质是把同一份文件切成几刀、原样拼回：每段在语句/子元素的边界断开即可，中间段绝不要写 </script>、</body>、</html> 这类收尾标签，也不要为了段落\"完整\"强行闭合还没写完的函数或标签——收尾只出现在最后一段，各段按顺序拼接后必须恰好是一份结构完整的文件（此前有 APP 因第一段提前写了 </html>，后面几万字全被浏览器当纯文本、按钮全部失灵）。",
+        "Esensi dari penulisan bersegmen adalah memotong satu file yang sama menjadi beberapa bagian dan menyambungnya kembali secara utuh: setiap bagian diputus pada batas kalimat/sub-elemen, di bagian tengah jangan pernah menulis tag penutup seperti </script>, </body>, </html>, juga jangan secara paksa menutup fungsi atau tag yang belum selesai demi \"kekelengkapan\" paragraf—penutup hanya muncul di bagian terakhir, setelah disambung secara berurutan setiap bagian harus tepat menjadi file yang strukturnya lengkap (sebelumnya ada APP karena bagian pertama menulis </html> lebih awal, puluhan ribu kata berikutnya dianggap teks biasa oleh peramban, semua tombol gagal berfungsi).",
     );
     lines.push(
-        "内容没写完、这条回复又不打算调用工具时，在正文末尾单独一行写 <!--CONTINUE-->，系统会自动让你继续；全部完成后正常收尾即可，不要输出 <!--CONTINUE-->。",
+        "Ketika konten belum selesai ditulis dan balasan ini tidak berencana memanggil alat, tulis <!--CONTINUE--> pada baris terpisah di akhir teks utama, sistem akan otomatis membiarkan Anda melanjutkan; selesaikan secara normal setelah semuanya selesai, jangan keluarkan <!--CONTINUE-->.",
     );
     return lines.join("\n");
 }
@@ -503,7 +503,7 @@ export type QaContextEntry = {
 
 /** user 条目内容：先拼接文本附件；带图片时再转多模态 parts。 */
 function userEntryContent(entry: QaContextEntry): string | LLMContentPart[] {
-    const fileBlocks = (entry.files ?? []).map((file) => `\n\n[附件：${file.name}]\n${file.content}`).join("");
+    const fileBlocks = (entry.files ?? []).map((file) => `\n\n[Lampiran: ${file.name}]\n${file.content}`).join("");
     const textContent = `${entry.content}${fileBlocks}`;
     if (!entry.images?.length) return textContent;
     return [
@@ -524,7 +524,7 @@ function contextToTextMessages(entries: QaContextEntry[]): LlmRequestMessage[] {
             let content = entry.content;
             if (entry.toolCalls?.length) {
                 const directives = entry.toolCalls
-                    .map((call) => `[执行动作:${nativeToZh.get(call.name) ?? call.name}(${JSON.stringify(call.args ?? {})})]`)
+                    .map((call) => `[Menjalankan aksi: ${nativeToZh.get(call.name) ?? call.name}(${JSON.stringify(call.args ?? {})})]`)
                     .join("\n");
                 content = content ? `${content}\n${directives}` : directives;
             }
@@ -532,7 +532,7 @@ function contextToTextMessages(entries: QaContextEntry[]): LlmRequestMessage[] {
         } else {
             out.push({
                 role: "user",
-                content: `[系统工具结果，用户不可见]\n【${entry.name ?? "工具"}】\n${entry.content}\n\n请基于以上结果继续回答用户的问题。`,
+                content: `[Hasil alat sistem, tidak terlihat oleh pengguna]\n[ ${entry.name ?? "alat"}】\n${entry.content} \n\nSilakan lanjutkan menjawab pertanyaan pengguna berdasarkan hasil di atas.`,
             });
         }
     }
@@ -552,7 +552,7 @@ function contextToNativeMessages(entries: QaContextEntry[]): LlmRequestMessage[]
         } else {
             out.push({
                 role: "user",
-                content: `[系统工具结果，用户不可见]\n【${entry.name ?? "工具"}】\n${entry.content}\n\n请基于以上结果继续回答用户的问题。`,
+                content: `[Hasil alat sistem, tidak terlihat oleh pengguna]\n[ ${entry.name ?? "alat"}】\n${entry.content} \n\nSilakan lanjutkan menjawab pertanyaan pengguna berdasarkan hasil di atas.`,
             });
         }
     }
@@ -563,16 +563,16 @@ function contextToNativeMessages(entries: QaContextEntry[]): LlmRequestMessage[]
 export async function compactQaContext(entries: QaContextEntry[], options?: { signal?: AbortSignal }): Promise<string> {
     const apiConfig = requireQaApiConfig();
     const lines = entries.map((entry) => {
-        const head = entry.role === "user" ? "用户" : entry.role === "assistant" ? "助手" : `工具结果(${entry.name ?? "工具"})`;
-        const body = entry.content.length > 4000 ? `${entry.content.slice(0, 4000)}…（截断）` : entry.content;
+        const head = entry.role === "user" ? "pengguna" : entry.role === "assistant" ? "Asisten" : `Hasil alat ( ${entry.name ?? "alat"})`;
+        const body = entry.content.length > 4000 ? `${entry.content.slice(0, 4000)} …(Dipotong)` : entry.content;
         const files = entry.files?.length
             ? `\n${entry.files.map((file) => {
-                const content = file.content.length > 4000 ? `${file.content.slice(0, 4000)}…（截断）` : file.content;
-                return `[附件：${file.name}]\n${content}`;
+                const content = file.content.length > 4000 ? `${file.content.slice(0, 4000)} …(Dipotong)` : file.content;
+                return `[Lampiran: ${file.name}]\n${content}`;
             }).join("\n")}`
             : "";
         const calls = entry.toolCalls?.length
-            ? `\n[调用工具] ${entry.toolCalls.map((c) => `${c.name}(${JSON.stringify(c.args ?? {}).slice(0, 400)})`).join("；")}`
+            ? `\n[Memanggil Alat] ${entry.toolCalls.map((c) => `${c.name}(${JSON.stringify(c.args ?? {}).slice(0, 400)})`).join("；")}`
             : "";
         return `【${head}】${body}${files}${calls}`;
     });
@@ -581,7 +581,7 @@ export async function compactQaContext(entries: QaContextEntry[], options?: { si
     const result = await requestQaCompletion(apiConfig, [
         {
             role: "system",
-            content: "你是对话上下文压缩器。把下面这段人机协作对话（含工具调用与结果）压缩成延续工作所需的中文备忘录，保留：用户的目标与偏好、已完成的操作与关键结论、涉及的文件/内容名称与关键参数、未完成事项与下一步计划。直接输出备忘录正文，不要评论。",
+            content: "Anda adalah pemadat konteks percakapan. Padatkan percakapan kolaborasi manusia-mesin berikut (termasuk pemanggilan dan hasil alat) menjadi memo bahasa Indonesia yang diperlukan untuk melanjutkan pekerjaan, dengan tetap mempertahankan: tujuan dan preferensi pengguna, operasi yang telah selesai dan kesimpulan kunci, nama file/konten dan parameter kunci yang terlibat, hal-hal yang belum selesai dan langkah selanjutnya. Langsung keluarkan isi memo, tanpa komentar.",
         },
         { role: "user", content: transcript },
     ], { signal: options?.signal });
@@ -679,17 +679,17 @@ async function callQaAgentText(apiConfig: ApiConfig, history: QaEngineMessage[],
             await callbacks?.onToolStart?.(call.name, call.args);
             const toolResult = await runQaToolCall(call, buildQaToolContext(options));
             await callbacks?.onToolDone?.(call.name, toolResult.success, toolResult.resultForModel);
-            const block = `${toolResult.success ? "" : "（失败）"}${toolResult.resultForModel}`;
+            const block = `${toolResult.success ? "" : "(Gagal)"}${toolResult.resultForModel}`;
             options?.onContext?.({ role: "tool", name: toolResult.name, content: block });
-            resultBlocks.push(`【${toolResult.name}】${toolResult.success ? "" : "（失败）"}\n${toolResult.resultForModel}`);
+            resultBlocks.push(`【${toolResult.name}】${toolResult.success ? "" : "(Gagal)"}\n${toolResult.resultForModel}`);
         }
         if (truncated || wantsContinue) await callbacks?.onAutoContinue?.(truncated ? "truncated" : "marked");
         const followUp = truncated ? QA_AUTO_CONTINUE_TRUNCATED : wantsContinue ? QA_AUTO_CONTINUE_MARKED : QA_CONTINUE_FALLBACK_PROMPT;
         working.push({
             role: "user",
             content: resultBlocks.length
-                ? `[系统工具结果，用户不可见]\n${resultBlocks.join("\n\n")}\n\n${followUp}`
-                : `[系统提示，用户不可见]\n${followUp}`,
+                ? `[Hasil alat sistem, tidak terlihat oleh pengguna]\n ${resultBlocks.join("\n\n")}\n\n${followUp}`
+                : `[Petunjuk sistem, tidak terlihat oleh pengguna]\n ${followUp}`,
         });
     }
 }
@@ -704,7 +704,7 @@ async function callQaAgentNative(apiConfig: ApiConfig, history: QaEngineMessage[
     // 原生协议下工具经请求体声明，系统提示词只保留身份与行为规则
     const systemPrompt = [
         buildQaSystemPrompt(latestUser?.content ?? ""),
-        "你有原生工具可以调用（见请求中的 tools 定义）。排查问题先分诊再选工具，不要凭空猜测、也不要把工具挨个跑一遍：某个 APP/游戏/剧场自身行为不对是它的代码问题，「读取」源码定位；环境问题（API 连不上/存储满/页面崩溃/设备兼容）才用「环境体检」；产品用法问题查「答疑文档」。收到工具结果后用人话向用户解释结论和建议。",
+        "Anda memiliki alat bawaan yang dapat dipanggil (lihat definisi tools dalam permintaan). Untuk memecahkan masalah, lakukan triase terlebih dahulu sebelum memilih alat, jangan menebak-nebak atau menjalankan semua alat secara membabi buta: perilaku aplikasi/game/teater yang salah adalah masalah kodenya, \"baca\" kode sumber untuk menemukannya; masalah lingkungan (koneksi API gagal/penyimpanan penuh/halaman mogok/kompatibilitas perangkat) baru gunakan \"pemeriksaan lingkungan\"; untuk masalah penggunaan produk, periksa \"dokumen Tanya Jawab\". Setelah menerima hasil alat, jelaskan kesimpulan dan saran kepada pengguna dengan bahasa yang mudah dipahami.",
         buildQaOutputBudgetPrompt(),
     ].join("\n\n");
     const working: LlmRequestMessage[] = options?.context
@@ -736,7 +736,7 @@ async function callQaAgentNative(apiConfig: ApiConfig, history: QaEngineMessage[
                 messages,
                 tools,
                 [],
-                { characterName: "工坊", userName: "用户" },
+                { characterName: "Bengkel", userName: "pengguna" },
                 { appId: "qa", signal: options?.signal, maxTokens: getQaMaxOutputTokens() ?? undefined },
                 {
                     async onDelta(delta) {
@@ -767,13 +767,13 @@ async function callQaAgentNative(apiConfig: ApiConfig, history: QaEngineMessage[
             // 由聊天引擎按 appId 分流落日志，这条 fallback 是本文件自己发的请求，不补就漏一条，
             // 而恰恰是刚出过流式故障、最需要排障记录的场景。
             pushApiLog({
-                characterName: "工坊",
+                characterName: "Bengkel",
                 source: "qa",
                 channel: "qa",
                 model: apiConfig.defaultModel,
                 messages: fallbackRequest.messagesForLog.map(m => ({
                     role: m.role,
-                    content: typeof m.content === "string" ? m.content : "[vision: 含图片的多模态消息]",
+                    content: typeof m.content === "string" ? m.content : "[vision: Pesan multimodal berisi gambar]",
                 })),
                 rawResponse: JSON.stringify({ content: result.content, reasoning: result.reasoning, toolCalls: result.toolCalls }),
                 reasoning: parsed.reasoning?.trim() || undefined,
@@ -820,7 +820,7 @@ async function callQaAgentNative(apiConfig: ApiConfig, history: QaEngineMessage[
             await callbacks?.onToolStart?.(displayName, nc.args);
             const toolResult = await runQaToolCall({ name: displayName, args: nc.args }, buildQaToolContext(options));
             await callbacks?.onToolDone?.(displayName, toolResult.success, toolResult.resultForModel);
-            const content = toolResult.success ? toolResult.resultForModel : `（失败）${toolResult.resultForModel}`;
+            const content = toolResult.success ? toolResult.resultForModel : `(Gagal) ${toolResult.resultForModel}`;
             working.push({ role: "tool", content, name: nc.name, toolCallId: nc.id });
             options?.onContext?.({ role: "tool", content, name: nc.name, toolCallId: nc.id });
         }
@@ -835,17 +835,17 @@ async function callQaAgentNative(apiConfig: ApiConfig, history: QaEngineMessage[
                 await callbacks?.onToolStart?.(call.name, call.args);
                 const toolResult = await runQaToolCall(call, buildQaToolContext(options));
                 await callbacks?.onToolDone?.(call.name, toolResult.success, toolResult.resultForModel);
-                const block = `${toolResult.success ? "" : "（失败）"}${toolResult.resultForModel}`;
+                const block = `${toolResult.success ? "" : "(Gagal)"}${toolResult.resultForModel}`;
                 options?.onContext?.({ role: "tool", name: toolResult.name, content: block });
-                resultBlocks.push(`【${toolResult.name}】${toolResult.success ? "" : "（失败）"}\n${toolResult.resultForModel}`);
+                resultBlocks.push(`【${toolResult.name}】${toolResult.success ? "" : "(Gagal)"}\n${toolResult.resultForModel}`);
             }
             working.push({
                 role: "user",
-                content: `[系统工具结果，用户不可见]\n${resultBlocks.join("\n\n")}\n\n${followUp}`,
+                content: `[Hasil alat sistem, tidak terlihat oleh pengguna]\n ${resultBlocks.join("\n\n")}\n\n${followUp}`,
             });
         } else if (truncated || wantsContinue) {
             // 没有任何可执行调用（纯截断或纯 CONTINUE 尾标）：单独喂接力提示
-            working.push({ role: "user", content: `[系统提示，用户不可见]\n${followUp}` });
+            working.push({ role: "user", content: `[Petunjuk sistem, tidak terlihat oleh pengguna]\n ${followUp}` });
         }
     }
 }

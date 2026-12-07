@@ -102,7 +102,7 @@ function safeJsonParse(raw: string): unknown {
   try {
     return JSON.parse(raw);
   } catch {
-    throw new Error("主题包清单格式无效");
+    throw new Error("Format manifes paket tema tidak valid");
   }
 }
 
@@ -273,12 +273,12 @@ function normalizeDIYTemplates(raw: unknown): DIYWidgetTemplate[] {
 
 function normalizeManifest(raw: unknown): ThemePackageManifest {
   if (!raw || typeof raw !== "object") {
-    throw new Error("主题包清单缺失");
+    throw new Error("Manifes paket tema hilang");
   }
 
   const candidate = raw as Record<string, unknown>;
   if (candidate.schema !== PACKAGE_SCHEMA || candidate.version !== PACKAGE_VERSION) {
-    throw new Error("不支持的主题包版本");
+    throw new Error("Versi paket tema tidak didukung");
   }
 
   const desktop = candidate.desktop && typeof candidate.desktop === "object"
@@ -385,7 +385,7 @@ async function loadZip(file: File) {
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const manifestFile = zip.file("manifest.json");
   if (!manifestFile) {
-    throw new Error("主题包缺少 manifest.json");
+    throw new Error("Paket tema kehilangan manifest.json");
   }
 
   const rawManifest = safeJsonParse(await manifestFile.async("text"));
@@ -461,7 +461,7 @@ export async function installThemePackageFile(file: File): Promise<InstalledThem
   for (const asset of manifest.assets) {
     const assetFile = zip.file(asset.path);
     if (!assetFile) {
-      throw new Error(`主题包缺少资源：${asset.path}`);
+      throw new Error(`Paket tema kehilangan sumber daya: ${asset.path}`);
     }
     const base64 = await assetFile.async("base64");
     records.push({

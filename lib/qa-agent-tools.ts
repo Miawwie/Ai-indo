@@ -97,13 +97,13 @@ type QaTool = {
 /** 空参数工具的兜底 schema：带一个无意义可选字段，避免部分 provider（如 Gemini）拒绝空 properties */
 const NOOP_PARAMS: Record<string, unknown> = {
     type: "object",
-    properties: { noop: { type: "string", description: "无需参数，忽略" } },
+    properties: { noop: { type: "string", description: "Tidak perlu parameter, abaikan" } },
 };
 
 const RESULT_CHAR_LIMIT = 2000;
 
 function clip(text: string): string {
-    return text.length > RESULT_CHAR_LIMIT ? `${text.slice(0, RESULT_CHAR_LIMIT)}\n…（已截断）` : text;
+    return text.length > RESULT_CHAR_LIMIT ? `${text.slice(0, RESULT_CHAR_LIMIT)} \n…(Dipotong)` : text;
 }
 
 function formatBytes(bytes: number): string {
@@ -121,7 +121,7 @@ async function pingApiConfig(config: ApiConfig, signal?: AbortSignal): Promise<s
     const onOuterAbort = () => abort.abort();
     signal?.addEventListener("abort", onOuterAbort);
     try {
-        const request = buildProviderRequest(config, null, [{ role: "user", content: "连通性测试，只回复：ok" }]);
+        const request = buildProviderRequest(config, null, [{ role: "user", content: "Uji konektivitas, cukup balas: ok" }]);
         const response = await fetch(request.url, {
             method: "POST",
             headers: request.headers,
@@ -134,13 +134,13 @@ async function pingApiConfig(config: ApiConfig, signal?: AbortSignal): Promise<s
             return `✗ 「${config.name || config.provider}」HTTP ${response.status}（${ms}ms）：${bodyText}`;
         }
         const parsed = parseProviderResponse(request.providerKind, await response.json());
-        if (!parsed.content) return `⚠ 「${config.name || config.provider}」请求成功但返回空内容（${ms}ms），检查模型名 ${config.defaultModel} 是否正确`;
-        return `✓ 「${config.name || config.provider}」正常，模型 ${config.defaultModel}，耗时 ${ms}ms`;
+        if (!parsed.content) return `⚠ 「${config.name || config.provider} " Permintaan berhasil tetapi mengembalikan konten kosong ( ${ms} ms), periksa nama model ${config.defaultModel} apakah benar`;
+        return `✓ 「${config.name || config.provider} " Normal, model ${config.defaultModel} , waktu ${ms}ms`;
     } catch (error) {
         const ms = Date.now() - started;
         const message = error instanceof Error ? error.message : String(error);
-        if (abort.signal.aborted && !signal?.aborted) return `✗ 「${config.name || config.provider}」超时（>${ms}ms）`;
-        return `✗ 「${config.name || config.provider}」连接失败（${ms}ms）：${message.slice(0, 200)}（常见原因：Base URL 写错、网络不通、CORS 被服务商拦截）`;
+        if (abort.signal.aborted && !signal?.aborted) return `✗ 「${config.name || config.provider} " Waktu habis (> ${ms}ms）`;
+        return `✗ 「${config.name || config.provider} " Koneksi gagal ( ${ms}ms）：${message.slice(0, 200)} (Penyebab umum: Base URL salah, jaringan tidak terhubung, CORS diblokir oleh penyedia layanan)`;
     } finally {
         clearTimeout(timeout);
         signal?.removeEventListener("abort", onOuterAbort);
@@ -148,24 +148,24 @@ async function pingApiConfig(config: ApiConfig, signal?: AbortSignal): Promise<s
 }
 
 const apiCheckTool: QaTool = {
-    name: "检测API",
+    name: "Deteksi API",
     nativeName: "check_api",
     parameters: {
         type: "object",
-        properties: { name: { type: "string", description: "只测指定名称的 API 配置；不填测全部" } },
+        properties: { name: { type: "string", description: "Hanya uji konfigurasi API dengan nama tertentu; jika kosong, uji semua" } },
     },
-    description: "逐个测试用户已配置的 LLM API 是否可用（真实发送一条极短请求），返回连通状态、耗时与错误详情。",
+    description: "Uji konfigurasi LLM API yang telah dikonfigurasi pengguna satu per satu apakah tersedia (benar-benar mengirim permintaan yang sangat singkat), kembalikan status koneksi, waktu, dan detail kesalahan.",
     schemaLines: [
-        "  参数：",
-        "    · name (可选) — 只测指定名称的 API 配置；不填测全部",
-        '  调用：[执行动作:检测API({})] 或 [执行动作:检测API({"name":"DeepSeek"})]',
+        "  Parameter:",
+        "    · name (opsional) — Hanya uji konfigurasi API dengan nama tertentu; jika kosong, uji semua",
+        '  Panggilan: [Menjalankan aksi:检测API({})] atau [Menjalankan aksi:检测API({"name":"DeepSeek"})]',
     ],
     async run(args, options) {
         const all = loadApiConfigs();
-        if (all.length === 0) return "用户还没有配置任何 API。请引导用户到「设置 → API 设置」添加。";
+        if (all.length === 0) return "Pengguna belum mengonfigurasi API apa pun. Harap pandu pengguna ke \"Pengaturan → Pengaturan API\" untuk menambahkannya.";
         const filter = typeof args.name === "string" ? args.name.trim() : "";
         const targets = filter ? all.filter((c) => (c.name || "").includes(filter)) : all;
-        if (targets.length === 0) return `找不到名称包含「${filter}」的 API 配置。现有配置：${all.map((c) => c.name || c.provider).join("、")}`;
+        if (targets.length === 0) return `Tidak dapat menemukan konfigurasi API yang berisi nama " ${filter} ". Konfigurasi yang ada: ${all.map((c) => c.name || c.provider).join("、")}`;
         const results: string[] = [];
         for (const config of targets) {
             results.push(await pingApiConfig(config, options?.signal));
@@ -177,11 +177,11 @@ const apiCheckTool: QaTool = {
 // ── 工具 2：存储体检 ──
 
 const storageReportTool: QaTool = {
-    name: "存储体检",
+    name: "Pemeriksaan Penyimpanan",
     nativeName: "storage_report",
     parameters: NOOP_PARAMS,
-    description: "查看浏览器存储占用（配额、已用空间、各数据库清单），用于排查存储不足或数据异常。",
-    schemaLines: ["  参数：无", "  调用：[执行动作:存储体检({})]"],
+    description: "Lihat penggunaan penyimpanan browser (kuota, ruang terpakai, daftar setiap database), yang digunakan untuk mengatasi masalah kekurangan penyimpanan atau kelainan data.",
+    schemaLines: ["  Parameter: Tidak ada", "  Panggilan: [Menjalankan aksi:存储体检({})]"],
     async run() {
         const lines: string[] = [];
         try {
@@ -189,21 +189,21 @@ const storageReportTool: QaTool = {
             if (estimate) {
                 const usage = estimate.usage ?? 0;
                 const quota = estimate.quota ?? 0;
-                lines.push(`存储占用：${formatBytes(usage)} / 配额 ${formatBytes(quota)}（${quota ? ((usage / quota) * 100).toFixed(1) : "?"}%）`);
+                lines.push(`Penggunaan penyimpanan: ${formatBytes(usage)} / Kuota ${formatBytes(quota)}（${quota ? ((usage / quota) * 100).toFixed(1) : "?"}%）`);
             }
             const persisted = await navigator.storage?.persisted?.();
-            lines.push(`持久化存储：${persisted ? "已开启（浏览器不会自动清理）" : "未开启（存储紧张时浏览器可能清数据，建议提醒用户定期备份）"}`);
+            lines.push(`Penyimpanan persisten: ${persisted ? "Diaktifkan (browser tidak akan membersihkan secara otomatis)" : "Tidak diaktifkan (browser dapat menghapus data saat penyimpanan ketat, disarankan mengingatkan pengguna untuk mencadangkan secara berkala)"}`);
         } catch {
-            lines.push("无法读取存储估算（浏览器不支持）。");
+            lines.push("Tidak dapat membaca estimasi penyimpanan (browser tidak didukung).");
         }
         try {
             const dbs = await indexedDB.databases?.();
-            if (dbs?.length) lines.push(`IndexedDB 数据库（${dbs.length} 个）：${dbs.map((d) => d.name).filter(Boolean).join("、")}`);
+            if (dbs?.length) lines.push(`Database IndexedDB ( ${dbs.length} item): ${dbs.map((d) => d.name).filter(Boolean).join("、")}`);
         } catch {
             // Safari 不支持 databases()
         }
         try {
-            lines.push(`localStorage 键数量：${localStorage.length}`);
+            lines.push(`Jumlah kunci localStorage: ${localStorage.length}`);
         } catch {
             // ignore
         }
@@ -214,26 +214,26 @@ const storageReportTool: QaTool = {
 // ── 工具 3：最近报错 ──
 
 const errorLogTool: QaTool = {
-    name: "最近报错",
+    name: "Error Terbaru",
     nativeName: "recent_errors",
     parameters: NOOP_PARAMS,
-    description: "读取本次会话内页面捕获到的 JS 报错和未处理异常（最多 50 条），以及最近一次 LLM 请求的调试快照信息。",
-    schemaLines: ["  参数：无", "  调用：[执行动作:最近报错({})]"],
+    description: "Membaca error JS dan unhandled exception yang ditangkap halaman dalam sesi ini (maksimal 50), serta informasi snapshot debug dari permintaan LLM terakhir.",
+    schemaLines: ["  Parameter: Tidak ada", "  Panggil: [Jalankan Aksi: Error Terbaru({})]"],
     async run() {
         const lines: string[] = [];
         const errors = getQaErrorEntries();
         if (errors.length === 0) {
-            lines.push("本次会话没有捕获到运行时报错。（收集范围：宿主页面与本机测试游戏/剧场 iframe；自定义 APP 内部报错不在此列，「没有报错」不代表你写的代码没问题——排查代码问题请用「读取」看源码。）");
+            lines.push("Tidak ada error runtime yang ditangkap dalam sesi ini. (Cakupan pengumpulan: halaman host & game/theater iframe pengujian lokal; error internal APP kustom tidak termasuk. \"Tidak ada error\" tidak berarti kode yang Anda tulis bebas masalah—untuk investigasi masalah kode, gunakan \"Baca\" untuk melihat kode sumber.)");
         } else {
-            lines.push(`捕获到 ${errors.length} 条报错（最近 10 条）：`);
+            lines.push(`Menangkap ${errors.length} error (10 terbaru):`);
             for (const entry of errors.slice(-10)) {
                 const time = new Date(entry.ts).toLocaleTimeString("zh-CN", { hour12: false });
-                lines.push(`[${time}] ${entry.kind === "error" ? "JS错误" : "未处理异常"} ${entry.source ? `(${entry.source}) ` : ""}${entry.message}`);
+                lines.push(`[${time}] ${entry.kind === "error" ? "Error JS" : "Unhandled Exception"} ${entry.source ? `(${entry.source}) ` : ""}${entry.message}`);
             }
         }
         const snapshot = getDebugPromptSnapshot();
         if (snapshot) {
-            lines.push("", "最近一次 LLM 请求快照存在（用户可在调试面板查看完整提示词）。");
+            lines.push("", "Snapshot permintaan LLM terakhir tersedia (pengguna dapat melihat prompt lengkap di panel debug).");
         }
         return clip(lines.join("\n"));
     },
@@ -242,29 +242,29 @@ const errorLogTool: QaTool = {
 // ── 工具 4：设备环境 ──
 
 const deviceInfoTool: QaTool = {
-    name: "设备环境",
+    name: "Lingkungan Perangkat",
     nativeName: "device_info",
     parameters: NOOP_PARAMS,
-    description: "读取设备与运行环境信息（浏览器、视口、PWA 状态、网络状态、通知权限），用于排查显示异常和兼容问题。",
-    schemaLines: ["  参数：无", "  调用：[执行动作:设备环境({})]"],
+    description: "Membaca informasi perangkat dan lingkungan eksekusi (browser, viewport, status PWA, status jaringan, izin notifikasi) untuk menyelidiki masalah tampilan dan kompatibilitas.",
+    schemaLines: ["  Parameter: Tidak ada", "  Panggil: [Jalankan Aksi: Lingkungan Perangkat({})]"],
     async run() {
         const lines: string[] = [];
         lines.push(`UA：${navigator.userAgent.slice(0, 160)}`);
-        lines.push(`视口：${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`);
-        lines.push(`语言：${navigator.language}；在线：${navigator.onLine ? "是" : "否"}`);
+        lines.push(`Viewport: ${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`);
+        lines.push(`Bahasa: ${navigator.language} ；Online: ${navigator.onLine ? "Ya" : "Tidak"}`);
         try {
             const standalone = window.matchMedia("(display-mode: standalone)").matches;
-            lines.push(`PWA 独立窗口：${standalone ? "是（已安装到桌面）" : "否（浏览器内打开）"}`);
+            lines.push(`Jendela Independen PWA: ${standalone ? "Ya (terinstal di desktop)" : "Tidak (dibuka di browser)"}`);
         } catch {
             // ignore
         }
         try {
-            lines.push(`Service Worker：${navigator.serviceWorker?.controller ? "已激活" : "未激活"}`);
+            lines.push(`Service Worker：${navigator.serviceWorker?.controller ? "Diaktifkan" : "Tidak diaktifkan"}`);
         } catch {
             // ignore
         }
         try {
-            lines.push(`通知权限：${typeof Notification !== "undefined" ? Notification.permission : "不支持"}`);
+            lines.push(`Izin Notifikasi: ${typeof Notification !== "undefined" ? Notification.permission : "Tidak didukung"}`);
         } catch {
             // ignore
         }
@@ -275,31 +275,31 @@ const deviceInfoTool: QaTool = {
 // ── 答疑文档（可检索、可翻页的持续补充 FAQ）──────────
 
 const faqTool: QaTool = {
-    name: "答疑文档",
+    name: "Dokumen FAQ",
     nativeName: "read_faq_doc",
     parameters: {
         type: "object",
         properties: {
-            find: { type: "string", description: "关键词（可空格分隔多个，任一命中即返回该问答条目）" },
-            page: { type: "number", description: "不带 find 时按页顺序阅读全文，默认第 1 页" },
+            find: { type: "string", description: "Kata kunci (dapat dipisahkan spasi, cocok dengan salah satu akan mengembalikan entri tanya jawab tersebut)" },
+            page: { type: "number", description: "Baca teks lengkap berdasarkan urutan halaman saat tanpa find, default halaman 1" },
         },
     },
     description:
-        "检索产品答疑文档（FAQ）——只用于回答用户的产品使用问题：功能怎么用、设置在哪、故障怎么排查。回答没把握的产品问题前先查这里；查不到再读源码求证。注意：开发 APP/小游戏/剧场所需的运行时协议、宿主 API、manifest/权限/工具声明等资料全部在「创作指南」里，创作任务不要来这里查资料。",
+        "Mencari dokumen Tanya Jawab (FAQ) produk—hanya digunakan untuk menjawab pertanyaan penggunaan produk pengguna: cara menggunakan fitur, letak pengaturan, cara pemecahan masalah. Periksa di sini sebelum menjawab pertanyaan produk yang tidak pasti; jika tidak ditemukan, baca kode sumber untuk verifikasi. Catatan: Protokol runtime, API host, manifest/izin/deklarasi alat, dll. yang diperlukan untuk mengembangkan APP/game mini/theater semuanya ada di \"Panduan Pembuatan\", jangan cari materi di sini untuk tugas pembuatan.",
     schemaLines: [
-        "  参数：",
-        "    · find (可选) — 关键词，任一命中即返回对应问答条目",
-        "    · page (可选) — 不带 find 时分页通读，默认第 1 页",
-        '  调用：[执行动作:答疑文档({"find":"备份 迁移"})]',
+        "  Parameter:",
+        "    · find (opsional) — kata kunci, cocok dengan salah satu akan mengembalikan entri Tanya Jawab yang sesuai",
+        "    · page (opsional) — membaca halaman saat tidak ada find, default halaman 1",
+        '  Panggil: [Jalankan Aksi: Dokumen FAQ({"find":"backup migrasi"})]',
     ],
     async run(args) {
         const find = typeof args.find === "string" ? args.find.trim() : "";
         if (find) {
             const hits = searchQaFaq(find);
             if (hits.length === 0) {
-                return `答疑文档里没有找到与「${find}」相关的条目。可换关键词再查，或（已连接仓库时）用「搜索仓库代码」「读取仓库文件」从源码求证；仍无结论就如实告诉用户并用「记录反馈」登记。`;
+                return `Tidak ditemukan entri yang terkait dengan " ${find} " di dokumen FAQ. Anda dapat mengubah kata kunci dan mencari lagi, atau (jika repositori terhubung) gunakan "Cari Kode Repositori" atau "Baca File Repositori" untuk memverifikasi dari kode sumber; jika tetap tidak ada kesimpulan, beri tahu pengguna secara jujur dan catat dengan "Catat Umpan Balik".`;
             }
-            return `【答疑文档命中 ${hits.length} 条】\n\n${hits.join("\n\n")}`;
+            return `[FAQ Cocok ${hits.length} Item]\n\n ${hits.join("\n\n")}`;
         }
         return readQaFaqPage(args.page);
     },
@@ -308,158 +308,158 @@ const faqTool: QaTool = {
 // ── GitHub 只读工具（仅在配置了仓库时启用）──────────
 
 const githubTreeTool: QaTool = {
-    name: "仓库文件树",
+    name: "Pohon File Repositori",
     nativeName: "repo_file_tree",
     parameters: {
         type: "object",
-        properties: { filter: { type: "string", description: "只返回路径包含该关键词的文件" } },
+        properties: { filter: { type: "string", description: "Hanya mengembalikan file yang jalurnya berisi kata kunci tersebut" } },
     },
-    description: "列出已连接 GitHub 仓库的文件路径（可按关键词过滤），用于了解代码结构、定位文件。",
+    description: "Daftar jalur file dari repositori GitHub yang terhubung (dapat difilter dengan kata kunci), digunakan untuk memahami struktur kode dan menemukan file.",
     schemaLines: [
-        "  参数：",
-        "    · filter (可选) — 只返回路径包含该关键词的文件/目录",
-        '  调用：[执行动作:仓库文件树({})] 或 [执行动作:仓库文件树({"filter":"chat"})]',
+        "  Parameter:",
+        "    · filter (opsional) — Hanya kembalikan file/direktori yang jalur lokasinya mengandung kata kunci tersebut",
+        '  Panggil: [Aksi: Pohon File Repo ({})] atau [Aksi: Pohon File Repo ({"filter":"chat"})]',
     ],
     async run(args, options) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。请引导用户在工坊右上角「仓库」里配置。";
+        if (!config) return "Belum terhubung ke repositori GitHub. Harap pandu pengguna untuk mengonfigurasi di \"Repositori\" di pojok kanan atas workshop.";
         const { entries, truncated } = await getQaGithubTree(config, options?.signal);
         const filter = typeof args.filter === "string" ? args.filter.trim().toLowerCase() : "";
         let files = entries.filter((e) => e.type === "blob");
         if (filter) files = files.filter((e) => e.path.toLowerCase().includes(filter));
         const shown = files.slice(0, 200);
-        const head = `仓库 ${config.owner}/${config.repo}${config.branch ? `@${config.branch}` : ""} 共 ${entries.filter((e) => e.type === "blob").length} 个文件${filter ? `，匹配「${filter}」${files.length} 个` : ""}${truncated ? "（文件树被 GitHub 截断，仅部分）" : ""}：`;
-        return clip(`${head}\n${shown.map((e) => e.path).join("\n")}${files.length > shown.length ? `\n…还有 ${files.length - shown.length} 个` : ""}`);
+        const head = `Repositori ${config.owner}/${config.repo}${config.branch ? `@${config.branch}` : ""} Total ${entries.filter((e) => e.type === "blob").length} file ${filter ? `, cocok dengan " ${filter}」${files.length} 个` : ""}${truncated ? "(Pohon file dipotong oleh GitHub, hanya sebagian)" : ""}：`;
+        return clip(`${head}\n${shown.map((e) => e.path).join("\n")}${files.length > shown.length ? `\n…dan lainnya ${files.length - shown.length} 个` : ""}`);
     },
 };
 
 const githubReadTool: QaTool = {
-    name: "读取仓库文件",
+    name: "Baca file repo",
     nativeName: "read_repo_file",
     parameters: {
         type: "object",
         properties: {
-            path: { type: "string", description: "文件路径，如 lib/chat-engine.ts" },
-            start: { type: "number", description: "起始行" },
-            end: { type: "number", description: "结束行" },
+            path: { type: "string", description: "Jalur file, misalnya lib/chat-engine.ts" },
+            start: { type: "number", description: "Baris awal" },
+            end: { type: "number", description: "Baris akhir" },
         },
         required: ["path"],
     },
-    description: "读取已连接 GitHub 仓库中某个文件的内容，可指定行范围。用于查看具体实现回答代码问题。",
+    description: "Membaca isi file tertentu di repositori GitHub yang terhubung, dapat menentukan rentang baris. Digunakan untuk melihat implementasi spesifik guna menjawab pertanyaan kode.",
     schemaLines: [
-        "  参数：",
-        "    · path (必填) — 文件路径，如 lib/chat-engine.ts",
-        "    · start (可选) / end (可选) — 只看第 start 到 end 行",
-        '  调用：[执行动作:读取仓库文件({"path":"package.json"})]',
+        "  Parameter:",
+        "    · path (wajib) — Jalur file, misalnya lib/chat-engine.ts",
+        "    · start (opsional) / end (opsional) — Hanya lihat baris ke-start sampai ke-end",
+        '  Panggil: [Aksi: Baca File Repo ({"path":"package.json"})]',
     ],
     async run(args, options) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
         const path = typeof args.path === "string" ? args.path.trim() : "";
-        if (!path) return "缺少 path 参数。";
+        if (!path) return "Parameter path hilang.";
         const file = await readQaGithubFile(config, path, options?.signal);
         const lines = file.text.split("\n");
         const start = typeof args.start === "number" ? Math.max(1, args.start) : 1;
         const end = typeof args.end === "number" ? Math.min(lines.length, args.end) : lines.length;
         const slice = lines.slice(start - 1, end);
         const numbered = slice.map((line, i) => `${start + i}\t${line}`).join("\n");
-        const body = `${file.path}（${lines.length} 行，显示 ${start}-${Math.min(end, lines.length)}）：\n${numbered}`;
+        const body = `${file.path}（${lines.length} baris, menampilkan ${start}-${Math.min(end, lines.length)}）：\n${numbered}`;
         // 读源码按「单页读取字符数」截断（工坊配置可调），截断时提示用行号范围续读
         const limit = getQaPageChars();
         return body.length > limit
-            ? `${body.slice(0, limit)}\n…（已截断，用 start/end 行号范围继续读）`
+            ? `${body.slice(0, limit)} \n…(dipotong, lanjutkan membaca menggunakan rentang nomor baris start/end)`
             : body;
     },
 };
 
 const githubSearchTool: QaTool = {
-    name: "搜索仓库代码",
+    name: "Cari kode repo",
     nativeName: "search_repo_code",
     parameters: {
         type: "object",
-        properties: { query: { type: "string", description: "搜索关键词" } },
+        properties: { query: { type: "string", description: "Kata kunci pencarian" } },
         required: ["query"],
     },
-    description: "在已连接 GitHub 仓库里搜索代码或文件。有 PAT 时用 GitHub 代码搜索（搜内容），否则按文件路径匹配。",
+    description: "Mencari kode atau file di repositori GitHub yang terhubung. Menggunakan Pencarian Kode GitHub jika ada PAT (untuk mencari isi), jika tidak, mencocokkan berdasarkan jalur file.",
     schemaLines: [
-        "  参数：",
-        "    · query (必填) — 搜索关键词",
-        '  调用：[执行动作:搜索仓库代码({"query":"sendLLMRequest"})]',
+        "  Parameter:",
+        "    · query (wajib) — Kata kunci pencarian",
+        '  Panggil: [Aksi: Cari Kode Repo ({"query":"sendLLMRequest"})]',
     ],
     async run(args, options) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
         const query = typeof args.query === "string" ? args.query.trim() : "";
-        if (!query) return "缺少 query 参数。";
+        if (!query) return "Parameter query hilang.";
         const { hits, mode } = await searchQaGithubCode(config, query, options?.signal);
-        if (hits.length === 0) return `没搜到「${query}」（${mode === "path-fallback" ? "按路径匹配，未配 PAT 无法搜文件内容" : "代码搜索"}）。`;
-        const modeNote = mode === "path-fallback" ? "（按文件路径匹配，如需搜文件内容请配置 PAT）" : "（GitHub 代码搜索）";
-        return clip(`搜到 ${hits.length} 个结果${modeNote}：\n${hits.map((h) => h.path).join("\n")}`);
+        if (hits.length === 0) return `Tidak ditemukan " ${query}」（${mode === "path-fallback" ? "Pencocokan berdasarkan jalur, tanpa PAT tidak dapat mencari isi file" : "Pencarian kode"}）。`;
+        const modeNote = mode === "path-fallback" ? "(Pencocokan berdasarkan jalur file, konfigurasikan PAT jika ingin mencari isi file)" : "(Pencarian Kode GitHub)";
+        return clip(`Ditemukan ${hits.length} hasil ${modeNote}：\n${hits.map((h) => h.path).join("\n")}`);
     },
 };
 
 const githubHistoryTool: QaTool = {
-    name: "提交历史",
+    name: "Riwayat commit",
     nativeName: "commit_history",
     parameters: {
         type: "object",
         properties: {
-            sha: { type: "string", description: "看这个提交改了什么（含 diff）" },
+            sha: { type: "string", description: "Melihat perubahan dari commit ini (termasuk diff)" },
             branch: { type: "string" },
-            path: { type: "string", description: "只看该文件的历史" },
-            limit: { type: "number", description: "默认 10" },
+            path: { type: "string", description: "Hanya lihat riwayat file ini" },
+            limit: { type: "number", description: "Default 10" },
         },
     },
     description:
-        "查看仓库提交历史；给 sha 时显示该次提交的改动详情（每个文件的 diff）。排查「什么时候改坏的」时先列历史再看具体提交。",
+        "Melihat riwayat commit repositori; jika sha diberikan, tampilkan detail perubahan commit tersebut (diff dari setiap file). Saat menyelidiki \"kapan kode ini rusak\", daftar riwayat dulu baru lihat commit spesifik.",
     schemaLines: [
-        "  参数：",
-        "    · sha (可选) — 看这个提交改了什么（含 diff）",
-        "    · branch (可选) / path (可选) / limit (可选，默认 10) — 列历史时过滤",
-        '  调用：[执行动作:提交历史({})] 或 [执行动作:提交历史({"sha":"abc123"})]',
+        "  Parameter:",
+        "    · sha (opsional) — Lihat perubahan dari commit ini (termasuk diff)",
+        "    · branch (opsional) / path (opsional) / limit (opsional, default 10) — Filter saat mencantumkan riwayat",
+        '  Panggil: [Aksi: Riwayat Commit ({})] atau [Aksi: Riwayat Commit ({"sha":"abc123"})]',
     ],
     async run(args, options) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
         const sha = typeof args.sha === "string" ? args.sha.trim() : "";
         if (sha) {
             const detail = await getQaGithubCommit(config, sha, options?.signal);
-            const lines = [`提交 ${detail.sha.slice(0, 10)}：${detail.message.split("\n")[0]}`, `改动 ${detail.files.length} 个文件：`];
+            const lines = [`Kirim ${detail.sha.slice(0, 10)}：${detail.message.split("\n")[0]}`, `Perubahan ${detail.files.length} berkas:`];
             for (const f of detail.files.slice(0, 10)) {
                 lines.push(`--- ${f.filename}（${f.status}，+${f.additions}/-${f.deletions}）`);
                 if (f.patch) lines.push(f.patch.slice(0, 600));
             }
-            if (detail.files.length > 10) lines.push(`…还有 ${detail.files.length - 10} 个文件`);
+            if (detail.files.length > 10) lines.push(`...dan masih ada ${detail.files.length - 10} file`);
             return clip(lines.join("\n"));
         }
         const branch = typeof args.branch === "string" && args.branch.trim() ? args.branch.trim() : undefined;
         const path = typeof args.path === "string" && args.path.trim() ? args.path.trim() : undefined;
         const limit = typeof args.limit === "number" ? args.limit : 10;
         const commits = await listQaGithubCommits(config, { branch, path, limit }, options?.signal);
-        if (commits.length === 0) return "没有提交记录。";
+        if (commits.length === 0) return "Tidak ada riwayat commit.";
         return clip(
-            `最近 ${commits.length} 次提交${branch ? `（${branch}）` : ""}${path ? `（${path}）` : ""}：\n` +
+            `bahan yang diunggah ${commits.length} kali commit ${branch ? `（${branch}）` : ""}${path ? `（${path}）` : ""}：\n` +
             commits.map((c) => `${c.sha.slice(0, 10)}  ${c.date.slice(0, 10)}  ${c.author}  ${c.message}`).join("\n") +
-            "\n\n想看某次改了什么，用 sha 参数再调一次。",
+            "\n\nIngin melihat perubahan suatu commit, panggil lagi dengan parameter sha.",
         );
     },
 };
 
 const githubBranchListTool: QaTool = {
-    name: "分支列表",
+    name: "Daftar cabang",
     nativeName: "list_branches",
     parameters: NOOP_PARAMS,
-    description: "列出仓库所有分支（标注默认分支与工坊当前工作分支）。",
-    schemaLines: ["  参数：无", "  调用：[执行动作:分支列表({})]"],
+    description: "Cantumkan semua cabang repositori (menandai cabang default dan cabang kerja saat ini).",
+    schemaLines: ["  Parameter: Tidak ada", "  Panggil: [Jalankan Aksi: Daftar cabang({})]"],
     async run(_args, options) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
         const { branches, defaultBranch } = await listQaGithubBranches(config, options?.signal);
         return clip(
-            `共 ${branches.length} 个分支：\n` +
+            `Total ${branches.length} cabang:\n` +
             branches
                 .map((b) => {
-                    const marks = [b.name === defaultBranch ? "默认" : "", b.name === config.branch ? "工坊工作分支" : ""].filter(Boolean);
+                    const marks = [b.name === defaultBranch ? "bawaan" : "", b.name === config.branch ? "Cabang kerja workshop" : ""].filter(Boolean);
                     return `${b.name}${marks.length ? `（${marks.join("、")}）` : ""}  ${b.sha.slice(0, 10)}`;
                 })
                 .join("\n"),
@@ -468,33 +468,33 @@ const githubBranchListTool: QaTool = {
 };
 
 const githubPullReadTool: QaTool = {
-    name: "查看PR",
+    name: "Lihat PR",
     nativeName: "view_pull_request",
     parameters: {
         type: "object",
         properties: {
-            number: { type: "number", description: "PR 编号；不填列出 PR 列表" },
-            state: { type: "string", enum: ["open", "closed", "all"], description: "列表时的状态过滤，默认 open" },
+            number: { type: "number", description: "Nomor PR; kosongkan untuk mencantumkan daftar PR" },
+            state: { type: "string", enum: ["open", "closed", "all"], description: "Penyaringan status saat mencantumkan, default open" },
         },
     },
-    description: "不带 number 时列出 PR（默认 open）；带 number 时看该 PR 的详情与改动文件。",
+    description: "Tanpa number mencantumkan PR (default open); dengan number melihat detail dan berkas perubahan PR tersebut.",
     schemaLines: [
-        "  参数：",
-        "    · number (可选) — PR 编号",
-        "    · state (可选) — open（默认）/ closed / all，仅列表时有效",
-        '  调用：[执行动作:查看PR({})] 或 [执行动作:查看PR({"number":12})]',
+        "  Parameter:",
+        "    · number (opsional) — Nomor PR",
+        "    · state (opsional) — open (default) / closed / all, hanya berlaku saat mencantumkan daftar",
+        '  Panggil: [Jalankan Aksi: Lihat PR({})] atau [Jalankan Aksi: Lihat PR({"number":12})]',
     ],
     async run(args, options) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
         const number = typeof args.number === "number" ? args.number : 0;
         if (number > 0) {
             const p = await getQaGithubPull(config, number, options?.signal);
             const lines = [
-                `PR #${p.number}「${p.title}」（${p.merged ? "已合并" : p.state}）`,
-                `${p.head} → ${p.base}${p.mergeable === false ? "（有冲突，不可自动合并）" : ""}`,
-                p.body ? `说明：${p.body.slice(0, 300)}` : "",
-                `改动 ${p.files.length} 个文件：`,
+                `PR #${p.number}「${p.title}」（${p.merged ? "Sudah digabung" : p.state}）`,
+                `${p.head} → ${p.base}${p.mergeable === false ? "(Ada konflik, tidak dapat digabung otomatis)" : ""}`,
+                p.body ? `Keterangan: ${p.body.slice(0, 300)}` : "",
+                `Perubahan ${p.files.length} berkas:`,
                 ...p.files.slice(0, 20).map((f) => `  ${f.filename}（${f.status}，+${f.additions}/-${f.deletions}）`),
                 p.htmlUrl,
             ].filter(Boolean);
@@ -502,41 +502,41 @@ const githubPullReadTool: QaTool = {
         }
         const state = args.state === "closed" || args.state === "all" ? args.state : "open";
         const pulls = await listQaGithubPulls(config, state, options?.signal);
-        if (pulls.length === 0) return `没有 ${state} 状态的 PR。`;
+        if (pulls.length === 0) return `Tidak ada ${state} PR dengan status.`;
         return clip(
-            `${state} PR 共 ${pulls.length} 个：\n` +
+            `${state} Total PR ${pulls.length} :\n` +
             pulls.map((p) => `#${p.number}  ${p.title}（${p.head} → ${p.base}）`).join("\n"),
         );
     },
 };
 
 const githubIssueReadTool: QaTool = {
-    name: "查看Issue",
+    name: "Lihat Issue",
     nativeName: "view_issue",
     parameters: {
         type: "object",
         properties: {
-            number: { type: "number", description: "issue 编号；不填列出 issue 列表" },
-            state: { type: "string", enum: ["open", "closed", "all"], description: "列表时的状态过滤，默认 open" },
+            number: { type: "number", description: "Nomor issue; kosongkan untuk mencantumkan daftar issue" },
+            state: { type: "string", enum: ["open", "closed", "all"], description: "Penyaringan status saat mencantumkan, default open" },
         },
     },
-    description: "不带 number 时列出 issue（默认 open，不含 PR）；带 number 时看详情与评论。",
+    description: "Tanpa number mencantumkan issue (default open, tidak termasuk PR); dengan number melihat detail dan komentar.",
     schemaLines: [
-        "  参数：",
-        "    · number (可选) — issue 编号",
-        "    · state (可选) — open（默认）/ closed / all，仅列表时有效",
-        '  调用：[执行动作:查看Issue({})] 或 [执行动作:查看Issue({"number":41})]',
+        "  Parameter:",
+        "    · number (opsional) — Nomor issue",
+        "    · state (opsional) — open (default) / closed / all, hanya berlaku saat mencantumkan daftar",
+        '  Panggil: [Jalankan Aksi: Lihat Issue({})] atau [Jalankan Aksi: Lihat Issue({"number":41})]',
     ],
     async run(args, options) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
         const number = typeof args.number === "number" ? args.number : 0;
         if (number > 0) {
             const issue = await getQaGithubIssue(config, number, options?.signal);
             const lines = [
                 `Issue #${issue.number}「${issue.title}」（${issue.state}）`,
-                issue.body ? `正文：${issue.body.slice(0, 400)}` : "（无正文）",
-                issue.comments.length ? `评论 ${issue.comments.length} 条：` : "（无评论）",
+                issue.body ? `Teks: ${issue.body.slice(0, 400)}` : "(Tidak ada konten)",
+                issue.comments.length ? `Komentar ${issue.comments.length} :` : "(Tidak ada komentar)",
                 ...issue.comments.slice(-5).map((c) => `  @${c.author}：${c.body.slice(0, 150)}`),
                 issue.htmlUrl,
             ].filter(Boolean);
@@ -544,40 +544,40 @@ const githubIssueReadTool: QaTool = {
         }
         const state = args.state === "closed" || args.state === "all" ? args.state : "open";
         const issues = await listQaGithubIssues(config, state, options?.signal);
-        if (issues.length === 0) return `没有 ${state} 状态的 issue。`;
-        return clip(`${state} issue 共 ${issues.length} 个：\n` + issues.map((i) => `#${i.number}  ${i.title}`).join("\n"));
+        if (issues.length === 0) return `Tidak ada ${state} issue dengan status.`;
+        return clip(`${state} Total issue ${issues.length} :\n` + issues.map((i) => `#${i.number}  ${i.title}`).join("\n"));
     },
 };
 
 const githubBranchTool: QaTool = {
-    name: "新建分支",
+    name: "Buat cabang baru",
     nativeName: "create_branch",
     parameters: {
         type: "object",
         properties: {
-            name: { type: "string", description: "新分支名，如 feature/dark-mode" },
-            from: { type: "string", description: "从哪个分支切出，默认仓库配置分支/默认分支" },
+            name: { type: "string", description: "Nama cabang baru, mis. feature/dark-mode" },
+            from: { type: "string", description: "Cabang asal, default konfigurasi repositori/cabang default" },
         },
         required: ["name"],
     },
     description:
-        "在已连接仓库创建新分支（从指定分支或默认分支切出）。建完后可用「提交修改」的 branch 参数往新分支提交。分支已存在时不报错、直接可用。",
+        "Buat cabang baru di repositori yang terhubung (dari cabang yang ditentukan atau cabang default). Setelah dibuat, parameter branch pada \"Kirim Perubahan\" dapat digunakan untuk mengirim ke cabang baru. Jika cabang sudah ada, tidak akan error dan langsung dapat digunakan.",
     schemaLines: [
-        "  参数：",
-        "    · name (必填) — 新分支名，如 feature/dark-mode",
-        "    · from (可选) — 从哪个分支切出，默认仓库配置分支/默认分支",
-        '  调用：[执行动作:新建分支({"name":"feature/dark-mode"})]',
+        "  Parameter:",
+        "    · name (wajib) — nama cabang baru, mis. feature/dark-mode",
+        "    · from (opsional) — cabang asal, default ke cabang konfigurasi/utama repo",
+        '  Panggil: [Tindakan:Buat cabang baru({"name":"feature/dark-mode"})]',
     ],
     async run(args, context) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
-        if (!config.token) return "写操作需要 PAT。请引导用户在工坊「仓库」里填入有写权限的 fine-grained PAT。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
+        if (!config.token) return "Operasi tulis memerlukan PAT. Pandu pengguna untuk mengisi PAT fine-grained dengan izin tulis di \"Repositori\" Workshop.";
         const name = typeof args.name === "string" ? args.name.trim() : "";
-        if (!name) return "缺少 name（分支名）。";
+        if (!name) return "Kurang name (nama cabang).";
         const from = typeof args.from === "string" && args.from.trim() ? args.from.trim() : undefined;
         const result = await createQaBranch(config, { name, from }, context?.signal);
-        if (!result.created) return `分支「${name}」已存在，可直接往它提交。`;
-        return `✓ 已从「${result.from}」创建分支「${name}」。之后「发布」type=repo 时用 branch 参数即可提交到该分支。`;
+        if (!result.created) return `Cabang " ${name} " sudah ada, Anda bisa langsung melakukan commit ke sana.`;
+        return `✓ Berhasil membuat cabang " ${result.from} " dari " ${name} ". Nanti saat "publikasi" type=repo, gunakan parameter branch untuk melakukan commit ke cabang tersebut.`;
     },
 };
 
@@ -616,97 +616,97 @@ const COMMIT_STAGE_MAX_FILE_CHARS = 2_000_000;
 const COMMIT_STAGE_MAX_TOTAL_CHARS = 10_000_000;
 
 function commitStagingSummary(): string {
-    if (commitStaging().size === 0) return "（提交暂存区为空）";
+    if (commitStaging().size === 0) return "(Area staging commit kosong)";
     return [...commitStaging().entries()].map(([path, c]) => `${path}(${c.length})`).join("、");
 }
 
 const githubStageFileTool: QaTool = {
-    name: "暂存提交文件",
+    name: "Staging file commit",
     nativeName: "stage_commit_file",
     parameters: {
         type: "object",
         properties: {
-            path: { type: "string", description: "仓库内路径，如 src/app.js" },
-            content: { type: "string", description: "文件内容（文本）" },
-            append: { type: "boolean", description: "true=追加到该路径已暂存内容末尾（大文件分多轮写）" },
-            clear: { type: "boolean", description: "true=清空整个提交暂存区（重来），此时可不传 path/content" },
+            path: { type: "string", description: "Jalur di dalam repo, mis. src/app.js" },
+            content: { type: "string", description: "Konten file (teks)" },
+            append: { type: "boolean", description: "true=tambahkan ke akhir konten jalur yang sudah di-staging (untuk file besar yang ditulis bertahap)" },
+            clear: { type: "boolean", description: "true=kosongkan seluruh area staging commit (mulai ulang), abaikan path/content" },
         },
     },
     description:
-        "把要提交到仓库的文件内容写入暂存区（只在本机内存，不动仓库）。新写大文件超过单次输出上限时分多轮：首轮写骨架，后续轮 append=true 追加，绝不会被 max_tokens 截断。写完后在「提交修改」的 files 里用 {path, fromStaged:true} 引用即可提交。改已有文件优先用「提交修改」的 find/replace 片段替换，不必走暂存。",
+        "Menulis konten file yang akan di-commit ke area staging (hanya di memori lokal, belum mengubah repo). Untuk file besar baru yang melebihi batas output tunggal, bagi dalam beberapa tahap: tahap pertama tulis kerangka, tahap selanjutnya gunakan append=true, tidak akan terpotong oleh max_tokens. Setelah selesai, gunakan {path, fromStaged:true} di files \"Kirim Perubahan\" untuk melakukan commit. Untuk mengubah file yang sudah ada, lebih baik gunakan fragmen find/replace di \"Kirim Perubahan\", tidak perlu melalui staging.",
     schemaLines: [
-        "  参数：",
-        "    · path (必填) — 仓库内路径",
-        "    · content (必填) — 文件内容（文本）",
-        "    · append (可选) — true=追加到该路径已暂存内容末尾（大文件分轮写）",
-        "    · clear (可选) — true=清空提交暂存区",
-        '  调用：[执行动作:暂存提交文件({"path":"src/app.js","content":"…","append":true})]',
+        "  Parameter:",
+        "    · path (wajib) — jalur di dalam repo",
+        "    · content (wajib) — konten file (teks)",
+        "    · append (opsional) — true=tambahkan ke akhir konten jalur yang di-staging (penulisan bertahap untuk file besar)",
+        "    · clear (opsional) — true=kosongkan area staging commit",
+        '  Panggil: [Tindakan:Staging file commit({"path":"src/app.js","content":"…","append":true})]',
     ],
     async run(args) {
         if (args.clear === true) {
             commitStaging().clear();
             persistCommitStaging();
-            return "✓ 提交暂存区已清空。";
+            return "✓ Area staging commit telah dikosongkan.";
         }
         const path = typeof args.path === "string" ? args.path.trim().replace(/^\.?\//, "") : "";
-        if (!path || path.includes("..") || path.length > 200) return "path 无效（仓库内相对路径，不允许 ..）。";
+        if (!path || path.includes("..") || path.length > 200) return "path tidak valid (jalur relatif di dalam repo, tidak boleh ada ..).";
         const content = typeof args.content === "string" ? args.content : "";
-        if (!content) return "缺少 content。";
-        if (commitStaging().size >= COMMIT_STAGE_MAX_FILES && !commitStaging().has(path)) return `暂存文件数已达上限 ${COMMIT_STAGE_MAX_FILES}。`;
+        if (!content) return "Kurang content.";
+        if (commitStaging().size >= COMMIT_STAGE_MAX_FILES && !commitStaging().has(path)) return `Jumlah file yang di-staging telah mencapai batas ${COMMIT_STAGE_MAX_FILES}。`;
         const next = args.append === true ? (commitStaging().get(path) ?? "") + content : content;
-        if (next.length > COMMIT_STAGE_MAX_FILE_CHARS) return `单文件暂存超限（${next.length} > ${COMMIT_STAGE_MAX_FILE_CHARS} 字符）。`;
+        if (next.length > COMMIT_STAGE_MAX_FILE_CHARS) return `Staging satu file melebihi batas ( ${next.length} > ${COMMIT_STAGE_MAX_FILE_CHARS} karakter).`;
         let total = next.length;
         for (const [k, c] of commitStaging()) { if (k !== path) total += c.length; }
-        if (total > COMMIT_STAGE_MAX_TOTAL_CHARS) return `暂存区总量超限（${total} > ${COMMIT_STAGE_MAX_TOTAL_CHARS} 字符）。`;
+        if (total > COMMIT_STAGE_MAX_TOTAL_CHARS) return `Total area staging melebihi batas ( ${total} > ${COMMIT_STAGE_MAX_TOTAL_CHARS} karakter).`;
         commitStaging().set(path, next);
         persistCommitStaging();
-        return `✓ 已暂存 ${path}（当前 ${next.length.toLocaleString()} 字符${args.append === true ? "，本次为追加" : ""}）。暂存区：${commitStagingSummary()}。继续追加或暂存其他文件；全部写完后用「发布」type=repo 提交（需 message）。`;
+        return `✓ Berhasil di-staging ${path} (Saat ini ${next.length.toLocaleString()} karakter ${args.append === true ? ", kali ini penambahan" : ""} ). Area staging: ${commitStagingSummary()} . Lanjutkan menambahkan atau staging file lain; setelah semua selesai, gunakan "publikasi" type=repo untuk commit (membutuhkan message).`;
     },
 };
 
 const githubCommitTool: QaTool = {
-    name: "提交修改",
+    name: "Kirim perubahan",
     nativeName: "commit_changes",
     parameters: {
         type: "object",
         properties: {
-            message: { type: "string", description: "提交说明（一句话，中文）" },
+            message: { type: "string", description: "Pesan commit (satu kalimat)" },
             files: {
                 type: "array",
-                description: "要修改的文件。三种形态：整写 {path, content}；片段替换 {path, find, replace}（改大文件用，只输出改动片段）；引用暂存 {path, fromStaged:true}（新写大文件先用「暂存提交文件」分轮写完）",
+                description: "File yang akan diubah. Tiga bentuk: Tulis penuh {path, content}; Ganti fragmen {path, find, replace} (untuk file besar, hanya keluarkan fragmen yang diubah); Rujukan staging {path, fromStaged:true} (file besar baru ditulis bertahap menggunakan \"Staging file commit\" terlebih dahulu)",
                 items: {
                     type: "object",
                     properties: {
                         path: { type: "string" },
-                        content: { type: "string", description: "整写：该文件完整新内容" },
-                        find: { type: "string", description: "片段替换：要被替换的原文片段（须在文件中唯一，含足够上下文）" },
-                        replace: { type: "string", description: "片段替换：替换后的新片段" },
-                        all: { type: "boolean", description: "片段替换：true=替换全部匹配处（默认要求唯一匹配）" },
-                        fromStaged: { type: "boolean", description: "true=内容取自「暂存提交文件」暂存区的同路径文件（大文件分段写完后用）" },
+                        content: { type: "string", description: "Tulis penuh: konten baru yang lengkap dari file tersebut" },
+                        find: { type: "string", description: "Ganti fragmen: teks asli yang akan diganti (harus unik dalam file, sertakan konteks yang cukup)" },
+                        replace: { type: "string", description: "Ganti fragmen: fragmen baru setelah penggantian" },
+                        all: { type: "boolean", description: "Ganti fragmen: true=ganti semua yang cocok (secara default harus cocok secara unik)" },
+                        fromStaged: { type: "boolean", description: "true=konten diambil dari file dengan jalur yang sama di area staging \"Staging file commit\" (digunakan setelah file besar selesai ditulis bertahap)" },
                     },
                     required: ["path"],
                 },
             },
-            deletes: { type: "array", items: { type: "string" }, description: "要删除的文件路径" },
-            branch: { type: "string", description: "目标分支，默认仓库默认分支；不存在会自动创建" },
+            deletes: { type: "array", items: { type: "string" }, description: "Jalur file yang akan dihapus" },
+            branch: { type: "string", description: "Cabang target, default ke cabang utama repositori; jika tidak ada, akan otomatis dibuat" },
         },
         required: ["message"],
     },
     description:
         "把对仓库文件的修改（新增/覆盖/删除）提交上去。三种改法：新建/整写用 {path, content}；改已有大文件优先用片段替换 {path, find, replace}——只输出改动片段，省 token 且不会被输出上限截断；新写大文件先用「暂存提交文件」分轮写完，再用 {path, fromStaged:true} 引用。确认模式下会先展示给用户确认再提交；全自动模式下直接提交。片段替换前先用「读取仓库文件」确认原文。",
     schemaLines: [
-        "  参数：",
-        "    · message (必填) — 提交说明（一句话，中文）",
-        "    · files (可选) — 数组。整写：{path, content}；片段替换：{path, find, replace[, all]}——改大文件优先用它，find 须是文件中唯一的原文片段（带足够上下文），all=true 替换全部匹配；引用暂存：{path, fromStaged:true}——新写大文件先「暂存提交文件」分轮写完再引用",
-        "    · deletes (可选) — 要删除的文件路径数组；重命名 = 新路径写入 files + 旧路径放 deletes",
-        "    · branch (可选) — 目标分支，默认仓库默认分支；分支不存在会自动从默认分支创建",
-        "    · files 与 deletes 至少给一个",
-        '  调用：[执行动作:提交修改({"message":"更新标题","files":[{"path":"README.md","find":"# 旧标题","replace":"# 新标题"}]})]',
+        "  Parameter:",
+        "    · message (wajib) — Keterangan commit (satu kalimat, dalam Bahasa Mandarin)",
+        "    · files (opsional) — Array. Tulis penuh: {path, content}; Ganti fragmen: {path, find, replace[, all]}—prioritaskan ini untuk file besar, find harus berupa fragmen teks asli yang unik dalam file (dengan konteks yang cukup), all=true ganti semua yang cocok; Referensi staging: {path, fromStaged:true}—tulis file besar baru dengan 'staging file commit' secara bertahap lalu referensikan",
+        "    · deletes (opsional) — Array jalur file yang akan dihapus; Ganti nama = jalur baru tulis di files + jalur lama taruh di deletes",
+        "    · branch (opsional) — Cabang target, default ke cabang utama repositori; jika cabang tidak ada, akan otomatis dibuat dari cabang utama",
+        "    · Berikan setidaknya salah satu dari files atau deletes",
+        '  Panggil: [Action:commit_changes({"message":"Perbarui judul","files":[{"path":"README.md","find":"# Judul Lama","replace":"# Judul Baru"}]})]',
     ],
     async run(args, context) {
         const config = loadQaGithubConfig();
-        if (!config) return "尚未连接 GitHub 仓库。";
-        if (!config.token) return "写操作需要 PAT。请引导用户在工坊「仓库」里填入有写权限的 fine-grained PAT。";
+        if (!config) return "Belum terhubung ke repositori GitHub.";
+        if (!config.token) return "Operasi tulis memerlukan PAT. Pandu pengguna untuk mengisi PAT fine-grained dengan izin tulis di \"Repositori\" Workshop.";
         const message = typeof args.message === "string" ? args.message.trim() : "";
         const rawFiles = Array.isArray(args.files) ? args.files : [];
         // 两种形态：整写 {path, content}；片段替换 {path, find, replace[, all]}——
@@ -722,7 +722,7 @@ const githubCommitTool: QaTool = {
             if (entry.fromStaged === true) {
                 const stagedKey = commitStaging().has(path) ? path : path.replace(/^\.?\//, "");
                 const staged = commitStaging().get(stagedKey);
-                if (staged == null) return `文件 ${path}：提交暂存区里没有它。先用「暂存提交文件」写入。当前暂存区：${commitStagingSummary()}`;
+                if (staged == null) return `File ${path} : Tidak ada di area staging. Gunakan 'Staging File Commit' untuk menulis terlebih dahulu. Area staging saat ini: ${commitStagingSummary()}`;
                 resolved.set(path, staged);
                 consumedStaged.push(stagedKey);
                 continue;
@@ -732,36 +732,36 @@ const githubCommitTool: QaTool = {
                 continue;
             }
             if (typeof entry.find === "string" && typeof entry.replace === "string") {
-                if (!entry.find) return `文件 ${path}：find 不能为空。`;
+                if (!entry.find) return `File ${path} : find tidak boleh kosong.`;
                 let base = resolved.get(path);
                 if (base == null) {
                     try {
                         base = (await readQaGithubFile(config, path, context?.signal)).text;
                     } catch (error) {
-                        return `片段替换失败：读取 ${path} 出错——${error instanceof Error ? error.message : String(error)}。新文件请用 {path, content} 整写。`;
+                        return `Gagal mengganti fragmen: Membaca ${path} Terjadi kesalahan—— ${error instanceof Error ? error.message : String(error)} . Untuk file baru, gunakan {path, content} untuk penulisan penuh.`;
                     }
                 }
                 const count = base.split(entry.find).length - 1;
-                if (count === 0) return `文件 ${path}：找不到 find 片段。先用「读取仓库文件」核对原文（注意空格与换行须完全一致）。`;
-                if (count > 1 && entry.all !== true) return `文件 ${path}：find 片段匹配了 ${count} 处。加长片段使其唯一，或加 all:true 替换全部。`;
+                if (count === 0) return `File ${path} : Fragmen find tidak ditemukan. Gunakan 'Baca File Repositori' untuk memeriksa teks asli (perhatikan bahwa spasi dan baris baru harus persis sama).`;
+                if (count > 1 && entry.all !== true) return `File ${path} : Fragmen find cocok di ${count} tempat. Perpanjang fragmen agar unik, atau tambahkan all:true untuk mengganti semua.`;
                 base = entry.all === true ? base.split(entry.find).join(entry.replace) : base.replace(entry.find, entry.replace);
                 resolved.set(path, base);
                 continue;
             }
-            return `文件 ${path}：需给 content（整写）或 find+replace（片段替换）。`;
+            return `File ${path} : Harus menyertakan content (tulis penuh) atau find+replace (ganti fragmen).`;
         }
         for (const [path, content] of resolved) files.push({ path, content });
         const deletes = (Array.isArray(args.deletes) ? args.deletes : [])
             .map((p) => (typeof p === "string" ? p.trim() : ""))
             .filter(Boolean);
-        if (!message) return "缺少 message（提交说明）。";
-        if (files.length === 0 && deletes.length === 0) return "files 与 deletes 至少给一个（要提交的文件或要删除的路径）。";
+        if (!message) return "Kurang message (keterangan commit).";
+        if (files.length === 0 && deletes.length === 0) return "Berikan setidaknya salah satu dari files atau deletes (file untuk di-commit atau jalur untuk dihapus).";
         const branch = typeof args.branch === "string" && args.branch.trim() ? args.branch.trim() : undefined;
         const proposal: QaProposedCommit = { message, branch, files, deletes: deletes.length ? deletes : undefined };
         context?.onStageCommit?.(proposal);
         const summary = [
-            files.length ? `改 ${files.length} 个：${files.map((f) => f.path).join("、")}` : "",
-            deletes.length ? `删 ${deletes.length} 个：${deletes.join("、")}` : "",
+            files.length ? `Ubah ${files.length} buah: ${files.map((f) => f.path).join("、")}` : "",
+            deletes.length ? `Hapus ${deletes.length} buah: ${deletes.join("、")}` : "",
         ].filter(Boolean).join("；");
         const releaseStaged = () => {
             for (const key of consumedStaged) commitStaging().delete(key);
@@ -771,134 +771,134 @@ const githubCommitTool: QaTool = {
             // 立即提交：后续工具（创建PR 等）依赖提交已经落到分支上
             if (context.commitNow) {
                 const result = await context.commitNow(proposal);
-                if (!result.ok) return `提交失败：${result.error ?? "未知错误"}${consumedStaged.length ? "（暂存文件已保留，可修正后重试）" : ""}。请把失败原因告诉用户，不要假装已提交。`;
+                if (!result.ok) return `Gagal mengirimkan: ${result.error ?? "kesalahan yang tidak diketahui"}${consumedStaged.length ? "(File staging telah disimpan, Anda dapat mencoba lagi setelah memperbaikinya)" : ""} . Beritahu pengguna alasan kegagalan, jangan berpura-pura sudah melakukan commit.`;
                 releaseStaged();
-                return `✓ 已提交（${summary}）到 ${branch || "默认分支"}：${result.htmlUrl ?? ""}。请向用户简述你做的修改和影响。`;
+                return `✓ Berhasil commit ( ${summary} ) ke ${branch || "Cabang default"}：${result.htmlUrl ?? ""} . Jelaskan secara singkat kepada pengguna tentang perubahan dan dampaknya.`;
             }
             releaseStaged();
-            return `修改提案已生成（${summary}），当前是全自动模式，系统会直接提交。请向用户简述你做的修改和影响。`;
+            return `Usulan perubahan telah dibuat ( ${summary} ), saat ini dalam mode otomatis penuh, sistem akan langsung melakukan commit. Jelaskan secara singkat kepada pengguna tentang perubahan dan dampaknya.`;
         }
         // 确认模式：内容已复制进提案（用户点「应用」时用提案里的内容），暂存区可释放
         releaseStaged();
-        return `已生成修改提案（${summary}），已在界面展示给用户，等待用户点「应用」确认。请告诉用户你准备做的修改和影响，让他确认。不要假装已经提交成功。`;
+        return `Usulan perubahan telah dibuat ( ${summary} ), telah ditampilkan di antarmuka kepada pengguna, menunggu pengguna mengklik 'Terapkan' untuk konfirmasi. Beritahu pengguna tentang perubahan dan dampak yang akan Anda buat, dan minta konfirmasi mereka. Jangan berpura-pura commit berhasil.`;
     },
 };
 
 function requireWritableConfig(): { config: NonNullable<ReturnType<typeof loadQaGithubConfig>> } | { error: string } {
     const config = loadQaGithubConfig();
-    if (!config) return { error: "尚未连接 GitHub 仓库。" };
-    if (!config.token) return { error: "写操作需要 PAT。请引导用户在工坊「仓库」里填入有写权限的 fine-grained PAT。" };
+    if (!config) return { error: "Belum terhubung ke repositori GitHub." };
+    if (!config.token) return { error: "Operasi tulis memerlukan PAT. Pandu pengguna untuk mengisi PAT fine-grained dengan izin tulis di \"Repositori\" Workshop." };
     return { config };
 }
 
 const githubBranchDeleteTool: QaTool = {
-    name: "删除分支",
+    name: "Hapus cabang",
     nativeName: "delete_branch",
     parameters: {
         type: "object",
-        properties: { name: { type: "string", description: "要删除的分支名" } },
+        properties: { name: { type: "string", description: "Nama cabang yang akan dihapus" } },
         required: ["name"],
     },
-    description: "删除仓库分支。默认分支与工坊当前工作分支受保护，不能删。",
+    description: "Hapus cabang repositori. Cabang default dan cabang kerja saat ini di workshop dilindungi dan tidak dapat dihapus.",
     schemaLines: [
-        "  参数：",
-        "    · name (必填) — 要删除的分支名",
-        '  调用：[执行动作:删除分支({"name":"feature/old"})]',
+        "  Parameter:",
+        "    · name (wajib) — Nama cabang yang akan dihapus",
+        '  Panggil: [Action:delete_branch({"name":"feature/old"})]',
     ],
     async run(args, context) {
         const gate = requireWritableConfig();
         if ("error" in gate) return gate.error;
         const name = typeof args.name === "string" ? args.name.trim() : "";
-        if (!name) return "缺少 name（分支名）。";
+        if (!name) return "Kurang name (nama cabang).";
         await deleteQaBranch(gate.config, name, context?.signal);
-        return `✓ 已删除分支「${name}」。`;
+        return `✓ Berhasil menghapus cabang ' ${name}」。`;
     },
 };
 
 const githubPullCreateTool: QaTool = {
-    name: "创建PR",
+    name: "Buat PR",
     nativeName: "create_pull_request",
     parameters: {
         type: "object",
         properties: {
-            title: { type: "string", description: "PR 标题" },
-            head: { type: "string", description: "源分支（改动所在分支）" },
-            base: { type: "string", description: "目标分支，默认仓库默认分支" },
-            body: { type: "string", description: "PR 描述" },
+            title: { type: "string", description: "Judul PR" },
+            head: { type: "string", description: "Cabang asal (cabang tempat perubahan berada)" },
+            base: { type: "string", description: "Cabang target, default ke cabang default repositori" },
+            body: { type: "string", description: "Deskripsi PR" },
         },
         required: ["title", "head"],
     },
     description:
-        "从某个分支向目标分支发起 Pull Request（仅限当前已连接的这个仓库内部）。典型流程：新建分支 → 提交修改到该分支 → 创建PR → 用户审阅或让你合并。"
-        + "注意：用户想「把改动贡献给官方/上游仓库」时不要用本动作——那要走「对比官方版本 → 提交共同建设贡献」流程。",
+        "Membuat Pull Request dari suatu cabang ke cabang target (hanya dalam repositori yang terhubung saat ini). Alur tipikal: buat cabang baru → commit perubahan ke cabang tersebut → buat PR → pengguna meninjau atau meminta Anda menggabungkannya."
+        + "Catatan: Jangan gunakan tindakan ini saat pengguna ingin \"berkontribusi pada repositori resmi/hulu\"—itu menggunakan alur \"bandingkan versi resmi → ajukan kontribusi bersama\".",
     schemaLines: [
-        "  参数：",
-        "    · title (必填) — PR 标题",
-        "    · head (必填) — 源分支（改动所在分支）",
-        "    · base (可选) — 目标分支，默认仓库默认分支",
-        "    · body (可选) — PR 描述",
-        '  调用：[执行动作:创建PR({"title":"深色模式","head":"feature/dark-mode"})]',
+        "  Parameter:",
+        "    · title (wajib) — Judul PR",
+        "    · head (wajib) — Cabang asal (cabang tempat perubahan berada)",
+        "    · base (opsional) — Cabang target, default ke cabang default repositori",
+        "    · body (opsional) — Deskripsi PR",
+        '  Panggil: [执行动作:创建PR({"title":"深色模式","head":"feature/dark-mode"})]',
     ],
     async run(args, context) {
         const gate = requireWritableConfig();
         if ("error" in gate) return gate.error;
         const title = typeof args.title === "string" ? args.title.trim() : "";
         const head = typeof args.head === "string" ? args.head.trim() : "";
-        if (!title || !head) return "缺少 title 或 head（源分支）。";
+        if (!title || !head) return "Judul atau head (cabang asal) tidak ada.";
         const base = typeof args.base === "string" && args.base.trim() ? args.base.trim() : undefined;
         const body = typeof args.body === "string" ? args.body : undefined;
         const result = await createQaPullRequest(gate.config, { title, head, base, body }, context?.signal);
-        return `✓ 已创建 PR #${result.number}：${result.htmlUrl}。请把链接给用户。`;
+        return `✓ Berhasil membuat PR # ${result.number}：${result.htmlUrl} . Berikan tautan kepada pengguna.`;
     },
 };
 
 const githubPullMergeTool: QaTool = {
-    name: "合并PR",
+    name: "Gabungkan PR",
     nativeName: "merge_pull_request",
     parameters: {
         type: "object",
         properties: {
-            number: { type: "number", description: "PR 编号" },
-            method: { type: "string", enum: ["merge", "squash", "rebase"], description: "合并方式，默认 merge" },
+            number: { type: "number", description: "Nomor PR" },
+            method: { type: "string", enum: ["merge", "squash", "rebase"], description: "Metode penggabungan, default adalah merge" },
         },
         required: ["number"],
     },
-    description: "合并一个 Pull Request。合并前建议先用「查看PR」确认无冲突；用户没明确要求时先询问再合并。",
+    description: "Menggabungkan Pull Request. Sebelum menggabungkan, disarankan menggunakan \"Lihat PR\" untuk memastikan tidak ada konflik; jika pengguna tidak memohon secara spesifik, tanyakan terlebih dahulu sebelum menggabungkan.",
     schemaLines: [
-        "  参数：",
-        "    · number (必填) — PR 编号",
-        "    · method (可选) — merge（默认）/ squash / rebase",
-        '  调用：[执行动作:合并PR({"number":12})]',
+        "  Parameter:",
+        "    · number (wajib) — Nomor PR",
+        "    · method (opsional) — merge (default) / squash / rebase",
+        '  Panggil: [执行动作:合并PR({"number":12})]',
     ],
     async run(args, context) {
         const gate = requireWritableConfig();
         if ("error" in gate) return gate.error;
         const number = typeof args.number === "number" ? args.number : 0;
-        if (number <= 0) return "缺少 number（PR 编号）。";
+        if (number <= 0) return "Nomor (Nomor PR) tidak ada.";
         const method = args.method === "squash" || args.method === "rebase" ? args.method : "merge";
         const result = await mergeQaPullRequest(gate.config, { number, method }, context?.signal);
-        if (!result.merged) return `合并失败：${result.message || "PR 可能有冲突或已关闭"}。可用「查看PR」检查状态。`;
-        return `✓ PR #${number} 已合并（${method}），合并提交 ${result.sha?.slice(0, 10) ?? ""}。`;
+        if (!result.merged) return `Gagal menggabungkan: ${result.message || "PR mungkin memiliki konflik atau sudah ditutup"} . Anda dapat menggunakan "Lihat PR" untuk memeriksa status.`;
+        return `✓ PR #${number} Digabungkan ( ${method} ), commit penggabungan ${result.sha?.slice(0, 10) ?? ""}。`;
     },
 };
 
 const githubSyncUpstreamTool: QaTool = {
-    name: "同步官方更新",
+    name: "Sinkronkan pembaruan resmi",
     nativeName: "sync_fork_with_upstream",
     parameters: {
         type: "object",
         properties: {
-            branch: { type: "string", description: "要同步的分支，缺省用连接仓库的默认分支" },
+            branch: { type: "string", description: "Cabang yang akan disinkronkan, secara default menggunakan cabang default repositori yang terhubung" },
         },
     },
     description:
-        "把官方（上游）仓库的最新提交合并进当前连接的 fork（等同 GitHub 网页的 Sync fork）。"
-        + "无冲突时一键完成，用户自己的改动原样保留；与官方改动冲突时 GitHub 会拒绝、fork 原样不动，此时按返回的指引处理。"
-        + "仅当连接的仓库是官方项目的 fork 时有效。",
+        "Menggabungkan commit terbaru dari repositori resmi (hulu) ke fork yang terhubung saat ini (setara dengan Sinkronkan fork di halaman web GitHub)."
+        + "Selesai dalam satu klik jika tidak ada konflik, perubahan pengguna sendiri tetap dipertahankan; jika ada konflik dengan perubahan resmi, GitHub akan menolak, dan fork tidak akan berubah. Tangani sesuai panduan yang dikembalikan."
+        + "Hanya berlaku jika repositori yang terhubung adalah fork dari proyek resmi.",
     schemaLines: [
-        "  参数：",
-        "    · branch (可选) — 要同步的分支，缺省用默认分支",
-        '  调用：[执行动作:同步官方更新({})]',
+        "  Parameter:",
+        "    · branch (opsional) — Cabang yang akan disinkronkan, secara default menggunakan cabang default",
+        '  Panggil: [执行动作:同步官方更新({})]',
     ],
     async run(args, context) {
         const gate = requireWritableConfig();
@@ -908,52 +908,52 @@ const githubSyncUpstreamTool: QaTool = {
             : (gate.config.branch || "main");
         const result = await syncQaForkWithUpstream(gate.config, branch, context?.signal);
         if (result.ok) {
-            const how = result.mergeType === "fast-forward" ? "快进" : result.mergeType === "merge" ? "合并提交" : (result.mergeType || "已是最新");
-            return `✓ 已同步官方更新到 ${branch}（${how}${result.baseBranch ? `，上游 ${result.baseBranch}` : ""}）。用户自己的改动原样保留；部署平台会自动重新构建。`;
+            const how = result.mergeType === "fast-forward" ? "Fast-forward" : result.mergeType === "merge" ? "Commit penggabungan" : (result.mergeType || "Sudah yang terbaru");
+            return `✓ Pembaruan resmi berhasil disinkronkan ke ${branch}（${how}${result.baseBranch ? `, hulu ${result.baseBranch}` : ""} ). Perubahan pengguna tetap dipertahankan; platform deployment akan membangun ulang secara otomatis.`;
         }
         if (result.conflict) {
             return [
-                `同步被 GitHub 拒绝：${branch} 上的改动与官方新改动存在冲突，fork 保持原样、没有被改动。`,
-                "推荐的处理顺序：",
-                "1. 先把用户的有效改动贡献给官方——「对比官方版本」→「提交共同建设贡献」（拼合路径不受冲突影响）；",
-                "2. 官方采纳合并后，改动进入主线，用户的 fork 可直接重置为官方版本（在 GitHub 网页 Sync fork 里选 discard commits），冲突自然消失；",
-                "3. 若改动只想自用不贡献，需要在本地手工解决冲突，超出小坊的能力范围，如实告知用户。",
+                `Sinkronisasi ditolak oleh GitHub: ${branch} Ada konflik dengan perubahan resmi terbaru, fork tetap utuh dan tidak diubah.`,
+                "Urutan penanganan yang disarankan:",
+                "1. Pertama, kontribusikan perubahan valid pengguna ke versi resmi — \"Bandingkan versi resmi\" → \"Kirim kontribusi bersama\" (jalur penggabungan tidak terpengaruh oleh konflik);",
+                "2. Setelah resmi diterima dan digabungkan, perubahan masuk ke jalur utama, fork pengguna dapat langsung diatur ulang ke versi resmi (pilih discard commits di Sync fork web GitHub), dan konflik akan hilang dengan sendirinya;",
+                "3. Jika perubahan hanya untuk penggunaan pribadi dan tidak ingin dikontribusikan, konflik harus diselesaikan secara manual secara lokal, yang di luar kemampuan Xiaofang, beri tahu pengguna apa adanya.",
             ].join("\n");
         }
-        return `同步失败：${result.message}。常见原因：连接的仓库不是官方项目的 fork、分支名不存在、或 token 权限不足。`;
+        return `Sinkronisasi gagal: ${result.message} Penyebab umum: Repositori yang terhubung bukan fork dari proyek resmi, nama cabang tidak ada, atau izin token tidak cukup.`;
     },
 };
 
 const githubIssueUpdateTool: QaTool = {
-    name: "更新Issue",
+    name: "Perbarui Issue",
     nativeName: "update_issue",
     parameters: {
         type: "object",
         properties: {
-            number: { type: "number", description: "issue 编号" },
-            comment: { type: "string", description: "追加的评论内容" },
-            state: { type: "string", enum: ["closed", "open"], description: "closed=关闭，open=重开" },
+            number: { type: "number", description: "Nomor issue" },
+            comment: { type: "string", description: "Konten komentar tambahan" },
+            state: { type: "string", enum: ["closed", "open"], description: "closed=Tutup, open=Buka kembali" },
         },
         required: ["number"],
     },
-    description: "给 issue 追加评论、关闭或重新打开。comment / state 至少给一个。",
+    description: "Tambahkan komentar, tutup, atau buka kembali issue. Berikan setidaknya comment / state.",
     schemaLines: [
-        "  参数：",
-        "    · number (必填) — issue 编号",
-        "    · comment (可选) — 追加的评论内容",
-        "    · state (可选) — closed（关闭）/ open（重开）",
-        '  调用：[执行动作:更新Issue({"number":41,"comment":"已在 v2 修复","state":"closed"})]',
+        "  Parameter:",
+        "    · number (wajib) — Nomor issue",
+        "    · comment (opsional) — Konten komentar tambahan",
+        "    · state (opsional) — closed (tutup) / open (buka kembali)",
+        '  Pemanggilan: [Eksekusi aksi:Perbarui Issue({"number":41,"comment":"Diperbaiki di v2","state":"closed"})]',
     ],
     async run(args, context) {
         const gate = requireWritableConfig();
         if ("error" in gate) return gate.error;
         const number = typeof args.number === "number" ? args.number : 0;
-        if (number <= 0) return "缺少 number（issue 编号）。";
+        if (number <= 0) return "Nomor (nomor issue) tidak ada.";
         const comment = typeof args.comment === "string" && args.comment.trim() ? args.comment.trim() : undefined;
         const state = args.state === "closed" || args.state === "open" ? args.state : undefined;
-        if (!comment && !state) return "comment 与 state 至少给一个。";
+        if (!comment && !state) return "Berikan setidaknya comment atau state.";
         await updateQaIssue(gate.config, { number, comment, state }, context?.signal);
-        const did = [comment ? "已评论" : "", state === "closed" ? "已关闭" : state === "open" ? "已重开" : ""].filter(Boolean).join("、");
+        const did = [comment ? "Dikomentari" : "", state === "closed" ? "Ditutup" : state === "open" ? "Dibuka kembali" : ""].filter(Boolean).join("、");
         return `✓ Issue #${number} ${did}。`;
     },
 };
@@ -984,31 +984,31 @@ const GITHUB_WRITE_TOOLS: QaTool[] = [
 let feedbackSeq = 0;
 
 const feedbackTool: QaTool = {
-    name: "记录反馈",
+    name: "Catat umpan balik",
     nativeName: "record_feedback",
     parameters: {
         type: "object",
         properties: {
-            kind: { type: "string", enum: ["feature", "bug", "other"], description: "反馈类型" },
-            title: { type: "string", description: "一句话标题" },
-            detail: { type: "string", description: "详细描述；bug 请含复现步骤与期望行为" },
+            kind: { type: "string", enum: ["feature", "bug", "other"], description: "Jenis umpan balik" },
+            title: { type: "string", description: "Judul singkat" },
+            detail: { type: "string", description: "Deskripsi detail; untuk bug, harap sertakan langkah reproduksi dan perilaku yang diharapkan" },
         },
         required: ["kind", "title", "detail"],
     },
     description:
-        "当用户提出你无法直接处理的核心功能需求或产品级 bug（需要改动应用本体代码、而非用户自己的仓库或本地设置）时，把它整理成结构化反馈单留存；若已连接 GitHub 仓库并有写权限，会同时创建一个 issue。",
+        "Ketika pengguna mengajukan permintaan fitur inti atau bug tingkat produk yang tidak dapat Anda tangani secara langsung (memerlukan perubahan kode aplikasi utama, bukan repositori pengguna sendiri atau pengaturan lokal), rangkum menjadi tiket umpan balik terstruktur untuk disimpan; jika repositori GitHub terhubung dan memiliki izin menulis, issue akan dibuat secara bersamaan.",
     schemaLines: [
-        "  参数：",
-        "    · kind (必填) — feature（功能建议）/ bug（问题反馈）/ other",
-        "    · title (必填) — 一句话标题",
-        "    · detail (必填) — 详细描述；bug 请含复现步骤与期望行为",
-        '  调用：[执行动作:记录反馈({"kind":"feature","title":"希望群聊支持消息撤回","detail":"…"})]',
+        "  Parameter:",
+        "    · kind (wajib) — feature (saran fitur) / bug (laporan masalah) / other",
+        "    · title (wajib) — Judul singkat",
+        "    · detail (wajib) — Deskripsi detail; untuk bug, harap sertakan langkah reproduksi dan perilaku yang diharapkan",
+        '  Pemanggilan: [Eksekusi aksi:Catat umpan balik({"kind":"feature","title":"Ingin obrolan grup mendukung penarikan pesan","detail":"…"})]',
     ],
     async run(args, context) {
         const kind = args.kind === "bug" || args.kind === "other" ? args.kind : "feature";
         const title = typeof args.title === "string" ? args.title.trim() : "";
         const detail = typeof args.detail === "string" ? args.detail.trim() : "";
-        if (!title || !detail) return "缺少 title 或 detail。";
+        if (!title || !detail) return "Title atau detail tidak ada.";
         feedbackSeq += 1;
         const ticket: QaFeedbackTicket = {
             id: `fb-${Date.now().toString(36)}-${feedbackSeq}`,
@@ -1026,16 +1026,16 @@ const feedbackTool: QaTool = {
             try {
                 const issue = await createQaIssue(
                     config,
-                    { title: `[${ticket.kind}] ${title}`, body: formatQaFeedbackMarkdown(ticket), labels: ["工坊反馈"] },
+                    { title: `[${ticket.kind}] ${title}`, body: formatQaFeedbackMarkdown(ticket), labels: ["Umpan balik Workshop"] },
                     context?.signal,
                 );
                 updateQaFeedbackTicket(ticket.id, { issueUrl: issue.htmlUrl });
-                return `✓ 已记录反馈并创建 issue #${issue.number}：${issue.htmlUrl}。请告诉用户已提交，附上 issue 链接。`;
+                return `✓ Umpan balik berhasil dicatat dan issue # dibuat ${issue.number}：${issue.htmlUrl} Beri tahu pengguna bahwa telah dikirim, beserta tautan issue.`;
             } catch (error) {
-                return `已在本地记录反馈「${title}」。尝试创建 GitHub issue 失败：${error instanceof Error ? error.message : String(error)}。可让用户稍后在「仓库」检查 PAT 的 Issues 写权限。`;
+                return `Umpan balik berhasil dicatat secara lokal " ${title} ". Gagal mencoba membuat issue GitHub: ${error instanceof Error ? error.message : String(error)} Minta pengguna untuk memeriksa izin tulis PAT di "Repositori" nanti.`;
             }
         }
-        return `✓ 已在本地记录反馈「${title}」。当前未连接可写的 GitHub 仓库，反馈暂存在本机（用户可在需要时复制反馈内容发给开发者）。请告知用户已记录。`;
+        return `✓ Umpan balik berhasil dicatat secara lokal " ${title} ". Saat ini tidak ada repositori GitHub yang dapat ditulis yang terhubung, umpan balik disimpan sementara di perangkat lokal (pengguna dapat menyalin konten umpan balik dan mengirimkannya ke pengembang bila perlu). Beri tahu pengguna bahwa telah dicatat.`;
     },
 };
 
@@ -1047,59 +1047,59 @@ const feedbackTool: QaTool = {
 
 function contentToolByNative(native: string): QaTool {
     const tool = QA_CONTENT_TOOLS.find((t) => t.nativeName === native);
-    if (!tool) throw new Error(`内容工具缺失：${native}`);
+    if (!tool) throw new Error(`Alat konten hilang: ${native}`);
     return tool;
 }
 
 const listTool: QaTool = {
-    name: "清单",
+    name: "Daftar",
     nativeName: "list_items",
     parameters: {
         type: "object",
         properties: {
-            scope: { type: "string", enum: ["local", "repo"], description: "local=本机内容（默认）；repo=已连接仓库的文件树" },
-            filter: { type: "string", description: "scope=repo 时按路径关键词过滤" },
+            scope: { type: "string", enum: ["local", "repo"], description: "local=isi lokal (default); repo=file tree dari repositori yang terhubung" },
+            filter: { type: "string", description: "scope=saat repo, filter berdasarkan kata kunci jalur" },
         },
     },
     description:
-        "看看有什么。scope=local（默认）：本机自定义 APP、游戏/剧场草稿箱、本机测试内容、两个暂存区的状态；scope=repo：已连接 GitHub 仓库的文件树（可 filter 过滤路径）。",
+        "Lihat apa yang ada. scope=local (default): APP kustom lokal, draf game/teater, konten uji lokal, status dua area staging; scope=repo: file tree dari repositori GitHub yang terhubung (bisa filter jalur).",
     schemaLines: [
-        "  参数：",
-        "    · scope (可选) — local（默认，本机内容与暂存区）/ repo（仓库文件树）",
-        "    · filter (可选) — repo 文件树按路径关键词过滤",
-        '  调用：[执行动作:清单({})] 或 [执行动作:清单({"scope":"repo","filter":"chat"})]',
+        "  Parameter:",
+        "    · scope (opsional) — local (default, konten lokal & area staging) / repo (file tree repositori)",
+        "    · filter (opsional) — file tree repo difilter berdasarkan kata kunci jalur",
+        '  Panggil: [Jalankan Aksi: Daftar({})] atau [Jalankan Aksi: Daftar({"scope":"repo","filter":"chat"})]',
     ],
     async run(args, context) {
         if (args.scope === "repo") return githubTreeTool.run({ filter: args.filter }, context);
         const local = await contentToolByNative("list_local_content").run({}, context);
-        return `${local}\n${getAppStagingNote()}\n提交暂存区：${commitStaging().size === 0 ? "（空）" : commitStagingSummary()}`;
+        return `${local}\n${getAppStagingNote()} \nKomit perubahan ke area staging: ${commitStaging().size === 0 ? "(Kosong)" : commitStagingSummary()}`;
     },
 };
 
 const readTool: QaTool = {
-    name: "读取",
+    name: "Baca",
     nativeName: "read_item",
     parameters: {
         type: "object",
         properties: {
-            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "内容类型" },
-            name: { type: "string", description: "app/game/theater：APP 名 / 游戏标题 / 剧场档案名" },
-            path: { type: "string", description: "repo：仓库文件路径；app：读应用暂存区的包文件（分段写入时核实进度用）" },
-            page: { type: "number", description: "本机内容/暂存文件较长时分页，默认第 1 页（最后一页可看结尾）" },
-            start: { type: "number", description: "repo：起始行" },
-            end: { type: "number", description: "repo：结束行" },
+            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "Jenis konten" },
+            name: { type: "string", description: "app/game/theater: nama APP / judul game / nama arsip teater" },
+            path: { type: "string", description: "repo: jalur file repositori; app: baca file paket area staging aplikasi (untuk verifikasi progres saat penulisan bertahap)" },
+            page: { type: "number", description: "Paginasi saat konten/file staging lokal panjang, default halaman 1 (halaman terakhir bisa lihat bagian akhir)" },
+            start: { type: "number", description: "repo: baris awal" },
+            end: { type: "number", description: "repo: akhir baris" },
         },
         required: ["type"],
     },
     description:
-        "读取一条内容的完整源码与字段：本机 APP/游戏/剧场用 type+name（可分页）；仓库文件用 type=repo + path（可 start/end 行号范围，暂存区有未提交修改时读到的是暂存版本）；应用暂存区的包文件用 type=app + path。修改前/续写前先读，基于真实内容再动手。",
+        "Baca kode sumber lengkap dan field dari sebuah konten: APP/game/teater lokal gunakan type+name (bisa paginasi); file repositori gunakan type=repo + path (bisa tentukan rentang baris start/end, jika ada perubahan staging yang belum dikomit, versi staging yang akan dibaca); file paket area staging aplikasi gunakan type=app + path. Baca sebelum mengubah/melanjutkan, bertindaklah berdasarkan konten asli.",
     schemaLines: [
-        "  参数：",
-        "    · type (必填) — app / game / theater / repo",
-        "    · name — 本机内容的名称（type=app/game/theater 已装内容用）",
-        "    · path — 仓库文件路径（type=repo）/ 应用暂存区包文件路径（type=app，分段写入时核实进度）",
-        "    · page (可选) — 本机内容/暂存文件分页；start/end (可选) — 仓库文件行号范围",
-        '  调用：[执行动作:读取({"type":"game","name":"五子棋"})] 或 [执行动作:读取({"type":"app","path":"index.html","page":2})]',
+        "  Parameter:",
+        "    · type (wajib) — app / game / theater / repo",
+        "    · name — nama konten lokal (untuk konten terinstal type=app/game/theater)",
+        "    · path — jalur file repo (type=repo) / jalur file paket area staging aplikasi (type=app, verifikasi progres saat penulisan bertahap)",
+        "    · page (opsional) — paginasi konten/file staging lokal; start/end (opsional) — rentang baris file repo",
+        '  Panggil: [Jalankan Aksi: Baca({"type":"game","name":"Gomoku"})] atau [Jalankan Aksi: Baca({"type":"app","path":"index.html","page":2})]',
     ],
     async run(args, context) {
         if (args.type === "repo") {
@@ -1111,9 +1111,9 @@ const readTool: QaTool = {
                 const start = typeof args.start === "number" ? Math.max(1, args.start) : 1;
                 const end = typeof args.end === "number" ? Math.min(lines.length, args.end) : lines.length;
                 const numbered = lines.slice(start - 1, end).map((line, i) => `${start + i}\t${line}`).join("\n");
-                const body = `${path}（提交暂存区的未提交版本，共 ${lines.length} 行，显示 ${start}-${Math.min(end, lines.length)}）：\n${numbered}`;
+                const body = `${path} (Versi belum dikomit di area staging, total ${lines.length} baris, menampilkan ${start}-${Math.min(end, lines.length)}）：\n${numbered}`;
                 const limit = getQaPageChars();
-                return body.length > limit ? `${body.slice(0, limit)}\n…（已截断，用 start/end 行号范围继续读）` : body;
+                return body.length > limit ? `${body.slice(0, limit)} \n…(dipotong, lanjutkan membaca menggunakan rentang nomor baris start/end)` : body;
             }
             return githubReadTool.run({ path: args.path, start: args.start, end: args.end }, context);
         }
@@ -1122,36 +1122,36 @@ const readTool: QaTool = {
         }
         const result = await contentToolByNative("read_local_content").run({ type: args.type, name: args.name, page: args.page }, context);
         if (args.type === "app" && result.startsWith("没有找到名为") && !getAppStagingNote().includes("（暂存区为空）")) {
-            return `${result}\n${getAppStagingNote()}——暂存区文件还没安装，读它们要用 path 参数（如 {"type":"app","path":"index.html"}）。`;
+            return `${result}\n${getAppStagingNote()} ——File area staging belum diinstal, gunakan parameter path untuk membacanya (misal {"type":"app","path":"index.html"}).`;
         }
         return result;
     },
 };
 
 const writeTool: QaTool = {
-    name: "写入",
+    name: "Tulis",
     nativeName: "write_item",
     parameters: {
         type: "object",
         properties: {
-            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "写入目标" },
-            name: { type: "string", description: "game/theater：草稿标题（没有会新建）" },
-            path: { type: "string", description: "app：包内路径（如 index.html / manifest.json）；repo：仓库文件路径" },
+            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "Target penulisan" },
+            name: { type: "string", description: "game/theater: judul draf (akan buat baru jika belum ada)" },
+            path: { type: "string", description: "app: jalur dalam paket (misal index.html / manifest.json); repo: jalur file repo" },
             field: { type: "string", description: "game/theater：字段名。game 默认 gameHtml（还有 pickerHtml/roleSlots/subtitle/synopsis/playNote/tags）；theater 默认 openingHtml（还有 aiInstruction/outputContract/renderRules/renderCss/memorySummaryPrompt/subtitle/synopsis/storyText/tags）" },
-            content: { type: "string", description: "内容（roleSlots/renderRules 传 JSON 数组文本）" },
-            append: { type: "boolean", description: "true=追加到已有内容末尾——大文件分多轮写，每段自然收尾，绝不会被输出上限截断" },
-            base64: { type: "boolean", description: "仅 app：content 是 base64 二进制（如图标）" },
+            content: { type: "string", description: "Konten (roleSlots/renderRules dikirim sebagai teks array JSON)" },
+            append: { type: "boolean", description: "true=tambahkan ke akhir konten yang sudah ada——file besar dibagi jadi beberapa putaran penulisan, setiap bagian berakhir natural, tidak akan terpotong oleh batas output" },
+            base64: { type: "boolean", description: "Hanya app: content adalah biner base64 (seperti ikon)" },
         },
         required: ["type", "content"],
     },
     description:
-        "写内容（新建或整体覆盖，append=true 则分段追加）：app 按包内 path 写应用暂存区（单文件应用只需 index.html；完整包加 manifest.json）；game/theater 按 name+field 写草稿（可逐字段分多轮写）；repo 按 path 写提交暂存区。大文件必须分段 append，写完用「发布」。",
+        "Tulis konten (buat baru atau timpa seluruhnya, append=true untuk penambahan bertahap): app menulis ke area staging aplikasi berdasarkan path dalam paket (aplikasi file tunggal cukup index.html; paket lengkap tambah manifest.json); game/theater menulis draf berdasarkan name+field (bisa ditulis bertahap per field); repo menulis ke area staging komit berdasarkan path. File besar wajib menggunakan append bertahap, gunakan \"Publikasikan\" setelah selesai.",
     schemaLines: [
-        "  参数：",
-        "    · type (必填) — app（暂存区，配 path）/ game / theater（草稿，配 name+field）/ repo（提交暂存区，配 path）",
-        "    · name / path — 见 type 说明；field (可选) — game 默认 gameHtml，theater 默认 openingHtml",
-        "    · content (必填) — 内容；append (可选) — true=追加（大文件分轮写）",
-        '  调用：[执行动作:写入({"type":"game","name":"五子棋","content":"<!doctype html>…","append":true})]',
+        "  Parameter:",
+        "    · type (wajib) — app (area staging, dengan path) / game / theater (draf, dengan name+field) / repo (area staging komit, dengan path)",
+        "    · name / path — lihat penjelasan type; field (opsional) — game default gameHtml, theater default openingHtml",
+        "    · content (wajib) — konten; append (opsional) — true=tambahkan (file besar dibagi per putaran)",
+        '  Panggil: [Jalankan Aksi: Tulis({"type":"game","name":"Gomoku","content":"<!doctype html>…","append":true})]',
     ],
     async run(args, context) {
         if (args.type === "repo") return githubStageFileTool.run({ path: args.path, content: args.content, append: args.append, clear: args.clear }, context);
@@ -1161,98 +1161,98 @@ const writeTool: QaTool = {
 };
 
 const editTool: QaTool = {
-    name: "编辑",
+    name: "sunting",
     nativeName: "edit_item",
     parameters: {
         type: "object",
         properties: {
-            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "编辑目标" },
-            name: { type: "string", description: "app：已装应用名；game/theater：标题（只在本机测试时会自动转成草稿再改）" },
-            path: { type: "string", description: "app：暂存文件路径；repo：仓库文件路径" },
-            field: { type: "string", description: "game/theater：字段名，game 默认 gameHtml，theater 默认 openingHtml" },
-            find: { type: "string", description: "要被替换的原文片段（须唯一，含足够上下文；空格换行须与原文完全一致）" },
-            replace: { type: "string", description: "替换后的新片段" },
-            all: { type: "boolean", description: "true=替换全部匹配处（默认要求唯一匹配）" },
+            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "Target edit" },
+            name: { type: "string", description: "app: nama aplikasi terinstal; game/theater: judul (otomatis diubah ke draf lalu diedit saat uji lokal)" },
+            path: { type: "string", description: "app: jalur file staging; repo: jalur file repo" },
+            field: { type: "string", description: "game/theater: nama field, game default gameHtml, theater default openingHtml" },
+            find: { type: "string", description: "Fragmen teks asli yang akan diganti (harus unik, sertakan konteks yang cukup; spasi dan baris baru harus persis sama dengan aslinya)" },
+            replace: { type: "string", description: "Fragmen baru setelah diganti" },
+            all: { type: "boolean", description: "true=ganti semua kecocokan (default mewajibkan kecocokan unik)" },
         },
         required: ["type", "find", "replace"],
     },
     description:
-        "改已有内容的首选方式（find/replace 片段替换）：只输出改动片段，省 token 且不会被输出上限截断，绝不要整体重写大文件。可改：已装 APP（name）、应用暂存文件（path）、游戏/剧场草稿字段（name+field）、仓库文件（type=repo + path，改动进提交暂存区，「发布」时才提交）。改前先「读取」核对原文。",
+        "Cara utama untuk mengubah konten yang sudah ada (penggantian potongan find/replace): hanya keluarkan potongan yang diubah, hemat token dan tidak akan terpotong oleh batas output, jangan pernah menulis ulang file besar secara keseluruhan. Dapat diubah: APP terinstal (name), file sementara aplikasi (path), field draf game/teater (name+field), file repo (type=repo + path, perubahan masuk ke area staging commit, baru dikirim saat \"publikasi\"). Baca dan verifikasi teks asli terlebih dahulu sebelum mengubah.",
     schemaLines: [
-        "  参数：",
-        "    · type (必填) — app / game / theater / repo",
-        "    · name / path / field — 定位目标，见参数说明",
-        "    · find (必填) / replace (必填) / all (可选) — 原文片段须唯一，all=true 替换全部",
-        '  调用：[执行动作:编辑({"type":"game","name":"五子棋","find":"const SIZE = 15","replace":"const SIZE = 19"})]',
+        "  Parameter:",
+        "    · type (wajib) — app / game / theater / repo",
+        "    · name / path / field — tentukan target, lihat deskripsi parameter",
+        "    · find (wajib) / replace (wajib) / all (opsional) — potongan teks asli harus unik, all=true ganti semua",
+        '  Panggil: [Jalankan Aksi:edit({"type":"game","name":"Gomoku","find":"const SIZE = 15","replace":"const SIZE = 19"})]',
     ],
     async run(args, context) {
         if (args.type === "repo") {
             const config = loadQaGithubConfig();
-            if (!config) return "尚未连接 GitHub 仓库。";
+            if (!config) return "Belum terhubung ke repositori GitHub.";
             const path = typeof args.path === "string" ? args.path.trim().replace(/^\.?\//, "") : "";
-            if (!path) return "编辑 repo 需要 path（仓库文件路径）。";
+            if (!path) return "Mengedit repo memerlukan path (jalur file repo).";
             const find = typeof args.find === "string" ? args.find : "";
             const replace = typeof args.replace === "string" ? args.replace : "";
-            if (!find) return "缺少 find（要被替换的原文片段）。";
+            if (!find) return "Kurang find (potongan teks asli yang akan diganti).";
             let base = commitStaging().get(path);
             const fromStaging = base != null;
             if (base == null) {
                 try {
                     base = (await readQaGithubFile(config, path, context?.signal)).text;
                 } catch (error) {
-                    return `读取 ${path} 失败：${error instanceof Error ? error.message : String(error)}。新文件请用「写入」type=repo。`;
+                    return `Membaca ${path} Gagal: ${error instanceof Error ? error.message : String(error)} . Untuk file baru, gunakan "tulis" type=repo.`;
                 }
             }
             const count = base.split(find).length - 1;
-            if (count === 0) return `文件 ${path}：找不到 find 片段。先用「读取」type=repo 核对原文（空格与换行须完全一致）。`;
-            if (count > 1 && args.all !== true) return `文件 ${path}：find 片段匹配了 ${count} 处。加长片段使其唯一，或加 all:true 替换全部。`;
+            if (count === 0) return `File ${path} : potongan find tidak ditemukan. Gunakan "baca" type=repo terlebih dahulu untuk memverifikasi teks asli (spasi dan baris baru harus persis sama).`;
+            if (count > 1 && args.all !== true) return `File ${path} : Fragmen find cocok di ${count} tempat. Perpanjang fragmen agar unik, atau tambahkan all:true untuk mengganti semua.`;
             const next = args.all === true ? base.split(find).join(replace) : base.replace(find, replace);
             commitStaging().set(path, next);
             persistCommitStaging();
-            return `✓ 已替换 ${path} 的 ${args.all === true ? count : 1} 处并暂存（${fromStaging ? "基于暂存内容" : "基于仓库当前内容"}，现 ${next.length.toLocaleString()} 字符）。全部修改就绪后用「发布」type=repo 提交。`;
+            return `✓ Telah diganti ${path} dari ${args.all === true ? count : 1} tempat dan ditahap ( ${fromStaging ? "Berdasarkan konten ter-staging" : "Berdasarkan konten repo saat ini"} , sekarang ${next.length.toLocaleString()} karakter). Setelah semua modifikasi siap, gunakan "publikasi" type=repo untuk mengirim.`;
         }
         return workbenchEditLocal(args as Record<string, unknown>, context);
     },
 };
 
 const publishTool: QaTool = {
-    name: "发布",
+    name: "melepaskan",
     nativeName: "publish_item",
     parameters: {
         type: "object",
         properties: {
-            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "发布目标" },
-            name: { type: "string", description: "app 单文件时的应用名；game/theater：草稿标题" },
-            message: { type: "string", description: "repo：提交说明（必填）" },
-            branch: { type: "string", description: "repo：目标分支，默认仓库默认分支，不存在会自动创建" },
-            deletes: { type: "array", items: { type: "string" }, description: "repo：要删除的文件路径" },
-            description: { type: "string", description: "app：一句话简介" },
-            permissions: { type: "array", items: { type: "string" }, description: "app：覆盖默认权限集" },
-            clear: { type: "boolean", description: "true=不发布，只清空对应暂存区（app/repo）" },
+            type: { type: "string", enum: ["app", "game", "theater", "repo"], description: "Target publikasi" },
+            name: { type: "string", description: "Nama aplikasi untuk satu file app; game/theater: judul draf" },
+            message: { type: "string", description: "repo: pesan commit (wajib)" },
+            branch: { type: "string", description: "repo: cabang target, default cabang default repo, akan otomatis dibuat jika tidak ada" },
+            deletes: { type: "array", items: { type: "string" }, description: "repo: jalur file yang akan dihapus" },
+            description: { type: "string", description: "app: ringkasan singkat" },
+            permissions: { type: "array", items: { type: "string" }, description: "app: menimpa set izin default" },
+            clear: { type: "boolean", description: "true=jangan publikasikan, hanya kosongkan area staging yang sesuai (app/repo)" },
         },
         required: ["type"],
     },
     description:
         "把写好的内容落地：app=用应用暂存区组包安装到桌面（有 manifest.json 走完整包，只有 index.html 时配 name 走单文件）；game/theater=把草稿装进本机测试（游戏大厅/黑市剧场）；repo=把提交暂存区的全部修改提交到仓库（需 message，确认模式会先给用户确认）。app/game 发布前会做结构体检（文档收尾位置、script 配平、内联脚本语法试编译），不过会返回具体问题——按提示「编辑」修复后重新发布即可。",
     schemaLines: [
-        "  参数：",
-        "    · type (必填) — app / game / theater / repo",
-        "    · name — app 单文件应用名 / game、theater 草稿标题",
-        "    · message (repo 必填) / branch / deletes — 提交说明、目标分支、要删除的路径",
-        "    · clear (可选) — true=只清空对应暂存区",
-        '  调用：[执行动作:发布({"type":"game","name":"五子棋"})] 或 [执行动作:发布({"type":"repo","message":"修复计分"})]',
+        "  Parameter:",
+        "    · type (wajib) — app / game / theater / repo",
+        "    · name — nama app file tunggal / judul draf game, theater",
+        "    · message (repo wajib) / branch / deletes — pesan commit, cabang target, jalur yang akan dihapus",
+        "    · clear (opsional) — true=hanya kosongkan area staging yang sesuai",
+        '  Panggil: [Jalankan Aksi:publikasi({"type":"game","name":"Gomoku"})] atau [Jalankan Aksi:publikasi({"type":"repo","message":"perbaiki skor"})]',
     ],
     async run(args, context) {
         if (args.type === "repo") {
             if (args.clear === true) {
                 commitStaging().clear();
                 persistCommitStaging();
-                return "✓ 提交暂存区已清空。";
+                return "✓ Area staging commit telah dikosongkan.";
             }
             const deletes = Array.isArray(args.deletes) ? args.deletes : [];
-            if (commitStaging().size === 0 && deletes.length === 0) return "提交暂存区为空，也没有 deletes。先用「写入」或「编辑」type=repo 修改文件。";
+            if (commitStaging().size === 0 && deletes.length === 0) return "Area staging commit kosong, dan tidak ada deletes. Gunakan \"tulis\" atau \"edit\" type=repo terlebih dahulu untuk memodifikasi file.";
             const message = typeof args.message === "string" ? args.message.trim() : "";
-            if (!message) return "发布 repo 需要 message（提交说明）。";
+            if (!message) return "Mempublikasikan repo memerlukan message (pesan commit).";
             const files = [...commitStaging().keys()].map((path) => ({ path, fromStaged: true }));
             return githubCommitTool.run({ message, branch: args.branch, files, deletes: deletes.length ? deletes : undefined }, context);
         }
@@ -1261,36 +1261,36 @@ const publishTool: QaTool = {
 };
 
 const diagnoseTool: QaTool = {
-    name: "环境体检",
+    name: "Pemeriksaan kesehatan lingkungan",
     nativeName: "env_check",
     parameters: {
         type: "object",
         properties: {
-            scope: { type: "string", enum: ["api", "storage", "errors", "device"], description: "检查什么：api=LLM API 连通性；storage=浏览器存储占用；errors=运行时报错收集（见工具说明的覆盖范围）；device=设备与运行环境" },
-            name: { type: "string", description: "scope=api 时只测指定名称的配置" },
+            scope: { type: "string", enum: ["api", "storage", "errors", "device"], description: "Apa yang diperiksa: api=konektivitas LLM API; storage=penggunaan penyimpanan browser; errors=pengumpulan error runtime (lihat cakupan dalam deskripsi alat); device=perangkat dan lingkungan eksekusi" },
+            name: { type: "string", description: "scope=api hanya menguji konfigurasi dengan nama tertentu" },
         },
         required: ["scope"],
     },
     description:
-        "检查运行环境本身是否健康：api=逐个真实测试已配置的 LLM API 连通性；storage=存储配额与占用；device=浏览器/视口/PWA/通知权限；errors=本次会话收集到的运行时报错（宿主页面 + 本机测试游戏/剧场 iframe）与 LLM 请求快照。它只看环境，不分析任何内容代码——某个 APP/游戏自身功能不对，用「读取」看它的源码。",
+        "Periksa apakah lingkungan eksekusi itu sendiri sehat: api=uji satu per satu konektivitas LLM API yang dikonfigurasi secara nyata; storage=kuota dan penggunaan penyimpanan; device=browser/viewport/PWA/izin notifikasi; errors=error runtime yang dikumpulkan pada sesi ini (halaman host + iframe game/teater tes lokal) dan snapshot permintaan LLM. Ini hanya melihat lingkungan, tidak menganalisis kode konten apa pun—jika fungsi suatu APP/game salah, gunakan \"baca\" untuk melihat sumbernya.",
     schemaLines: [
-        "  参数：",
-        "    · scope (必填) — api / storage / errors / device",
-        "    · name (可选) — scope=api 时只测该名称的配置",
-        '  调用：[执行动作:环境体检({"scope":"api"})]',
+        "  Parameter:",
+        "    · scope (wajib) — api / storage / errors / device",
+        "    · name (opsional) — scope=api hanya uji konfigurasi dengan nama tersebut",
+        '  Panggil: [Jalankan Aksi:pemeriksaan kesehatan lingkungan({"scope":"api"})]',
     ],
     async run(args, context) {
         if (args.scope === "api") return apiCheckTool.run({ name: args.name }, context);
         if (args.scope === "storage") return storageReportTool.run({}, context);
         if (args.scope === "errors") return errorLogTool.run({}, context);
         if (args.scope === "device") return deviceInfoTool.run({}, context);
-        return "scope 需为 api / storage / errors / device 之一。";
+        return "scope harus berupa salah satu dari api / storage / errors / device.";
     },
 };
 
 // 「诊断」旧名别名：改名「环境体检」前的会话回放/弱模型旧指令仍可执行（隐藏，不进提示词）
 const diagnoseLegacyAliasTool: QaTool = {
-    name: "诊断",
+    name: "Diagnosis",
     nativeName: "run_diagnostics",
     parameters: diagnoseTool.parameters,
     description: diagnoseTool.description,
@@ -1299,27 +1299,27 @@ const diagnoseLegacyAliasTool: QaTool = {
 };
 
 const repoQueryTool: QaTool = {
-    name: "仓库查询",
+    name: "Kueri repo",
     nativeName: "repo_query",
     parameters: {
         type: "object",
         properties: {
-            kind: { type: "string", enum: ["commits", "branches", "pulls", "issues"], description: "查什么，默认 commits" },
-            sha: { type: "string", description: "commits：看该提交的改动详情（含 diff）" },
-            number: { type: "number", description: "pulls/issues：编号，不填列出列表" },
-            state: { type: "string", enum: ["open", "closed", "all"], description: "pulls/issues 列表状态过滤，默认 open" },
-            branch: { type: "string", description: "commits：按分支过滤" },
-            path: { type: "string", description: "commits：只看该文件的历史" },
-            limit: { type: "number", description: "commits：条数，默认 10" },
+            kind: { type: "string", enum: ["commits", "branches", "pulls", "issues"], description: "Cari apa, default commits" },
+            sha: { type: "string", description: "commits: Lihat detail perubahan commit (termasuk diff)" },
+            number: { type: "number", description: "pulls/issues: Nomor, kosongkan untuk menampilkan daftar" },
+            state: { type: "string", enum: ["open", "closed", "all"], description: "Filter status daftar pulls/issues, default open" },
+            branch: { type: "string", description: "commits: Filter berdasarkan branch" },
+            path: { type: "string", description: "commits: Hanya lihat riwayat file ini" },
+            limit: { type: "number", description: "commits: Jumlah, default 10" },
         },
     },
     description:
-        "查仓库状态：kind=commits（默认）看提交历史或某次提交的 diff（sha）；branches 列分支；pulls 列 PR 或看详情（number）；issues 列 issue 或看详情与评论（number）。",
+        "Cek status repositori: kind=commits (default) lihat riwayat commit atau diff commit tertentu (sha); branches untuk daftar branch; pulls untuk daftar PR atau lihat detail (number); issues untuk daftar issue atau lihat detail dan komentar (number).",
     schemaLines: [
-        "  参数：",
-        "    · kind (可选) — commits（默认）/ branches / pulls / issues",
-        "    · sha / number / state / branch / path / limit — 按 kind 取用",
-        '  调用：[执行动作:仓库查询({"kind":"pulls"})] 或 [执行动作:仓库查询({"sha":"abc123"})]',
+        "  Parameter:",
+        "    · kind (opsional) — commits (default) / branches / pulls / issues",
+        "    · sha / number / state / branch / path / limit — digunakan sesuai kind",
+        '  Panggil: [执行动作:仓库查询({"kind":"pulls"})] atau [执行动作:仓库查询({"sha":"abc123"})]',
     ],
     async run(args, context) {
         const kind = typeof args.kind === "string" ? args.kind : "";
@@ -1331,29 +1331,29 @@ const repoQueryTool: QaTool = {
 };
 
 const branchOpsTool: QaTool = {
-    name: "分支管理",
+    name: "Kelola Branch",
     nativeName: "branch_ops",
     parameters: {
         type: "object",
         properties: {
-            action: { type: "string", enum: ["create", "delete"], description: "create=新建分支；delete=删除分支" },
-            name: { type: "string", description: "分支名" },
-            from: { type: "string", description: "create：从哪个分支切出，默认仓库配置分支/默认分支" },
+            action: { type: "string", enum: ["create", "delete"], description: "create=Buat branch baru; delete=Hapus branch" },
+            name: { type: "string", description: "Nama branch" },
+            from: { type: "string", description: "create: Branch asal untuk dicabang, default menggunakan branch konfigurasi/default repo" },
         },
         required: ["action", "name"],
     },
     description:
-        "管理仓库分支：create 新建（已存在不报错，之后「发布」type=repo 用 branch 参数提交过去）；delete 删除（默认分支与工坊工作分支受保护）。",
+        "Kelola branch repositori: create untuk membuat (jika sudah ada tidak error, lalu submit dengan branch parameter saat \"publikasi\" type=repo); delete untuk menghapus (branch default dan branch kerja workshop dilindungi).",
     schemaLines: [
-        "  参数：",
-        "    · action (必填) — create / delete",
-        "    · name (必填) — 分支名；from (可选) — create 时的源分支",
-        '  调用：[执行动作:分支管理({"action":"create","name":"feature/dark-mode"})]',
+        "  Parameter:",
+        "    · action (wajib) — create / delete",
+        "    · name (wajib) — Nama branch; from (opsional) — Branch sumber saat create",
+        '  Panggil: [执行动作:分支管理({"action":"create","name":"feature/dark-mode"})]',
     ],
     async run(args, context) {
         if (args.action === "delete") return githubBranchDeleteTool.run({ name: args.name }, context);
         if (args.action === "create") return githubBranchTool.run({ name: args.name, from: args.from }, context);
-        return "action 需为 create / delete。";
+        return "action harus berupa create / delete.";
     },
 };
 
@@ -1427,27 +1427,27 @@ export function buildQaNativeNameMap(): Map<string, string> {
 export function buildQaToolsPrompt(): string {
     const tools = getQaTools();
     const lines: string[] = [];
-    lines.push("===== 你的工具 =====");
-    lines.push("排查用户问题先分诊，再选工具，不要凭空猜测、也不要把工具挨个跑一遍：");
-    lines.push("· 某个 APP/游戏/剧场自身行为不对（界面不显示、按钮没反应、数据不对）→ 这是它的代码问题，「读取」它的源码定位逻辑，与环境无关；");
-    lines.push("· 环境问题（API 连不上、存储满、整个页面崩溃报错、设备兼容）→「环境体检」对应 scope；");
-    lines.push("· 产品用法问题（功能怎么用、设置在哪）→「答疑文档」。");
-    lines.push("可用工具：");
+    lines.push("===== Alat Anda =====");
+    lines.push("Triage masalah pengguna terlebih dahulu, lalu pilih alat, jangan menebak-nebak atau menjalankan semua alat satu per satu:");
+    lines.push("· Perilaku APP/game/teater itu sendiri salah (antarmuka tidak muncul, tombol tidak merespons, data salah) → Ini adalah masalah kode, \"baca\" kode sumbernya untuk menemukan logika, tidak ada kaitannya dengan lingkungan;");
+    lines.push("· Masalah lingkungan (API tidak bisa terhubung, penyimpanan penuh, seluruh halaman error/crash, kompatibilitas perangkat) → \"Pemeriksaan lingkungan\" sesuai scope;");
+    lines.push("· Masalah penggunaan produk (bagaimana cara menggunakan fitur, di mana pengaturannya) → \"Dokumen Tanya Jawab\".");
+    lines.push("Alat yang tersedia:");
     lines.push("");
     for (const tool of tools) {
         lines.push(`【${tool.name}】${tool.description}`);
         lines.push(...tool.schemaLines);
         lines.push("");
     }
-    lines.push("===== 调用规则 =====");
-    lines.push('· 执行动作：使用 [执行动作:工具名({"参数":"值"})] 格式，无参数时用 [执行动作:工具名({})]');
-    lines.push("· 一条回复里可以调用多个工具；调用后等待系统返回工具结果再继续分析");
-    lines.push("· 产品问题没把握时先用「答疑文档」按关键词检索；文档查不到且已连接仓库时再查源码；仍无结论就如实说明");
-    lines.push("· 回答代码问题时，先用「清单」scope=repo 或「搜索仓库代码」定位，再用「读取」type=repo 看具体实现，基于真实代码作答");
-    lines.push("· 用户想要新 APP/小游戏/剧场时：先用「创作指南」读对应类型的制作说明（可分页），用「写入」写内容（可能超出输出预算的大文件才分段 append），写完「发布」装进本机，最后告诉用户去哪里打开；同名会更新。创作所需的协议/API/声明资料一律以「创作指南」为准，不要查「答疑文档」——那是给用户答疑用的");
-    lines.push("· 改已有内容（本机或仓库）一律先「读取」核对原文，再用「编辑」find/replace 只改动片段，绝不整体重写大文件；改完本机内容重新「发布」生效");
-    lines.push("· 收到工具结果后，用人话向用户解释结论和建议，不要原样罗列");
-    lines.push("· 不需要工具时直接回复文字");
+    lines.push("===== Aturan Panggilan =====");
+    lines.push('· Tindakan eksekusi: Gunakan format [执行动作:nama_alat({"parameter":"nilai"})], gunakan [执行动作:nama_alat({})] jika tidak ada parameter');
+    lines.push("· Dapat memanggil beberapa alat dalam satu balasan; setelah memanggil, tunggu sistem mengembalikan hasil alat sebelum melanjutkan analisis");
+    lines.push("· Jika tidak yakin dengan masalah produk, gunakan \"Dokumen Tanya Jawab\" untuk mencari berdasarkan kata kunci terlebih dahulu; jika tidak ditemukan di dokumen dan repositori terhubung, baru cari kode sumber; jika tetap tidak ada kesimpulan, jelaskan apa adanya");
+    lines.push("· Saat menjawab masalah kode, gunakan \"Daftar\" scope=repo atau \"Cari kode repositori\" untuk menemukan lokasi terlebih dahulu, lalu gunakan \"Baca\" type=repo untuk melihat implementasi spesifik, dan jawab berdasarkan kode yang sebenarnya");
+    lines.push("· Ketika pengguna menginginkan APP/game mini/teater baru: Pertama-tama gunakan \"Panduan Pembuatan\" untuk membaca instruksi pembuatan tipe terkait (bisa dipaginasi), gunakan \"Tulis\" untuk menulis konten (file besar yang mungkin melebihi anggaran output dibagi menjadi append), setelah selesai \"Publikasikan\" untuk memasangnya ke perangkat lokal, dan terakhir beri tahu pengguna di mana harus membukanya; nama yang sama akan memperbarui. Protokol/API/materi deklarasi yang diperlukan untuk pembuatan harus merujuk pada \"Panduan Pembuatan\", jangan mencari \"Dokumen Tanya Jawab\" — itu untuk menjawab pertanyaan pengguna");
+    lines.push("· Mengubah konten yang sudah ada (lokal atau repositori) harus selalu \"Dibaca\" untuk memeriksa teks asli terlebih dahulu, lalu gunakan \"Edit\" find/replace untuk hanya mengubah bagian tertentu, jangan pernah menulis ulang seluruh file besar; setelah mengubah konten lokal, \"Publikasikan\" ulang agar berlaku");
+    lines.push("· Setelah menerima hasil alat, jelaskan kesimpulan dan saran kepada pengguna dengan bahasa yang natural, jangan mencantumkan daftar mentah-mentah");
+    lines.push("· Balas langsung dengan teks jika tidak memerlukan alat");
     return lines.join("\n");
 }
 
@@ -1478,21 +1478,21 @@ export function formatQaToolSubtitle(name: string, args?: Record<string, unknown
     const number = num(args.number);
     if (number != null) parts.push(`#${number}`);
     const page = num(args.page);
-    if (page != null && page > 1) parts.push(`第${page}页`);
+    if (page != null && page > 1) parts.push(`Bab ${page} Halaman`);
     const start = num(args.start);
     const end = num(args.end);
-    if (start != null || end != null) parts.push(`${start ?? 1}-${end ?? ""}行`);
+    if (start != null || end != null) parts.push(`${start ?? 1}-${end ?? ""} Baris`);
 
     const contentLen = typeof args.content === "string" ? args.content.length : 0;
     if (contentLen > 0) {
         const size = contentLen >= 1000 ? `${(contentLen / 1000).toFixed(1)}k` : String(contentLen);
-        parts.push(`${size}字${args.append === true ? "·追加" : ""}`);
+        parts.push(`${size} kata ${args.append === true ? "· Tambah" : ""}`);
     } else if (args.append === true) {
-        parts.push("追加");
+        parts.push("Tambahkan");
     }
-    if (args.fromDraft === true) parts.push("从草稿");
-    if (args.fromStaged === true) parts.push("从暂存");
-    if (args.clear === true) parts.push("清空");
+    if (args.fromDraft === true) parts.push("Dari draf");
+    if (args.fromStaged === true) parts.push("Dari staging");
+    if (args.clear === true) parts.push("Jernih");
     const message = str(args.message);
     if (message) parts.push(clipText(message, 20));
     return parts.join(" ");
@@ -1501,13 +1501,13 @@ export function formatQaToolSubtitle(name: string, args?: Record<string, unknown
 export async function runQaToolCall(call: ToolCall, context?: QaToolContext): Promise<QaToolRunResult> {
     const tool = QA_TOOLS.find((t) => t.name === call.name);
     if (!tool) {
-        return { name: call.name, success: false, resultForModel: `未知工具「${call.name}」。可用工具：${getQaTools().map((t) => t.name).join("、")}` };
+        return { name: call.name, success: false, resultForModel: `Alat tidak dikenal " ${call.name} ". Alat yang tersedia: ${getQaTools().map((t) => t.name).join("、")}` };
     }
     try {
         const result = await tool.run(call.args ?? {}, context);
         return { name: call.name, success: true, resultForModel: result };
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        return { name: call.name, success: false, resultForModel: `工具执行失败：${message.slice(0, 300)}` };
+        return { name: call.name, success: false, resultForModel: `Gagal mengeksekusi alat: ${message.slice(0, 300)}` };
     }
 }

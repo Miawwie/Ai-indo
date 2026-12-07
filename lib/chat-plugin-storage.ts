@@ -68,15 +68,15 @@ export function getInstalledChatPlugin(id: string): InstalledChatPlugin | null {
 }
 
 export function validateChatPluginManifest(input: unknown): { manifest?: ChatPluginManifest; error?: string } {
-    if (!input || typeof input !== "object") return { error: "default 导出缺少 manifest 对象" };
+    if (!input || typeof input !== "object") return { error: "ekspor default kehilangan objek manifest" };
     const m = input as Record<string, unknown>;
     if (typeof m.id !== "string" || !/^[A-Za-z0-9_.-]{2,64}$/.test(m.id)) {
-        return { error: "manifest.id 无效（2~64 位字母/数字/横线/下划线/点）" };
+        return { error: "manifest.id tidak valid (2~64 huruf/angka/tanda hubung/garis bawah/titik)" };
     }
-    if (typeof m.name !== "string" || !m.name.trim()) return { error: "缺少 manifest.name" };
-    if (typeof m.apiVersion !== "number") return { error: "缺少 manifest.apiVersion（当前宿主为 1）" };
+    if (typeof m.name !== "string" || !m.name.trim()) return { error: "manifest.name tidak ada" };
+    if (typeof m.apiVersion !== "number") return { error: "manifest.apiVersion tidak ada (host saat ini adalah 1)" };
     if (m.apiVersion > CHAT_PLUGIN_API_VERSION) {
-        return { error: `插件要求 apiVersion ${m.apiVersion}，当前宿主为 ${CHAT_PLUGIN_API_VERSION}，请升级应用` };
+        return { error: `plugin memerlukan apiVersion ${m.apiVersion} , host saat ini adalah ${CHAT_PLUGIN_API_VERSION} , harap perbarui aplikasi` };
     }
     const settings = Array.isArray(m.settings)
         ? (m.settings as ChatPluginManifest["settings"])!.filter(f =>
@@ -99,7 +99,7 @@ export function validateChatPluginManifest(input: unknown): { manifest?: ChatPlu
 
 /** 落库一个（已通过 loader 校验的）插件；同 id 覆盖安装保留原设置 */
 export function persistChatPlugin(manifest: ChatPluginManifest, code: string): { ok: boolean; error?: string } {
-    if (code.length > MAX_CODE_LENGTH) return { ok: false, error: `插件源码过长（上限 ${MAX_CODE_LENGTH / 1000}KB）` };
+    if (code.length > MAX_CODE_LENGTH) return { ok: false, error: `kode sumber plugin terlalu panjang (batas atas ${MAX_CODE_LENGTH / 1000}KB）` };
     const plugins = loadChatPlugins();
     const now = new Date().toISOString();
     const idx = plugins.findIndex(p => p.manifest.id === manifest.id);

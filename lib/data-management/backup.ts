@@ -74,9 +74,9 @@ async function parseManifestFile(file: JSZip.JSZipObject): Promise<BackupManifes
   try {
     value = JSON.parse(await file.async("string"));
   } catch {
-    throw new Error("备份文件的 manifest.json 无法解析");
+    throw new Error("manifest.json dari file cadangan tidak dapat diurai");
   }
-  if (!isBackupManifest(value)) throw new Error("备份文件格式不受支持或清单已损坏");
+  if (!isBackupManifest(value)) throw new Error("Format file cadangan tidak didukung atau manifes rusak");
   return value;
 }
 
@@ -161,7 +161,7 @@ export type BackupOptions = {
 };
 
 /** 云服务连接信息的附加数据源：挂在「设置与规则」模块下，导入时按普通键值写回 */
-const CLOUD_CREDENTIAL_SOURCE: DataSource = { type: "kv", label: "云服务连接信息", keys: CLOUD_CREDENTIAL_KV_KEYS };
+const CLOUD_CREDENTIAL_SOURCE: DataSource = { type: "kv", label: "Informasi koneksi layanan awan", keys: CLOUD_CREDENTIAL_KV_KEYS };
 const CLOUD_CREDENTIAL_MODULE: DataModuleId = "settings";
 /** 文件名里的序号远离正常数据源的下标，导入时与它们互不冲突 */
 const CLOUD_CREDENTIAL_SOURCE_INDEX = 900;
@@ -231,7 +231,7 @@ export async function buildSingleSourcePayload(
   collector?: MediaCollector,
 ): Promise<{ payload: ModulePayload; records: number; warnings: string[] }> {
   const source = dataModule.sources[sourceIndex];
-  if (!source) throw new Error(`找不到 ${dataModule.label} 的第 ${sourceIndex + 1} 个数据源`);
+  if (!source) throw new Error(`Tidak dapat menemukan ${dataModule.label} dari ${sourceIndex + 1} sumber data`);
   const stripping = Boolean(options.excludeMedia) && !MEDIA_KEEP_MODULE_IDS.has(dataModule.id);
   const moduleCollector = stripping ? undefined : collector;
   let sourcePayload = await exportSource(source, moduleCollector, stripping);
@@ -276,7 +276,7 @@ export async function buildSingleModulePayload(
   }
   const payload: ModulePayload = { moduleId: dataModule.id, sources };
   if (dataModule.critical && records === 0) {
-    warnings.push(`「${dataModule.label}」导出了 0 条记录——如果这台设备上有过这类数据，说明备份不完整，请勿依赖。`);
+    warnings.push(`「${dataModule.label} mengekspor 0 catatan——jika perangkat ini pernah memiliki data seperti ini, artinya cadangan tidak lengkap, mohon jangan diandalkan.`);
   }
   return { payload, records, warnings };
 }
@@ -365,7 +365,7 @@ export async function createBackupBlob(moduleIds?: DataModuleId[], options: Back
     }
 
     if (dataModule.critical && moduleRecords === 0) {
-      warnings.push(`「${dataModule.label}」导出了 0 条记录——如果这台设备上有过这类数据，说明备份不完整，请勿依赖。`);
+      warnings.push(`「${dataModule.label} mengekspor 0 catatan——jika perangkat ini pernah memiliki data seperti ini, artinya cadangan tidak lengkap, mohon jangan diandalkan.`);
     }
 
     manifestModules.push({
@@ -459,7 +459,7 @@ function generateZipBlob(zip: JSZip): Promise<Blob> {
 export async function readBackupBlob(blob: Blob): Promise<BackupEnvelope> {
   const zip = await JSZip.loadAsync(blob);
   const manifestFile = zip.file("manifest.json");
-  if (!manifestFile) throw new Error("备份文件缺少 manifest.json");
+  if (!manifestFile) throw new Error("File cadangan kehilangan manifest.json");
   const manifest = await parseManifestFile(manifestFile);
 
   const modules: ModulePayload[] = [];
@@ -471,7 +471,7 @@ export async function readBackupBlob(blob: Blob): Promise<BackupEnvelope> {
     const file = zip.file(fileName);
     if (!file) continue;
     const payload = JSON.parse(await file.async("string")) as unknown;
-    if (!isModulePayload(payload)) throw new Error(`${fileName}: 数据结构损坏`);
+    if (!isModulePayload(payload)) throw new Error(`${fileName} : Struktur data rusak`);
     modules.push(payload);
   }
 
@@ -482,7 +482,7 @@ export async function readBackupBlob(blob: Blob): Promise<BackupEnvelope> {
 export async function readBackupManifest(blob: Blob): Promise<BackupManifest> {
   const zip = await JSZip.loadAsync(blob);
   const manifestFile = zip.file("manifest.json");
-  if (!manifestFile) throw new Error("备份文件缺少 manifest.json");
+  if (!manifestFile) throw new Error("File cadangan kehilangan manifest.json");
   return parseManifestFile(manifestFile);
 }
 
@@ -499,7 +499,7 @@ export async function downloadBackupBlob(blob: Blob, manifest: BackupManifest, o
 export async function importBackupBlob(blob: Blob, moduleIds?: DataModuleId[], options: ImportOptions = {}): Promise<ImportResult> {
   const zip = await JSZip.loadAsync(blob);
   const manifestFile = zip.file("manifest.json");
-  if (!manifestFile) throw new Error("备份文件缺少 manifest.json");
+  if (!manifestFile) throw new Error("File cadangan kehilangan manifest.json");
   await parseManifestFile(manifestFile);
 
   const selected = moduleIds && moduleIds.length > 0 ? new Set(moduleIds) : null;
@@ -528,10 +528,10 @@ export async function importBackupBlob(blob: Blob, moduleIds?: DataModuleId[], o
     let modulePayload: ModulePayload;
     try {
       const parsed = JSON.parse(await file.async("string")) as unknown;
-      if (!isModulePayload(parsed)) throw new Error("数据结构损坏");
+      if (!isModulePayload(parsed)) throw new Error("Struktur data rusak");
       modulePayload = parsed;
     } catch {
-      total.errors.push(`${fileName}: 解析失败`);
+      total.errors.push(`${fileName} : Gagal mengurai`);
       continue;
     }
     if (selected && !selected.has(modulePayload.moduleId)) continue;
@@ -545,7 +545,7 @@ export async function importBackupBlob(blob: Blob, moduleIds?: DataModuleId[], o
   }
 
   if (invalidMedia.size > 0) {
-    total.errors.push(`${invalidMedia.size} 个媒体对象缺失或损坏，部分图片/文件可能丢失`);
+    total.errors.push(`${invalidMedia.size} objek media hilang atau rusak, beberapa gambar/file mungkin hilang`);
   }
 
   return total;

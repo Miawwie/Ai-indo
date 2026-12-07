@@ -123,7 +123,7 @@ export function packageUserInput(
   type: "dialogue" | "narration" | "scene_switch" | "choice",
   meta?: { speaker?: string; bg?: string }
 ): string {
-  const speaker = meta?.speaker || "我";
+  const speaker = meta?.speaker || "SAYA";
 
   switch (type) {
     case "dialogue":
@@ -146,7 +146,7 @@ export function packageMultiActions(
   actions: { type: "dialogue" | "narration" | "scene_switch"; text: string }[],
   speaker?: string
 ): string {
-  const s = speaker || "我";
+  const s = speaker || "SAYA";
   const scenes = actions.map((a) => {
     switch (a.type) {
       case "dialogue": return `<scene>${escapeXmlText(s)}|"${escapeXmlText(a.text)}"</scene>`;

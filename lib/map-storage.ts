@@ -21,13 +21,13 @@ function rollStatsFromPersonality(p: string): CharStats {
   const nerf = (keywords: string[]) => keywords.some(k => p.includes(k)) ? -10 : 0;
   const clamp = (v: number) => Math.max(15, Math.min(90, v));
   return {
-    str: clamp(base.str + boost(["强壮", "力量", "热血", "武"]) + nerf(["柔弱", "瘦小"])),
-    con: clamp(base.con + boost(["坚韧", "耐力", "顽强"]) + nerf(["虚弱", "病"])),
-    dex: clamp(base.dex + boost(["敏捷", "灵活", "身手"]) + nerf(["笨拙"])),
-    int: clamp(base.int + boost(["聪明", "冷静", "理性", "智"]) + nerf(["单纯", "天真"])),
-    per: clamp(base.per + boost(["敏锐", "观察", "直觉", "细心"]) + nerf(["迟钝", "粗心"])),
-    cha: clamp(base.cha + boost(["魅力", "可爱", "社交", "迷人"]) + nerf(["内向", "冷漠"])),
-    lck: clamp(base.lck + boost(["幸运", "运气"]) + nerf(["倒霉"])),
+    str: clamp(base.str + boost(["Kuat", "Kekuatan", "Berdarah Panas", "Bela diri"]) + nerf(["Lemah", "Kurus"])),
+    con: clamp(base.con + boost(["Tangguh", "Daya tahan", "Gigih"]) + nerf(["Lemah", "Sakit"])),
+    dex: clamp(base.dex + boost(["Lincah", "Fleksibel", "Cekatan"]) + nerf(["Canggung"])),
+    int: clamp(base.int + boost(["Pintar", "Tenang", "Rasional", "Kecerdasan"]) + nerf(["Polos", "Naif"])),
+    per: clamp(base.per + boost(["Tajam", "Observasi", "Intuisi", "Teliti"]) + nerf(["Lamban", "Ceroboh"])),
+    cha: clamp(base.cha + boost(["Kharisma", "Imut", "Sosial", "Menawan"]) + nerf(["Introvert", "Apatis"])),
+    lck: clamp(base.lck + boost(["Beruntung", "Keberuntungan"]) + nerf(["Sial"])),
   };
 }
 
@@ -148,10 +148,10 @@ export function createInitialSave(worldId: string, startNodeId: string): GameSav
     gameTime: "morning",
     journal: [{
       id: `j_${Date.now()}`,
-      timestamp: "第1天 · 清晨",
+      timestamp: "Hari 1 · Pagi",
       realTime: now,
-      locationName: "起点",
-      text: "冒险开始了。",
+      locationName: "Titik Awal",
+      text: "Petualangan dimulai.",
       type: "discovery",
     }],
     keyChoices: [],
@@ -209,7 +209,7 @@ export function loadMapProjectionEntries(
     projections.push({
       id: `map_summary_${save.worldId}`,
       timestamp: summary.timestamp,
-      content: `[跑团游戏 ${formatChatTimestamp(summary.timestamp)}] ${summary.text}`,
+      content: `[Game TRPG ${formatChatTimestamp(summary.timestamp)}] ${summary.text}`,
     });
   }
   return projections;
@@ -232,7 +232,7 @@ export function loadMapSharedProjectionEntries(
     projections.push({
       id: `map_shared_${save.worldId}`,
       timestamp: summary.timestamp,
-      content: `[跑团游戏 ${formatChatTimestamp(summary.timestamp)}] ${summary.text}`,
+      content: `[Game TRPG ${formatChatTimestamp(summary.timestamp)}] ${summary.text}`,
     });
   }
   return projections;

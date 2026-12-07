@@ -194,5 +194,5 @@ export function readQaFaqPage(pageArg: unknown): string {
   const pages = Math.max(1, Math.ceil(QA_FAQ_DOC_MD.length / pageSize));
   const page = Math.min(pages, Math.max(1, typeof pageArg === "number" ? Math.floor(pageArg) : 1));
   const slice = QA_FAQ_DOC_MD.slice((page - 1) * pageSize, page * pageSize);
-  return `【答疑文档 第 ${page}/${pages} 页】${pages > 1 ? "（还有内容，用 page 参数翻页）" : ""}\n${slice}`;
+  return `[Dokumen Tanya Jawab Bagian ${page}/${pages} 】 ${pages > 1 ? "（Masih ada konten, gunakan parameter page untuk membalik halaman）" : ""}\n${slice}`;
 }

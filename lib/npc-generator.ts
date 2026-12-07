@@ -40,16 +40,16 @@ function extractTag(text: string, tag: string): string {
 }
 
 function parseOneBlock(block: string): GeneratedSupportingCharacter | null {
-    const name = extractTag(block, "名字");
-    const persona = extractTag(block, "人设");
+    const name = extractTag(block, "Nama");
+    const persona = extractTag(block, "Persona");
     if (!name || !persona) return null;
     return {
         name,
         persona,
-        personality: extractTag(block, "性格"),
-        briefPersona: extractTag(block, "简介"),
-        relationLabel: extractTag(block, "关系"),
-        reverseRelationLabel: extractTag(block, "反向关系"),
+        personality: extractTag(block, "karakter"),
+        briefPersona: extractTag(block, "Bio"),
+        relationLabel: extractTag(block, "Hubungan"),
+        reverseRelationLabel: extractTag(block, "Hubungan Terbalik"),
     };
 }
 
@@ -57,22 +57,22 @@ function parseOneBlock(block: string): GeneratedSupportingCharacter | null {
  *  保证 LLM 永远知道已有哪些角色，防重名/定位撞车）+ 关系图 + 一跳角色简介。 */
 function buildWorldContext(character: Character): string {
     const characters = loadCharacters();
-    const nameById = new Map(characters.map(c => [c.id, c.name || "未命名"]));
+    const nameById = new Map(characters.map(c => [c.id, c.name || "Tanpa nama"]));
     const briefById = new Map(characters.map(c => [c.id, c.briefPersona?.trim() || ""]));
     const group = loadCharacterWorldGroups().find(g => g.memberIds.includes(character.id));
 
     const lines: string[] = [];
     if (group) {
-        lines.push(`世界观：${group.name}`);
-        if (group.description.trim()) lines.push(`世界观描述：${group.description.trim()}`);
+        lines.push(`Pandangan Dunia: ${group.name}`);
+        if (group.description.trim()) lines.push(`Deskripsi pandangan dunia: ${group.description.trim()}`);
         const memberNames = group.memberIds
             .map(id => nameById.get(id))
             .filter((name): name is string => Boolean(name));
-        if (memberNames.length > 0) lines.push(`同世界已有角色（新配角不得与他们重名或定位重复）：${memberNames.join("、")}`);
+        if (memberNames.length > 0) lines.push(`Karakter yang ada di dunia yang sama (peran pendukung baru tidak boleh memiliki nama atau peran yang sama dengan mereka): ${memberNames.join("、")}`);
         for (const relation of group.relations) {
             const fromName = nameById.get(relation.fromCharacterId);
             const toName = nameById.get(relation.toCharacterId);
-            if (fromName && toName) lines.push(`${fromName}是${toName}的${relation.label}。`);
+            if (fromName && toName) lines.push(`${fromName} Ya ${toName} dari ${relation.label}。`);
         }
         // 与目标角色拉过线的角色附上简量人设，便于新配角与他们呼应
         const counterpartIds = new Set<string>();
@@ -82,7 +82,7 @@ function buildWorldContext(character: Character): string {
         }
         for (const id of counterpartIds) {
             const brief = briefById.get(id);
-            if (brief) lines.push(`${nameById.get(id)}的简介：${brief}`);
+            if (brief) lines.push(`${nameById.get(id)} Profil singkat: ${brief}`);
         }
     }
     return lines.join("\n");
@@ -101,7 +101,7 @@ type GenerationOptions = {
 function buildMomentsContext(character: Character, maxPosts = 6, maxChars = 1600): string {
     try {
         const characters = loadCharacters();
-        const nameById = new Map(characters.map(c => [c.id, c.name || "未命名"]));
+        const nameById = new Map(characters.map(c => [c.id, c.name || "Tanpa nama"]));
         const posts = loadMomentPosts()
             .filter(post => post.authorType === "character" && post.authorId === character.id)
             .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
@@ -111,19 +111,19 @@ function buildMomentsContext(character: Character, maxPosts = 6, maxChars = 1600
         const lines: string[] = [];
         for (const post of posts) {
             const content = (post.content || "").trim().slice(0, 120);
-            if (content) lines.push(`动态：${content}`);
+            if (content) lines.push(`Status: ${content}`);
             const likeNames = post.likes
-                .map(like => like.authorType === "user" ? "用户" : like.authorType === "npc" ? like.authorName : nameById.get(like.authorId))
+                .map(like => like.authorType === "user" ? "pengguna" : like.authorType === "npc" ? like.authorName : nameById.get(like.authorId))
                 .filter((name): name is string => Boolean(name));
-            if (likeNames.length > 0) lines.push(`  点赞：${likeNames.join("、")}`);
+            if (likeNames.length > 0) lines.push(`  Suka: ${likeNames.join("、")}`);
             for (const comment of loadMomentComments(post.id).slice(0, 6)) {
                 const author = comment.authorType === "user"
-                    ? "用户"
+                    ? "pengguna"
                     : comment.authorType === "npc"
-                        ? (comment.authorName || "路人")
-                        : (nameById.get(comment.authorId) || "路人");
+                        ? (comment.authorName || "Pengguna jalan")
+                        : (nameById.get(comment.authorId) || "Pengguna jalan");
                 const text = (comment.content || "").trim().slice(0, 60);
-                if (text) lines.push(`  ${author} 评论：${text}`);
+                if (text) lines.push(`  ${author} Komentar: ${text}`);
             }
         }
         let context = lines.join("\n");
@@ -136,40 +136,40 @@ function buildMomentsContext(character: Character, maxPosts = 6, maxChars = 1600
 
 function buildSystemPrompt(character: Character, worldContext: string, coreMemories: string, longTermMemories: string, options: GenerationOptions): string {
     const sections: string[] = [];
-    sections.push(`你是角色档案助手。以下是角色「${character.name}」的资料，请为TA生成配角（同一世界观中的次要人物），用于丰富TA的人际圈。`);
-    sections.push(`【角色设定】\n${character.persona || "（暂无）"}`);
-    if (character.personality?.trim()) sections.push(`【性格】\n${character.personality.trim()}`);
-    if (coreMemories) sections.push(`【核心记忆】\n${coreMemories}`);
-    if (longTermMemories) sections.push(`【相关长期记忆】\n${longTermMemories}`);
-    if (worldContext) sections.push(`【世界观与人际】\n${worldContext}`);
+    sections.push(`Kamu adalah asisten arsip karakter. Berikut adalah pengaturan lengkap untuk karakter 〈 ${character.name} " untuk memperkaya lingkaran sosialnya.`);
+    sections.push(`【Pengaturan Karakter】\n ${character.persona || "(Belum ada)"}`);
+    if (character.personality?.trim()) sections.push(`【Kepribadian】\n ${character.personality.trim()}`);
+    if (coreMemories) sections.push(`[Memori Inti]\n ${coreMemories}`);
+    if (longTermMemories) sections.push(`[Memori Jangka Panjang Terkait]\n ${longTermMemories}`);
+    if (worldContext) sections.push(`[Pandangan Dunia dan Hubungan]\n ${worldContext}`);
     const momentsContext = buildMomentsContext(character);
-    if (momentsContext) sections.push(`【「${character.name}」最近的朋友圈（含评论区出现过的人）】\n${momentsContext}`);
+    if (momentsContext) sections.push(`【「${character.name} " (termasuk orang-orang yang muncul di kolom komentar)]\n ${momentsContext}`);
     if (options.chatContext?.trim()) {
-        sections.push(`【推荐语境（「${character.name}」与用户的最近对话摘录）】\n${options.chatContext.trim()}`);
+        sections.push(`[Konteks yang Disarankan ("\n ${character.name} " dengan kutipan obrolan terbaru pengguna)]\n ${options.chatContext.trim()}`);
     }
     const rules = [
-        "生成要求：",
-        `- 配角要与「${character.name}」的世界观、生活圈自然契合；不得与已有角色重名或定位重复`,
-        "- 优先呼应角色的记忆与经历：记忆或朋友圈里出现过、但「同世界已有角色」名单里没有的人（某位同事、旧友、家人、常来评论的路人）是最好的配角素材——直接沿用其名字与已透露的信息建档",
-        "- 人设完整但克制：TA 是配角，不是另一位主角，不要写成天命之子",
+        "Persyaratan pembuatan:\\n",
+        `- Peran pendukung harus selaras secara alami dengan pandangan dunia dan lingkungan hidup "\n ${character.name} "; tidak boleh memiliki nama atau peran yang sama dengan karakter yang sudah ada\n`,
+        "- Utamakan memori dan pengalaman karakter: orang yang pernah muncul dalam memori atau lingkaran pertemanan tetapi tidak ada dalam daftar \"karakter yang ada di dunia yang sama\" (seperti rekan kerja, teman lama, anggota keluarga, atau orang lewat yang sering berkomentar) adalah bahan peran pendukung terbaik - langsung gunakan nama dan informasi yang telah diungkapkan\\n",
+        "- Persona lengkap namun terkendali: DIA adalah peran pendukung, bukan protagonis lain, jangan tulis sebagai anak takdir\\n",
     ];
     if (options.fixedName) {
-        rules.push(`- 本次只生成一位配角，名字必须是「${options.fixedName}」，不得更改`);
-        rules.push(`- 人设必须与上方对话摘录中透露的关于「${options.fixedName}」的信息完全自洽（身份、关系、提到过的事实都要吻合）`);
+        rules.push(`- Hasilkan hanya satu peran pendukung kali ini, namanya harus "\n ${options.fixedName} ", dan tidak boleh diubah\n`);
+        rules.push(`- Persona harus konsisten dengan informasi tentang " ${options.fixedName} " Informasi tersebut harus sepenuhnya konsisten (identitas, hubungan, dan fakta yang disebutkan harus cocok)`);
     } else {
-        rules.push("- 一次生成多位时，彼此的身份定位、性格类型要错开，不要同质化");
+        rules.push("- Saat menghasilkan beberapa karakter sekaligus, identitas, posisi, dan tipe kepribadian mereka harus bervariasi dan tidak boleh homogen");
     }
-    rules.push("- 若用户消息中有补充要求，优先满足");
+    rules.push("- Jika ada persyaratan tambahan dalam pesan pengguna, prioritaskan pemenuhan persyaratan tersebut");
     sections.push(rules.join("\n"));
     sections.push([
-        "每位配角用 [配角]…[/配角] 包裹，内部严格按以下标签输出，每个标签都必填，标签外不要输出任何其他内容：",
+        "Setiap karakter pendukung harus dibungkus dengan [配角]…[/配角], dan bagian dalamnya harus secara ketat mengikuti tag di bawah ini untuk output. Setiap tag wajib diisi, dan tidak boleh ada konten lain yang dikeluarkan di luar tag:",
         "[配角]",
-        "[名字]配角姓名[/名字]",
-        "[人设]完整角色卡：身份背景、外貌、性格、说话风格、习惯癖好，300~600字[/人设]",
-        "[性格]一句话性格概括[/性格]",
-        "[简介]100~200字第三人称简量人设，供其他角色了解TA时注入使用，只写别人可感知的信息[/简介]",
-        `[关系]TA是${character.name}的什么人，2~6字，如：同事、损友、亲妹妹[/关系]`,
-        `[反向关系]${character.name}是TA的什么人，2~6字[/反向关系]`,
+        "[名字]Nama Karakter Pendukung[/名字]",
+        "[人设]Kartu karakter lengkap: latar belakang identitas, penampilan, kepribadian, gaya bicara, kebiasaan, 300~600 kata[/人设]",
+        "[性格]Ringkasan kepribadian dalam satu kalimat[/性格]",
+        "[简介]Profil ringkas orang ketiga sepanjang 100~200 kata, digunakan untuk injeksi saat karakter lain ingin memahami TA, hanya menulis informasi yang dapat dirasakan oleh orang lain[/简介]",
+        `[关系]TA adalah ${character.name} siapa bagi, 2~6 kata, contoh: rekan kerja, teman dekat, adik perempuan[/关系]`,
+        `[反向关系]${character.name} siapa bagi TA, 2~6 kata[/反向关系]`,
         "[/配角]",
     ].join("\n"));
     return sections.join("\n\n");
@@ -180,16 +180,16 @@ async function runGeneration(
     options: GenerationOptions,
 ): Promise<GeneratedSupportingCharacter[]> {
     const character = loadCharacters().find(c => c.id === targetCharacterId);
-    if (!character) throw new Error("目标角色不存在。");
+    if (!character) throw new Error("Karakter target tidak ada.");
     const { hint } = options;
     const safeCount = Math.min(Math.max(1, Math.round(options.count) || 1), NPC_GENERATE_MAX_COUNT);
 
     // API 配置沿用角色的聊天绑定（只取 config；预设/正则一概不用）
     const bindings = loadBindingConfig();
     const slot = resolveBinding(bindings, targetCharacterId, "chat");
-    if (!slot.apiConfigId) throw new Error("尚未绑定 API 配置，请先在绑定设置中配置。");
+    if (!slot.apiConfigId) throw new Error("Konfigurasi API belum ditautkan. Harap konfigurasikan di pengaturan tautan terlebih dahulu.");
     const apiConfig = loadApiConfigs().find(c => c.id === slot.apiConfigId);
-    if (!apiConfig) throw new Error("绑定的 API 配置不存在。");
+    if (!apiConfig) throw new Error("Konfigurasi API yang ditautkan tidak ada.");
 
     // 记忆：核心记忆全量；长期记忆按「人际关系/生活圈 + 用户要求」检索。
     // 检索失败降级为不注入，不阻断生成。
@@ -197,7 +197,7 @@ async function runGeneration(
     let longTermMemories = "";
     try {
         const memConfig = loadMemoryConfig();
-        const retrievalContext = `${character.name}的人际关系、家人、朋友、同事与生活圈。${hint.trim()}`;
+        const retrievalContext = `${character.name} hubungan interpersonal, keluarga, teman, rekan kerja, dan lingkaran kehidupan. ${hint.trim()}`;
         const [coreResults, longTermResults] = await Promise.all([
             retrieveCoreMemoriesForPrompt(targetCharacterId, memConfig),
             retrieveMemoriesForPrompt(targetCharacterId, retrievalContext, memConfig),
@@ -211,8 +211,8 @@ async function runGeneration(
     const systemPrompt = buildSystemPrompt(character, buildWorldContext(character), coreMemories, longTermMemories, options);
     const trimmedHint = hint.trim();
     const userPrompt = options.fixedName
-        ? `请为对话中提到的「${options.fixedName}」生成完整档案。${trimmedHint}`
-        : `本次请生成 ${safeCount} 位配角。${trimmedHint}`;
+        ? `Harap buatkan profil lengkap untuk " ${options.fixedName} " yang disebutkan dalam percakapan. ${trimmedHint}`
+        : `Kali ini harap buatkan ${safeCount} karakter pendukung. ${trimmedHint}`;
 
     const result = await simpleLLMCall(
         apiConfig,
@@ -226,7 +226,7 @@ async function runGeneration(
     );
 
     if (result.error || !result.content) {
-        throw new Error(result.error || "模型返回了空内容，请重试。");
+        throw new Error(result.error || "Model mengembalikan konten kosong, silakan coba lagi.");
     }
     const text = result.content.trim();
 
@@ -237,8 +237,8 @@ async function runGeneration(
         .filter((item): item is GeneratedSupportingCharacter => item !== null);
 
     if (parsed.length === 0) {
-        if (result.wasTruncated) throw new Error("模型输出被截断（max_tokens 不足），请减少生成数量后重试。");
-        throw new Error("模型输出缺少必要字段（名字/人设），请重试。");
+        if (result.wasTruncated) throw new Error("Output model terpotong (max_tokens tidak mencukupi), silakan kurangi jumlah yang dihasilkan dan coba lagi.");
+        throw new Error("Output model kekurangan field yang diperlukan (nama/profil), silakan coba lagi.");
     }
     // 锁名模式：无论模型怎么写，名字以指定值为准
     if (options.fixedName) {
@@ -291,7 +291,7 @@ export function materializeSupportingCharacter(
         briefPersona: result.briefPersona || undefined,
         briefPersonaUpdatedAt: result.briefPersona ? now : undefined,
         avatar: null,
-        tags: ["配角"],
+        tags: ["Karakter pendukung"],
     });
     const baseX = target?.canvasX ?? 120;
     const baseY = target?.canvasY ?? 120;

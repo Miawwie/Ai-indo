@@ -188,7 +188,7 @@ export async function simpleLLMCall(
 ): Promise<SimpleLLMCallResult> {
     const request = buildSimpleLLMRequest(config, messages, options);
     if (!request) {
-        return { content: null, error: "API 地址或密钥无效" };
+        return { content: null, error: "Alamat API atau kunci tidak valid" };
     }
 
     try {
@@ -210,9 +210,9 @@ export async function simpleLLMCall(
                 source: "background",
                 model: config.defaultModel,
                 messages: messages.map(m => ({ role: m.role, content: m.content })),
-                rawResponse: `[API 错误 ${res.status}] ${errText.slice(0, 2000)}`,
+                rawResponse: `[Kesalahan API ${res.status}] ${errText.slice(0, 2000)}`,
             });
-            return { content: null, error: `API 错误 ${res.status}: ${errText.slice(0, 200)}` };
+            return { content: null, error: `Kesalahan API ${res.status}: ${errText.slice(0, 200)}` };
         }
 
         const data = await res.json();
@@ -243,9 +243,9 @@ export async function simpleLLMCall(
             source: "background",
             model: config.defaultModel,
             messages: messages.map(m => ({ role: m.role, content: m.content })),
-            rawResponse: `[请求失败] ${err instanceof Error ? err.message : String(err)}`,
+            rawResponse: `[Permintaan Gagal] ${err instanceof Error ? err.message : String(err)}`,
         });
-        return { content: null, error: `请求失败: ${err instanceof Error ? err.message : String(err)}` };
+        return { content: null, error: `Permintaan gagal: ${err instanceof Error ? err.message : String(err)}` };
     }
 }
 
@@ -315,23 +315,23 @@ export function describeEmptyLLMResponse(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const d = data as any;
     const parts = [
-        "LLM 返回了空内容",
+        "LLM mengembalikan konten kosong",
         config?.provider ? `provider=${config.provider}` : "",
         config?.defaultModel ? `model=${config.defaultModel}` : "",
-        finishReason ? `finishReason=${finishReason}` : "finishReason=未返回",
+        finishReason ? `finishReason=${finishReason}` : "finishReason=tidak dikembalikan",
     ].filter(Boolean);
 
-    if (wasTruncated) parts.push("原因判断=输出被长度上限截断，模型可能把输出额度耗尽后没有留下正文");
-    if (isSafetyFinishReason(finishReason)) parts.push("原因判断=供应商安全过滤或策略拦截导致正文为空");
+    if (wasTruncated) parts.push("reasoning=output terpotong oleh batas panjang, model mungkin telah menghabiskan kuota output tanpa menyisakan isi utama");
+    if (isSafetyFinishReason(finishReason)) parts.push("reasoning=filter keamanan penyedia atau kebijakan memblokir sehingga isi utama kosong");
 
     const choice = d?.choices?.[0];
     if (choice) {
         const message = choice.message ?? {};
         const messageKeys = message && typeof message === "object" ? Object.keys(message) : [];
-        if (messageKeys.length) parts.push(`message字段=${messageKeys.join(",")}`);
-        if (typeof message?.content === "string") parts.push(`content长度=${message.content.length}`);
-        if (typeof message?.reasoning_content === "string") parts.push(`reasoning长度=${message.reasoning_content.length}`);
-        if (typeof message?.reasoning === "string") parts.push(`reasoning长度=${message.reasoning.length}`);
+        if (messageKeys.length) parts.push(`field pesan= ${messageKeys.join(",")}`);
+        if (typeof message?.content === "string") parts.push(`panjang konten= ${message.content.length}`);
+        if (typeof message?.reasoning_content === "string") parts.push(`panjang reasoning= ${message.reasoning_content.length}`);
+        if (typeof message?.reasoning === "string") parts.push(`panjang reasoning= ${message.reasoning.length}`);
         if (message?.refusal) parts.push(`refusal=${shortDebugText(message.refusal)}`);
         if (choice.finish_reason && !finishReason) parts.push(`choice.finish_reason=${choice.finish_reason}`);
     }
@@ -353,7 +353,7 @@ export function describeEmptyLLMResponse(
     const promptFeedback = d?.promptFeedback ?? d?.prompt_feedback;
     if (promptFeedback) parts.push(`promptFeedback=${shortDebugText(promptFeedback)}`);
     if (d?.error) parts.push(`providerError=${shortDebugText(d.error)}`);
-    parts.push(`返回顶层字段=${JSON.stringify(Object.keys(data || {}))}`);
+    parts.push(`bidang tingkat atas dikembalikan= ${JSON.stringify(Object.keys(data || {}))}`);
     return parts.join("；");
 }
 

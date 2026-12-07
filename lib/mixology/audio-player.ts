@@ -55,7 +55,7 @@ function finish(kind: "end" | "error", message?: string): void {
     currentHooks = null;
     if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = ""; }
     if (kind === "end") hooks?.onEnd?.();
-    else hooks?.onError?.(message ?? "播放失败");
+    else hooks?.onError?.(message ?? "Pemutaran gagal");
 }
 
 /** 停掉正在放的那段（没在放就什么都不做） */
@@ -78,13 +78,13 @@ export function playMixAudio(blob: Blob, hooks: PlayHooks): void {
     audio.muted = false;
     audio.src = url;
     audio.onended = () => { if (currentUrl === url) finish("end"); };
-    audio.onerror = () => { if (currentUrl === url) finish("error", "音频无法解码或播放"); };
+    audio.onerror = () => { if (currentUrl === url) finish("error", "Audio tidak dapat didekode atau diputar"); };
     audio.play().then(
         () => { if (currentUrl === url) hooks.onStart?.(); },
         (err: unknown) => {
             if (currentUrl !== url) return;
             const name = err instanceof Error ? err.name : "";
-            finish("error", name === "NotAllowedError" ? "浏览器拦住了播放，再点一次" : "播放失败");
+            finish("error", name === "NotAllowedError" ? "Peramban memblokir pemutaran, klik sekali lagi" : "Pemutaran gagal");
         },
     );
 }

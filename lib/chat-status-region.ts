@@ -50,48 +50,48 @@ export const STATUS_REGION_FULL_EXAMPLE_MACRO = "{{statusRegionFullExample}}";
 /** 原「## 状态数值」+「## 内心想法」章节原文——native 挡解析值，必须与历史版本逐字一致。
  *  状态数值也归入状态区：关闭原生后 [好感度:X] 等标签一并从提示词移除（好感度等会话状态随之停更）。 */
 export const NATIVE_STATUS_REGION_SECTION = [
-    "## 状态数值",
-    "【逻辑】基于当前状态 {{state}}，根据本轮对话的情绪起伏进行实时增减（范围 0-100）。",
-    "【格式】[好感度:X][占有欲:X][焦虑值:X]",
-    "【示例】[好感度:85][占有欲:60][焦虑值:45]",
+    "## Nilai Status",
+    "[Logika] Berdasarkan status saat ini {{state}}, naikkan atau turunkan secara real-time sesuai fluktuasi emosi dalam dialog ronde ini (rentang 0-100).",
+    "[Format] [Afinitas:X][Keinginan Memiliki:X][Nilai Kecemasan:X]",
+    "[Contoh] [Afinitas:85][Keinginan Memiliki:60][Nilai Kecemasan:45]",
     "",
-    "## 内心想法",
-    "【逻辑】反映角色在回复前的真实心理活动、潜台词或情绪波动。",
-    "【格式】[内心]在此处填写内心的潜台词[/内心]",
+    "## Pikiran Batin",
+    "[Logika] Mencerminkan aktivitas psikologis nyata, subteks, atau fluktuasi emosi karakter sebelum membalas.",
+    "[Format] [Batin]Isi subteks batin di sini[/Batin]",
 ].join("\n");
 
 /** 群聊「### 状态值与内心」章节原文——群聊 native 挡的解析值，必须与历史版本逐字一致。
  *  与单聊那份不同：群聊要求每个发言角色在自己的 [角色名]: 块内各输出一份，且互不混用。 */
 export const NATIVE_STATUS_REGION_SECTION_GROUP = [
-    "### 状态值与内心",
-    "【格式】",
-    "每个本轮发言角色都必须先输出自己的状态值和内心想法，且必须放在该角色的同一个 [角色名]: 块内。",
-    "同一个角色块只写一次 [角色名]: 前缀；不要把状态值/内心单独拆成一个角色块，也不要在正文前重复 [角色名]:。",
-    "[角色名]: [好感度:X][占有欲:X][焦虑值:X]",
-    "[内心]该角色此刻没有说出口的真实想法[/内心]",
-    "消息正文",
-    "【规则】",
-    "- 状态值继承该角色 <member> 内的 current_state，并根据本轮群聊互动更新。",
-    "- 不同角色的状态值互不混用；谁发言，就只输出谁自己的状态值和内心。",
-    "- 不发言的角色不要输出状态值或内心。",
-    "- 同一个角色在同一轮里只需要输出一次状态值和一次内心，后续多条消息用空行拆分即可。",
+    "### Nilai Status dan Batin",
+    "【Format】",
+    "Setiap karakter yang berbicara di ronde ini harus terlebih dahulu mengeluarkan nilai status dan pikiran batin mereka, dan harus ditempatkan di blok [Nama Karakter]: yang sama untuk karakter tersebut.",
+    "Blok karakter yang sama hanya menulis awalan [Nama Karakter]: sekali; jangan memisah nilai status/batin secara terpisah menjadi blok karakter, dan jangan ulangi [Nama Karakter]: sebelum isi teks.",
+    "[Nama Karakter]: [Afinitas:X][Keinginan Memiliki:X][Nilai Kecemasan:X]",
+    "[Batin] Pikiran asli yang tidak diucapkan karakter ini pada saat ini [/Batin]",
+    "Isi pesan",
+    "【Aturan】",
+    "- Nilai status mewarisi current_state dari karakter <member> tersebut, dan diperbarui berdasarkan interaksi obrolan grup ronde ini.",
+    "- Nilai status karakter yang berbeda tidak dicampur; siapa pun yang berbicara, hanya keluarkan status dan batin mereka sendiri.",
+    "- Karakter yang tidak berbicara tidak perlu mengeluarkan status atau batin.",
+    "- Karakter yang sama hanya perlu mengeluarkan satu nilai status dan satu batin dalam ronde yang sama, pesan selanjutnya dapat dipisahkan dengan baris kosong.",
 ].join("\n");
 
 /** 主动消息类条目里的静默输出格式原文（静默行+状态值行+内心行整块归宏） */
 export const NATIVE_STATUS_REGION_EXAMPLE_LINE = [
-    "如果决定静默，按照以下格式输出：",
-    "[好感度:X][占有欲:X][焦虑值:X]",
-    "[内心]你的所有内心想法写在这里。[/内心]",
+    "Jika memutuskan untuk diam, keluarkan dalam format berikut:",
+    "[Afinitas:X][Keinginan Memiliki:X][Kecemasan:X]",
+    "[Batin] Semua pikiran batinmu ditulis di sini. [/Batin]",
 ].join("\n");
 
 /** 文字聊天模式开头的【输出构成】行原文 */
 export const NATIVE_STATUS_REGION_COMPOSITION =
-    "【输出构成】输出格式由四个部分组成：状态数值、内心想法、聊天消息、富媒体动作（可选）。";
+    "[Komposisi Output] Format output terdiri dari empat bagian: nilai status, pikiran batin, pesan obrolan, aksi media kaya (opsional).";
 
 /** 「## 完整示例」里的状态值+内心两行原文 */
 export const NATIVE_STATUS_REGION_FULL_EXAMPLE = [
-    "[好感度:72][占有欲:25][焦虑值:15]",
-    "[内心]等了{{user}}一整晚，回复这么冷淡，心里有点堵得慌。[/内心]",
+    "[Afinitas:72][Keinginan Memiliki:25][Kecemasan:15]",
+    "[Batin] Menunggu {{user}} sepanjang malam, balasannya sangat dingin, hatinya agak sesak. [/Batin]",
 ].join("\n");
 
 export const DEFAULT_STATUS_REGION_CONFIG: StatusRegionConfig = {
@@ -151,15 +151,15 @@ export function resolveStatusRegionSection(
     if (config.mode === "off") return "";
     if (isCustomStatusRegionActive(config)) {
         // 契约即「## 状态栏」章节的整个正文（含【逻辑】【格式】与 [状态栏] 包裹要求），不再套固定信封
-        const body = "## 状态栏\n" + config.contract.trim();
+        const body = "## Bilah Status\n" + config.contract.trim();
         if (variant !== "group") return body;
         return [
             body,
             "",
-            "【群聊补充】每个本轮发言的角色都要在自己的 [角色名]: 块内、正文之前，按上面的契约各输出一份",
-            "[状态栏]...[/状态栏]；不同角色的数据互不混用，不发言的角色不输出。",
-            "下方若有【完整示例】，其中每个角色的 [好感度:X][占有欲:X][焦虑值:X] 与 [内心]...[/内心] 两行",
-            "一律以本契约的 [状态栏]...[/状态栏] 取代。",
+            "[Suplemen Obrolan Grup] Setiap karakter yang berbicara pada ronde ini harus mengeluarkan satu salinan sesuai kontrak di atas di dalam blok [Nama Karakter]: mereka dan sebelum teks isi",
+            "[Bilateral Status]...[/Bilateral Status]; data dari karakter yang berbeda tidak dicampur, karakter yang tidak berbicara tidak mengeluarkannya.",
+            "Di bawah ini jika ada [Contoh Lengkap], di mana setiap baris [Afinitas:X][Keinginan Memiliki:X][Kecemasan:X] dan [Batin]...[/Batin] dari setiap karakter",
+            "Semuanya digantikan oleh [Bilah Status]...[/Bilah Status] dari kontrak ini.",
         ].join("\n");
     }
     return variant === "group" ? NATIVE_STATUS_REGION_SECTION_GROUP : NATIVE_STATUS_REGION_SECTION;
@@ -167,18 +167,18 @@ export function resolveStatusRegionSection(
 
 /** {{statusRegionExampleLine}} 的解析值（主动消息类条目的静默输出格式块） */
 export function resolveStatusRegionExampleLine(config: StatusRegionConfig): string {
-    if (config.mode === "off") return "如果决定静默，不输出任何内容。";
+    if (config.mode === "off") return "Jika memutuskan untuk diam, jangan keluarkan konten apa pun.";
     if (isCustomStatusRegionActive(config)) {
-        return "如果决定静默，按照以下格式输出：\n[状态栏]（按状态栏契约输出）[/状态栏]";
+        return "Jika memutuskan untuk diam, keluarkan dalam format berikut:\n[Bilah Status] (Keluaran sesuai kontrak bilah status) [/Bilah Status]";
     }
     return NATIVE_STATUS_REGION_EXAMPLE_LINE;
 }
 
 /** {{statusRegionComposition}} 的解析值（文字聊天模式的【输出构成】行） */
 export function resolveStatusRegionComposition(config: StatusRegionConfig): string {
-    if (config.mode === "off") return "【输出构成】输出格式由两个部分组成：聊天消息、富媒体动作（可选）。";
+    if (config.mode === "off") return "[Komposisi Output] Format output terdiri dari dua bagian: pesan obrolan, aksi media kaya (opsional).";
     if (isCustomStatusRegionActive(config)) {
-        return "【输出构成】输出格式由三个部分组成：状态栏、聊天消息、富媒体动作（可选）。";
+        return "[Komposisi Output] Format output terdiri dari tiga bagian: bilah status, pesan obrolan, aksi media kaya (opsional).";
     }
     return NATIVE_STATUS_REGION_COMPOSITION;
 }
@@ -186,7 +186,7 @@ export function resolveStatusRegionComposition(config: StatusRegionConfig): stri
 /** {{statusRegionFullExample}} 的解析值（「## 完整示例」里的状态值+内心行） */
 export function resolveStatusRegionFullExample(config: StatusRegionConfig): string {
     if (config.mode === "off") return "";
-    if (isCustomStatusRegionActive(config)) return "[状态栏]（按状态栏契约输出）[/状态栏]";
+    if (isCustomStatusRegionActive(config)) return "[Bilah Status] (Keluaran sesuai kontrak bilah status) [/Bilah Status]";
     return NATIVE_STATUS_REGION_FULL_EXAMPLE;
 }
 

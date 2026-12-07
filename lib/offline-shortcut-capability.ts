@@ -145,11 +145,11 @@ export function maybeAppendWeixinChannel(llmMessages: LLMMessage[], characterId:
   if (!botId) return "";
   llmMessages.push({
     role: "system",
-    content: "（可选能力：对方现在没有在看你们的聊天，这条消息TA可能不会马上看到。"
-      + "你和TA在现实中的真实微信上也有联系——如果你更想把这条消息发到TA的真实微信"
-      + "（注意：是TA现实里的微信 App，不是你们这台手机里的微信），"
-      + "就在回复的第一行单独输出【发到微信】，从第二行开始照常写正文。"
-      + "不合适就不要输出，也不要提及本条说明。）",
+    content: "(Kemampuan opsional: Pihak lain sedang tidak melihat obrolan kalian, pesan ini mungkin tidak akan langsung dibaca olehnya."
+      + "Kamu dan TA juga terhubung di WeChat asli di dunia nyata—jika kamu lebih ingin mengirim pesan ini ke WeChat asli TA"
+      + "(Perhatikan: Ini adalah aplikasi WeChat asli di dunia nyata milik TA, bukan WeChat di ponsel kita ini),"
+      + "maka cukup cetak [Kirim ke WeChat] di baris pertama balasan secara terpisah, dan mulai baris kedua tulis isi pesan seperti biasa."
+      + "Jika tidak sesuai, jangan dikeluarkan, dan jangan sebutkan instruksi ini.)",
   });
   return botId;
 }
@@ -163,7 +163,7 @@ function describeActionParameters(action: BridgeShortcutAction): string {
   const names = properties ? Object.keys(properties).slice(0, 8) : [];
   if (names.length === 0) return "";
   const required = new Set(Array.isArray(schema?.required) ? schema.required.map(item => String(item)) : []);
-  return `［参数：${names.map(name => required.has(name) ? `${name}（必填）` : name).join("、")}］`;
+  return `[Parameter: ${names.map(name => required.has(name) ? `${name} (Wajib)` : name).join("、")}］`;
 }
 
 export type ShortcutCapabilityOptions = {
@@ -189,22 +189,22 @@ export function maybeAppendShortcutCapability(
       const description = action.description ? `（${action.description.slice(0, 40)}）` : "";
       // 邮件送达由 iOS 自动化无确认执行，推送送达要对方点一下通知——差别会
       // 影响角色怎么措辞（"我去看一眼" vs "帮我点一下"），所以逐条标出来。
-      const channel = action.deliveryMode === "email" ? "〔自动执行〕" : "〔需对方点确认〕";
+      const channel = action.deliveryMode === "email" ? "[Eksekusi Otomatis]" : "[Perlu Konfirmasi Pihak Lain]";
       return `「${action.name}」${description}${channel}${parameters}`;
     })
     .join("、");
   const hasParameters = described.some(item => item.parameters !== "");
   llmMessages.push({
     role: "system",
-    content: "（可选能力：你可以请求在对方的 iPhone 上执行这些快捷动作：" + menu
-      + "。确有需要时，在回复中单独一行输出【快捷动作：动作名】，动作名必须与上面完全一致；"
+    content: "(Kemampuan opsional: Kamu dapat meminta untuk menjalankan tindakan cepat berikut di iPhone pihak lain:" + menu
+      + ". Jika benar-benar diperlukan, cetak [Tindakan Cepat: Nama Tindakan] pada baris terpisah dalam balasan. Nama tindakan harus persis sama dengan di atas;"
       + (hasParameters
-        ? "带参数的动作写成【快捷动作：动作名({\"参数名\":\"值\"})】，括号里是一个 JSON 对象；没有参数的动作不要写括号。"
+        ? "Tindakan dengan parameter ditulis sebagai [Tindakan Cepat: Nama Tindakan({\"Nama Parameter\":\"Nilai\"})], di mana di dalam tanda kurung adalah objek JSON; tindakan tanpa parameter tidak perlu menggunakan tanda kurung."
         : "")
-      + "标着〔自动执行〕的动作对方手机会直接跑，标着〔需对方点确认〕的会先弹一条运行提示、TA点一下才执行。"
+      + "Tindakan yang ditandai dengan [Eksekusi Otomatis] akan langsung dijalankan di ponsel pihak lain, sedangkan yang ditandai dengan [Perlu Konfirmasi Pihak Lain] akan memunculkan pop-up pemberitahuan terlebih dahulu dan baru dieksekusi setelah TA mengetuknya."
       + (options.continuationAvailable
-        ? "会回传结果的动作，结果之后会自动交给你继续回复。"
-        : "这一轮不会把结果回传给你，所以不要说\"等我看完再告诉你\"之类的话，也不要等结果。")
-      + "不需要就不要输出，也不要提及本条说明。）",
+        ? "Tindakan yang mengembalikan hasil akan secara otomatis diteruskan kepadamu untuk melanjutkan balasan setelahnya."
+        : "Hasil tidak akan dikembalikan kepadamu pada putaran ini, jadi jangan katakan hal seperti \"tunggu aku selesai membaca baru kuberi tahu\", dan jangan menunggu hasilnya.")
+      + "Jika tidak diperlukan, jangan dikeluarkan, dan jangan sebutkan instruksi ini.)",
   });
 }

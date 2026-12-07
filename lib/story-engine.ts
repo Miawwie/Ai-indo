@@ -149,7 +149,7 @@ export async function generateStoryCompletion(
   const llmMessages = await buildStoryPromptMessages(characterId, history, preset, regexes, worldBooks, effectiveContextExcludedTags);
 
   const userIdentity = resolveUserIdentity(characterId, "story");
-  const macroEngine = new MacroEngine(character.name, userIdentity?.name ?? "用户");
+  const macroEngine = new MacroEngine(character.name, userIdentity?.name ?? "pengguna");
 
   // 剧情一次生成很长：优先流式，避免 iOS Safari 约 60 秒无数据就断开（见 sendLLMRequestPreferStream）
   const rawOutput = await sendLLMRequestPreferStream(apiConfig, preset, llmMessages, regexes, {
@@ -170,7 +170,7 @@ export async function generateStoryCompletion(
     parserVersion: STORY_PARSER_VERSION,
     promptMessages: llmMessages,
     model: apiConfig.defaultModel,
-    presetName: preset?.name || "默认预设",
+    presetName: preset?.name || "Preset Default",
   };
 }
 
@@ -191,7 +191,7 @@ async function buildStoryPromptMessages(
   const historyMessages = history.map((message) => toHistoryMessage(message, contextExcludedTags));
   const memConfig = loadMemoryConfig();
   const { recentBlocks, truncatedHistory, wbActivationContext, unifiedRecentItems } = prepareShortTermContext(characterId, "story", {
-    userName: userIdentity?.name ?? "用户",
+    userName: userIdentity?.name ?? "pengguna",
     history: historyMessages,
   });
 
@@ -236,7 +236,7 @@ export async function previewStoryPromptPayload(
     messages: previewMessagesForApi(apiConfig, preset, llmMessages),
     characterName: character.name,
     model: apiConfig.defaultModel,
-    presetName: preset?.name || "默认预设",
+    presetName: preset?.name || "Preset Default",
   };
 }
 
@@ -247,7 +247,7 @@ export function rebuildStorySessionRenderCache(characterId: string, sessionId: s
 
   const character = loadCharacters().find((c) => c.id === characterId);
   const userIdentity = resolveUserIdentity(characterId, "story");
-  const macroEngine = new MacroEngine(character?.name ?? "", userIdentity?.name ?? "用户");
+  const macroEngine = new MacroEngine(character?.name ?? "", userIdentity?.name ?? "pengguna");
 
   const rebuilt = loadStoryMessages(sessionId).map((message) => {
     if (message.role !== "assistant") {

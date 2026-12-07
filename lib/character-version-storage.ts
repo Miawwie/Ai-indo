@@ -96,10 +96,10 @@ export function backupCharacterVersion(
     characterId: character.id,
     version: snapshotVersion,
     label: label?.trim() || (source === "mascot"
-      ? "小卷修改前自动备份"
+      ? "Cadangan otomatis sebelum modifikasi Xiaojuan"
       : source === "restore"
-        ? "恢复版本前自动备份"
-        : "修改前备份"),
+        ? "Cadangkan otomatis sebelum memulihkan versi"
+        : "Cadangkan sebelum mengubah"),
     createdAt: new Date().toISOString(),
     source,
     data: cloneCharacter(character),
@@ -127,7 +127,7 @@ export function switchCharacterVersion(character: Character, target: CharacterVe
     id: existingSnapshot?.id || `charver_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     characterId: character.id,
     version: currentVersion,
-    label: existingSnapshot?.label || "切换时保留",
+    label: existingSnapshot?.label || "Simpan saat beralih",
     createdAt: existingSnapshot?.createdAt || new Date().toISOString(),
     source: existingSnapshot?.source || "switch",
     data: cloneCharacter(character),

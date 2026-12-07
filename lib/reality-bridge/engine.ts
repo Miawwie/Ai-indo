@@ -40,7 +40,7 @@ import {
   mergeBridgeRuleRuns,
 } from "./storage";
 
-const BRIDGE_SOURCE = { id: "reality_bridge", name: "现实桥" };
+const BRIDGE_SOURCE = { id: "reality_bridge", name: "Jembatan Realitas" };
 
 function fillTemplate(template: string, item: BridgeItem): string {
   return template
@@ -54,7 +54,7 @@ function expandBridgeMacros(text: string, characterId?: string): string {
   const charName = characterId
     ? (loadCharacters().find(item => item.id === characterId)?.name ?? "")
     : "";
-  const userName = resolveUserIdentity(characterId)?.name || "用户";
+  const userName = resolveUserIdentity(characterId)?.name || "pengguna";
   try {
     return new MacroEngine(charName, userName).expand(text);
   } catch {
@@ -72,8 +72,8 @@ async function processText(rule: BridgeRule, item: BridgeItem): Promise<string> 
     if (config) {
       const prompt = fillTemplate(rule.process.prompt, item);
       const result = await simpleLLMCall(config, [
-        { role: "system", content: "你是「现实桥」的数据加工器。按用户指令处理数据，只输出处理结果本身，不要解释。" },
-        { role: "user", content: prompt + "\n\n数据内容：" + item.payload },
+        { role: "system", content: "Anda adalah pemroses data \"Jembatan Realitas\". Proses data sesuai instruksi pengguna, hanya keluarkan hasil pemrosesan saja tanpa penjelasan." },
+        { role: "user", content: prompt + "\n\nKonten Data:" + item.payload },
       ], { temperature: 0.5 });
       const text = (result.content ?? "").trim();
       if (text) return text.slice(0, 4000);
@@ -90,7 +90,7 @@ function broadcastBridgeItemToApps(item: BridgeItem, text: string): void {
   }));
 }
 
-const BROADCAST_ACTION_NOTE = "广播事件";
+const BROADCAST_ACTION_NOTE = "Acara Siaran";
 
 /** 通知打开中的聊天室刷新（与分享卡片等外部写入同一事件） */
 function notifyChatUpdated(sessionId: string): void {
@@ -124,12 +124,12 @@ async function runChatAction(
   // 与聊天室发消息同款：用户这边有新动静，旧的追问计划作废（回应生成后会重新安排）
   if (effectiveRole === "user") cancelFollowUp(session.id);
   // 记忆里算TA自己说的话，就没有「回话」可言；我说的/旁白事件都可以让TA回应
-  if (!rule.requestReply || effectiveRole === "assistant") return "写入聊天";
+  if (!rule.requestReply || effectiveRole === "assistant") return "Tulis ke Obrolan";
   // 聊天室正开着这个会话时，交给它原生生成（输入中状态、锁定输入、分条协议全套）
   if (typeof window !== "undefined") {
     const detail = { source: "reality_bridge", sessionId: session.id, characterId: rule.characterId, handled: false, busy: false };
     window.dispatchEvent(new CustomEvent(CHAT_REQUEST_REPLY_EVENT, { detail }));
-    if (detail.handled) return detail.busy ? "写入聊天（角色正在回复中）" : "写入聊天，已由聊天室生成回应";
+    if (detail.handled) return detail.busy ? "Tulis ke Obrolan (Karakter sedang membalas)" : "Tulis ke obrolan, respons telah dihasilkan oleh ruang obrolan";
     // 桥自己接管后台生成：先置 handled，避免 desktop-shell 的兜底监听
     // 稍后又触发一次 requestBackgroundChatReply（双重生成）
     detail.handled = true;
@@ -138,12 +138,12 @@ async function runChatAction(
   // （分条、状态栏、拍一拍、来电、收红包、生图、横幅+弹窗、逐条弹出、安排追问）
   try {
     const result = await requestBackgroundChatReply(session.id);
-    if (result.ok) return "写入聊天并生成回应";
-    if (result.skipped === "already_running") return "写入聊天（角色正在回复中）";
+    if (result.ok) return "Tulis ke obrolan dan hasilkan respons";
+    if (result.skipped === "already_running") return "Tulis ke Obrolan (Karakter sedang membalas)";
   } catch (err) {
     console.warn("[现实桥] 角色回应生成失败", err);
   }
-  return "写入聊天（回应失败）";
+  return "Tulis ke obrolan (gagal merespons)";
 }
 
 async function runActions(rule: BridgeRule, item: BridgeItem, text: string): Promise<string[]> {
@@ -165,7 +165,7 @@ async function runActions(rule: BridgeRule, item: BridgeItem, text: string): Pro
       createdAt: now,
       updatedAt: now,
     });
-    done.push("写入记忆");
+    done.push("Menulis memori");
   }
   if (actions.timeline?.characterId) {
     appendCustomAppTimelineEntry(BRIDGE_SOURCE, {
@@ -173,11 +173,11 @@ async function runActions(rule: BridgeRule, item: BridgeItem, text: string): Pro
       summary: expandBridgeMacros(text, actions.timeline.characterId).slice(0, 200),
       detail: item.payload.slice(0, 1000),
     });
-    done.push("写入时间线");
+    done.push("Tulis ke linimasa");
   }
   if (actions.notify) {
-    sendBrowserNotification("现实桥 · " + item.type, { body: expandBridgeMacros(text).slice(0, 120) });
-    done.push("系统通知");
+    sendBrowserNotification("Jembatan Realitas · " + item.type, { body: expandBridgeMacros(text).slice(0, 120) });
+    done.push("Notifikasi sistem");
   }
   if (actions.calendar) {
     const now = new Date();
@@ -206,7 +206,7 @@ async function runActions(rule: BridgeRule, item: BridgeItem, text: string): Pro
       title: expandBridgeMacros(text).slice(0, 60),
       source: "manual",
     });
-    done.push("写入日历");
+    done.push("Tulis ke kalender");
   }
   if (actions.card?.characterId) {
     const session = ensureSession(actions.card.characterId);
@@ -225,7 +225,7 @@ async function runActions(rule: BridgeRule, item: BridgeItem, text: string): Pro
       } as ChatMessage["mediaData"],
     });
     notifyChatUpdated(session.id);
-    done.push("发送卡片");
+    done.push("Kirim kartu");
   }
   if (actions.shortcut?.actionId) {
     const shortcutAction = loadBridgeShortcutActions()
@@ -234,10 +234,10 @@ async function runActions(rule: BridgeRule, item: BridgeItem, text: string): Pro
       try {
         const created = await createShortcutCommand(shortcutAction, {});
         done.push(created.delivered
-          ? `发出快捷动作「${shortcutAction.name}」`
-          : `快捷动作「${shortcutAction.name}」未能送达`);
+          ? `Mengirim tindakan cepat " ${shortcutAction.name}」`
+          : `Tindakan cepat " ${shortcutAction.name} " gagal dikirim`);
       } catch (err) {
-        done.push(`快捷动作「${shortcutAction.name}」失败：${(err instanceof Error ? err.message : String(err)).slice(0, 80)}`);
+        done.push(`Tindakan cepat " ${shortcutAction.name} " gagal: ${(err instanceof Error ? err.message : String(err)).slice(0, 80)}`);
       }
     }
   }
@@ -245,7 +245,7 @@ async function runActions(rule: BridgeRule, item: BridgeItem, text: string): Pro
     const { config, ready } = bridgeConnection();
     if (ready) {
       await appendBridgeOutbox(config, { type: actions.outbox.type, payload: expandBridgeMacros(text).slice(0, 2000), source: "rule" });
-      done.push("回传 iPhone");
+      done.push("Kirim kembali ke iPhone");
     }
   }
   if (actions.broadcast) {
@@ -281,7 +281,7 @@ export async function applyServerBridgeEntry(meta: {
 }): Promise<{ sessionId?: string }> {
   const item: BridgeItem = {
     id: String(meta.item?.id ?? `srv_${Date.now().toString(36)}`),
-    type: String(meta.item?.type ?? "数据"),
+    type: String(meta.item?.type ?? "Data"),
     payload: String(meta.item?.payload ?? ""),
     createdAt: String(meta.item?.createdAt ?? new Date().toISOString()),
   };
@@ -321,7 +321,7 @@ export async function applyServerBridgeEntry(meta: {
     reindexSessionMessageOrdersByTime(session.id);
     notifyChatUpdated(session.id);
     if (effectiveRole === "user") cancelFollowUp(session.id);
-    actionNotes.push("写入聊天（服务端触发）");
+    actionNotes.push("Tulis ke obrolan (dipicu oleh server)");
   }
 
   // 非聊天动作补执行：仅对服务端真正执行过的条目重放（冷却/无规则的存档条不补），
@@ -340,7 +340,7 @@ export async function applyServerBridgeEntry(meta: {
     }
   }
   if (meta.shortcutNote) actionNotes.push(meta.shortcutNote);
-  if (meta.capped) actionNotes.push("已达当日服务端回复上限，仅存档");
+  if (meta.capped) actionNotes.push("Batas balasan server harian tercapai, hanya diarsipkan");
 
   // 「允许自定义APP订阅」总开关：服务端补账的条目也照常广播（规则动作已广播过则不重复）
   if (loadBridgeSettings().broadcastToApps && !actionNotes.includes(BROADCAST_ACTION_NOTE)) {
@@ -376,7 +376,7 @@ export async function processBridgeItem(item: BridgeItem): Promise<BridgeFeedEnt
     // 触发间隔：间隔内再次收到同信号，只存档不执行（避免反复打开某 APP 时刷屏）
     const cooldownMs = Math.max(0, Number(rule.cooldownMinutes) || 0) * 60_000;
     if (cooldownMs > 0 && Date.now() - getBridgeRuleLastRunAt(rule.id) < cooldownMs) {
-      entry.actions.push(`「${rule.name}」还在触发间隔内，这次只存档`);
+      entry.actions.push(`「${rule.name} " masih dalam interval pemicu, kali ini hanya diarsipkan`);
       continue;
     }
     try {
@@ -395,7 +395,7 @@ export async function processBridgeItem(item: BridgeItem): Promise<BridgeFeedEnt
     broadcastBridgeItemToApps(item, entry.processed ?? item.payload);
     entry.actions.push(BROADCAST_ACTION_NOTE);
   }
-  if (rules.length === 0 && entry.actions.length === 0) entry.actions.push("仅存档（无匹配规则）");
+  if (rules.length === 0 && entry.actions.length === 0) entry.actions.push("Hanya arsip (tidak ada aturan yang cocok)");
   appendBridgeFeed(entry);
   return entry;
 }

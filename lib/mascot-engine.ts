@@ -27,7 +27,7 @@ import { sendLLMToolStreamRequest, type LLMToolRequestResult } from "./chat-engi
 
 function requireMascotApiConfig() {
     const apiConfig = resolveAuxiliaryApiConfig("mascotApiConfigId");
-    if (!apiConfig) throw new Error("请先在设置 → 绑定配置 → 全局配置中设置 API，或在辅助 API 中设置小卷助手 API");
+    if (!apiConfig) throw new Error("Silakan atur API terlebih dahulu di Pengaturan → Konfigurasi Binding → Konfigurasi Global, atau atur API Asisten Xiaojuan di API Bantuan");
     return apiConfig;
 }
 
@@ -123,15 +123,15 @@ function historyToTextMessages(history: MascotMsg[]): TextHistoryMessage[] {
         if (toolBuffer.length === 0) return;
         const images = collectToolImageRefs(toolBuffer);
         const items = toolBuffer.map((m) => {
-            const name = m.toolName || "未知";
+            const name = m.toolName || "tidak dikenal";
             if (m.toolSuccess === false) {
-                return `<action_result name="${name}" error="${(m.text || "未知错误").replace(/"/g, "&quot;")}"></action_result>`;
+                return `<action_result name="${name}" error="${(m.text || "kesalahan yang tidak diketahui").replace(/"/g, "&quot;")}"></action_result>`;
             }
             return `<action_result name="${name}">${m.text}</action_result>`;
         }).join("\n");
         out.push({
             role: "user",
-            content: `以下是系统处理结果：\n${items}\n请基于以上结果继续回复用户，不要重复你之前说过的内容，不要再次执行相同的动作。`,
+            content: `Berikut adalah hasil pemrosesan sistem:\n ${items} \nSilakan lanjutkan tanggapan Anda kepada pengguna berdasarkan hasil di atas, jangan ulangi apa yang telah Anda katakan sebelumnya, dan jangan jalankan tindakan yang sama lagi.`,
             images: images.length > 0 ? images : undefined,
         });
         toolBuffer = [];
@@ -214,7 +214,7 @@ async function historyToTextMessagesMultipart(history: MascotMsg[]): Promise<Llm
         if (isToolResultSynth) {
             if (m.images && m.images.length > 0) {
                 out.push(await buildImageContextMessage(
-                    `${m.content}\n\n系统记录：上面的工具结果包含图片预览，请结合图片判断后续是否需要继续处理。`,
+                    `${m.content} \n\nCatatan Sistem: Hasil alat di atas berisi pratinjau gambar, silakan gunakan gambar tersebut untuk menentukan apakah pemrosesan lebih lanjut diperlukan.`,
                     m.images,
                 ));
             } else {
@@ -258,7 +258,7 @@ async function historyToNativeMessages(history: MascotMsg[]): Promise<LlmRequest
             });
             if (m.images && m.images.length > 0) {
                 out.push(await buildImageContextMessage(
-                    `系统记录：这是工具「${m.toolDisplayName || m.toolName || "工具"}」刚才返回的图片。请结合图片判断后续是否需要继续裁切、去底、转换、上传或写 CSS。`,
+                    `Catatan Sistem: Ini adalah gambar yang dikembalikan oleh alat " ${m.toolDisplayName || m.toolName || "alat"} " barusan. Silakan gunakan gambar untuk menentukan apakah pemrosesan lebih lanjut seperti pemotongan, penghapusan latar belakang, konversi, pengunggahan, atau penulisan CSS diperlukan.`,
                     m.images,
                 ));
             }
@@ -323,7 +323,7 @@ function peekMascotProtocolToolName(text: string, startIndex: number): string | 
     const kind = match[2];
     const name = match[3].trim();
     if (!name) return null;
-    return kind === "获取指令" || kind === "获取工具" ? `展开${name}` : name;
+    return kind === "获取指令" || kind === "获取工具" ? `Luaskan ${name}` : name;
 }
 
 function createMascotTextDisplayFilter(
@@ -425,7 +425,7 @@ async function streamMascotProviderRequest(
             signal: llmAbort.signal,
         });
         if (!response.ok) throw new Error(`API Stream ${response.status}: ${await response.text()}`);
-        if (!response.body) throw new Error("流式响应没有 body。");
+        if (!response.body) throw new Error("Respons streaming tidak memiliki body.");
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -527,7 +527,7 @@ async function callMascotText(
     // 由 agent loop 作为 tool 消息加入到 history，自然驻留在上下文里。
     const systemPrompt = [
         getMascotPersonaPrompt(),
-        `当前页面：${context.label}（${context.mode}）`,
+        `Halaman saat ini: ${context.label}（${context.mode}）`,
         buildMascotToolsListPrompt(),
     ].join("\n\n");
 
@@ -578,7 +578,7 @@ async function callMascotText(
     }
 
     if (!raw) {
-        throw new Error("LLM 返回了空内容");
+        throw new Error("LLM mengembalikan konten kosong");
     }
 
     const parsedText = buildMascotTextResponse(raw);
@@ -601,9 +601,9 @@ async function callMascotNative(
 
     const systemPrompt = [
         getMascotPersonaPrompt(),
-        `当前页面：${context.label}（${context.mode}）`,
-        "你有工具可调。每个套件需要先展开才能看到详细动作；导航工具直接可用。同时最多展开 2 个套件。",
-        "重要：调用工具时，回复文本里**不要复述**工具参数的内容（比如不要把 persona 完整文本再写一遍）。回复文本只用一两句话简短说明你在做什么即可，详细内容通过工具参数传递。",
+        `Halaman saat ini: ${context.label}（${context.mode}）`,
+        "Anda memiliki alat yang dapat digunakan. Setiap kit harus diperluas terlebih dahulu untuk melihat tindakan detail; alat navigasi langsung dapat digunakan. Maksimal 2 kit dapat diperluas secara bersamaan.",
+        "Penting: Saat memanggil alat, **jangan ulangi** konten parameter alat dalam teks balasan (misalnya, jangan menulis ulang teks persona lengkap). Teks balasan hanya boleh menggunakan satu atau dua kalimat pendek untuk menjelaskan apa yang sedang Anda lakukan, dan detailnya diteruskan melalui parameter alat.",
     ].join("\n\n");
 
     const messages: LlmRequestMessage[] = [
@@ -620,7 +620,7 @@ async function callMascotNative(
                 messages,
                 tools,
                 [],
-                { characterName: "小卷", userName: "用户" },
+                { characterName: "Xiaojuan", userName: "pengguna" },
                 { appId: "mascot", signal: options?.signal },
                 {
                     async onDelta(delta) {
@@ -632,7 +632,7 @@ async function callMascotNative(
                     async onToolCallStart(info) {
                         const mappedName = nameMap.get(info.name) || info.name;
                         const shownName = mappedName.startsWith("_loader:")
-                            ? `展开${MASCOT_TOOL_PACKAGES.find((pkg) => pkg.id === mappedName.slice("_loader:".length))?.label || "工具集"}`
+                            ? `Luaskan ${MASCOT_TOOL_PACKAGES.find((pkg) => pkg.id === mappedName.slice("_loader:".length))?.label || "Kumpulan alat"}`
                             : mappedName;
                         await options?.callbacks?.onToolCallStart?.({
                             id: info.id,

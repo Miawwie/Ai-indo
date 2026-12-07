@@ -96,7 +96,7 @@ export async function agentComputerRequest<T = Record<string, unknown>>(
     payload: ActionPayload = {},
     config = loadAgentComputerConfig(),
 ): Promise<T> {
-    if (!config.endpoint || !config.token) throw new Error("角色电脑未配置（设置 → 角色电脑）");
+    if (!config.endpoint || !config.token) throw new Error("Komputer karakter belum dikonfigurasi (Pengaturan → Komputer Karakter)");
     const res = await fetch(config.endpoint, {
         method: "POST",
         headers: {
@@ -106,7 +106,7 @@ export async function agentComputerRequest<T = Record<string, unknown>>(
         body: JSON.stringify({ action, workspace, ...payload }),
     });
     const data = await res.json().catch(() => ({})) as { ok?: boolean; error?: string } & T;
-    if (!res.ok || data.ok !== true) throw new Error(data.error || `角色电脑请求失败（${res.status}）`);
+    if (!res.ok || data.ok !== true) throw new Error(data.error || `Permintaan komputer karakter gagal ( ${res.status}）`);
     return data;
 }
 

@@ -6,91 +6,91 @@ import type { ShoppingCatalog, ShoppingCategory, ShoppingRefreshResult, Shopping
 import type { LLMMessage } from "./llm-prompt-assembler";
 
 export const SHOPPING_RECOMMENDATION_CATEGORIES: Array<Pick<ShoppingCategory, "id" | "title" | "subtitle">> = [
-  { id: "digital", title: "数码好物", subtitle: "小设备、桌面装备、智能配件" },
-  { id: "home", title: "生活家居", subtitle: "收纳、香氛、餐厨与居家质感" },
-  { id: "style", title: "穿搭配饰", subtitle: "服饰、包袋、鞋履和日常搭配" },
-  { id: "beauty", title: "美妆个护", subtitle: "护肤、彩妆、身体护理和仪容工具" },
-  { id: "food", title: "食品饮品", subtitle: "零食、咖啡、茶饮和轻食补给" },
-  { id: "hobby", title: "文具兴趣", subtitle: "纸品、手作、阅读、运动和旅行小物" },
+  { id: "digital", title: "Barang Digital Bagus", subtitle: "Perangkat kecil, perlengkapan meja, aksesori pintar" },
+  { id: "home", title: "Kehidupan Rumah", subtitle: "Penyimpanan, wewangian, peralatan makan dan tekstur rumah" },
+  { id: "style", title: "Pakaian & Aksesori", subtitle: "Pakaian, tas, alas kaki, dan padanan harian" },
+  { id: "beauty", title: "Kecantikan & Perawatan Diri", subtitle: "Perawatan kulit, riasan, perawatan tubuh, dan alat grooming" },
+  { id: "food", title: "Makanan & Minuman", subtitle: "Cemilan, kopi, teh, dan makanan ringan" },
+  { id: "hobby", title: "Alat tulis dan hobi", subtitle: "Kertas, kerajinan tangan, membaca, olahraga, dan perlengkapan travel" },
 ];
 
 export const DEFAULT_SHOPPING_REFRESH_PROMPT = [
   "<shopping_refresh_instruction>",
-  "你正在为一个独立购物 App 生成首页分类推荐商品流。",
+  "Kamu sedang membuat alur rekomendasi produk kategori beranda untuk aplikasi belanja independen.",
   "",
-  "要求：",
-  "- 只生成可以浏览和购买的首页推荐商品，不要生成最近浏览、收藏、购物车或订单。",
-  "- 不要写角色、人设、记忆、剧情或旁白。",
-  "- 必须按以下 6 个分类推荐，每个分类 5 到 7 条商品：",
+  "Persyaratan:",
+  "- Hanya hasilkan produk rekomendasi beranda yang dapat dijelajahi dan dibeli, jangan hasilkan riwayat pencarian, favorit, keranjang, atau pesanan.",
+  "- Jangan menulis peran, persona, memori, alur cerita, atau narasi.",
+  "- Harus merekomendasikan berdasarkan 6 kategori berikut, masing-masing 5 hingga 7 produk:",
   ...SHOPPING_RECOMMENDATION_CATEGORIES.map(category => `  - ${category.title}：${category.subtitle}`),
-  "- 商品名称、店铺、价格、说明和详情都要具体，像真实可购买的商品。",
-  "- [详情] 写商品本身的材质、规格、用途、质感、适用场景，不要写推荐理由或系统解释。",
-  "- [图标] 用单个直观、美观、和商品强相关的 emoji 或符号。",
+  "- Nama produk, toko, harga, deskripsi, dan detail harus spesifik, seperti produk nyata yang dapat dibeli.",
+  "- [Detail] Tulis bahan, spesifikasi, kegunaan, tekstur, dan skenario penggunaan produk itu sendiri, jangan tulis alasan rekomendasi atau penjelasan sistem.",
+  "- [Ikon] Gunakan satu emoji atau simbol yang intuitif, menarik, dan sangat relevan dengan produk.",
   "",
-  "输出格式：",
-  "#推荐1",
-  "[分类]数码好物",
-  "[名称]商品名称",
-  "[店铺]店铺名称",
-  "[价格]价格",
-  "[说明]列表短说明",
-  "[详情]商品详情文本",
-  "[图标]商品图标",
+  "Format Keluaran:",
+  "#Rekomendasi 1",
+  "[Kategori] Produk Digital",
+  "[Nama] Nama Produk",
+  "[Toko] Nama Toko",
+  "[Harga] Harga",
+  "[Keterangan] Deskripsi Singkat Daftar",
+  "[Detail] Teks Detail Produk",
+  "[Ikon] Ikon Produk",
   "",
-  "#推荐2",
-  "[分类]数码好物",
-  "[名称]商品名称",
-  "[店铺]店铺名称",
-  "[价格]价格",
-  "[说明]列表短说明",
-  "[详情]商品详情文本",
-  "[图标]商品图标",
+  "#Rekomendasi2",
+  "[Kategori] Produk Digital",
+  "[Nama] Nama Produk",
+  "[Toko] Nama Toko",
+  "[Harga] Harga",
+  "[Keterangan] Deskripsi Singkat Daftar",
+  "[Detail] Teks Detail Produk",
+  "[Ikon] Ikon Produk",
   "",
-  "规则：",
-  "- 每条商品都必须有 [分类]，且分类名只能使用上面 6 个分类名。",
-  "- 每个分类连续输出 5 到 7 条商品，所有商品使用连续编号，例如 #推荐1、#推荐2、#推荐3。",
-  "- 不要输出 #最近浏览、#收藏、#购物车、#订单；这些由用户交互产生。",
-  "- 示例字段值都是占位说明，实际输出必须替换成真实商品内容。",
-  "- 只输出上述块格式内容，不要输出 Markdown、解释、代码块或 JSON。",
+  "Aturan:",
+  "- Setiap produk harus memiliki [Kategori], dan nama kategori hanya boleh menggunakan 6 nama kategori di atas.",
+  "- Keluarkan 5 hingga 7 produk secara beruntun untuk setiap kategori, semua produk menggunakan penomoran beruntun, misalnya #Rekomendasi1, #Rekomendasi2, #Rekomendasi3.",
+  "- Jangan keluarkan #TerakhirDilihat, #Favorit, #Keranjang, #Pesanan; ini dihasilkan oleh interaksi pengguna.",
+  "- Nilai contoh adalah teks penampung, output sebenarnya harus diganti dengan konten produk nyata.",
+  "- Hanya keluarkan isi blok di atas, jangan keluarkan Markdown, penjelasan, blok kode, atau JSON.",
   "</shopping_refresh_instruction>",
 ].join("\n");
 
 export const DEFAULT_SHOPPING_SEARCH_PROMPT = [
   "<shopping_search_instruction>",
-  "你正在为一个独立购物 App 的搜索词“{{query}}”生成搜索结果商品流。",
+  "Kamu sedang membuat alur produk hasil pencarian untuk kata kunci \"{{query}}\" pada aplikasi belanja independen.",
   "",
-  "要求：",
-  "- 只生成与搜索词“{{query}}”高度相关、可以浏览和购买的商品。",
-  "- 不要生成首页分类推荐、最近浏览、收藏、购物车或订单。",
-  "- 不要写角色、人设、记忆、剧情或旁白。",
-  "- 商品要覆盖不同价位、不同风格和不同使用场景，但都必须围绕搜索词。",
-  "- 商品名称、店铺、价格、说明和详情都要具体，像真实可购买的商品。",
-  "- [详情] 写商品本身的材质、规格、用途、质感、适用场景，不要写推荐理由或系统解释。",
-  "- [图标] 用单个直观、美观、和商品强相关的 emoji 或符号。",
+  "Persyaratan:",
+  "- Hanya hasilkan produk yang sangat relevan dengan kata kunci \"{{query}}\", dapat dijelajahi dan dibeli.",
+  "- Jangan hasilkan rekomendasi kategori beranda, terakhir dilihat, favorit, keranjang, atau pesanan.",
+  "- Jangan menulis peran, persona, memori, alur cerita, atau narasi.",
+  "- Produk harus mencakup berbagai kisaran harga, gaya, dan skenario penggunaan, tetapi semuanya harus berputar di sekitar kata kunci.",
+  "- Nama produk, toko, harga, deskripsi, dan detail harus spesifik, seperti produk nyata yang dapat dibeli.",
+  "- [Detail] Tulis bahan, spesifikasi, kegunaan, tekstur, dan skenario penggunaan produk itu sendiri, jangan tulis alasan rekomendasi atau penjelasan sistem.",
+  "- [Ikon] Gunakan satu emoji atau simbol yang intuitif, menarik, dan sangat relevan dengan produk.",
   "",
-  "输出格式：",
-  "#搜索结果1",
-  "[名称]商品名称",
-  "[店铺]店铺名称",
-  "[价格]价格",
-  "[说明]列表短说明",
-  "[详情]商品详情文本",
-  "[图标]商品图标",
+  "Format Keluaran:",
+  "#HasilPencarian1",
+  "[Nama] Nama Produk",
+  "[Toko] Nama Toko",
+  "[Harga] Harga",
+  "[Keterangan] Deskripsi Singkat Daftar",
+  "[Detail] Teks Detail Produk",
+  "[Ikon] Ikon Produk",
   "",
-  "#搜索结果2",
-  "[名称]商品名称",
-  "[店铺]店铺名称",
-  "[价格]价格",
-  "[说明]列表短说明",
-  "[详情]商品详情文本",
-  "[图标]商品图标",
+  "#HasilPencarian2",
+  "[Nama] Nama Produk",
+  "[Toko] Nama Toko",
+  "[Harga] Harga",
+  "[Keterangan] Deskripsi Singkat Daftar",
+  "[Detail] Teks Detail Produk",
+  "[Ikon] Ikon Produk",
   "",
-  "规则：",
-  "- 生成 12 到 18 条搜索结果。",
-  "- 所有商品使用连续编号，例如 #搜索结果1、#搜索结果2、#搜索结果3。",
-  "- 不要输出 #推荐、#最近浏览、#收藏、#购物车、#订单；这些由其他功能或用户交互产生。",
-  "- 示例字段值都是占位说明，实际输出必须替换成真实商品内容。",
-  "- 只输出上述块格式内容，不要输出 Markdown、解释、代码块或 JSON。",
+  "Aturan:",
+  "- Hasilkan 12 hingga 18 hasil pencarian.",
+  "- Semua produk menggunakan penomoran beruntun, misalnya #HasilPencarian1, #HasilPencarian2, #HasilPencarian3.",
+  "- Jangan keluarkan #Rekomendasi, #TerakhirDilihat, #Favorit, #Keranjang, #Pesanan; ini dihasilkan oleh fitur lain atau interaksi pengguna.",
+  "- Nilai contoh adalah teks penampung, output sebenarnya harus diganti dengan konten produk nyata.",
+  "- Hanya keluarkan isi blok di atas, jangan keluarkan Markdown, penjelasan, blok kode, atau JSON.",
   "</shopping_search_instruction>",
 ].join("\n");
 
@@ -215,7 +215,7 @@ function parseSearchProduct(block: ParsedRecommendationBlock, query: string, ind
   const subtitle = cleanText(fields["说明"] || fields["详情"] || fields["名称"], 400);
   const detail = cleanText(fields["详情"] || subtitle, 1200);
   const previewIcon = cleanText(fields["图标"], 8);
-  const tagLabel = cleanText(fields["分类"], 80) || `搜索：${query}`;
+  const tagLabel = cleanText(fields["分类"], 80) || `mencari: ${query}`;
 
   if (!title || !merchantLabel || !priceLabel || !subtitle || !detail || !previewIcon) {
     return null;
@@ -241,7 +241,7 @@ function parseShoppingCatalog(rawOutput: string): ShoppingCatalog | null {
     grouped.set(category.id, { ...category, items: [] });
   }
 
-  const products = extractProductBlocks(rawOutput, ["推荐"])
+  const products = extractProductBlocks(rawOutput, ["Rekomendasi"])
     .sort((a, b) => a.order - b.order)
     .map(parseProduct)
     .filter((entry): entry is { category: Pick<ShoppingCategory, "id" | "title" | "subtitle">; product: CheckPhoneShoppingProduct } => Boolean(entry.product));
@@ -265,7 +265,7 @@ function parseShoppingCatalog(rawOutput: string): ShoppingCatalog | null {
 function parseShoppingSearchResult(rawOutput: string, query: string): CheckPhoneShoppingProduct[] {
   const seen = new Set<string>();
   const results: CheckPhoneShoppingProduct[] = [];
-  const products = extractProductBlocks(rawOutput, ["搜索结果", "推荐"])
+  const products = extractProductBlocks(rawOutput, ["Hasil pencarian", "Rekomendasi"])
     .sort((a, b) => a.order - b.order)
     .map((block, index) => parseSearchProduct(block, query, index))
     .filter((item): item is CheckPhoneShoppingProduct => Boolean(item));
@@ -287,13 +287,13 @@ function applySearchPromptTemplate(prompt: string, query: string): string {
     .replaceAll("{{keyword}}", query);
   return filled.includes(query)
     ? filled
-    : `${filled}\n\n当前搜索词：${query}`;
+    : `${filled} \n\nKata kunci saat ini: ${query}`;
 }
 
 export async function generateShoppingCatalog(refreshPrompt: string): Promise<ShoppingRefreshResult> {
   const apiConfig = resolveShoppingApiConfig();
   if (!apiConfig) {
-    return { catalog: null, error: "未找到可用的 API 配置", rawOutput: "" };
+    return { catalog: null, error: "Konfigurasi API yang tersedia tidak ditemukan", rawOutput: "" };
   }
 
   try {
@@ -302,24 +302,24 @@ export async function generateShoppingCatalog(refreshPrompt: string): Promise<Sh
       null,
       [{ role: "user", content: refreshPrompt || DEFAULT_SHOPPING_REFRESH_PROMPT }],
       [],
-      { characterName: "购物App" },
+      { characterName: "Aplikasi Belanja" },
       { skipOutputRegex: true, appId: "shopping" },
     );
 
     if (!rawOutput.trim()) {
-      return { catalog: null, error: "LLM 返回为空", rawOutput };
+      return { catalog: null, error: "LLM mengembalikan kosong", rawOutput };
     }
 
     const catalog = parseShoppingCatalog(rawOutput);
     if (!catalog) {
-      return { catalog: null, error: "未找到有效的分类推荐商品块", rawOutput };
+      return { catalog: null, error: "Blok produk rekomendasi kategori tidak valid ditemukan", rawOutput };
     }
 
     return { catalog, rawOutput };
   } catch (error) {
     return {
       catalog: null,
-      error: error instanceof Error ? error.message : "生成失败",
+      error: error instanceof Error ? error.message : "Pembuatan gagal",
       rawOutput: "",
     };
   }
@@ -328,12 +328,12 @@ export async function generateShoppingCatalog(refreshPrompt: string): Promise<Sh
 export async function generateShoppingSearchResults(query: string, searchPrompt: string): Promise<ShoppingSearchResponse> {
   const normalizedQuery = cleanText(query, 80);
   if (!normalizedQuery) {
-    return { result: null, error: "请输入搜索词", rawOutput: "" };
+    return { result: null, error: "Silakan masukkan kata kunci", rawOutput: "" };
   }
 
   const apiConfig = resolveShoppingApiConfig();
   if (!apiConfig) {
-    return { result: null, error: "未找到可用的 API 配置", rawOutput: "" };
+    return { result: null, error: "Konfigurasi API yang tersedia tidak ditemukan", rawOutput: "" };
   }
 
   try {
@@ -342,17 +342,17 @@ export async function generateShoppingSearchResults(query: string, searchPrompt:
       null,
       [{ role: "user", content: applySearchPromptTemplate(searchPrompt, normalizedQuery) }],
       [],
-      { characterName: "购物App" },
+      { characterName: "Aplikasi Belanja" },
       { skipOutputRegex: true, appId: "shopping_search" },
     );
 
     if (!rawOutput.trim()) {
-      return { result: null, error: "LLM 返回为空", rawOutput };
+      return { result: null, error: "LLM mengembalikan kosong", rawOutput };
     }
 
     const items = parseShoppingSearchResult(rawOutput, normalizedQuery);
     if (items.length === 0) {
-      return { result: null, error: "未找到有效的搜索结果商品块", rawOutput };
+      return { result: null, error: "Blok produk hasil pencarian tidak valid ditemukan", rawOutput };
     }
 
     return {
@@ -366,7 +366,7 @@ export async function generateShoppingSearchResults(query: string, searchPrompt:
   } catch (error) {
     return {
       result: null,
-      error: error instanceof Error ? error.message : "搜索失败",
+      error: error instanceof Error ? error.message : "Pencarian gagal",
       rawOutput: "",
     };
   }
@@ -377,15 +377,15 @@ export async function previewShoppingPromptPayload(
   params?: { query?: string; refreshPrompt?: string; searchPrompt?: string },
 ): Promise<{ messages: LLMMessage[]; characterName: string; model: string; presetName: string }> {
   const apiConfig = resolveShoppingApiConfig();
-  if (!apiConfig) throw new Error("未找到可用的 API 配置");
+  if (!apiConfig) throw new Error("Konfigurasi API yang tersedia tidak ditemukan");
   const prompt = mode === "search"
-    ? applySearchPromptTemplate(params?.searchPrompt || DEFAULT_SHOPPING_SEARCH_PROMPT, params?.query?.trim() || "礼物")
+    ? applySearchPromptTemplate(params?.searchPrompt || DEFAULT_SHOPPING_SEARCH_PROMPT, params?.query?.trim() || "Hadiah")
     : (params?.refreshPrompt || DEFAULT_SHOPPING_REFRESH_PROMPT);
   const messages = [{ role: "user" as const, content: prompt, _debugMeta: { marker: mode === "search" ? "shopping_search" : "shopping_catalog" } }];
   return {
     messages: previewMessagesForApi(apiConfig, null, messages),
-    characterName: mode === "search" ? "购物搜索" : "购物App",
+    characterName: mode === "search" ? "Pencarian Belanja" : "Aplikasi Belanja",
     model: apiConfig.defaultModel,
-    presetName: "(无预设)",
+    presetName: "(Tanpa prasetel)",
   };
 }

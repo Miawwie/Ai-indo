@@ -114,7 +114,7 @@ export function annotateGroupHistory(
             senderName = userName;
         } else {
             // assistant message — use senderName or look up from senderCharacterId
-            senderName = msg.senderName || charMap.get(msg.senderCharacterId || "") || "未知";
+            senderName = msg.senderName || charMap.get(msg.senderCharacterId || "") || "tidak dikenal";
         }
 
         // For rich-media messages, resolve content from mediaType/mediaData
@@ -122,7 +122,7 @@ export function annotateGroupHistory(
         let content = msg.content;
         if (msg.mediaType) {
             const charName = msg.role === "user"
-                ? (msg.mediaData?.recipientName || "群聊")
+                ? (msg.mediaData?.recipientName || "obrolan grup")
                 : senderName;
             content = formatRichMediaForHistory(msg, userName, charName, true);
         }
@@ -219,11 +219,11 @@ function resolveGroupToolActor(
 ): { actorName: string; characterId: string } | { actorName: string; error: string } {
     const actorName = actor?.trim() || "";
     if (!actorName) {
-        return { actorName, error: "群聊动作必须标注执行角色，请使用当前群成员名。" };
+        return { actorName, error: "Tindakan obrolan grup harus menandai peran pelaksana, gunakan nama anggota grup saat ini." };
     }
     const characterId = nameToId.get(actorName);
     if (!characterId) {
-        return { actorName, error: `群聊成员「${actorName}」不存在，请从当前群成员中选择。` };
+        return { actorName, error: `Anggota obrolan grup " ${actorName} " tidak ada, silakan pilih dari anggota grup saat ini.` };
     }
     return { actorName, characterId };
 }
@@ -320,7 +320,7 @@ async function buildGroupChatPromptMessages(
         : (activeSlot.regexIds || []).map(id => allRegexes.find(r => r.id === id)).filter(Boolean) as typeof allRegexes;
 
     const userIdentity = resolveUserIdentity(undefined, "group_chat");
-    const userName = userIdentity?.name ?? "用户";
+    const userName = userIdentity?.name ?? "pengguna";
     const baseAppTags = options?.appTags ?? ["group_chat", "text"];
     // 围观群：追加 spectator tag 激活围观语境条目（tags 子集过滤，老条目不受影响）。
     // 只在宿主群聊链路追加——自定义 APP 的纯 appTags 生成（generateGroupRawCompletion）不掺宿主场景 tag。
@@ -410,12 +410,12 @@ async function buildGroupChatPromptMessages(
 
     const stickerRows = members.map(m => {
         const names = loadCustomStickers(m.character.id).map(sticker => sticker.name).filter(Boolean);
-        return `${m.character.name}：${names.length > 0 ? names.join("，") : "无"}`;
+        return `${m.character.name}：${names.length > 0 ? names.join("，") : "Tidak ada"}`;
     });
     const hasAnySticker = stickerRows.some(row => !row.endsWith("：无"));
     const allStickerNames = hasAnySticker
-        ? `每个角色只能使用自己名下的表情包：\n${stickerRows.join("\n")}`
-        : "无可用表情包，该功能不可用";
+        ? `Setiap peran hanya dapat menggunakan paket emoji miliknya sendiri: \n ${stickerRows.join("\n")}`
+        : "Tidak ada stiker yang tersedia, fitur tidak tersedia";
     const firstExample = members.map(m => getCustomStickerExample(m.character.id)).find(Boolean) || "";
     const [musicLocal, musicCloud] = await Promise.all([buildMusicLocalMacro(), buildMusicCloudMacro()]);
     const activeMemberSchedules = members
@@ -423,20 +423,20 @@ async function buildGroupChatPromptMessages(
         .filter(item => item.schedule && item.schedule !== "无");
     const currentSchedule = activeMemberSchedules.length > 0
         ? activeMemberSchedules.map(item => `${item.name}：${item.schedule}`).join("；")
-        : "无";
-    const musicOnlineHint = isNeteaseConfigured() ? "- 你可以推荐任何歌曲，系统会在线搜索并播放。不局限于用户本地音乐库。\n" : "\n";
+        : "Tidak ada";
+    const musicOnlineHint = isNeteaseConfigured() ? "- Anda dapat merekomendasikan lagu apa pun, sistem akan mencari dan memutar secara online. Tidak terbatas pada perpustakaan musik lokal pengguna.\n" : "\n";
     const pluginPrompt = await runChatPluginTransform("prompt.system", {
         sessionId: session.id,
         isGroup: true,
         hint: buildChatPluginPromptFragments(session.id),
     });
-    const pluginPromptHint = pluginPrompt.hint?.trim() ? `\n\n### 扩展插件\n${pluginPrompt.hint.trim()}\n` : "";
+    const pluginPromptHint = pluginPrompt.hint?.trim() ? `\n\n### Plugin Ekstensi\n ${pluginPrompt.hint.trim()}\n` : "";
     const customAppRichMediaDirectives = formatCustomAppChatDirectivesForPrompt({ group: true }) + buildScreenEffectPromptHint() + pluginPromptHint;
     const toolsPrompt = usesNativeActions
-        ? "需要动作时使用可用动作接口。"
+        ? "Gunakan antarmuka tindakan yang tersedia saat tindakan diperlukan."
         : formatToolsForPrompt(enabledTools);
     const groupToolsPrompt = usesNativeActions
-        ? `需要动作时使用可用动作接口，并填写执行成员 actorName。可选成员：${memberNames.join("、")}`
+        ? `Gunakan antarmuka tindakan yang tersedia saat tindakan diperlukan, dan isi anggota pelaksana actorName. Anggota opsional: ${memberNames.join("、")}`
         : formatGroupToolsForPrompt(enabledTools);
     // 状态区（自定义状态栏）：群聊与单聊同一套配置，按会话存；群聊变体的 native 原文
     // 与单聊不同，custom 挡还会补一条"每个发言角色各出一份"的群规则。
@@ -496,12 +496,12 @@ async function buildGroupChatPromptMessages(
     if (promptProfile?.output === "plain_text") {
         llmMessages.push({
             role: "system",
-            content: "本次自定义 APP AI 任务只输出纯文本结果。每个角色的发言以 [角色名]: 开头，除此之外不要输出聊天富媒体指令、状态面板、内心想法、XML 包裹或 Markdown 代码块。",
+            content: "Tugas AI APP kustom ini hanya menghasilkan teks murni. Setiap ucapan karakter dimulai dengan [Nama Karakter]:, dan jangan keluarkan perintahrich media obrolan, panel status, isi hati, pembungkus XML, atau blok kode Markdown.",
         });
     } else if (promptProfile?.output === "json") {
         llmMessages.push({
             role: "system",
-            content: "本次自定义 APP AI 任务只输出严格 JSON。不要输出 Markdown 代码块、解释文字或聊天富媒体指令。",
+            content: "Tugas AI APP kustom ini hanya menghasilkan JSON ketat. Jangan keluarkan blok kode Markdown, teks penjelasan, atau perintah kaya media obrolan.",
         });
     }
     appendEmptyGenerateGuardMessage(llmMessages, config, history);
@@ -545,7 +545,7 @@ async function appendNativeMediaContext(
             requestMessages.push({
                 role: "user",
                 content: [
-                    { type: "text", text: "系统记录：这是你刚才生成的图片。" },
+                    { type: "text", text: "Catatan sistem: Ini adalah gambar yang baru saja Anda hasilkan." },
                     { type: "image_url", image_url: { url: dataUrl, detail: "low" } },
                 ],
             });
@@ -578,12 +578,12 @@ async function runNativeGroupToolLoop(params: {
     );
     const nativeToolBuildOptions = {
         actorNames: memberNames,
-        characterName: `群聊:${session.groupName || "群聊"}`,
+        characterName: `Grup: ${session.groupName || "obrolan grup"}`,
         userName: params.userName,
     };
     let nativeBundle = buildNativeChatTools(enabledTools, expandedSourceIds, nativeToolBuildOptions);
     const requestMessages: LlmRequestMessage[] = toLlmRequestMessages(llmMessages);
-    const meta = { characterName: `群聊:${session.groupName || "群聊"}`, userName: params.userName };
+    const meta = { characterName: `Grup: ${session.groupName || "obrolan grup"}`, userName: params.userName };
     const expandableSourceKeys = new Set(enabledTools.filter(tool => !isNativeSingleTool(tool)).map(nativeToolSourceKey));
     let finalRawOutput = "";
 
@@ -614,7 +614,7 @@ async function runNativeGroupToolLoop(params: {
         } catch (err) {
             if (finalRawOutput) {
                 throwIfAborted(signal);
-                callbacks?.onToolNotice?.(`⚠️ 回复生成失败: ${err instanceof Error ? err.message : String(err)}`);
+                callbacks?.onToolNotice?.(`⚠️ Gagal menghasilkan balasan: ${err instanceof Error ? err.message : String(err)}`);
                 break;
             }
             throw err;
@@ -657,12 +657,12 @@ async function runNativeGroupToolLoop(params: {
         const actorNames = [...new Set([
             ...loaderCalls.map(item => getNativeGroupActorName(item.call)),
             ...textCalls.map(call => call.actor),
-        ].map(name => name?.trim()).filter(Boolean))].join("、") || "未标注角色";
+        ].map(name => name?.trim()).filter(Boolean))].join("、") || "Karakter tidak dilabeli";
         const displayedActionNames = [
-            ...loaderCalls.map(item => `展开「${item.loader.label}」动作说明`),
+            ...loaderCalls.map(item => `Perluas penjelasan tindakan " ${item.loader.label} Penjelasan tindakan`),
             ...realNativeCalls.map(call => nativeBundle.displayNameMap.get(call.name) || nativeBundle.nameMap.get(call.name) || call.name),
         ];
-        if (displayedActionNames.length > 0) callbacks?.onToolNotice?.(`${actorNames}正在${displayedActionNames.join("、")}...`);
+        if (displayedActionNames.length > 0) callbacks?.onToolNotice?.(`${actorNames} Sedang ${displayedActionNames.join("、")}...`);
 
         let realResults: Awaited<ReturnType<typeof executeToolCalls>> = [];
         try {
@@ -684,7 +684,7 @@ async function runNativeGroupToolLoop(params: {
             }));
         } catch (err) {
             throwIfAborted(signal);
-            callbacks?.onToolNotice?.(`⚠️ 动作执行失败: ${err instanceof Error ? err.message : String(err)}`);
+            callbacks?.onToolNotice?.(`⚠️ Gagal mengeksekusi aksi: ${err instanceof Error ? err.message : String(err)}`);
             break;
         }
 
@@ -719,8 +719,8 @@ async function runNativeGroupToolLoop(params: {
             const realResult = realResults[realResultIndex] || {
                 name: nativeBundle.nameMap.get(nativeCall.name) || nativeCall.name,
                 success: false,
-                error: "动作结果缺失。",
-                userNotice: `✗ ${nativeBundle.nameMap.get(nativeCall.name) || nativeCall.name}: 动作结果缺失。`,
+                error: "Hasil aksi hilang.",
+                userNotice: `✗ ${nativeBundle.nameMap.get(nativeCall.name) || nativeCall.name} : Hasil aksi hilang.`,
             };
             realResultIndex += 1;
             const sourceKey = nativeBundle.realToolSourceMap.get(nativeCall.name);
@@ -742,7 +742,7 @@ async function runNativeGroupToolLoop(params: {
         }
 
         const notices = outcomes.map(item => (
-            item.result.userNotice || (item.result.success ? `✓ ${item.result.name} 执行成功` : `✗ ${item.result.name}: ${item.result.error}`)
+            item.result.userNotice || (item.result.success ? `✓ ${item.result.name} Berhasil dieksekusi` : `✗ ${item.result.name}: ${item.result.error}`)
         )).filter(Boolean).join("；");
         throwIfAborted(signal);
         if (notices) callbacks?.onToolNotice?.(notices);
@@ -809,7 +809,7 @@ export async function generateGroupChatCompletion(
     const participantIds = session.participantIds || [];
 
     const MAX_TOOL_ROUNDS = 5;
-    const meta = { characterName: `群聊:${session.groupName || "群聊"}` };
+    const meta = { characterName: `Grup: ${session.groupName || "obrolan grup"}` };
     let finalRawOutput = "";
     // 线上思维链标签解析：预设开启时从正文提取 <tag> 思维链（覆盖原生），并剥离标签后再做后续解析
     const onlineThinkingEnabled = preset?.online_thinking_enabled === true;
@@ -869,7 +869,7 @@ export async function generateGroupChatCompletion(
         } catch (err) {
             if (finalRawOutput) {
                 throwIfAborted(options?.signal);
-                callbacks?.onToolNotice?.(`⚠️ 回复生成失败: ${err instanceof Error ? err.message : String(err)}`);
+                callbacks?.onToolNotice?.(`⚠️ Gagal menghasilkan balasan: ${err instanceof Error ? err.message : String(err)}`);
                 break;
             }
             throw err;
@@ -932,12 +932,12 @@ export async function generateGroupChatCompletion(
             for (const fetch of toolFetches) {
                 throwIfAborted(options?.signal);
                 const actor = resolveGroupToolActor(fetch.actor, nameToId);
-                const actorName = actor.actorName || "未标注角色";
-                callbacks?.onToolNotice?.(`${actorName}正在获取「${fetch.name}」指令...`);
+                const actorName = actor.actorName || "Karakter tidak dilabeli";
+                callbacks?.onToolNotice?.(`${actorName} Sedang mengambil instruksi " ${fetch.name} "...`);
 
                 let schemaContent: string;
                 if ("error" in actor) {
-                    schemaContent = `以下是你获取指令的返回结果：\n${actor.error}`;
+                    schemaContent = `Berikut adalah hasil instruksi yang Anda ambil:\n ${actor.error}`;
                 } else {
                     const tool = findEnabledToolForSchema(fetch.name, "group_chat", {
                         characterName: actorName,
@@ -948,7 +948,7 @@ export async function generateGroupChatCompletion(
                             characterName: actorName,
                             userName,
                         })
-                        : `以下是你获取指令的返回结果：\n动作类别「${fetch.name}」未找到。`;
+                        : `Berikut adalah hasil pengembalian untuk instruksi yang Anda ambil:\nKategori aksi " ${fetch.name} " tidak ditemukan.`;
                 }
 
                 throwIfAborted(options?.signal);
@@ -964,8 +964,8 @@ export async function generateGroupChatCompletion(
 
         // Handle [执行动作:xxx({...})]
         if (toolCalls.length > 0) {
-            const actorNames = [...new Set(toolCalls.map(t => t.actor?.trim()).filter(Boolean))].join("、") || "未标注角色";
-            callbacks?.onToolNotice?.(`${actorNames}正在${toolCalls.map(t => t.name).join("、")}...`);
+            const actorNames = [...new Set(toolCalls.map(t => t.actor?.trim()).filter(Boolean))].join("、") || "Karakter tidak dilabeli";
+            callbacks?.onToolNotice?.(`${actorNames} Sedang ${toolCalls.map(t => t.name).join("、")}...`);
 
             let results: Awaited<ReturnType<typeof executeToolCalls>>;
             try {
@@ -986,11 +986,11 @@ export async function generateGroupChatCompletion(
                     return attachGroupToolActor(result!, actor);
                 }));
                 throwIfAborted(options?.signal);
-                const notices = results.map(r => r.userNotice || (r.success ? `✓ ${r.name} 执行成功` : `✗ ${r.name}: ${r.error}`)).join("；");
+                const notices = results.map(r => r.userNotice || (r.success ? `✓ ${r.name} Berhasil dieksekusi` : `✗ ${r.name}: ${r.error}`)).join("；");
                 callbacks?.onToolNotice?.(notices);
             } catch (err) {
                 throwIfAborted(options?.signal);
-                callbacks?.onToolNotice?.(`⚠️ 动作执行失败: ${err instanceof Error ? err.message : String(err)}`);
+                callbacks?.onToolNotice?.(`⚠️ Gagal mengeksekusi aksi: ${err instanceof Error ? err.message : String(err)}`);
                 break;
             }
 
@@ -1110,7 +1110,7 @@ export async function generateGroupRawCompletion(
         },
     );
     const rawOutput = await sendLLMRequest(config, preset, llmMessages, regexes, {
-        characterName: `群聊:${session.groupName || "群聊"}`,
+        characterName: `Grup: ${session.groupName || "obrolan grup"}`,
     }, {
         appId: options?.appId ?? "group_chat",
         appTags: options?.appTags ?? [],
@@ -1120,7 +1120,7 @@ export async function generateGroupRawCompletion(
     return {
         text: rawOutput,
         model: config.defaultModel,
-        presetName: preset?.name || "默认预设",
+        presetName: preset?.name || "Preset Default",
     };
 }
 
@@ -1149,7 +1149,7 @@ export async function generateGroupOfflineChatCompletion(
     const thinkingTag = preset?.thinking_tag?.trim() || "thinking";
     const offlineTagEnabled = preset?.offline_thinking_enabled === true;
     let reasoning = "";
-    const meta = { characterName: `群聊:${session.groupName || "群聊"}` };
+    const meta = { characterName: `Grup: ${session.groupName || "obrolan grup"}` };
     const requestOptions = {
         appId: "group_chat",
         appTags: ["group_chat", "offline"],
@@ -1203,7 +1203,7 @@ export async function generateGroupOfflineChatCompletion(
             { role: "assistant", content: rawOutput },
             {
                 role: "user",
-                content: `刚才的回复里没有输出 <${summaryTag}> 摘要。请只针对上面这段对话的关键事件补一段第三人称摘要，严格按以下格式输出，不要输出任何其他内容：\n<${summaryTag}>一句话摘要</${summaryTag}>`,
+                content: `Tidak ada ringkasan < ${summaryTag} > yang dikeluarkan pada balasan sebelumnya. Harap buat ringkasan sudut pandang ketiga untuk peristiwa penting dari percakapan di atas, ikuti format ini secara ketat, dan jangan keluarkan konten lainnya:\n< ${summaryTag} >Ringkasan satu kalimat</ ${summaryTag}>`,
             },
         ];
         throwIfAborted(options?.signal);
@@ -1224,7 +1224,7 @@ export async function generateGroupOfflineChatCompletion(
             thinkingTag,
         } : {}),
         model: config.defaultModel,
-        presetName: preset?.name || "默认预设",
+        presetName: preset?.name || "Preset Default",
         reasoning: reasoning || undefined,
     };
 }
@@ -1243,9 +1243,9 @@ export async function previewGroupPromptPayload(
 
     return {
         messages: apiMessages,
-        characterName: `群聊:${session.groupName || "群聊"}`,
+        characterName: `Grup: ${session.groupName || "obrolan grup"}`,
         model: config.defaultModel,
-        presetName: preset?.name ?? "(无预设)",
+        presetName: preset?.name ?? "(Tanpa prasetel)",
     };
 }
 
@@ -1256,7 +1256,7 @@ export async function previewGroupPromptRequestSnapshot(
 ): Promise<DebugPromptSnapshot> {
     const { llmMessages, config, preset, memberNames, enabledTools, userName, appTags } = await buildGroupChatPromptMessages(session, history, { ...options });
     const requestMessages = toLlmRequestMessages(llmMessages);
-    const meta = { characterName: `群聊:${session.groupName || "群聊"}`, userName };
+    const meta = { characterName: `Grup: ${session.groupName || "obrolan grup"}`, userName };
 
     if (nativeToolProtocolForConfig(config) && enabledTools.length > 0) {
         const persistedSession = loadChatSessions().find(item => item.id === session.id);
@@ -1266,7 +1266,7 @@ export async function previewGroupPromptRequestSnapshot(
         );
         const nativeBundle = buildNativeChatTools(enabledTools, expandedSourceIds, {
             actorNames: memberNames,
-            characterName: `群聊:${session.groupName || "群聊"}`,
+            characterName: `Grup: ${session.groupName || "obrolan grup"}`,
             userName,
         });
         const request = buildProviderRequest(config, preset, requestMessages, { tools: nativeBundle.definitions });

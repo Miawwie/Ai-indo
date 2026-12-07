@@ -27,7 +27,7 @@ export function createSTTSession(
 
     if (!SpeechRecognition) {
         return {
-            start: () => callbacks.onError("浏览器不支持语音识别"),
+            start: () => callbacks.onError("Peramban tidak mendukung pengenalan suara"),
             stop: () => {},
             abort: () => {},
             isSupported: false,
@@ -71,11 +71,11 @@ export function createSTTSession(
         }
 
         const errorMap: Record<string, string> = {
-            "audio-capture": "无法访问麦克风",
-            "not-allowed": "麦克风权限被拒绝",
-            "network": "网络错误",
+            "audio-capture": "Tidak dapat mengakses mikrofon",
+            "not-allowed": "Izin mikrofon ditolak",
+            "network": "Kesalahan jaringan",
         };
-        callbacks.onError(errorMap[event.error] || `语音识别错误: ${event.error}`);
+        callbacks.onError(errorMap[event.error] || `Kesalahan pengenalan suara: ${event.error}`);
     };
 
     recognition.onend = () => {

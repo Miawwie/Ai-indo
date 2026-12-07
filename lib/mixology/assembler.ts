@@ -26,16 +26,16 @@ import { MIX_SECTION_TITLE_DEFAULTS, mixEncoreRenderHtml } from "./types";
 import type { MixHookSection } from "./mechanism-protocol";
 import { MIX_CARD_NAME_LABEL, isMixCardFreeform, mixCardProfileText, mixCardTextHasNameHeading, mixCardWorldText } from "./card-freeform";
 
-export const MIX_DEFAULT_USER_NAME = "你";
+export const MIX_DEFAULT_USER_NAME = "Anda";
 
 // 壳标记用「状态栏」而不是应用里的比喻词「小票」——提示词是写给模型看的，
 // 模型不知道"小票"是什么，但一眼能懂"状态栏"。
-export const MIX_TICKET_OPEN = "[状态栏]";
-export const MIX_TICKET_CLOSE = "[/状态栏]";
+export const MIX_TICKET_OPEN = "[Bilah status]";
+export const MIX_TICKET_CLOSE = "[/bilah status]";
 
 /** 小剧场壳标记：尾调写了契约时，AI 的加演内容放进这对标签 */
-export const MIX_ENCORE_OPEN = "[小剧场]";
-export const MIX_ENCORE_CLOSE = "[/小剧场]";
+export const MIX_ENCORE_OPEN = "[Drama Mini]";
+export const MIX_ENCORE_CLOSE = "[/Drama Mini]";
 
 export type MixAssembleInput = {
     character: MixCharacterCard;
@@ -113,7 +113,7 @@ function stackBody(materials: MixMaterial[] | undefined, apply: (text: string) =
         .filter((item) => item.text);
     if (!items.length) return "";
     if (items.length === 1) return apply(items[0].text);
-    return items.map((item, i) => `## ${apply(item.name || `第 ${i + 1} 件`)}\n${apply(item.text)}`).join("\n\n");
+    return items.map((item, i) => `## ${apply(item.name || `Bab ${i + 1} Item`)}\n${apply(item.text)}`).join("\n\n");
 }
 
 function sectionBlock(title: string, lines: (string | null)[]): string | null {
@@ -129,13 +129,13 @@ function sectionBlock(title: string, lines: (string | null)[]): string | null {
 // 正文标记协议是 App 的渲染协议，内置且常驻——放在段首、用户杯型内容之后接，
 // 不随材料缺失而消失（装饰 CSS 与正文渲染都依赖这四种标记）。
 const PROSE_PROTOCOL = [
-    "## 正文标记规则（系统内置）",
-    "界面按此渲染，务必遵守：",
-    "- 说出口的话用「」包裹；未说出口的心声用 * * 包裹。",
-    "- 场景或时间切换时，单独一行用【】标出。",
-    "- 需要重读的词可用 ~ ~ 包裹。",
-    "- 除以上四种外，不要使用任何其他富文本标记（不用 Markdown 标题、粗体、列表）。",
-    "- 仅当剧情确实需要呈现表格、卡片、图示、界面之类的版式时，可以写一段独立成段、从 < 开头的 HTML 片段（含内联 CSS），界面会就地渲染；代码或数据用 ``` 围起来。日常叙事不要用。",
+    "## Aturan Penandaan Teks (Bawaan Sistem)",
+    "Antarmuka dirender sesuai ini, harap patuhi:",
+    "- Kata-kata yang diucapkan dibungkus dengan 「」; suara hati yang tidak diucapkan dibungkus dengan * *.",
+    "- Saat transisi adegan atau waktu, gunakan 【】 pada baris terpisah untuk menandai.",
+    "- Kata yang perlu ditekankan dapat diapit dengan ~ ~.",
+    "- Selain keempat di atas, jangan gunakan tag rich text lainnya (tanpa judul Markdown, tebal, daftar).",
+    "- Hanya ketika alur cerita benar-benar memerlukan tata letak seperti tabel, kartu, ilustrasi, atau antarmuka, Anda dapat menulis satu bagian HTML yang berdiri sendiri dan dimulai dengan < (termasuk CSS inline), dan antarmuka akan dirender di tempat; kode atau data dikelilingi oleh ```. Jangan gunakan untuk narasi sehari-hari.",
 ].join("\n");
 
 /** 具名开标签：一轮多块时块靠名字对号入座（[状态栏:心情卡]） */
@@ -154,18 +154,18 @@ function ticketSection(tickets: MixTicketMaterial[], charName: string, userName:
     if (withContract.length === 1) {
         return [
             `# ${title}`,
-            `输出格式：每轮回复的最开头，第一行输出 ${MIX_TICKET_OPEN}，随后按「输出契约」的要求逐行填写本轮的实际数据，以 ${MIX_TICKET_CLOSE} 单独一行收束，之后空一行再写正文。任何一轮都不要省略这一段。`,
-            "## 输出契约",
+            `Format output: Di awal setiap balasan, baris pertama output ${MIX_TICKET_OPEN} , lalu isi data aktual untuk putaran ini baris per baris sesuai dengan persyaratan 'Kontrak Output', ditutup dengan ${MIX_TICKET_CLOSE} pada baris tersendiri, lalu kosongkan satu baris sebelum menulis isi teks. Jangan lewatkan bagian ini pada putaran mana pun.`,
+            "## Kontrak Output",
             applyMixMacros(withContract[0].contract.trim(), charName, userName, state),
         ].join("\n");
     }
     const lines = [
         `# ${title}`,
-        `输出格式：本局有 ${withContract.length} 个状态栏，每轮回复的最开头按下面的顺序逐个输出，彼此独立成块：每块第一行输出带名字的开标签（如 ${mixNamedOpen(MIX_TICKET_OPEN, withContract[0].name)}），随后按该块「输出契约」的要求逐行填写本轮的实际数据，以 ${MIX_TICKET_CLOSE} 单独一行收束。全部块输出完之后空一行再写正文。任何一轮都不要省略任何一块。`,
+        `Format output: Sesi ini memiliki ${withContract.length} bilah status. Di awal setiap balasan, output satu per satu sesuai urutan berikut, independen satu sama lain: Baris pertama setiap blok mengeluarkan tag pembuka dengan nama (seperti ${mixNamedOpen(MIX_TICKET_OPEN, withContract[0].name)} ), lalu isi data aktual untuk putaran ini baris per baris sesuai dengan persyaratan 'Kontrak Output' dari blok tersebut, ditutup dengan ${MIX_TICKET_CLOSE} pada baris tersendiri. Setelah semua blok dikeluarkan, kosongkan satu baris sebelum menulis teks utama. Jangan lewatkan blok apa pun pada putaran mana pun.`,
     ];
     for (const ticket of withContract) {
         lines.push(
-            `## ${mixNamedOpen(MIX_TICKET_OPEN, ticket.name)} 的输出契约`,
+            `## ${mixNamedOpen(MIX_TICKET_OPEN, ticket.name)} kontrak output dari`,
             applyMixMacros(ticket.contract.trim(), charName, userName, state),
         );
     }
@@ -185,18 +185,18 @@ function encoreSection(encores: MixEncoreMaterial[], charName: string, userName:
     if (withContract.length === 1) {
         return [
             `# ${title}`,
-            `输出格式：每轮回复的最末尾（正文之后）输出这一块，整块用 ${MIX_ENCORE_OPEN}...${MIX_ENCORE_CLOSE} 包裹，内容按「输出契约」的要求写。任何一轮都不要省略这一块。`,
-            "## 输出契约",
+            `Format output: Di bagian paling akhir dari setiap balasan (setelah teks utama), keluarkan blok ini, seluruh blok dibungkus dengan ${MIX_ENCORE_OPEN}...${MIX_ENCORE_CLOSE} , dan isinya ditulis sesuai dengan persyaratan 'Kontrak Output'. Jangan lewatkan blok ini pada putaran mana pun.`,
+            "## Kontrak Output",
             applyMixMacros(withContract[0].contract!.trim(), charName, userName, state),
         ].join("\n");
     }
     const lines = [
         `# ${title}`,
-        `输出格式：本局有 ${withContract.length} 个小剧场，每轮回复的最末尾（正文之后）按下面的顺序全部输出，彼此独立成块：每块用带名字的开标签（如 ${mixNamedOpen(MIX_ENCORE_OPEN, withContract[0].name)}）开头，以 ${MIX_ENCORE_CLOSE} 收束。任何一轮任何一块都不要省略。`,
+        `Format output: Sesi ini memiliki ${withContract.length} drama mini, di bagian paling akhir dari setiap balasan (setelah teks utama), keluarkan semuanya sesuai urutan berikut, independen satu sama lain: Setiap blok diawali dengan tag pembuka bernama (seperti ${mixNamedOpen(MIX_ENCORE_OPEN, withContract[0].name)} ) dan ditutup dengan ${MIX_ENCORE_CLOSE} . Jangan lewatkan satu blok pun di putaran mana pun.`,
     ];
     for (const encore of withContract) {
         lines.push(
-            `## ${mixNamedOpen(MIX_ENCORE_OPEN, encore.name)} 的输出契约`,
+            `## ${mixNamedOpen(MIX_ENCORE_OPEN, encore.name)} kontrak output dari`,
             applyMixMacros(encore.contract!.trim(), charName, userName, state),
         );
     }
@@ -209,12 +209,12 @@ function exampleSection(card: MixCharacterCard, charName: string, userName: stri
     const lines = examples.map((e) =>
         `${e.role === "user" ? userName : charName}：${applyMixMacros(e.text.trim(), charName, userName)}`,
     );
-    return `# ${title}\n以下仅为文风示范，不是已发生的剧情：\n${lines.join("\n")}`;
+    return `# ${title} \nBerikut ini hanya contoh gaya penulisan, bukan alur cerita yang sudah terjadi:\n ${lines.join("\n")}`;
 }
 
 export function assembleMixPrompt(input: MixAssembleInput): MixAssembledPrompt {
     const card = input.character;
-    const charName = card.charName.trim() || card.name.trim() || "角色";
+    const charName = card.charName.trim() || card.name.trim() || "Karakter";
     const m = input.materials;
     // 择一型的格：取这一叠里的第一件
     const firstOf = <T extends MixMaterial>(kind: MixMaterialKind): T | undefined => {
@@ -277,9 +277,9 @@ export function assembleMixPrompt(input: MixAssembleInput): MixAssembledPrompt {
                 // 标题写「名字」不写「你的名字」：提示词里的「你」指的是模型自己，
                 // 用界面上那个词会指代不清。其余标题一律与界面一致。
                 persona.userName?.trim()
-                    ? `# ${sectionTitle("persona")}\n## 名字\n${apply(persona.userName.trim())}`
+                    ? `# ${sectionTitle("persona")} \n## Nama\n ${apply(persona.userName.trim())}`
                     : `# ${sectionTitle("persona")}`,
-                `## 用户人设\n${apply(persona.content.trim())}`,
+                `\n## Profil Pengguna\n ${apply(persona.content.trim())}`,
             ].join("\n\n")
             : null),
         // 世界与剧情：同上。分框时标题跟编辑器里那个框的标签一字不差（含「对{{user}}的初始认知」），
@@ -304,7 +304,7 @@ export function assembleMixPrompt(input: MixAssembleInput): MixAssembledPrompt {
     return {
         system: sections.filter((s): s is string => Boolean(s)).join("\n\n"),
         postHistory: strengthText
-            ? `【最高优先级要求】\n${strengthText}`
+            ? `【Persyaratan Prioritas Tertinggi】\n ${strengthText}`
             : "",
         opening,
         hasTicket: tickets.some((t) => t.contract.trim() && t.renderHtml.trim()),

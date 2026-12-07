@@ -49,7 +49,7 @@ function normalizeAssetRecord(value: unknown): CssAssetRecord | null {
     const now = Date.now();
     return {
         id: row.id,
-        label: typeof row.label === "string" && row.label.trim() ? row.label.trim() : "未命名素材",
+        label: typeof row.label === "string" && row.label.trim() ? row.label.trim() : "Materi tanpa nama",
         kind: normalizeKind(row.kind),
         mediaRef: row.mediaRef,
         mimeType: typeof row.mimeType === "string" && row.mimeType.trim() ? row.mimeType : "image/png",
@@ -101,7 +101,7 @@ export function saveCssAssetRecord(input: SaveCssAssetRecordInput): CssAssetReco
     const existing = records.find(record => record.id === id);
     const record: CssAssetRecord = {
         id,
-        label: input.label.trim() || existing?.label || "未命名素材",
+        label: input.label.trim() || existing?.label || "Materi tanpa nama",
         kind: normalizeKind(input.kind),
         mediaRef: input.mediaRef,
         mimeType: input.mimeType || existing?.mimeType || "image/png",

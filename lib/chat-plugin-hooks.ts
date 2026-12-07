@@ -81,7 +81,7 @@ class ChatPluginHookBus {
             recordChatPluginLog({
                 pluginId,
                 where: "runtime",
-                message: `连续失败 ${AUTO_DISABLE_THRESHOLD} 次，已自动禁用该插件（可在插件管理页重新启用）`,
+                message: `Gagal terus-menerus sebanyak ${AUTO_DISABLE_THRESHOLD} kali, plugin ini telah dinonaktifkan secara otomatis (dapat diaktifkan kembali di halaman manajemen plugin)`,
                 level: "error",
             });
             setChatPluginEnabled(pluginId, false);
@@ -110,7 +110,7 @@ class ChatPluginHookBus {
                 const result = await withTimeout(
                     Promise.resolve(handler.fn(current)),
                     timeout,
-                    `${point} 处理超时（${Math.round(timeout / 1000)}s）`,
+                    `${point} Waktu pemrosesan habis ( ${Math.round(timeout / 1000)}s）`,
                 );
                 if (result !== undefined && result !== null) {
                     current = result as ChatPluginTransformPayloadMap[P];
@@ -142,7 +142,7 @@ class ChatPluginHookBus {
                     recordChatPluginLog({
                         pluginId: handler.pluginId,
                         where: point,
-                        message: `${point} 是同步 transform 点，async handler 的返回值被忽略`,
+                        message: `${point} adalah titik transform sinkron, nilai pengembalian async handler diabaikan`,
                         level: "info",
                     });
                     continue;

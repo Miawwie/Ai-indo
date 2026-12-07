@@ -120,13 +120,13 @@ async function buildCheckPhoneManifestMessages(
   regexes: RegexConfig[],
 ): Promise<LLMMessage[]> {
   const character = loadCharacters().find((item) => item.id === characterId);
-  if (!character) throw new Error("角色不存在");
+  if (!character) throw new Error("Karakter tidak ada");
 
   const userIdentity = resolveUserIdentity(characterId, "checkphone");
   const settings = loadCheckPhoneSettings();
   const memConfig = loadMemoryConfig();
   const { recentBlocks, wbActivationContext, unifiedRecentItems } = prepareShortTermContext(characterId, "checkphone", {
-    userName: userIdentity?.name ?? "用户",
+    userName: userIdentity?.name ?? "pengguna",
     history: [],
   });
 
@@ -363,7 +363,7 @@ export async function generateCheckPhoneManifest(
   characterId: string,
 ): Promise<{ manifest: CheckPhoneManifest | null; error?: string; debugRawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { manifest: null, error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { manifest: null, error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneManifestMessages(characterId, preset, worldBooks, regexes);
@@ -376,15 +376,15 @@ export async function generateCheckPhoneManifest(
       { skipOutputRegex: true, appId: "checkphone_manifest" },
     );
 
-    if (!rawOutput?.trim()) return { manifest: null, error: "LLM 返回为空", debugRawOutput: rawOutput ?? "" };
+    if (!rawOutput?.trim()) return { manifest: null, error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "" };
     const { parsed } = parseCheckPhoneJson(rawOutput);
     const manifest = normalizeManifest(characterId, parsed);
     if (!manifest) {
-      return { manifest: null, error: "无法解析桌面安装清单", debugRawOutput: rawOutput };
+      return { manifest: null, error: "Tidak dapat mengurai manifest instalasi desktop", debugRawOutput: rawOutput };
     }
     return { manifest, debugRawOutput: rawOutput };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { manifest: null, error: message, debugRawOutput: "" };
   }
 }
@@ -394,7 +394,7 @@ export async function previewCheckPhonePromptPayload(
   targetAppId: CheckPhoneAppId | "manifest",
 ): Promise<{ messages: LLMMessage[]; characterName: string; model: string; presetName: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) throw new Error("未找到可用的 API 配置");
+  if (!apiConfig) throw new Error("Konfigurasi API yang tersedia tidak ditemukan");
   const character = loadCharacters().find((item) => item.id === characterId);
   const snapshot = targetAppId === "manifest"
     ? null
@@ -402,7 +402,7 @@ export async function previewCheckPhonePromptPayload(
   const snapshotSummary = targetAppId === "chat"
     ? [
         formatRealChatSnapshotForPrompt(buildRealCheckPhoneChatPayload(characterId)),
-        snapshot?.payload ? "\n[上次完整快照摘要]\n" + formatSnapshotSummary(snapshot.payload) : "",
+        snapshot?.payload ? "\n[Ringkasan snapshot lengkap terakhir]\n" + formatSnapshotSummary(snapshot.payload) : "",
       ].filter(Boolean).join("\n")
     : snapshot?.payload
       ? formatSnapshotSummary(snapshot.payload)
@@ -415,9 +415,9 @@ export async function previewCheckPhonePromptPayload(
       });
   return {
     messages: previewMessagesForApi(apiConfig, preset, messages),
-    characterName: `查手机:${character?.name ?? characterId}`,
+    characterName: `Periksa ponsel: ${character?.name ?? characterId}`,
     model: apiConfig.defaultModel,
-    presetName: preset?.name ?? "默认预设",
+    presetName: preset?.name ?? "Preset Default",
   };
 }
 
@@ -426,9 +426,9 @@ export function formatCheckPhoneManifestSummary(manifest: CheckPhoneManifest): s
   const optionalLabels = manifest.optionalAppIds.map((id) => CHECKPHONE_APP_SPECS[id].label).join("、");
   return [
     `DOCK：${CHECKPHONE_DOCK_APP_IDS.map((id) => CHECKPHONE_APP_SPECS[id].label).join("、")}`,
-    `上方固定：${CHECKPHONE_FIXED_APP_IDS.map((id) => CHECKPHONE_APP_SPECS[id].label).join("、")}`,
-    `可选安装：${optionalLabels}`,
-    `桌面顺序：${topLabels}`,
+    `Disematkan di atas: ${CHECKPHONE_FIXED_APP_IDS.map((id) => CHECKPHONE_APP_SPECS[id].label).join("、")}`,
+    `Instalasi opsional: ${optionalLabels}`,
+    `Urutan desktop: ${topLabels}`,
   ].join("\n");
 }
 
@@ -792,9 +792,9 @@ function formatSnapshotSummary(payload: unknown): string {
     const stats = record.stats && typeof record.stats === "object" ? record.stats as Record<string, unknown> : null;
     const statsBits = stats
       ? [
-          typeof stats.pendingCount === "number" ? `待收货 ${stats.pendingCount}` : "",
-          typeof stats.cartCount === "number" ? `购物车 ${stats.cartCount}` : "",
-          typeof stats.savedCount === "number" ? `收藏 ${stats.savedCount}` : "",
+          typeof stats.pendingCount === "number" ? `Belum diterima ${stats.pendingCount}` : "",
+          typeof stats.cartCount === "number" ? `Keranjang belanja ${stats.cartCount}` : "",
+          typeof stats.savedCount === "number" ? `Favorit ${stats.savedCount}` : "",
         ].filter(Boolean).join(" / ")
       : "";
     const viewedSummary = Array.isArray(record.recentlyViewed)
@@ -913,7 +913,7 @@ function resolveCheckPhoneDisplayName(
   if (authorType === "user") return userName;
   if (authorType === "npc") return authorId;
   if (authorId === activeCharacterId) {
-    return loadCharacters().find((item) => item.id === activeCharacterId)?.name ?? "对方";
+    return loadCharacters().find((item) => item.id === activeCharacterId)?.name ?? "sisi lain";
   }
   return loadCharacters().find((item) => item.id === authorId)?.name ?? authorId;
 }
@@ -937,7 +937,7 @@ function getCheckPhoneRealChatText(message: ChatMessage): string {
     const labelFromData = typeof message.mediaData?.label === "string" ? message.mediaData.label.trim() : "";
     const labelFromContent = message.content.match(/\[表情包[：:]([^\]]+)\]/)?.[1]?.trim() ?? "";
     const label = labelFromData || labelFromContent;
-    return label ? `[表情包:${label}]` : "[表情]";
+    return label ? `[Stiker: ${label}]` : "[Emoji]";
   }
   return getChatMessagePreview(message).trim() || message.content.trim();
 }
@@ -954,12 +954,12 @@ function extractDirectConversation(
   return [
     {
       id: `real_conv_${session.id}`,
-      name: userName || "用户",
+      name: userName || "pengguna",
       preview: getCheckPhoneRealChatText(latest),
       timeLabel: formatChatUiTime(latest.createdAt),
       muted: session.isMuted === true,
       pinned: session.isPinned === true,
-      tagLabel: "真实会话",
+      tagLabel: "Percakapan nyata",
       messages: visibleMessages.slice(-10).map((msg) => ({
         id: msg.id,
         text: getCheckPhoneRealChatText(msg),
@@ -985,7 +985,7 @@ function extractRealGroups(
       const memberCount = Math.max((session.participantIds?.length ?? 0) + (session.isSpectator ? 0 : 1), 2);
       return {
         id: `real_group_${session.id}`,
-        name: session.groupName?.trim() || "群聊",
+        name: session.groupName?.trim() || "obrolan grup",
         preview: getCheckPhoneRealChatText(latest),
         timeLabel: formatChatUiTime(latest.createdAt),
         muted: session.isMuted === true,
@@ -996,8 +996,8 @@ function extractRealGroups(
             msg.role === "user"
               ? userName
               : msg.senderCharacterId
-                ? chars.find((item) => item.id === msg.senderCharacterId)?.name ?? msg.senderName ?? "成员"
-                : msg.senderName ?? chars.find((item) => item.id === characterId)?.name ?? "成员";
+                ? chars.find((item) => item.id === msg.senderCharacterId)?.name ?? msg.senderName ?? "Anggota"
+                : msg.senderName ?? chars.find((item) => item.id === characterId)?.name ?? "Anggota";
           const outgoing = msg.role === "assistant" && (!msg.senderCharacterId || msg.senderCharacterId === characterId);
           return {
             id: msg.id,
@@ -1029,15 +1029,15 @@ function extractRealMoments(characterId: string, userName: string): CheckPhoneCh
       authorLabel,
       authorAccent:
         post.authorType === "user"
-          ? "真实动态"
-          : "朋友圈",
+          ? "Status nyata"
+          : "Momen",
       timeLabel: formatChatUiTime(post.createdAt),
       body: post.content.trim(),
-      mediaLabel: post.photoUrl || post.photoDescription ? "有图" : "文字",
+      mediaLabel: post.photoUrl || post.photoDescription ? "Ada gambar" : "Teks",
       photoUrl: post.photoUrl,
       photoDescription: post.photoDescription,
-      likeCountLabel: `${likes.length} 赞`,
-      commentCountLabel: `${comments.length} 评论`,
+      likeCountLabel: `${likes.length} Suka`,
+      commentCountLabel: `${comments.length} Komentar`,
       comments: comments.slice(0, 8).map((comment) => ({
         id: comment.id,
         authorLabel: resolveCheckPhoneDisplayName(
@@ -1059,14 +1059,14 @@ function extractRealMoments(characterId: string, userName: string): CheckPhoneCh
 
 function buildRealCheckPhoneChatPayload(characterId: string): CheckPhoneChatPayload {
   const sessions = loadChatSessions();
-  const userName = resolveUserIdentity(characterId, "checkphone")?.name ?? "用户";
+  const userName = resolveUserIdentity(characterId, "checkphone")?.name ?? "pengguna";
   const directSession = sessions.find((session) => !session.isGroup && session.contactId === characterId);
   const conversations = extractDirectConversation(directSession, characterId, userName);
   const groups = extractRealGroups(sessions, characterId, userName);
   const momentsFeed = extractRealMoments(characterId, userName);
   return {
-    headerTitle: "聊天",
-    headerSubtitle: "真实互动与补充内容",
+    headerTitle: "mengobrol",
+    headerSubtitle: "Interaksi nyata & konten tambahan",
     conversations,
     groups,
     momentsFeed,
@@ -1075,22 +1075,22 @@ function buildRealCheckPhoneChatPayload(characterId: string): CheckPhoneChatPayl
 }
 
 function formatRealChatSnapshotForPrompt(realPayload: CheckPhoneChatPayload): string {
-  const conversationLines = realPayload.conversations.map((item) => `- 会话 ${item.name}｜${item.preview}`);
-  const groupLines = realPayload.groups.map((item) => `- 群聊 ${item.name}｜${item.preview}`);
-  const momentLines = realPayload.momentsFeed.map((item) => `- 朋友圈 ${item.authorLabel}｜${item.body}`);
-  const contactLines = realPayload.contacts.map((item) => `- 联系人 ${item.name}｜${item.tagLabel}｜${item.note}`);
+  const conversationLines = realPayload.conversations.map((item) => `Percakapan ${item.name}｜${item.preview}`);
+  const groupLines = realPayload.groups.map((item) => `Grup ${item.name}｜${item.preview}`);
+  const momentLines = realPayload.momentsFeed.map((item) => `Momen ${item.authorLabel}｜${item.body}`);
+  const contactLines = realPayload.contacts.map((item) => `Kontak ${item.name}｜${item.tagLabel}｜${item.note}`);
   return [
-    "[真实会话]",
-    conversationLines.length > 0 ? conversationLines.join("\n") : "- 无",
+    "[Percakapan nyata]",
+    conversationLines.length > 0 ? conversationLines.join("\n") : "Tidak ada",
     "",
-    "[真实群聊]",
-    groupLines.length > 0 ? groupLines.join("\n") : "- 无",
+    "[Grup nyata]",
+    groupLines.length > 0 ? groupLines.join("\n") : "Tidak ada",
     "",
-    "[真实朋友圈]",
-    momentLines.length > 0 ? momentLines.join("\n") : "- 无",
+    "[Momen nyata]",
+    momentLines.length > 0 ? momentLines.join("\n") : "Tidak ada",
     "",
-    "[真实联系人]",
-    contactLines.length > 0 ? contactLines.join("\n") : "- 无",
+    "[Kontak nyata]",
+    contactLines.length > 0 ? contactLines.join("\n") : "Tidak ada",
   ].join("\n");
 }
 
@@ -1101,7 +1101,7 @@ function mergeChatPayload(
 ): CheckPhoneChatPayload {
   const characters = loadCharacters();
   const characterName = characters.find((item) => item.id === characterId)?.name ?? "";
-  const userName = resolveUserIdentity(characterId, "checkphone")?.name ?? "用户";
+  const userName = resolveUserIdentity(characterId, "checkphone")?.name ?? "pengguna";
   // 只拦用户名（防伪造）和角色自己的名字（防自聊）；其他角色卡不再一刀切拉黑，
   // 否则生成的同世界配角（也是角色卡）永远进不了补充会话/动态/联系人
   const blockedNpcOnlyNames = new Set<string>(
@@ -1177,13 +1177,13 @@ async function buildCheckPhoneAppMessages(
   options?: { snapshotSummary?: string; lastRefreshAt?: string },
 ): Promise<LLMMessage[]> {
   const character = loadCharacters().find((item) => item.id === characterId);
-  if (!character) throw new Error("角色不存在");
+  if (!character) throw new Error("Karakter tidak ada");
 
   const userIdentity = resolveUserIdentity(characterId, "checkphone");
   const settings = loadCheckPhoneSettings();
   const memConfig = loadMemoryConfig();
   const { recentBlocks, wbActivationContext, unifiedRecentItems } = prepareShortTermContext(characterId, "checkphone", {
-    userName: userIdentity?.name ?? "用户",
+    userName: userIdentity?.name ?? "pengguna",
     history: [],
   });
 
@@ -1240,8 +1240,8 @@ function normalizeNotesPayload(payload: unknown): CheckPhoneNotesPayload | null 
     .filter(Boolean) as CheckPhoneNotesPayload["notes"];
 
   return {
-    headerTitle: "备忘录",
-    headerSubtitle: "最近写下的碎片",
+    headerTitle: "Catatan",
+    headerSubtitle: "Catatan terbaru",
     notes: notes.slice(0, 9),
   };
 }
@@ -1260,11 +1260,11 @@ function parseNotesPinned(value: string | undefined): boolean {
 
 function parseNotesBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const matches = [...source.matchAll(/^#\s*备忘录(\d+)\s*$/gm)];
   if (matches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #备忘录N 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi #CatatanN tidak ditemukan" };
   }
 
   const notes = matches.map((current, index) => {
@@ -1333,19 +1333,19 @@ function normalizeEmailPayload(payload: unknown): CheckPhoneEmailPayload | null 
     .filter(Boolean) as CheckPhoneEmailPayload["emails"];
 
   return {
-    headerTitle: "邮箱",
-    headerSubtitle: "最近的收件箱",
+    headerTitle: "Email",
+    headerSubtitle: "Kotak masuk terbaru",
     emails: emails.slice(0, 18),
   };
 }
 
 function parseEmailBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const matches = [...source.matchAll(/^#\s*邮件(\d+)\s*$/gm)];
   if (matches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #邮件N 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi #EmailN tidak ditemukan" };
   }
 
   const emails = matches.map((current, index) => {
@@ -1376,24 +1376,24 @@ function parseEmailBlockPayload(text: string): PhoneBlockParseResult {
 }
 
 const CHECKPHONE_TAKEOUT_CATEGORIES: CheckPhoneTakeoutCategory[] = [
-  "美食",
-  "饮品",
-  "商超",
-  "药品",
-  "其他",
+  "Makanan",
+  "Minuman",
+  "Minimarket",
+  "Obat",
+  "Lainnya",
 ];
 
 const CHECKPHONE_METRIC_UNIT_MULTIPLIERS: Array<[string, number]> = [
-  ["万亿", 1_000_000_000_000],
-  ["兆", 1_000_000_000_000],
-  ["十亿", 1_000_000_000],
-  ["千万", 10_000_000],
-  ["百万", 1_000_000],
-  ["亿", 100_000_000],
-  ["億", 100_000_000],
-  ["万", 10_000],
-  ["萬", 10_000],
-  ["千", 1_000],
+  ["Triliun", 1_000_000_000_000],
+  ["Triliun", 1_000_000_000_000],
+  ["Miliar", 1_000_000_000],
+  ["Puluhan juta", 10_000_000],
+  ["Juta", 1_000_000],
+  ["Ratusan Juta", 100_000_000],
+  ["Ratusan juta", 100_000_000],
+  ["ribu", 10_000],
+  ["Puluhan ribu", 10_000],
+  ["Ribu", 1_000],
   ["k", 1_000],
   ["K", 1_000],
   ["w", 10_000],
@@ -1513,7 +1513,7 @@ function parseTakeoutBlockPayload(text: string): {
 } {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
   if (!source) {
-    return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+    return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
   }
 
   const sectionMatches = [...source.matchAll(/^#\s*(美食|饮品|商超|药品|其他)\s*$/gm)];
@@ -1522,7 +1522,7 @@ function parseTakeoutBlockPayload(text: string): {
       parsed: null,
       sanitizedCandidate: source,
       parseMode: "failed",
-      parseError: "未找到外卖分类分区",
+      parseError: "Partisi kategori pesan-antar tidak ditemukan",
     };
   }
   const orders = sectionMatches.flatMap((sectionMatch, sectionIndex) => {
@@ -1549,8 +1549,8 @@ function parseTakeoutBlockPayload(text: string): {
 
       const items = itemIndexes
         .map((itemIndex) => {
-          const name = fields[`商品${itemIndex}`]?.trim() || "";
-          const icon = fields[`商品${itemIndex}图标`]?.trim() || "";
+          const name = fields[`Produk ${itemIndex}`]?.trim() || "";
+          const icon = fields[`Produk ${itemIndex} Ikon`]?.trim() || "";
           if (!name || !icon) return null;
           return { name, icon };
         })
@@ -1578,13 +1578,13 @@ function parseTakeoutBlockPayload(text: string): {
       parsed: null,
       sanitizedCandidate: source,
       parseMode: "failed",
-      parseError: "未找到 ##订单 编号块",
+      parseError: "Blok nomor ##Pesanan tidak ditemukan",
     };
   }
 
   const parsed = {
-    headerTitle: "外卖",
-    headerSubtitle: "最近吃了什么",
+    headerTitle: "Pesan-antar",
+    headerSubtitle: "Apa yang baru saja dimakan",
     orders,
   };
 
@@ -1672,52 +1672,52 @@ function normalizeTakeoutPayload(payload: unknown): CheckPhoneTakeoutPayload | n
 
   return {
     headerTitle:
-      typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "外卖",
+      typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "Pesan-antar",
     headerSubtitle:
-      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "最近点了什么",
+      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "Apa yang baru saja dipesan",
     orders: orders.slice().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 24),
   };
 }
 
 function diagnoseTakeoutNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
-  if (!Array.isArray(record.orders)) return "orders 不是数组";
+  if (!Array.isArray(record.orders)) return "orders bukan array";
   const isIsoTimestamp = (value: string) => !Number.isNaN(Date.parse(value));
   const seen = new Set<string>();
   for (let index = 0; index < record.orders.length; index += 1) {
     const entry = record.orders[index];
-    if (!entry || typeof entry !== "object") return `orders[${index}] 不是对象`;
+    if (!entry || typeof entry !== "object") return `orders[${index} ] bukan objek`;
     const item = entry as Record<string, unknown>;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `orders[${index}].id 缺失`;
-    if (seen.has(id)) return `orders 存在重复 id: ${id}`;
+    if (!id) return `orders[${index} ].id tidak ada`;
+    if (seen.has(id)) return `orders memiliki id duplikat: ${id}`;
     seen.add(id);
-    if (typeof item.shopName !== "string" || !item.shopName.trim()) return `orders[${index}].shopName 缺失`;
+    if (typeof item.shopName !== "string" || !item.shopName.trim()) return `orders[${index} ].shopName tidak ada`;
     if (typeof item.category !== "string" || !CHECKPHONE_TAKEOUT_CATEGORIES.includes(item.category as CheckPhoneTakeoutCategory)) {
-      return `orders[${index}].category 非法`;
+      return `orders[${index} ].category tidak valid`;
     }
-    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `orders[${index}].createdAt 非法`;
-    if (typeof item.icon !== "string" || !item.icon.trim()) return `orders[${index}].icon 缺失`;
-    if (typeof item.status !== "string" || !item.status.trim()) return `orders[${index}].status 缺失`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.amount))) return `orders[${index}].amount 非法`;
-    if (!Array.isArray(item.items) || item.items.length === 0) return `orders[${index}].items 为空`;
+    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `orders[${index} ].createdAt tidak valid`;
+    if (typeof item.icon !== "string" || !item.icon.trim()) return `orders[${index} ].icon tidak ada`;
+    if (typeof item.status !== "string" || !item.status.trim()) return `orders[${index} ].status tidak ada`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.amount))) return `orders[${index} ].amount tidak valid`;
+    if (!Array.isArray(item.items) || item.items.length === 0) return `orders[${index} ].items kosong`;
     for (let itemIndex = 0; itemIndex < item.items.length; itemIndex += 1) {
       const orderItem = item.items[itemIndex];
       if (typeof orderItem === "string" && orderItem.trim()) continue;
-      if (!orderItem || typeof orderItem !== "object") return `orders[${index}].items[${itemIndex}] 非法`;
+      if (!orderItem || typeof orderItem !== "object") return `orders[${index}].items[${itemIndex} ] tidak valid`;
       const orderItemRecord = orderItem as Record<string, unknown>;
       if (typeof orderItemRecord.name !== "string" || !orderItemRecord.name.trim()) {
-        return `orders[${index}].items[${itemIndex}].name 缺失`;
+        return `orders[${index}].items[${itemIndex} ].name tidak ada`;
       }
       if (typeof orderItemRecord.icon !== "string" || !orderItemRecord.icon.trim()) {
-        return `orders[${index}].items[${itemIndex}].icon 缺失`;
+        return `orders[${index}].items[${itemIndex} ].icon tidak ada`;
       }
     }
-    if (typeof item.scenario !== "string" || !item.scenario.trim()) return `orders[${index}].scenario 缺失`;
-    if (typeof item.innerVoice !== "string" || !item.innerVoice.trim()) return `orders[${index}].innerVoice 缺失`;
+    if (typeof item.scenario !== "string" || !item.scenario.trim()) return `orders[${index} ].scenario tidak ada`;
+    if (typeof item.innerVoice !== "string" || !item.innerVoice.trim()) return `orders[${index} ].innerVoice tidak ada`;
   }
-  return "结构存在字段缺失、枚举非法或重复id";
+  return "Struktur memiliki bidang yang hilang, enum tidak valid, atau ID duplikat";
 }
 
 function parseSteamNumericField(value: string | undefined): number {
@@ -1742,12 +1742,12 @@ function parseSteamBlockPayload(text: string): {
 } {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
   if (!source) {
-    return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+    return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
   }
 
   const sections = [...source.matchAll(/^#\s*(最近在玩|愿望单|游戏库)\s*$/gm)];
   if (sections.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到游戏库分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi pustaka game tidak ditemukan" };
   }
 
   const firstSectionIndex = sections[0]?.index ?? 0;
@@ -1807,15 +1807,15 @@ function parseSteamBlockPayload(text: string): {
   };
 
   const parsed = {
-    headerTitle: "游戏库",
+    headerTitle: "Perpustakaan Game",
     profile: {
       name: profileFields["昵称"] || "",
       handle: profileFields["账号"] || "",
       bio: profileFields["简介"] || "",
     },
-    recentlyPlayed: parseSectionGames("最近在玩"),
-    wishlist: parseSectionGames("愿望单"),
-    library: parseSectionGames("游戏库"),
+    recentlyPlayed: parseSectionGames("Baru-baru ini dimainkan"),
+    wishlist: parseSectionGames("Daftar Keinginan"),
+    library: parseSectionGames("Perpustakaan Game"),
   };
 
   return {
@@ -1922,7 +1922,7 @@ function normalizeSteamPayload(payload: unknown): CheckPhoneSteamPayload | null 
     headerTitle:
       typeof record.headerTitle === "string" && record.headerTitle.trim() && record.headerTitle.trim() !== "Steam"
         ? record.headerTitle.trim()
-        : "游戏库",
+        : "Perpustakaan Game",
     profile,
     recentlyPlayed: recentlyPlayed.sort((a, b) => Date.parse(b.lastPlayedAt) - Date.parse(a.lastPlayedAt)),
     wishlist: wishlist.slice(0, 12),
@@ -1931,48 +1931,48 @@ function normalizeSteamPayload(payload: unknown): CheckPhoneSteamPayload | null 
 }
 
 function diagnoseSteamNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
-  if (!record.profile || typeof record.profile !== "object") return "profile 缺失";
+  if (!record.profile || typeof record.profile !== "object") return "profile tidak ada";
   const profile = record.profile as Record<string, unknown>;
-  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name 缺失";
-  if (typeof profile.handle !== "string" || !profile.handle.trim()) return "profile.handle 缺失";
-  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio 缺失";
-  if (!Array.isArray(record.recentlyPlayed)) return "recentlyPlayed 不是数组";
-  if (!Array.isArray(record.wishlist)) return "wishlist 不是数组";
-  if (!Array.isArray(record.library)) return "library 不是数组";
+  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name tidak ada";
+  if (typeof profile.handle !== "string" || !profile.handle.trim()) return "profile.handle tidak ada";
+  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio tidak ada";
+  if (!Array.isArray(record.recentlyPlayed)) return "recentlyPlayed bukan sebuah array";
+  if (!Array.isArray(record.wishlist)) return "wishlist bukan sebuah array";
+  if (!Array.isArray(record.library)) return "library bukan sebuah array";
   const seen = new Set<string>();
   for (let index = 0; index < record.recentlyPlayed.length; index += 1) {
     const item = record.recentlyPlayed[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `recentlyPlayed[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `recentlyPlayed[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `recentlyPlayed[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `recentlyPlayed[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.totalHours))) return `recentlyPlayed[${index}].totalHours 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.recentHours))) return `recentlyPlayed[${index}].recentHours 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.progressPercent))) return `recentlyPlayed[${index}].progressPercent 非法`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.totalHours))) return `recentlyPlayed[${index} ].totalHours tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.recentHours))) return `recentlyPlayed[${index} ].recentHours tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.progressPercent))) return `recentlyPlayed[${index} ].progressPercent tidak valid`;
   }
   for (let index = 0; index < record.wishlist.length; index += 1) {
     const item = record.wishlist[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `wishlist[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `wishlist[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `wishlist[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `wishlist[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.price))) return `wishlist[${index}].price 非法`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.price))) return `wishlist[${index} ].price tidak valid`;
   }
   for (let index = 0; index < record.library.length; index += 1) {
     const item = record.library[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `library[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `library[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `library[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `library[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.totalHours))) return `library[${index}].totalHours 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.progressPercent))) return `library[${index}].progressPercent 非法`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.totalHours))) return `library[${index} ].totalHours tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.progressPercent))) return `library[${index} ].progressPercent tidak valid`;
   }
-  return "结构存在字段缺失、时间非法或重复id";
+  return "Struktur memiliki bidang yang hilang, waktu tidak valid, atau ID duplikat";
 }
 
 function parseBilibiliNumericField(value: string | undefined): number {
@@ -1986,11 +1986,11 @@ function parseBilibiliBlockPayload(text: string): {
   parseError?: string;
 } {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const sections = [...source.matchAll(/^#\s*(观看记录|收藏)\s*$/gm)];
   if (sections.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 B站分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi Bilibili tidak ditemukan" };
   }
 
   const parseSectionVideos = (sectionName: "观看记录" | "收藏") => {
@@ -2038,10 +2038,10 @@ function parseBilibiliBlockPayload(text: string): {
   };
 
   const parsed = {
-    headerTitle: "B站",
-    headerSubtitle: "最近看了什么，为什么留下它们",
-    watchHistory: parseSectionVideos("观看记录"),
-    favorites: parseSectionVideos("收藏"),
+    headerTitle: "Bilibili",
+    headerSubtitle: "Apa yang baru saja ditonton, mengapa ditinggalkan",
+    watchHistory: parseSectionVideos("Riwayat tontonan"),
+    favorites: parseSectionVideos("Favorit"),
   };
 
   return {
@@ -2102,41 +2102,41 @@ function normalizeBilibiliPayload(payload: unknown): CheckPhoneBilibiliPayload |
   }
 
   return {
-    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "B站",
+    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "Bilibili",
     headerSubtitle:
-      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "最近看了什么，为什么留下它们",
+      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "Apa yang baru saja ditonton, mengapa ditinggalkan",
     watchHistory: watchHistory.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
     favorites: favorites.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
   };
 }
 
 function diagnoseBilibiliNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
-  if (!Array.isArray(record.watchHistory)) return "watchHistory 不是数组";
-  if (!Array.isArray(record.favorites)) return "favorites 不是数组";
+  if (!Array.isArray(record.watchHistory)) return "watchHistory bukan sebuah array";
+  if (!Array.isArray(record.favorites)) return "favorites bukan sebuah array";
   const seen = new Set<string>();
   for (let index = 0; index < record.watchHistory.length; index += 1) {
     const item = record.watchHistory[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `watchHistory[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `watchHistory[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `watchHistory[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `watchHistory[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (typeof item.visualDescription !== "string" || !item.visualDescription.trim()) return `watchHistory[${index}].visualDescription 缺失`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.playCount))) return `watchHistory[${index}].playCount 非法`;
+    if (typeof item.visualDescription !== "string" || !item.visualDescription.trim()) return `watchHistory[${index} ].visualDescription tidak ada`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.playCount))) return `watchHistory[${index} ].playCount tidak valid`;
   }
   for (let index = 0; index < record.favorites.length; index += 1) {
     const item = record.favorites[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `favorites[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `favorites[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `favorites[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `favorites[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (typeof item.visualDescription !== "string" || !item.visualDescription.trim()) return `favorites[${index}].visualDescription 缺失`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.playCount))) return `favorites[${index}].playCount 非法`;
+    if (typeof item.visualDescription !== "string" || !item.visualDescription.trim()) return `favorites[${index} ].visualDescription tidak ada`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.playCount))) return `favorites[${index} ].playCount tidak valid`;
   }
-  return "结构存在字段缺失、时间非法或重复id";
+  return "Struktur memiliki bidang yang hilang, waktu tidak valid, atau ID duplikat";
 }
 
 type RedditBlockParseResult = {
@@ -2175,11 +2175,11 @@ function parseRedditSectionBlocks(source: string, sectionMatches: RegExpMatchArr
 
 function parseRedditBlockPayload(text: string): RedditBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const sectionMatches = [...source.matchAll(/^#\s*(Posts|Comments|发帖|评论)\s*$/gm)];
   if (sectionMatches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #Posts / #Comments 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi #Posts / #Comments tidak ditemukan" };
   }
 
   const firstSectionIndex = sectionMatches[0]?.index ?? 0;
@@ -2194,7 +2194,7 @@ function parseRedditBlockPayload(text: string): RedditBlockParseResult {
     cakeDay: profileFields["Cake Day"] || "",
   };
 
-  const posts = parseRedditSectionBlocks(source, sectionMatches, ["Posts", "发帖"], "帖子").map((entry) => ({
+  const posts = parseRedditSectionBlocks(source, sectionMatches, ["Posts", "Posting"], "Postingan").map((entry) => ({
     id: `reddit_post_${entry.number}`,
     communityName: normalizeRedditMultilineText(entry.fields["社区"] || ""),
     title: normalizeRedditMultilineText(entry.fields["标题"] || ""),
@@ -2206,7 +2206,7 @@ function parseRedditBlockPayload(text: string): RedditBlockParseResult {
     innerThought: normalizeRedditMultilineText(entry.fields["内心想法"] || entry.fields["Innerthought"] || entry.fields["InnerThought"] || entry.fields["感受"] || ""),
   }));
 
-  const comments = parseRedditSectionBlocks(source, sectionMatches, ["Comments", "评论"], "评论").map((entry) => ({
+  const comments = parseRedditSectionBlocks(source, sectionMatches, ["Comments", "Komentar"], "Komentar").map((entry) => ({
     id: `reddit_comment_${entry.number}`,
     communityName: normalizeRedditMultilineText(entry.fields["社区"] || ""),
     postTitle: normalizeRedditMultilineText(entry.fields["原帖标题"] || entry.fields["标题"] || ""),
@@ -2328,53 +2328,53 @@ function normalizeRedditPayload(payload: unknown): CheckPhoneRedditPayload | nul
 }
 
 function diagnoseRedditNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
   const isIsoTimestamp = (value: string) => !Number.isNaN(Date.parse(value));
-  if (!record.profile || typeof record.profile !== "object") return "profile 缺失";
+  if (!record.profile || typeof record.profile !== "object") return "profile tidak ada";
   const profile = record.profile as Record<string, unknown>;
-  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name 缺失";
-  if (typeof profile.handle !== "string" || !profile.handle.trim()) return "profile.handle 缺失";
-  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio 缺失";
-  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followers))) return "profile.followers 非法";
-  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.postKarma))) return "profile.postKarma 非法";
-  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.commentKarma))) return "profile.commentKarma 非法";
-  if (typeof profile.cakeDay !== "string" || !isIsoTimestamp(profile.cakeDay.trim())) return "profile.cakeDay 非法";
-  if (!Array.isArray(record.posts)) return "posts 不是数组";
-  if (!Array.isArray(record.comments)) return "comments 不是数组";
+  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name tidak ada";
+  if (typeof profile.handle !== "string" || !profile.handle.trim()) return "profile.handle tidak ada";
+  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio tidak ada";
+  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followers))) return "profile.followers tidak valid";
+  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.postKarma))) return "profile.postKarma tidak valid";
+  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.commentKarma))) return "profile.commentKarma tidak valid";
+  if (typeof profile.cakeDay !== "string" || !isIsoTimestamp(profile.cakeDay.trim())) return "profile.cakeDay tidak valid";
+  if (!Array.isArray(record.posts)) return "posts bukan sebuah array";
+  if (!Array.isArray(record.comments)) return "comments bukan sebuah array";
   const seen = new Set<string>();
   for (let index = 0; index < record.posts.length; index += 1) {
     const item = record.posts[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `posts[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `posts[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `posts[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `posts[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (typeof item.communityName !== "string" || !item.communityName.trim()) return `posts[${index}].communityName 缺失`;
-    if (typeof item.title !== "string" || !item.title.trim()) return `posts[${index}].title 缺失`;
-    if (typeof item.body !== "string" || !item.body.trim()) return `posts[${index}].body 缺失`;
-    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `posts[${index}].createdAt 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.upvoteCount))) return `posts[${index}].upvoteCount 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.commentCount))) return `posts[${index}].commentCount 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.viewCount))) return `posts[${index}].viewCount 非法`;
-    if (typeof item.innerThought !== "string" || !item.innerThought.trim()) return `posts[${index}].innerThought 缺失`;
+    if (typeof item.communityName !== "string" || !item.communityName.trim()) return `posts[${index} ].communityName tidak ada`;
+    if (typeof item.title !== "string" || !item.title.trim()) return `posts[${index} ].title tidak ada`;
+    if (typeof item.body !== "string" || !item.body.trim()) return `posts[${index} ].body tidak ada`;
+    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `posts[${index} ].createdAt tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.upvoteCount))) return `posts[${index} ].upvoteCount tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.commentCount))) return `posts[${index} ].commentCount tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.viewCount))) return `posts[${index} ].viewCount tidak valid`;
+    if (typeof item.innerThought !== "string" || !item.innerThought.trim()) return `posts[${index} .innerThought tidak ada`;
   }
   for (let index = 0; index < record.comments.length; index += 1) {
     const item = record.comments[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `comments[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `comments[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `comments[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `comments[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (typeof item.communityName !== "string" || !item.communityName.trim()) return `comments[${index}].communityName 缺失`;
-    if (typeof item.postTitle !== "string" || !item.postTitle.trim()) return `comments[${index}].postTitle 缺失`;
-    if (typeof item.body !== "string" || !item.body.trim()) return `comments[${index}].body 缺失`;
-    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `comments[${index}].createdAt 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.upvoteCount))) return `comments[${index}].upvoteCount 非法`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.viewCount))) return `comments[${index}].viewCount 非法`;
-    if (typeof item.innerThought !== "string" || !item.innerThought.trim()) return `comments[${index}].innerThought 缺失`;
+    if (typeof item.communityName !== "string" || !item.communityName.trim()) return `comments[${index} ].communityName tidak ada`;
+    if (typeof item.postTitle !== "string" || !item.postTitle.trim()) return `comments[${index} .postTitle tidak ada`;
+    if (typeof item.body !== "string" || !item.body.trim()) return `comments[${index} ].body tidak ada`;
+    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `comments[${index} ].createdAt tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.upvoteCount))) return `comments[${index} ].upvoteCount tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.viewCount))) return `comments[${index} ].viewCount tidak valid`;
+    if (typeof item.innerThought !== "string" || !item.innerThought.trim()) return `comments[${index} .innerThought tidak ada`;
   }
-  return "结构存在字段缺失、时间非法或重复id";
+  return "Struktur memiliki bidang yang hilang, waktu tidak valid, atau ID duplikat";
 }
 
 type XBlockParseResult = {
@@ -2436,11 +2436,11 @@ function normalizeXExternalHandle(rawHandle: string, displayName: string): strin
 
 function parseXBlockPayload(text: string): XBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const sectionMatches = [...source.matchAll(/^#\s*(帖子|回复|媒体|喜欢)\s*$/gm)];
   if (sectionMatches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #帖子 / #回复 / #喜欢 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Bagian #post / #balasan / #suka tidak ditemukan" };
   }
 
   const firstSectionIndex = sectionMatches[0]?.index ?? 0;
@@ -2474,7 +2474,7 @@ function parseXBlockPayload(text: string): XBlockParseResult {
     });
   };
 
-  const posts = parseSectionBlocks("帖子").map((entry) => ({
+  const posts = parseSectionBlocks("Postingan").map((entry) => ({
     id: `x_post_${entry.number}`,
     body: entry.fields["正文"] || "",
     mediaDescription: entry.fields["媒体描述"] || undefined,
@@ -2486,7 +2486,7 @@ function parseXBlockPayload(text: string): XBlockParseResult {
     note: entry.fields["感受"] || "",
   }));
 
-  const replies = parseSectionBlocks("回复").map((entry) => ({
+  const replies = parseSectionBlocks("membalas").map((entry) => ({
     id: `x_reply_${entry.number}`,
     targetName: entry.fields["回复对象"] || "",
     targetSnippet: entry.fields["原帖摘要"] || "",
@@ -2499,7 +2499,7 @@ function parseXBlockPayload(text: string): XBlockParseResult {
     note: entry.fields["感受"] || "",
   }));
 
-  const media = parseSectionBlocks("媒体").map((entry) => ({
+  const media = parseSectionBlocks("Media").map((entry) => ({
     id: `x_media_${entry.number}`,
     body: entry.fields["正文"] || "",
     mediaDescription: entry.fields["媒体描述"] || "",
@@ -2511,7 +2511,7 @@ function parseXBlockPayload(text: string): XBlockParseResult {
     note: entry.fields["感受"] || "",
   }));
 
-  const likes = parseSectionBlocks("喜欢").map((entry) => ({
+  const likes = parseSectionBlocks("Suka").map((entry) => ({
     id: `x_like_${entry.number}`,
     authorName: entry.fields["作者"] || "",
     authorHandle: entry.fields["作者用户名"] || entry.fields["作者账号"] || "",
@@ -2527,7 +2527,7 @@ function parseXBlockPayload(text: string): XBlockParseResult {
 
   const parsed = {
     headerTitle: "X",
-    headerSubtitle: "帖子、回复与喜欢",
+    headerSubtitle: "Postingan, Balasan & Suka",
     profile,
     posts,
     replies,
@@ -2656,7 +2656,7 @@ function normalizeXPayload(payload: unknown, characterName = ""): CheckPhoneXPay
   return {
     headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "X",
     headerSubtitle:
-      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "帖子、回复与喜欢",
+      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "Postingan, Balasan & Suka",
     profile: {
       ...profile,
       followingCount: Math.max(0, Math.round(profile.followingCount)),
@@ -2670,20 +2670,20 @@ function normalizeXPayload(payload: unknown, characterName = ""): CheckPhoneXPay
 }
 
 function diagnoseXNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
   const isIsoTimestamp = (value: string) => !Number.isNaN(Date.parse(value));
-  if (!record.profile || typeof record.profile !== "object") return "profile 缺失";
+  if (!record.profile || typeof record.profile !== "object") return "profile tidak ada";
   const profile = record.profile as Record<string, unknown>;
-  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name 缺失";
-  if (typeof profile.handle !== "string" || !profile.handle.trim()) return "profile.handle 缺失";
-  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio 缺失";
-  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followingCount))) return "profile.followingCount 非法";
-  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followerCount))) return "profile.followerCount 非法";
-  if (!Array.isArray(record.posts)) return "posts 不是数组";
-  if (!Array.isArray(record.replies)) return "replies 不是数组";
-  if ("media" in record && !Array.isArray(record.media)) return "media 不是数组";
-  if (!Array.isArray(record.likes)) return "likes 不是数组";
+  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name tidak ada";
+  if (typeof profile.handle !== "string" || !profile.handle.trim()) return "profile.handle tidak ada";
+  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio tidak ada";
+  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followingCount))) return "profile.followingCount tidak valid";
+  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followerCount))) return "profile.followerCount tidak valid";
+  if (!Array.isArray(record.posts)) return "posts bukan sebuah array";
+  if (!Array.isArray(record.replies)) return "replies bukan sebuah array";
+  if ("media" in record && !Array.isArray(record.media)) return "media bukan sebuah array";
+  if (!Array.isArray(record.likes)) return "likes bukan sebuah array";
   const seen = new Set<string>();
   for (const [sectionName, entries] of [
     ["posts", record.posts],
@@ -2693,22 +2693,22 @@ function diagnoseXNormalizeFailure(payload: unknown): string {
   ] as const) {
     for (let index = 0; index < entries.length; index += 1) {
       const item = entries[index] as Record<string, unknown>;
-      if (!item || typeof item !== "object") return `${sectionName}[${index}] 不是对象`;
+      if (!item || typeof item !== "object") return `${sectionName}[${index} ] bukan objek`;
       const id = typeof item.id === "string" ? item.id.trim() : "";
-      if (!id) return `${sectionName}[${index}].id 缺失`;
-      if (seen.has(id)) return `存在重复 id: ${id}`;
+      if (!id) return `${sectionName}[${index} ].id tidak ada`;
+      if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
       seen.add(id);
-      if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `${sectionName}[${index}].createdAt 非法`;
-      if (!Number.isFinite(parseCheckPhoneMetricValue(item.replyCount))) return `${sectionName}[${index}].replyCount 非法`;
-      if (!Number.isFinite(parseCheckPhoneMetricValue(item.repostCount))) return `${sectionName}[${index}].repostCount 非法`;
-      if (!Number.isFinite(parseCheckPhoneMetricValue(item.likeCount))) return `${sectionName}[${index}].likeCount 非法`;
-      if (!Number.isFinite(parseCheckPhoneMetricValue(item.viewCount))) return `${sectionName}[${index}].viewCount 非法`;
+      if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `${sectionName}[${index} ].createdAt tidak valid`;
+      if (!Number.isFinite(parseCheckPhoneMetricValue(item.replyCount))) return `${sectionName}[${index} ].replyCount tidak valid`;
+      if (!Number.isFinite(parseCheckPhoneMetricValue(item.repostCount))) return `${sectionName}[${index} ].repostCount tidak valid`;
+      if (!Number.isFinite(parseCheckPhoneMetricValue(item.likeCount))) return `${sectionName}[${index} ].likeCount tidak valid`;
+      if (!Number.isFinite(parseCheckPhoneMetricValue(item.viewCount))) return `${sectionName}[${index} ].viewCount tidak valid`;
       if (sectionName === "likes") {
-        if (typeof item.authorHandle !== "string" || !item.authorHandle.trim()) return `likes[${index}].authorHandle 缺失`;
+        if (typeof item.authorHandle !== "string" || !item.authorHandle.trim()) return `likes[${index} ].authorHandle tidak ada`;
       }
     }
   }
-  return "结构存在字段缺失、时间非法或重复id";
+  return "Struktur memiliki bidang yang hilang, waktu tidak valid, atau ID duplikat";
 }
 
 type YoutubeBlockParseResult = {
@@ -2738,11 +2738,11 @@ function parseYoutubeSectionEntries(sectionBody: string) {
 
 function parseYoutubeBlockPayload(text: string): YoutubeBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const sections = [...source.matchAll(/^#\s*(观看记录|稍后观看|赞过的视频|赞过视频|订阅)\s*$/gm)];
   if (sections.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 YouTube 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Bagian YouTube tidak ditemukan" };
   }
 
   const parseSectionBlocks = (...sectionNames: string[]) => {
@@ -2754,7 +2754,7 @@ function parseYoutubeBlockPayload(text: string): YoutubeBlockParseResult {
     return parseYoutubeSectionEntries(source.slice(start, end).trim());
   };
 
-  const watchHistory = parseSectionBlocks("观看记录")
+  const watchHistory = parseSectionBlocks("Riwayat tontonan")
     .filter((entry) => entry.kind === "video")
     .map((entry) => ({
       id: `youtube_history_${entry.number}`,
@@ -2769,7 +2769,7 @@ function parseYoutubeBlockPayload(text: string): YoutubeBlockParseResult {
       feeling: entry.fields["感受"] || "",
     }));
 
-  const watchLater = parseSectionBlocks("稍后观看")
+  const watchLater = parseSectionBlocks("Tonton Nanti")
     .filter((entry) => entry.kind === "video")
     .map((entry) => ({
       id: `youtube_watch_later_${entry.number}`,
@@ -2783,7 +2783,7 @@ function parseYoutubeBlockPayload(text: string): YoutubeBlockParseResult {
       feeling: entry.fields["感受"] || "",
     }));
 
-  const likedVideos = parseSectionBlocks("赞过的视频", "赞过视频")
+  const likedVideos = parseSectionBlocks("Video yang disukai", "Video disukai")
     .filter((entry) => entry.kind === "video")
     .map((entry) => ({
       id: `youtube_liked_${entry.number}`,
@@ -2891,56 +2891,56 @@ function normalizeYoutubePayload(payload: unknown): CheckPhoneYoutubePayload | n
 }
 
 function diagnoseYoutubeNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
   const isIsoTimestamp = (value: string) => !Number.isNaN(Date.parse(value));
-  if (!Array.isArray(record.watchHistory)) return "watchHistory 不是数组";
-  if (!Array.isArray(record.watchLater)) return "watchLater 不是数组";
-  if (!Array.isArray(record.likedVideos)) return "likedVideos 不是数组";
+  if (!Array.isArray(record.watchHistory)) return "watchHistory bukan sebuah array";
+  if (!Array.isArray(record.watchLater)) return "watchLater bukan sebuah array";
+  if (!Array.isArray(record.likedVideos)) return "likedVideos bukan sebuah array";
 
   const diagnoseVideo = (item: Record<string, unknown>, label: string) => {
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `${label}.id 缺失`;
-    if (typeof item.title !== "string" || !item.title.trim()) return `${label}.title 缺失`;
-    if (typeof item.channelName !== "string" || !item.channelName.trim()) return `${label}.channelName 缺失`;
-    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `${label}.createdAt 非法`;
-    if (typeof item.durationLabel !== "string" || !item.durationLabel.trim()) return `${label}.durationLabel 缺失`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.playCount))) return `${label}.playCount 非法`;
-    if (typeof item.stateNote !== "string" || !item.stateNote.trim()) return `${label}.stateNote 缺失`;
-    if (typeof item.feeling !== "string" || !item.feeling.trim()) return `${label}.feeling 缺失`;
+    if (!id) return `${label} .id tidak ada`;
+    if (typeof item.title !== "string" || !item.title.trim()) return `${label} .title tidak ada`;
+    if (typeof item.channelName !== "string" || !item.channelName.trim()) return `${label} .channelName tidak ada`;
+    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `${label} .createdAt tidak valid`;
+    if (typeof item.durationLabel !== "string" || !item.durationLabel.trim()) return `${label} .durationLabel tidak valid`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.playCount))) return `${label} .playCount tidak valid`;
+    if (typeof item.stateNote !== "string" || !item.stateNote.trim()) return `${label} .stateNote tidak valid`;
+    if (typeof item.feeling !== "string" || !item.feeling.trim()) return `${label} .feeling tidak ada`;
     return null;
   };
 
   const seen = new Set<string>();
   for (let index = 0; index < record.watchHistory.length; index += 1) {
     const item = record.watchHistory[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `watchHistory[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `watchHistory[${index} ] bukan objek`;
     const issue = diagnoseVideo(item, `watchHistory[${index}]`);
     if (issue) return issue;
     const id = (item.id as string).trim();
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (typeof item.progressLabel !== "string" || !item.progressLabel.trim()) return `watchHistory[${index}].progressLabel 缺失`;
+    if (typeof item.progressLabel !== "string" || !item.progressLabel.trim()) return `watchHistory[${index} ].progressLabel tidak valid`;
   }
   for (let index = 0; index < record.watchLater.length; index += 1) {
     const item = record.watchLater[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `watchLater[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `watchLater[${index} ] bukan objek`;
     const issue = diagnoseVideo(item, `watchLater[${index}]`);
     if (issue) return issue;
     const id = (item.id as string).trim();
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
   }
   for (let index = 0; index < record.likedVideos.length; index += 1) {
     const item = record.likedVideos[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `likedVideos[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `likedVideos[${index} ] bukan objek`;
     const issue = diagnoseVideo(item, `likedVideos[${index}]`);
     if (issue) return issue;
     const id = (item.id as string).trim();
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
   }
-  return "结构存在字段缺失、时间非法或重复id";
+  return "Struktur memiliki bidang yang hilang, waktu tidak valid, atau ID duplikat";
 }
 
 type InstagramBlockParseResult = {
@@ -2969,16 +2969,16 @@ function parseInstagramComments(
 
   const comments: CheckPhoneInstagramPayload["posts"][number]["comments"] = [];
   for (const index of indexes) {
-    const authorName = fields[`评论${index}用户名`]?.trim() || "";
-    const text = fields[`评论${index}内容`]?.trim() || "";
-    const createdAt = fields[`评论${index}时间`]?.trim() || "";
+    const authorName = fields[`Komentar ${index} Nama pengguna`]?.trim() || "";
+    const text = fields[`Komentar ${index} Konten`]?.trim() || "";
+    const createdAt = fields[`Komentar ${index} Waktu`]?.trim() || "";
     if (!authorName || !text || !createdAt) continue;
     comments.push({
       id: `ig_post_${postNumber}_comment_${index}`,
       authorName,
       text,
       createdAt,
-      likeCount: parseInstagramNumericField(fields[`评论${index}点赞量`]),
+      likeCount: parseInstagramNumericField(fields[`Komentar ${index} Jumlah suka`]),
     });
   }
   return comments;
@@ -3013,11 +3013,11 @@ function parseInstagramHighlights(sectionBody: string): CheckPhoneInstagramPaylo
 
 function parseInstagramBlockPayload(text: string): InstagramBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const postSectionMatches = [...source.matchAll(/^#\s*帖子\s*$/gm)];
   if (postSectionMatches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #帖子 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Bagian #post tidak ditemukan" };
   }
   const highlightSectionMatches = [...source.matchAll(/^#\s*精选动态\s*$/gm)];
 
@@ -3069,7 +3069,7 @@ function parseInstagramBlockPayload(text: string): InstagramBlockParseResult {
 
   const parsed = {
     headerTitle: "Instagram",
-    headerSubtitle: "主页与帖子",
+    headerSubtitle: "Beranda & Postingan",
     profile,
     highlights,
     posts,
@@ -3183,7 +3183,7 @@ function normalizeInstagramPayload(payload: unknown): CheckPhoneInstagramPayload
 
   return {
     headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "Instagram",
-    headerSubtitle: typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "主页与帖子",
+    headerSubtitle: typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "Beranda & Postingan",
     profile,
     highlights: (explicitHighlights.length ? explicitHighlights : fallbackHighlights).slice(0, 5),
     posts: posts.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
@@ -3191,32 +3191,32 @@ function normalizeInstagramPayload(payload: unknown): CheckPhoneInstagramPayload
 }
 
 function diagnoseInstagramNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
   const isIsoTimestamp = (value: string) => !Number.isNaN(Date.parse(value));
-  if (!record.profile || typeof record.profile !== "object") return "profile 缺失";
+  if (!record.profile || typeof record.profile !== "object") return "profile tidak ada";
   const profile = record.profile as Record<string, unknown>;
-  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name 缺失";
-  if (typeof profile.username !== "string" || !profile.username.trim()) return "profile.username 缺失";
-  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio 缺失";
-  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followingCount))) return "profile.followingCount 非法";
-  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followerCount))) return "profile.followerCount 非法";
-  if (!Array.isArray(record.posts)) return "posts 不是数组";
+  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name tidak ada";
+  if (typeof profile.username !== "string" || !profile.username.trim()) return "profile.username tidak ada";
+  if (typeof profile.bio !== "string" || !profile.bio.trim()) return "profile.bio tidak ada";
+  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followingCount))) return "profile.followingCount tidak valid";
+  if (!Number.isFinite(parseCheckPhoneMetricValue(profile.followerCount))) return "profile.followerCount tidak valid";
+  if (!Array.isArray(record.posts)) return "posts bukan sebuah array";
   const seen = new Set<string>();
   for (let index = 0; index < record.posts.length; index += 1) {
     const item = record.posts[index] as Record<string, unknown>;
-    if (!item || typeof item !== "object") return `posts[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `posts[${index} ] bukan objek`;
     const id = typeof item.id === "string" ? item.id.trim() : "";
-    if (!id) return `posts[${index}].id 缺失`;
-    if (seen.has(id)) return `存在重复 id: ${id}`;
+    if (!id) return `posts[${index} ].id tidak ada`;
+    if (seen.has(id)) return `ID duplikat ditemukan: ${id}`;
     seen.add(id);
-    if (typeof item.coverIcon !== "string" || !item.coverIcon.trim()) return `posts[${index}].coverIcon 缺失`;
-    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `posts[${index}].createdAt 非法`;
-    if (typeof item.caption !== "string" || !item.caption.trim()) return `posts[${index}].caption 缺失`;
-    if (!Number.isFinite(parseCheckPhoneMetricValue(item.likeCount))) return `posts[${index}].likeCount 非法`;
-    if (!Array.isArray(item.comments)) return `posts[${index}].comments 不是数组`;
+    if (typeof item.coverIcon !== "string" || !item.coverIcon.trim()) return `posts[${index} ].coverIcon tidak ada`;
+    if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `posts[${index} ].createdAt tidak valid`;
+    if (typeof item.caption !== "string" || !item.caption.trim()) return `posts[${index} ].caption tidak ada`;
+    if (!Number.isFinite(parseCheckPhoneMetricValue(item.likeCount))) return `posts[${index} ].likeCount tidak valid`;
+    if (!Array.isArray(item.comments)) return `posts[${index} ].comments bukan sebuah array`;
   }
-  return "结构存在字段缺失、时间非法或重复id";
+  return "Struktur memiliki bidang yang hilang, waktu tidak valid, atau ID duplikat";
 }
 
 function buildEmailPreview(body: string): string {
@@ -3361,9 +3361,9 @@ function normalizeDouyinPayload(payload: unknown, characterName = ""): CheckPhon
   }
 
   return {
-    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "抖音",
+    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "Douyin",
     headerSubtitle:
-      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "作品、收藏与喜欢",
+      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "Karya, Favorit, & Suka",
     profile: {
       name: profileName,
       handle,
@@ -3402,7 +3402,7 @@ function parseDouyinBlockPayload(text: string): DouyinBlockParseResult {
       parsed: null,
       sanitizedCandidate: "",
       parseMode: "failed",
-      parseError: "LLM 返回为空",
+      parseError: "LLM mengembalikan kosong",
     };
   }
 
@@ -3412,7 +3412,7 @@ function parseDouyinBlockPayload(text: string): DouyinBlockParseResult {
       parsed: null,
       sanitizedCandidate: source,
       parseMode: "failed",
-      parseError: "未找到 #作品 / #喜欢 / #收藏 分区",
+      parseError: "Bagian #karya / #suka / #favorit tidak ditemukan",
     };
   }
 
@@ -3437,8 +3437,8 @@ function parseDouyinBlockPayload(text: string): DouyinBlockParseResult {
   };
 
   const result: Record<string, unknown> = {
-    headerTitle: "抖音",
-    headerSubtitle: "作品、收藏与喜欢",
+    headerTitle: "Douyin",
+    headerSubtitle: "Karya, Favorit, & Suka",
     profile,
     works: [],
     likedVideos: [],
@@ -3578,17 +3578,17 @@ function parseDouyinBlockComments(
     .filter((value) => Number.isFinite(value))
     .sort((a, b) => a - b);
   const authorByIndex = new Map(
-    commentIndexes.map((index) => [index, fields[`评论${index}用户名`]?.trim() || ""]),
+    commentIndexes.map((index) => [index, fields[`Komentar ${index} Nama pengguna`]?.trim() || ""]),
   );
   const availableIndexes = new Set(commentIndexes);
 
   const comments: CheckPhoneDouyinComment[] = [];
   for (const index of commentIndexes) {
-    const authorName = fields[`评论${index}用户名`]?.trim() || "";
-    const text = fields[`评论${index}内容`]?.trim() || "";
-    const createdAt = fields[`评论${index}时间`]?.trim() || "";
+    const authorName = fields[`Komentar ${index} Nama pengguna`]?.trim() || "";
+    const text = fields[`Komentar ${index} Konten`]?.trim() || "";
+    const createdAt = fields[`Komentar ${index} Waktu`]?.trim() || "";
     if (!authorName || !text || !createdAt) continue;
-    const replyTarget = fields[`评论${index}回复对象`]?.trim() || "";
+    const replyTarget = fields[`Komentar ${index} Membalas ke`]?.trim() || "";
     const replyTargetIndex = Number(
       replyTarget.match(/^评论\s*(\d+)$/)?.[1] ?? replyTarget.match(/^(\d+)$/)?.[1] ?? NaN,
     );
@@ -3621,7 +3621,7 @@ export async function generateCheckPhoneDouyin(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneDouyinPayload | null; summary: string; error?: string; debugRawOutput?: string; debugSanitizedOutput?: string; debugParseMode?: "raw" | "sanitized" | "failed"; debugParseError?: string; debugNormalizeError?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "douyin", preset, worldBooks, regexes, {
@@ -3638,14 +3638,14 @@ export async function generateCheckPhoneDouyin(
       { skipOutputRegex: true, appId: "checkphone_douyin" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseDouyinBlockPayload(rawOutput);
     const payload = normalizeDouyinPayload(parsed, characterName);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析抖音内容",
+        error: "Gagal menguraikan konten Douyin",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -3660,7 +3660,7 @@ export async function generateCheckPhoneDouyin(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -3680,7 +3680,7 @@ export async function generateCheckPhoneInstagram(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "instagram", preset, worldBooks, regexes, {
@@ -3696,14 +3696,14 @@ export async function generateCheckPhoneInstagram(
       { skipOutputRegex: true, appId: "checkphone_instagram" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseInstagramBlockPayload(rawOutput);
     const payload = normalizeInstagramPayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析 Instagram 内容",
+        error: "Gagal menguraikan konten Instagram",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -3719,49 +3719,49 @@ export async function generateCheckPhoneInstagram(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
 
 function diagnoseDouyinNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
   const profile = record.profile && typeof record.profile === "object" ? (record.profile as Record<string, unknown>) : null;
-  if (!profile) return "缺少 profile 对象";
-  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name 缺失";
+  if (!profile) return "Objek profil hilang";
+  if (typeof profile.name !== "string" || !profile.name.trim()) return "profile.name tidak ada";
 
   const validTone = (value: unknown) =>
     value === "ivory" || value === "mist" || value === "blush" || value === "graphite";
   const isIsoTimestamp = (value: string) => !Number.isNaN(Date.parse(value));
 
   const diagnoseVideoList = (label: string, input: unknown): string | null => {
-    if (!Array.isArray(input)) return `${label} 不是数组`;
+    if (!Array.isArray(input)) return `${label} Bukan array`;
     for (let index = 0; index < input.length; index += 1) {
       const entry = input[index];
-      if (!entry || typeof entry !== "object") return `${label}[${index}] 不是对象`;
+      if (!entry || typeof entry !== "object") return `${label}[${index} ] bukan objek`;
       const item = entry as Record<string, unknown>;
       const id = typeof item.id === "string" ? item.id.trim() : "";
-      if (!id) return `${label}[${index}].id 缺失`;
-      if (typeof item.title !== "string" || !item.title.trim()) return `${label}[${index}].title 缺失`;
-      if (typeof item.caption !== "string" || !item.caption.trim()) return `${label}[${index}].caption 缺失`;
-      if (!validTone(item.tone)) return `${label}[${index}].tone 非法`;
-      if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `${label}[${index}].createdAt 非法`;
-      if (!Array.isArray(item.comments)) return `${label}[${index}].comments 不是数组`;
+      if (!id) return `${label}[${index} ].id tidak ada`;
+      if (typeof item.title !== "string" || !item.title.trim()) return `${label}[${index} ].title tidak ada`;
+      if (typeof item.caption !== "string" || !item.caption.trim()) return `${label}[${index} ].caption tidak ada`;
+      if (!validTone(item.tone)) return `${label}[${index} ] .tone tidak valid`;
+      if (typeof item.createdAt !== "string" || !isIsoTimestamp(item.createdAt.trim())) return `${label}[${index} ].createdAt tidak valid`;
+      if (!Array.isArray(item.comments)) return `${label}[${index} ].comments bukan sebuah array`;
       for (let commentIndex = 0; commentIndex < item.comments.length; commentIndex += 1) {
         const comment = item.comments[commentIndex];
-        if (!comment || typeof comment !== "object") return `${label}[${index}].comments[${commentIndex}] 不是对象`;
+        if (!comment || typeof comment !== "object") return `${label}[${index}].comments[${commentIndex} ] bukan objek`;
         const commentRecord = comment as Record<string, unknown>;
         const commentId = typeof commentRecord.id === "string" ? commentRecord.id.trim() : "";
-        if (!commentId) return `${label}[${index}].comments[${commentIndex}].id 缺失`;
+        if (!commentId) return `${label}[${index}].comments[${commentIndex} ].id tidak ada`;
         if (typeof commentRecord.authorName !== "string" || !commentRecord.authorName.trim()) {
-          return `${label}[${index}].comments[${commentIndex}].authorName 缺失`;
+          return `${label}[${index}].comments[${commentIndex} ] .authorName hilang`;
         }
         if (typeof commentRecord.text !== "string" || !commentRecord.text.trim()) {
-          return `${label}[${index}].comments[${commentIndex}].text 缺失`;
+          return `${label}[${index}].comments[${commentIndex} ] .text hilang`;
         }
         if (typeof commentRecord.createdAt !== "string" || !isIsoTimestamp(commentRecord.createdAt.trim())) {
-          return `${label}[${index}].comments[${commentIndex}].createdAt 非法`;
+          return `${label}[${index}].comments[${commentIndex} ].createdAt tidak valid`;
         }
       }
     }
@@ -3772,7 +3772,7 @@ function diagnoseDouyinNormalizeFailure(payload: unknown): string {
     diagnoseVideoList("works", record.works) ||
     diagnoseVideoList("savedVideos", record.savedVideos) ||
     diagnoseVideoList("likedVideos", record.likedVideos) ||
-    "没有可展示的有效帖子"
+    "Tidak ada postingan valid untuk ditampilkan"
   );
 }
 
@@ -3880,11 +3880,11 @@ function parseTelegramDirection(value: string | undefined): CheckPhoneTelegramPa
 
 function parseTelegramBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const matches = [...source.matchAll(/^#\s*会话(\d+)\s*$/gm)];
   if (matches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #会话N 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Bagian #会话N tidak ditemukan" };
   }
 
   const threads = matches.map((current, index) => {
@@ -3914,15 +3914,15 @@ function parseTelegramBlockPayload(text: string): PhoneBlockParseResult {
       muted: parseBlockBoolean(fields["静音"]),
       messages: messageNumbers.map((number) => ({
         id: `${threadId}_msg_${number}`,
-        authorName: fields[`消息${number}作者`] || "",
-        messageType: parseTelegramMessageType(fields[`消息${number}类型`]),
-        direction: parseTelegramDirection(fields[`消息${number}方向`]),
-        createdAt: fields[`消息${number}时间`] || "",
-        text: fields[`消息${number}正文`] || "",
-        replyTitle: fields[`消息${number}引用标题`] || undefined,
-        replyText: fields[`消息${number}引用正文`] || undefined,
-        voiceDuration: fields[`消息${number}语音时长`] || undefined,
-        voiceTranscript: fields[`消息${number}语音转写`] || undefined,
+        authorName: fields[`informasi ${number} Penulis`] || "",
+        messageType: parseTelegramMessageType(fields[`informasi ${number} Tipe`]),
+        direction: parseTelegramDirection(fields[`informasi ${number} Arah`]),
+        createdAt: fields[`informasi ${number} Waktu`] || "",
+        text: fields[`informasi ${number} teks`] || "",
+        replyTitle: fields[`informasi ${number} Judul kutipan`] || undefined,
+        replyText: fields[`informasi ${number} Teks kutipan`] || undefined,
+        voiceDuration: fields[`informasi ${number} Durasi suara`] || undefined,
+        voiceTranscript: fields[`informasi ${number} Transkrip suara`] || undefined,
       })),
     };
   });
@@ -3940,7 +3940,7 @@ export async function generateCheckPhoneNotes(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneNotesPayload | null; summary: string; error?: string; debugRawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "notes", preset, worldBooks, regexes, {
@@ -3956,17 +3956,17 @@ export async function generateCheckPhoneNotes(
       { skipOutputRegex: true, appId: "checkphone_notes" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "" };
     const { parsed } = parseNotesBlockPayload(rawOutput);
     const payload = normalizeNotesPayload(parsed);
-    if (!payload) return { payload: null, summary: "", error: "无法解析备忘录内容", debugRawOutput: rawOutput };
+    if (!payload) return { payload: null, summary: "", error: "Gagal menguraikan konten catatan", debugRawOutput: rawOutput };
     return {
       payload,
       summary: formatSnapshotSummary(payload),
       debugRawOutput: rawOutput,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "" };
   }
 }
@@ -3977,7 +3977,7 @@ export async function generateCheckPhoneEmail(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneEmailPayload | null; summary: string; error?: string; debugRawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "email", preset, worldBooks, regexes, {
@@ -3993,17 +3993,17 @@ export async function generateCheckPhoneEmail(
       { skipOutputRegex: true, appId: "checkphone_email" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "" };
     const { parsed } = parseEmailBlockPayload(rawOutput);
     const payload = normalizeEmailPayload(parsed);
-    if (!payload) return { payload: null, summary: "", error: "无法解析邮箱内容", debugRawOutput: rawOutput };
+    if (!payload) return { payload: null, summary: "", error: "Gagal menguraikan konten email", debugRawOutput: rawOutput };
     return {
       payload,
       summary: formatSnapshotSummary(payload),
       debugRawOutput: rawOutput,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "" };
   }
 }
@@ -4023,7 +4023,7 @@ export async function generateCheckPhoneTakeout(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "takeout", preset, worldBooks, regexes, {
@@ -4039,14 +4039,14 @@ export async function generateCheckPhoneTakeout(
       { skipOutputRegex: true, appId: "checkphone_takeout" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseTakeoutBlockPayload(rawOutput);
     const payload = normalizeTakeoutPayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析外卖内容",
+        error: "Gagal menguraikan konten pesan antar",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4061,7 +4061,7 @@ export async function generateCheckPhoneTakeout(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4072,7 +4072,7 @@ export async function generateCheckPhoneTelegram(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneTelegramPayload | null; summary: string; error?: string; debugRawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "telegram", preset, worldBooks, regexes, {
@@ -4088,17 +4088,17 @@ export async function generateCheckPhoneTelegram(
       { skipOutputRegex: true, appId: "checkphone_telegram" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "" };
     const { parsed } = parseTelegramBlockPayload(rawOutput);
     const payload = normalizeTelegramPayload(parsed);
-    if (!payload) return { payload: null, summary: "", error: "无法解析 Telegram 内容", debugRawOutput: rawOutput };
+    if (!payload) return { payload: null, summary: "", error: "Gagal menguraikan konten Telegram", debugRawOutput: rawOutput };
     return {
       payload,
       summary: formatSnapshotSummary(payload),
       debugRawOutput: rawOutput,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "" };
   }
 }
@@ -4118,7 +4118,7 @@ export async function generateCheckPhoneSteam(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "steam", preset, worldBooks, regexes, {
@@ -4134,14 +4134,14 @@ export async function generateCheckPhoneSteam(
       { skipOutputRegex: true, appId: "checkphone_steam" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseSteamBlockPayload(rawOutput);
     const payload = normalizeSteamPayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析游戏库内容",
+        error: "Gagal menguraikan konten pustaka game",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4157,7 +4157,7 @@ export async function generateCheckPhoneSteam(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4177,7 +4177,7 @@ export async function generateCheckPhoneReddit(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "reddit", preset, worldBooks, regexes, {
@@ -4193,14 +4193,14 @@ export async function generateCheckPhoneReddit(
       { skipOutputRegex: true, appId: "checkphone_reddit" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseRedditBlockPayload(rawOutput);
     const payload = normalizeRedditPayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析 Reddit 内容",
+        error: "Gagal menguraikan konten Reddit",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4216,7 +4216,7 @@ export async function generateCheckPhoneReddit(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4236,7 +4236,7 @@ export async function generateCheckPhoneX(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const characterName = loadCharacters().find((item) => item.id === characterId)?.name;
@@ -4253,14 +4253,14 @@ export async function generateCheckPhoneX(
       { skipOutputRegex: true, appId: "checkphone_x" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseXBlockPayload(rawOutput);
     const payload = normalizeXPayload(parsed, characterName);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析 X 内容",
+        error: "Gagal menguraikan konten X",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4276,7 +4276,7 @@ export async function generateCheckPhoneX(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4296,7 +4296,7 @@ export async function generateCheckPhoneYoutube(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "youtube", preset, worldBooks, regexes, {
@@ -4312,14 +4312,14 @@ export async function generateCheckPhoneYoutube(
       { skipOutputRegex: true, appId: "checkphone_youtube" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseYoutubeBlockPayload(rawOutput);
     const payload = normalizeYoutubePayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析 YouTube 内容",
+        error: "Gagal menguraikan konten YouTube",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4335,7 +4335,7 @@ export async function generateCheckPhoneYoutube(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4355,7 +4355,7 @@ export async function generateCheckPhoneBilibili(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "bilibili", preset, worldBooks, regexes, {
@@ -4371,14 +4371,14 @@ export async function generateCheckPhoneBilibili(
       { skipOutputRegex: true, appId: "checkphone_bilibili" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseBilibiliBlockPayload(rawOutput);
     const payload = normalizeBilibiliPayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析 B站 内容",
+        error: "Gagal menguraikan konten Bilibili",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4394,7 +4394,7 @@ export async function generateCheckPhoneBilibili(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4440,40 +4440,40 @@ function normalizeMessagesPayload(payload: unknown): CheckPhoneMessagesPayload |
       : threads[0]?.id;
 
   return {
-    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "信息",
+    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "Pesan",
     headerSubtitle:
-      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "通知与短信",
+      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "Pemberitahuan & SMS",
     featuredThreadId,
     threads,
   };
 }
 
 function diagnoseMessagesNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
   const threads = Array.isArray(record.threads) ? record.threads : [];
-  if (threads.length < 1) return `threads 数量不足: ${threads.length}`;
+  if (threads.length < 1) return `Jumlah threads tidak mencukupi: ${threads.length}`;
 
   for (let index = 0; index < threads.length; index += 1) {
     const item = threads[index];
-    if (!item || typeof item !== "object") return `threads[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `threads[${index} ] bukan objek`;
     const thread = item as Record<string, unknown>;
-    if (typeof thread.id !== "string" || !thread.id.trim()) return `threads[${index}].id 缺失`;
-    if (typeof thread.sender !== "string" || !thread.sender.trim()) return `threads[${index}].sender 缺失`;
-    if (typeof thread.timeLabel !== "string" || !thread.timeLabel.trim()) return `threads[${index}].timeLabel 缺失`;
+    if (typeof thread.id !== "string" || !thread.id.trim()) return `threads[${index} ].id tidak ada`;
+    if (typeof thread.sender !== "string" || !thread.sender.trim()) return `threads[${index} ].sender hilang`;
+    if (typeof thread.timeLabel !== "string" || !thread.timeLabel.trim()) return `threads[${index} ].timeLabel hilang`;
     const messages = Array.isArray(thread.messages) ? thread.messages : [];
-    if (messages.length < 1) return `threads[${index}].messages 数量不足: ${messages.length}`;
+    if (messages.length < 1) return `threads[${index} Jumlah pesan ].messages tidak mencukupi: ${messages.length}`;
     for (let messageIndex = 0; messageIndex < messages.length; messageIndex += 1) {
       const message = messages[messageIndex];
-      if (!message || typeof message !== "object") return `threads[${index}].messages[${messageIndex}] 不是对象`;
+      if (!message || typeof message !== "object") return `threads[${index}].messages[${messageIndex} ] bukan objek`;
       const entry = message as Record<string, unknown>;
-      if (typeof entry.text !== "string" || !entry.text.trim()) return `threads[${index}].messages[${messageIndex}].text 缺失`;
-      if (typeof entry.timeLabel !== "string" || !entry.timeLabel.trim()) return `threads[${index}].messages[${messageIndex}].timeLabel 缺失`;
-      if (entry.direction !== "incoming" && entry.direction !== "outgoing") return `threads[${index}].messages[${messageIndex}].direction 非法`;
+      if (typeof entry.text !== "string" || !entry.text.trim()) return `threads[${index}].messages[${messageIndex} ] .text hilang`;
+      if (typeof entry.timeLabel !== "string" || !entry.timeLabel.trim()) return `threads[${index}].messages[${messageIndex} ].timeLabel hilang`;
+      if (entry.direction !== "incoming" && entry.direction !== "outgoing") return `threads[${index}].messages[${messageIndex} ].direction tidak valid`;
     }
   }
 
-  return "结构存在字段缺失或方向非法";
+  return "Struktur kehilangan bidang atau arah tidak valid";
 }
 
 export async function generateCheckPhoneMessages(
@@ -4482,7 +4482,7 @@ export async function generateCheckPhoneMessages(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneMessagesPayload | null; summary: string; error?: string; debugRawOutput?: string; debugSanitizedOutput?: string; debugParseMode?: "raw" | "sanitized" | "failed"; debugParseError?: string; debugNormalizeError?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "messages", preset, worldBooks, regexes, {
@@ -4498,14 +4498,14 @@ export async function generateCheckPhoneMessages(
       { skipOutputRegex: true, appId: "checkphone_messages" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseMessagesBlockPayload(rawOutput);
     const payload = normalizeMessagesPayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析信息内容",
+        error: "Gagal menguraikan konten pesan",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4518,7 +4518,7 @@ export async function generateCheckPhoneMessages(
       summary: formatSnapshotSummary(payload),
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4563,9 +4563,9 @@ function normalizeBrowserPayload(payload: unknown): CheckPhoneBrowserPayload | n
   if (history.length === 0 && bookmarks.length === 0) return null;
 
   return {
-    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "浏览器",
+    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "Peramban",
     headerSubtitle:
-      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "历史记录与收藏夹",
+      typeof record.headerSubtitle === "string" && record.headerSubtitle.trim() ? record.headerSubtitle.trim() : "Riwayat & Favorit",
     history: history.slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
     bookmarks,
   };
@@ -4596,13 +4596,13 @@ function parseBrowserEntryBlocks(section: string, label: string): Array<{ order:
 
 function parseBrowserBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
-  const historySection = extractBrowserSection(source, "历史记录");
-  const bookmarksSection = extractBrowserSection(source, "收藏夹");
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
+  const historySection = extractBrowserSection(source, "Riwayat");
+  const bookmarksSection = extractBrowserSection(source, "Favorit");
   if (!historySection && !bookmarksSection) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #历史记录 或 #收藏夹 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Bagian #历史记录 atau #收藏夹 tidak ditemukan" };
   }
-  const history = parseBrowserEntryBlocks(historySection, "记录")
+  const history = parseBrowserEntryBlocks(historySection, "Catatan")
     .map(({ order, fields }) => ({
       id: `history${order}`,
       title: fields["标题"] || "",
@@ -4613,19 +4613,19 @@ function parseBrowserBlockPayload(text: string): PhoneBlockParseResult {
       innerThought: fields["内心"] || "",
     }))
     .filter((item) => item.title && item.urlLabel);
-  const bookmarks = parseBrowserEntryBlocks(bookmarksSection, "收藏")
+  const bookmarks = parseBrowserEntryBlocks(bookmarksSection, "Favorit")
     .map(({ order, fields }) => ({
       id: `bookmark${order}`,
       title: fields["标题"] || "",
       urlLabel: fields["网址"] || "",
-      categoryLabel: fields["分类"] || "收藏",
+      categoryLabel: fields["分类"] || "Favorit",
       content: fields["内容"] || "",
       reason: fields["收藏原因"] || "",
     }))
     .filter((item) => item.title && item.urlLabel);
   const parsed = {
-    headerTitle: "浏览器",
-    headerSubtitle: "历史记录与收藏夹",
+    headerTitle: "Peramban",
+    headerSubtitle: "Riwayat & Favorit",
     history,
     bookmarks,
   };
@@ -4647,7 +4647,7 @@ export async function generateCheckPhoneBrowser(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "browser", preset, worldBooks, regexes, {
@@ -4663,14 +4663,14 @@ export async function generateCheckPhoneBrowser(
       { skipOutputRegex: true, appId: "checkphone_browser" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseBrowserBlockPayload(rawOutput);
     const payload = normalizeBrowserPayload(parsed);
     if (!payload) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析浏览器内容",
+        error: "Gagal menguraikan konten peramban",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -4684,7 +4684,7 @@ export async function generateCheckPhoneBrowser(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -4766,7 +4766,7 @@ function parsePhotoAlbumBlocks(section: string): Array<{ order: string; fields: 
 
 function parsePhotosBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
   let albumEntries = parsePhotoAlbumBlocks(source);
 
   // Backward compatibility for the previous nested format:
@@ -4794,7 +4794,7 @@ function parsePhotosBlockPayload(text: string): PhoneBlockParseResult {
   }
 
   if (albumEntries.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #相簿N 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Bagian #相簿N tidak ditemukan" };
   }
 
   const albums = albumEntries.map((entry) => ({
@@ -4814,7 +4814,7 @@ function parsePhotosBlockPayload(text: string): PhoneBlockParseResult {
 
   return {
     parsed: {
-      headerTitle: "相册",
+      headerTitle: "Album",
       albums,
     },
     sanitizedCandidate: source,
@@ -4885,8 +4885,8 @@ function normalizePhotosPayload(payload: unknown): CheckPhonePhotosPayload | nul
   if (!featuredPhotoId) featuredPhotoId = photos[0]?.id ?? "";
 
   return {
-    headerTitle: "相册",
-    headerSubtitle: "最近的碎片",
+    headerTitle: "Album",
+    headerSubtitle: "Fragmen terbaru",
     featuredPhotoId: featuredPhotoId || undefined,
     albums: albums.slice(0, 6),
     photos: photos.slice(0, 24),
@@ -4899,7 +4899,7 @@ export async function generateCheckPhonePhotos(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhonePhotosPayload | null; summary: string; error?: string; debugRawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "photos", preset, worldBooks, regexes, {
@@ -4915,17 +4915,17 @@ export async function generateCheckPhonePhotos(
       { skipOutputRegex: true, appId: "checkphone_photos" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "" };
     const { parsed } = parsePhotosBlockPayload(rawOutput);
     const payload = normalizePhotosPayload(parsed);
-    if (!payload) return { payload: null, summary: "", error: "无法解析相册内容", debugRawOutput: rawOutput };
+    if (!payload) return { payload: null, summary: "", error: "Gagal menguraikan konten album", debugRawOutput: rawOutput };
     return {
       payload,
       summary: formatSnapshotSummary(payload),
       debugRawOutput: rawOutput,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "" };
   }
 }
@@ -4941,12 +4941,12 @@ function parseChatSupplementalMessages(
     .map(Number)
     .sort((a, b) => a - b)
     .map((number) => {
-      const direction = fields[`消息${number}方向`] === "outgoing" ? "outgoing" : "incoming";
-      const authorLabel = allowAuthor ? fields[`消息${number}作者`] || undefined : undefined;
+      const direction = fields[`informasi ${number} Arah`] === "outgoing" ? "outgoing" : "incoming";
+      const authorLabel = allowAuthor ? fields[`informasi ${number} Penulis`] || undefined : undefined;
       return {
         id: `${prefix}_message_${number}`,
-        text: fields[`消息${number}正文`] || "",
-        timeLabel: fields[`消息${number}时间`] || "",
+        text: fields[`informasi ${number} teks`] || "",
+        timeLabel: fields[`informasi ${number} Waktu`] || "",
         direction,
         authorLabel,
       };
@@ -4963,11 +4963,11 @@ function parseChatMomentComments(
     .map(Number)
     .sort((a, b) => a - b);
   const authorByNumber = new Map(
-    commentNumbers.map((number) => [number, fields[`评论${number}作者`] || ""]),
+    commentNumbers.map((number) => [number, fields[`Komentar ${number} Penulis`] || ""]),
   );
 
   return commentNumbers.map((number) => {
-    const replyTarget = fields[`评论${number}回复对象`]?.trim() || "";
+    const replyTarget = fields[`Komentar ${number} Membalas ke`]?.trim() || "";
     const replyTargetNumber = Number(replyTarget.match(/^评论(\d+)$/)?.[1] || 0);
     const replyToLabel =
       replyTargetNumber > 0 && replyTargetNumber < number
@@ -4976,9 +4976,9 @@ function parseChatMomentComments(
 
     return {
       id: `${prefix}_comment_${number}`,
-      authorLabel: fields[`评论${number}作者`] || "",
-      timeLabel: fields[`评论${number}时间`] || "",
-      text: fields[`评论${number}内容`] || "",
+      authorLabel: fields[`Komentar ${number} Penulis`] || "",
+      timeLabel: fields[`Komentar ${number} Waktu`] || "",
+      text: fields[`Komentar ${number} Konten`] || "",
       replyToLabel,
     };
   });
@@ -4986,47 +4986,47 @@ function parseChatMomentComments(
 
 function parseChatBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
-  const supplementalConversations = extractTopLevelTaggedBlocks(source, "补充会话").map((entry) => ({
+  const supplementalConversations = extractTopLevelTaggedBlocks(source, "Tambah sesi").map((entry) => ({
     id: `supp_conv_${entry.order}`,
     name: entry.fields["名称"] || "",
     muted: parseBlockBoolean(entry.fields["静音"]),
     pinned: parseBlockBoolean(entry.fields["置顶"]),
-    tagLabel: entry.fields["标签"] || "补充会话",
+    tagLabel: entry.fields["标签"] || "Tambah sesi",
     messages: parseChatSupplementalMessages(entry.fields, `supp_conv_${entry.order}`, false),
   }));
-  const supplementalGroups = extractTopLevelTaggedBlocks(source, "补充群聊").map((entry) => ({
+  const supplementalGroups = extractTopLevelTaggedBlocks(source, "Tambah obrolan grup").map((entry) => ({
     id: `supp_group_${entry.order}`,
     name: entry.fields["名称"] || "",
     muted: parseBlockBoolean(entry.fields["静音"]),
-    memberCountLabel: entry.fields["人数"] || "多人",
-    activityLabel: entry.fields["活跃"] || "最近活跃",
+    memberCountLabel: entry.fields["人数"] || "Banyak orang",
+    activityLabel: entry.fields["活跃"] || "Aktif baru-baru ini",
     messages: parseChatSupplementalMessages(entry.fields, `supp_group_${entry.order}`, true),
   }));
-  const supplementalMoments = extractTopLevelTaggedBlocks(source, "补充动态").map((entry) => ({
+  const supplementalMoments = extractTopLevelTaggedBlocks(source, "Tambahkan Momen").map((entry) => ({
     id: `supp_moment_${entry.order}`,
     authorLabel: entry.fields["作者"] || "",
-    authorAccent: entry.fields["标记"] || "最近动态",
+    authorAccent: entry.fields["标记"] || "Momen Terbaru",
     timeLabel: entry.fields["时间"] || "",
     body: entry.fields["正文"] || "",
-    mediaLabel: entry.fields["媒体"] || "动态",
+    mediaLabel: entry.fields["媒体"] || "dinamis",
     photoDescription: entry.fields["媒体"] || undefined,
-    likeCountLabel: entry.fields["点赞"] || "0 赞",
-    commentCountLabel: entry.fields["评论数"] || "0 评论",
+    likeCountLabel: entry.fields["点赞"] || "0 Suka",
+    commentCountLabel: entry.fields["评论数"] || "0 Komentar",
     comments: parseChatMomentComments(entry.fields, `supp_moment_${entry.order}`),
   }));
-  const supplementalContacts = extractTopLevelTaggedBlocks(source, "补充联系人").map((entry) => ({
+  const supplementalContacts = extractTopLevelTaggedBlocks(source, "Tambahkan Kontak").map((entry) => ({
     id: `supp_contact_${entry.order}`,
     name: entry.fields["名称"] || "",
-    tagLabel: entry.fields["标签"] || "联系人",
-    relationLabel: entry.fields["关系"] || "关系",
+    tagLabel: entry.fields["标签"] || "Kontak person",
+    relationLabel: entry.fields["关系"] || "Hubungan",
     recentLabel: entry.fields["最近"] || "",
     note: entry.fields["备注"] || "",
   }));
 
   if (supplementalConversations.length + supplementalGroups.length + supplementalMoments.length + supplementalContacts.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到聊天补充块" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Blok tambahan obrolan tidak ditemukan" };
   }
 
   return {
@@ -5084,7 +5084,7 @@ function normalizeChatPayload(payload: unknown): Partial<CheckPhoneChatPayload> 
       const thread = item as Record<string, unknown>;
       const id = typeof thread.id === "string" && thread.id.trim() ? thread.id.trim() : "";
       const name = typeof thread.name === "string" ? thread.name.trim() : "";
-      const tagLabel = typeof thread.tagLabel === "string" && thread.tagLabel.trim() ? thread.tagLabel.trim() : "会话";
+      const tagLabel = typeof thread.tagLabel === "string" && thread.tagLabel.trim() ? thread.tagLabel.trim() : "Percakapan";
       const muted = thread.muted === true;
       const pinned = thread.pinned === true;
       const messages = (Array.isArray(thread.messages) ? thread.messages : [])
@@ -5113,9 +5113,9 @@ function normalizeChatPayload(payload: unknown): Partial<CheckPhoneChatPayload> 
       const id = typeof group.id === "string" && group.id.trim() ? group.id.trim() : "";
       const name = typeof group.name === "string" ? group.name.trim() : "";
       const memberCountLabel =
-        typeof group.memberCountLabel === "string" && group.memberCountLabel.trim() ? group.memberCountLabel.trim() : "多人";
+        typeof group.memberCountLabel === "string" && group.memberCountLabel.trim() ? group.memberCountLabel.trim() : "Banyak orang";
       const activityLabel =
-        typeof group.activityLabel === "string" && group.activityLabel.trim() ? group.activityLabel.trim() : "最近活跃";
+        typeof group.activityLabel === "string" && group.activityLabel.trim() ? group.activityLabel.trim() : "Aktif baru-baru ini";
       const muted = group.muted === true;
       const messages = (Array.isArray(group.messages) ? group.messages : [])
         .map((entry) => normalizeBubble(entry, true))
@@ -5142,15 +5142,15 @@ function normalizeChatPayload(payload: unknown): Partial<CheckPhoneChatPayload> 
       const post = item as Record<string, unknown>;
       const id = typeof post.id === "string" && post.id.trim() ? post.id.trim() : "";
       const authorLabel = typeof post.authorLabel === "string" ? post.authorLabel.trim() : "";
-      const authorAccent = typeof post.authorAccent === "string" && post.authorAccent.trim() ? post.authorAccent.trim() : "最近动态";
+      const authorAccent = typeof post.authorAccent === "string" && post.authorAccent.trim() ? post.authorAccent.trim() : "Momen Terbaru";
       const timeLabel = typeof post.timeLabel === "string" ? post.timeLabel.trim() : "";
       const body = typeof post.body === "string" ? post.body.trim() : "";
-      const mediaLabel = typeof post.mediaLabel === "string" && post.mediaLabel.trim() ? post.mediaLabel.trim() : "动态";
+      const mediaLabel = typeof post.mediaLabel === "string" && post.mediaLabel.trim() ? post.mediaLabel.trim() : "dinamis";
       const photoUrl = typeof post.photoUrl === "string" && post.photoUrl.trim() ? post.photoUrl.trim() : undefined;
       const photoDescription =
         typeof post.photoDescription === "string" && post.photoDescription.trim() ? post.photoDescription.trim() : undefined;
-      const likeCountLabel = typeof post.likeCountLabel === "string" && post.likeCountLabel.trim() ? post.likeCountLabel.trim() : "0 赞";
-      const commentCountLabel = typeof post.commentCountLabel === "string" && post.commentCountLabel.trim() ? post.commentCountLabel.trim() : "0 评论";
+      const likeCountLabel = typeof post.likeCountLabel === "string" && post.likeCountLabel.trim() ? post.likeCountLabel.trim() : "0 Suka";
+      const commentCountLabel = typeof post.commentCountLabel === "string" && post.commentCountLabel.trim() ? post.commentCountLabel.trim() : "0 Komentar";
       const comments = (Array.isArray(post.comments) ? post.comments : [])
         .map((entry) => {
           if (!entry || typeof entry !== "object") return null;
@@ -5188,9 +5188,9 @@ function normalizeChatPayload(payload: unknown): Partial<CheckPhoneChatPayload> 
       const contact = item as Record<string, unknown>;
       const id = typeof contact.id === "string" && contact.id.trim() ? contact.id.trim() : "";
       const name = typeof contact.name === "string" ? contact.name.trim() : "";
-      const tagLabel = typeof contact.tagLabel === "string" && contact.tagLabel.trim() ? contact.tagLabel.trim() : "联系人";
+      const tagLabel = typeof contact.tagLabel === "string" && contact.tagLabel.trim() ? contact.tagLabel.trim() : "Kontak person";
       const relationLabel =
-        typeof contact.relationLabel === "string" && contact.relationLabel.trim() ? contact.relationLabel.trim() : "关系";
+        typeof contact.relationLabel === "string" && contact.relationLabel.trim() ? contact.relationLabel.trim() : "Hubungan";
       const recentLabel = typeof contact.recentLabel === "string" && contact.recentLabel.trim() ? contact.recentLabel.trim() : "";
       const note = typeof contact.note === "string" ? contact.note.trim() : "";
       if (!id || !name || !tagLabel || !relationLabel || !recentLabel || !note) return null;
@@ -5225,7 +5225,7 @@ export async function generateCheckPhoneChat(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneChatPayload | null; summary: string; error?: string; debugRawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const realPayload = buildRealCheckPhoneChatPayload(characterId);
@@ -5233,7 +5233,7 @@ export async function generateCheckPhoneChat(
     const messages = await buildCheckPhoneAppMessages(characterId, "chat", preset, worldBooks, regexes, {
       snapshotSummary: [
         realSnapshotSummary,
-        previousPayload ? "\n[上次完整快照摘要]\n" + formatSnapshotSummary(previousPayload) : "",
+        previousPayload ? "\n[Ringkasan snapshot lengkap terakhir]\n" + formatSnapshotSummary(previousPayload) : "",
       ].filter(Boolean).join("\n"),
       lastRefreshAt: previousUpdatedAt ?? "",
     });
@@ -5250,7 +5250,7 @@ export async function generateCheckPhoneChat(
       return {
         payload: realPayload,
         summary: formatSnapshotSummary(realPayload),
-        error: "LLM 返回为空，已回退为真实数据",
+        error: "LLM mengembalikan kosong, kembali ke data asli",
         debugRawOutput: rawOutput ?? "",
       };
     }
@@ -5260,7 +5260,7 @@ export async function generateCheckPhoneChat(
       return {
         payload: realPayload,
         summary: formatSnapshotSummary(realPayload),
-        error: "无法解析补充聊天内容，已回退为真实数据",
+        error: "Gagal mengurai konten obrolan tambahan, kembali ke data asli",
         debugRawOutput: rawOutput,
       };
     }
@@ -5270,7 +5270,7 @@ export async function generateCheckPhoneChat(
       summary: formatSnapshotSummary(merged),
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     const realPayload = buildRealCheckPhoneChatPayload(characterId);
     return { payload: realPayload, summary: formatSnapshotSummary(realPayload), error: message, debugRawOutput: "" };
   }
@@ -5283,11 +5283,11 @@ function normalizeAssetsPayload(payload: unknown): CheckPhoneAssetsPayload | nul
   const totalLabel =
     headlineRaw && typeof headlineRaw.totalLabel === "string" && headlineRaw.totalLabel.trim()
       ? headlineRaw.totalLabel.trim()
-      : "总资产";
+      : "Total Aset";
   const periodLabel =
     headlineRaw && typeof headlineRaw.periodLabel === "string" && headlineRaw.periodLabel.trim()
       ? headlineRaw.periodLabel.trim()
-      : "账户与近期流水";
+      : "Akun & Riwayat Terbaru";
 
   const accountsRaw = Array.isArray(record.accounts) ? record.accounts : [];
   const activitiesRaw = Array.isArray(record.activities) ? record.activities : [];
@@ -5357,8 +5357,8 @@ function normalizeAssetsPayload(payload: unknown): CheckPhoneAssetsPayload | nul
   }
 
   return {
-    headerTitle: "资产",
-    headerSubtitle: "账户与近期变动",
+    headerTitle: "Aset",
+    headerSubtitle: "Akun & Perubahan Terbaru",
     headline: { totalLabel, periodLabel },
     accounts: accounts.slice(0, 6),
     activities: activities
@@ -5390,17 +5390,17 @@ function normalizeAssetAccentLabel(value: string | undefined): CheckPhoneAssetsP
   if (normalized === "常用" || normalized === "备用" || normalized === "储备" || normalized === "增值" || normalized === "信用") {
     return normalized;
   }
-  return "备用";
+  return "Cadangan";
 }
 
 function parseAssetsBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const accountMatches = [...source.matchAll(/^#\s*账户(\d+)\s*$/gm)];
   const activityMatches = [...source.matchAll(/^#\s*流水(\d+)\s*$/gm)];
   if (accountMatches.length === 0 && activityMatches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #账户N 或 #流水N 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi #AkunN atau #RiwayatN tidak ditemukan" };
   }
 
   const blockEnd = (currentIndex: number, allMatches: RegExpMatchArray[]) => {
@@ -5450,7 +5450,7 @@ function parseAssetsBlockPayload(text: string): PhoneBlockParseResult {
 
   return {
     parsed: {
-      headline: { totalLabel: "总资产", periodLabel: "账户与近期流水" },
+      headline: { totalLabel: "Total Aset", periodLabel: "Akun & Riwayat Terbaru" },
       accounts,
       activities,
     },
@@ -5465,7 +5465,7 @@ export async function generateCheckPhoneAssets(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneAssetsPayload | null; summary: string; error?: string; debugRawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "assets", preset, worldBooks, regexes, {
@@ -5481,17 +5481,17 @@ export async function generateCheckPhoneAssets(
       { skipOutputRegex: true, appId: "checkphone_assets" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "" };
     const { parsed } = parseAssetsBlockPayload(rawOutput);
     const payload = normalizeAssetsPayload(parsed);
-    if (!payload) return { payload: null, summary: "", error: "无法解析资产内容", debugRawOutput: rawOutput };
+    if (!payload) return { payload: null, summary: "", error: "Gagal mengurai konten aset", debugRawOutput: rawOutput };
     return {
       payload,
       summary: formatSnapshotSummary(payload),
       debugRawOutput: rawOutput,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "" };
   }
 }
@@ -5570,11 +5570,11 @@ function normalizePhonePayload(payload: unknown): CheckPhonePhonePayload | null 
   if (recents.length < 1 && contacts.length < 1 && voicemails.length < 1) return null;
 
   return {
-    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "电话",
+    headerTitle: typeof record.headerTitle === "string" && record.headerTitle.trim() ? record.headerTitle.trim() : "Telepon",
     headerSubtitle:
       typeof record.headerSubtitle === "string" && record.headerSubtitle.trim()
         ? record.headerSubtitle.trim()
-        : "最近联络与未接来电",
+        : "Kontak terbaru & panggilan tak terjawab",
     recents: recents
       .slice()
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -5616,7 +5616,7 @@ function parsePhoneSectionBlocks(
   const start = (current.index ?? 0) + current[0].length;
   const end = sectionMatches[sectionIndex + 1]?.index ?? source.length;
   const body = source.slice(start, end).trim();
-  const label = sectionName === "最近通话" ? "通话" : sectionName === "联系人" ? "联系人" : "留言";
+  const label = sectionName === "最近通话" ? "Panggilan" : sectionName === "联系人" ? "Kontak person" : "pesan";
   const matches = [...body.matchAll(new RegExp(`^##\\s*${label}(\\d+)\\s*$`, "gm"))];
   return matches.map((currentMatch, index) => {
     const next = matches[index + 1];
@@ -5631,14 +5631,14 @@ function parsePhoneSectionBlocks(
 
 function parsePhoneBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const sectionMatches = [...source.matchAll(/^#\s*(最近通话|联系人|常用联系人|语音信箱)\s*$/gm)];
   if (sectionMatches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 #最近通话 / #联系人 / #语音信箱 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi #PanggilanTerbaru / #Kontak / #PesanSuara tidak ditemukan" };
   }
 
-  const recents = parsePhoneSectionBlocks(source, sectionMatches, "最近通话").map((entry) => ({
+  const recents = parsePhoneSectionBlocks(source, sectionMatches, "Panggilan Terbaru").map((entry) => ({
     id: `call_${entry.number}`,
     name: entry.fields["姓名"] || "",
     createdAt: entry.fields["时间"] || "",
@@ -5648,7 +5648,7 @@ function parsePhoneBlockPayload(text: string): PhoneBlockParseResult {
     innerThought: entry.fields["内心"] || "",
   }));
 
-  const contacts = parsePhoneSectionBlocks(source, sectionMatches, "联系人").map((entry) => ({
+  const contacts = parsePhoneSectionBlocks(source, sectionMatches, "Kontak person").map((entry) => ({
     id: `contact_${entry.number}`,
     name: entry.fields["姓名"] || "",
     tagLabel: entry.fields["标签"] || "",
@@ -5656,7 +5656,7 @@ function parsePhoneBlockPayload(text: string): PhoneBlockParseResult {
     accentLabel: entry.fields["标记"] || "",
   }));
 
-  const voicemails = parsePhoneSectionBlocks(source, sectionMatches, "语音信箱").map((entry) => ({
+  const voicemails = parsePhoneSectionBlocks(source, sectionMatches, "Kotak suara").map((entry) => ({
     id: `vm_${entry.number}`,
     name: entry.fields["姓名"] || "",
     createdAt: entry.fields["时间"] || "",
@@ -5665,8 +5665,8 @@ function parsePhoneBlockPayload(text: string): PhoneBlockParseResult {
   }));
 
   const parsed = {
-    headerTitle: "电话",
-    headerSubtitle: "最近联络与未接来电",
+    headerTitle: "Telepon",
+    headerSubtitle: "Kontak terbaru & panggilan tak terjawab",
     recents,
     contacts,
     voicemails,
@@ -5690,11 +5690,11 @@ function parseMessagesDirection(value: string | undefined): "incoming" | "outgoi
 
 function parseMessagesBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
   const body = source.replace(/^#\s*线程\s*$/m, "").trim();
   const threadMatches = [...body.matchAll(/^##\s*线程(\d+)\s*$/gm)];
   if (threadMatches.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到 ##线程 分区" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Partisi ##Utas tidak ditemukan" };
   }
   const threads = threadMatches.map((currentMatch, index) => {
     const next = threadMatches[index + 1];
@@ -5736,8 +5736,8 @@ function parseMessagesBlockPayload(text: string): PhoneBlockParseResult {
     };
   }).filter((thread) => thread.sender && thread.messages.length > 0);
   const parsed = {
-    headerTitle: "信息",
-    headerSubtitle: "通知与短信",
+    headerTitle: "Pesan",
+    headerSubtitle: "Pemberitahuan & SMS",
     featuredThreadId: threads[0]?.id ?? "",
     threads,
   };
@@ -5750,7 +5750,7 @@ export async function generateCheckPhonePhone(
   previousUpdatedAt?: string,
 ) : Promise<{ payload: CheckPhonePhonePayload | null; summary: string; error?: string; debugRawOutput?: string; debugSanitizedOutput?: string; debugParseMode?: "raw" | "sanitized" | "failed"; debugParseError?: string; debugNormalizeError?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "phone", preset, worldBooks, regexes, {
@@ -5766,14 +5766,14 @@ export async function generateCheckPhonePhone(
       { skipOutputRegex: true, appId: "checkphone_phone" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parsePhoneBlockPayload(rawOutput);
     const normalized = normalizePhonePayload(parsed);
     if (!normalized) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析电话内容",
+        error: "Gagal mengurai konten telepon",
         debugRawOutput: rawOutput,
         debugSanitizedOutput: sanitizedCandidate,
         debugParseMode: parseMode,
@@ -5788,32 +5788,32 @@ export async function generateCheckPhonePhone(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
 
 function diagnosePhoneNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
   const contacts = Array.isArray(record.contacts) ? record.contacts : [];
   const recents = Array.isArray(record.recents) ? record.recents : Array.isArray(record.calls) ? record.calls : [];
   const voicemails = Array.isArray(record.voicemails) ? record.voicemails : Array.isArray(record.voiceMails) ? record.voiceMails : [];
 
-  if (contacts.length + recents.length + voicemails.length < 1) return "没有解析到任何电话内容";
+  if (contacts.length + recents.length + voicemails.length < 1) return "Tidak ada konten telepon yang terurai";
 
   const contactIds = new Set<string>();
   for (let index = 0; index < contacts.length; index += 1) {
     const item = contacts[index];
-    if (!item || typeof item !== "object") return `contacts[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `contacts[${index} ] bukan objek`;
     const recordItem = item as Record<string, unknown>;
     const id = typeof recordItem.id === "string" ? recordItem.id.trim() : "";
-    if (!id) return `contacts[${index}].id 缺失`;
-    if (contactIds.has(id)) return `contacts 存在重复 id: ${id}`;
+    if (!id) return `contacts[${index} ].id tidak ada`;
+    if (contactIds.has(id)) return `contacts memiliki id duplikat: ${id}`;
     contactIds.add(id);
-    if (typeof recordItem.name !== "string" || !recordItem.name.trim()) return `contacts[${index}].name 缺失`;
-    if (typeof recordItem.tagLabel !== "string" || !recordItem.tagLabel.trim()) return `contacts[${index}].tagLabel 缺失`;
-    if (typeof recordItem.note !== "string" || !recordItem.note.trim()) return `contacts[${index}].note 缺失`;
+    if (typeof recordItem.name !== "string" || !recordItem.name.trim()) return `contacts[${index} ].name tidak ada`;
+    if (typeof recordItem.tagLabel !== "string" || !recordItem.tagLabel.trim()) return `contacts[${index} ].tagLabel hilang`;
+    if (typeof recordItem.note !== "string" || !recordItem.note.trim()) return `contacts[${index} ].note hilang`;
   }
 
   const validDirection = (value: unknown) => value === "incoming" || value === "outgoing" || value === "missed";
@@ -5821,36 +5821,36 @@ function diagnosePhoneNormalizeFailure(payload: unknown): string {
   const recentIds = new Set<string>();
   for (let index = 0; index < recents.length; index += 1) {
     const item = recents[index];
-    if (!item || typeof item !== "object") return `recents[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `recents[${index} ] bukan objek`;
     const recordItem = item as Record<string, unknown>;
     const id = typeof recordItem.id === "string" ? recordItem.id.trim() : "";
-    if (!id) return `recents[${index}].id 缺失`;
-    if (recentIds.has(id)) return `recents 存在重复 id: ${id}`;
+    if (!id) return `recents[${index} ].id tidak ada`;
+    if (recentIds.has(id)) return `recents memiliki id duplikat: ${id}`;
     recentIds.add(id);
-    if (typeof recordItem.name !== "string" || !recordItem.name.trim()) return `recents[${index}].name 缺失`;
-    if (typeof recordItem.createdAt !== "string" || !isIsoTimestamp(recordItem.createdAt.trim())) return `recents[${index}].createdAt 非法`;
-    if (typeof recordItem.durationLabel !== "string" || !recordItem.durationLabel.trim()) return `recents[${index}].durationLabel 缺失`;
-    if (!validDirection(recordItem.direction)) return `recents[${index}].direction 非法`;
-    if (typeof recordItem.summary !== "string" || !recordItem.summary.trim()) return `recents[${index}].summary 缺失`;
-    if (typeof recordItem.innerThought !== "string" || !recordItem.innerThought.trim()) return `recents[${index}].innerThought 缺失`;
+    if (typeof recordItem.name !== "string" || !recordItem.name.trim()) return `recents[${index} ].name tidak ada`;
+    if (typeof recordItem.createdAt !== "string" || !isIsoTimestamp(recordItem.createdAt.trim())) return `recents[${index} ].createdAt tidak valid`;
+    if (typeof recordItem.durationLabel !== "string" || !recordItem.durationLabel.trim()) return `recents[${index} ].durationLabel hilang`;
+    if (!validDirection(recordItem.direction)) return `recents[${index} ].direction tidak valid`;
+    if (typeof recordItem.summary !== "string" || !recordItem.summary.trim()) return `recents[${index} ].summary hilang`;
+    if (typeof recordItem.innerThought !== "string" || !recordItem.innerThought.trim()) return `recents[${index} .innerThought tidak ada`;
   }
 
   const voicemailIds = new Set<string>();
   for (let index = 0; index < voicemails.length; index += 1) {
     const item = voicemails[index];
-    if (!item || typeof item !== "object") return `voicemails[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `voicemails[${index} ] bukan objek`;
     const recordItem = item as Record<string, unknown>;
     const id = typeof recordItem.id === "string" ? recordItem.id.trim() : "";
-    if (!id) return `voicemails[${index}].id 缺失`;
-    if (voicemailIds.has(id)) return `voicemails 存在重复 id: ${id}`;
+    if (!id) return `voicemails[${index} ].id tidak ada`;
+    if (voicemailIds.has(id)) return `voicemails memiliki id duplikat: ${id}`;
     voicemailIds.add(id);
-    if (typeof recordItem.name !== "string" || !recordItem.name.trim()) return `voicemails[${index}].name 缺失`;
-    if (typeof recordItem.createdAt !== "string" || !isIsoTimestamp(recordItem.createdAt.trim())) return `voicemails[${index}].createdAt 非法`;
-    if (typeof recordItem.durationLabel !== "string" || !recordItem.durationLabel.trim()) return `voicemails[${index}].durationLabel 缺失`;
-    if (typeof recordItem.transcript !== "string" || !recordItem.transcript.trim()) return `voicemails[${index}].transcript 缺失`;
+    if (typeof recordItem.name !== "string" || !recordItem.name.trim()) return `voicemails[${index} ].name tidak ada`;
+    if (typeof recordItem.createdAt !== "string" || !isIsoTimestamp(recordItem.createdAt.trim())) return `voicemails[${index} ].createdAt tidak valid`;
+    if (typeof recordItem.durationLabel !== "string" || !recordItem.durationLabel.trim()) return `voicemails[${index} ].durationLabel hilang`;
+    if (typeof recordItem.transcript !== "string" || !recordItem.transcript.trim()) return `voicemails[${index} ].transcript hilang`;
   }
 
-  return "结构存在字段缺失、枚举非法或重复id";
+  return "Struktur memiliki bidang yang hilang, enum tidak valid, atau ID duplikat";
 }
 
 function normalizeShoppingProduct(
@@ -5867,7 +5867,7 @@ function normalizeShoppingProduct(
   const priceLabel = typeof product.priceLabel === "string" ? product.priceLabel.trim() : "";
   const tagLabel = typeof product.tagLabel === "string" && product.tagLabel.trim()
     ? product.tagLabel.trim()
-    : (defaults?.tagLabel ?? "商品");
+    : (defaults?.tagLabel ?? "Produk");
   const subtitle = typeof product.subtitle === "string" && product.subtitle.trim()
     ? product.subtitle.trim()
     : (defaults?.subtitle ?? "");
@@ -5948,18 +5948,18 @@ function parseShoppingOrderItems(
     .sort((a, b) => a - b);
 
   return itemNumbers.map((number, index) => {
-    const prefix = `商品${number}`;
-    const title = fields[`${prefix}名称`] || "";
-    const subtitle = fields[`${prefix}说明`] || fields[`${prefix}详情`] || title;
+    const prefix = `Produk ${number}`;
+    const title = fields[`${prefix} nama`] || "";
+    const subtitle = fields[`${prefix} Keterangan`] || fields[`${prefix} Detail`] || title;
     return {
       id: `${orderId}_item_${number}`,
       title,
       merchantLabel,
-      priceLabel: fields[`${prefix}价格`] || "",
-      quantityLabel: fields[`${prefix}数量`] || "× 1",
+      priceLabel: fields[`${prefix} Harga`] || "",
+      quantityLabel: fields[`${prefix} Jumlah`] || "× 1",
       subtitle,
-      detail: fields[`${prefix}详情`] || subtitle,
-      previewIcon: fields[`${prefix}图标`] || "",
+      detail: fields[`${prefix} Detail`] || subtitle,
+      previewIcon: fields[`${prefix} Ikon`] || "",
       tone: deriveShoppingTone(index),
     };
   });
@@ -5967,22 +5967,22 @@ function parseShoppingOrderItems(
 
 export function parseShoppingBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
-  const recentlyViewed = extractShoppingTopLevelBlocks(source, "最近浏览").map((entry, index) =>
-    parseShoppingProductFields(entry.fields, `view_${entry.order}`, "最近浏览", index),
+  const recentlyViewed = extractShoppingTopLevelBlocks(source, "Terakhir Dilihat").map((entry, index) =>
+    parseShoppingProductFields(entry.fields, `view_${entry.order}`, "Terakhir Dilihat", index),
   );
-  const recommendations = extractShoppingTopLevelBlocks(source, "推荐").map((entry, index) =>
-    parseShoppingProductFields(entry.fields, `rec_${entry.order}`, "为你推荐", index),
+  const recommendations = extractShoppingTopLevelBlocks(source, "Rekomendasi").map((entry, index) =>
+    parseShoppingProductFields(entry.fields, `rec_${entry.order}`, "Rekomendasi Untukmu", index),
   );
-  const savedItems = extractShoppingTopLevelBlocks(source, "收藏").map((entry, index) =>
-    parseShoppingProductFields(entry.fields, `saved_${entry.order}`, "收藏", index),
+  const savedItems = extractShoppingTopLevelBlocks(source, "Favorit").map((entry, index) =>
+    parseShoppingProductFields(entry.fields, `saved_${entry.order}`, "Favorit", index),
   );
-  const cartItems = extractShoppingTopLevelBlocks(source, "购物车").map((entry, index) => ({
-    ...parseShoppingProductFields(entry.fields, `cart_${entry.order}`, "购物车", index),
+  const cartItems = extractShoppingTopLevelBlocks(source, "Keranjang").map((entry, index) => ({
+    ...parseShoppingProductFields(entry.fields, `cart_${entry.order}`, "Keranjang", index),
     quantityLabel: entry.fields["数量"] || "× 1",
   }));
-  const orders = extractShoppingTopLevelBlocks(source, "订单").map((entry) => {
+  const orders = extractShoppingTopLevelBlocks(source, "Pesanan").map((entry) => {
     const id = `order_${entry.order}`;
     const statusLabel = entry.fields["状态"] || "";
     const merchantLabel = entry.fields["店铺"] || "";
@@ -5999,7 +5999,7 @@ export function parseShoppingBlockPayload(text: string): PhoneBlockParseResult {
   });
 
   if (recentlyViewed.length + recommendations.length + savedItems.length + cartItems.length + orders.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到购物块" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Blok belanja tidak ditemukan" };
   }
 
   return {
@@ -6017,14 +6017,14 @@ export function normalizeShoppingPayload(payload: unknown): CheckPhoneShoppingPa
     .map((item) => normalizeShoppingProduct(item))
     .filter(Boolean) as CheckPhoneShoppingPayload["recentlyViewed"];
   const recommendations = (Array.isArray(record.recommendations) ? record.recommendations : Array.isArray(record.recommendedItems) ? record.recommendedItems : [])
-    .map((item) => normalizeShoppingProduct(item, { tagLabel: "为你推荐" }))
+    .map((item) => normalizeShoppingProduct(item, { tagLabel: "Rekomendasi Untukmu" }))
     .filter(Boolean) as CheckPhoneShoppingPayload["recommendations"];
   const savedItems = (Array.isArray(record.savedItems) ? record.savedItems : Array.isArray(record.favorites) ? record.favorites : [])
-    .map((item) => normalizeShoppingProduct(item, { tagLabel: "收藏" }))
+    .map((item) => normalizeShoppingProduct(item, { tagLabel: "Favorit" }))
     .filter(Boolean) as CheckPhoneShoppingPayload["savedItems"];
   const cartItems = (Array.isArray(record.cartItems) ? record.cartItems : Array.isArray(record.cart) ? record.cart : [])
     .map((item) => {
-      const normalized = normalizeShoppingProduct(item, { tagLabel: "购物车" });
+      const normalized = normalizeShoppingProduct(item, { tagLabel: "Keranjang" });
       if (!normalized || !item || typeof item !== "object") return null;
       const product = item as Record<string, unknown>;
       const quantityLabel =
@@ -6058,7 +6058,7 @@ export function normalizeShoppingPayload(payload: unknown): CheckPhoneShoppingPa
         .map((entry) => {
           const normalized = normalizeShoppingProduct(entry, {
             merchantLabel: merchantLabel || "STORE",
-            tagLabel: statusLabel || "订单商品",
+            tagLabel: statusLabel || "Produk Pesanan",
             detail: note || summary,
           });
           if (!normalized || !entry || typeof entry !== "object") return null;
@@ -6128,9 +6128,9 @@ export function normalizeShoppingPayload(payload: unknown): CheckPhoneShoppingPa
     : savedItems.length;
 
   return {
-    headerTitle: "购物",
-    headerSubtitle: "最近的订单与心动",
-    searchHint: "搜索商品",
+    headerTitle: "Belanja",
+    headerSubtitle: "Pesanan & Favorit Terbaru",
+    searchHint: "Cari barang",
     stats: {
       pendingCount,
       cartCount,
@@ -6150,7 +6150,7 @@ export async function generateCheckPhoneShopping(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneShoppingPayload | null; summary: string; error?: string; rawOutput?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", rawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", rawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "shopping", preset, worldBooks, regexes, {
@@ -6166,17 +6166,17 @@ export async function generateCheckPhoneShopping(
       { skipOutputRegex: true, appId: "checkphone_shopping" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", rawOutput: rawOutput ?? "" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", rawOutput: rawOutput ?? "" };
     const { parsed } = parseShoppingBlockPayload(rawOutput);
     const normalized = normalizeShoppingPayload(parsed);
-    if (!normalized) return { payload: null, summary: "", error: "无法解析购物内容", rawOutput };
+    if (!normalized) return { payload: null, summary: "", error: "Gagal mengurai konten belanja", rawOutput };
     return {
       payload: normalized,
       summary: formatSnapshotSummary(normalized),
       rawOutput,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, rawOutput: "" };
   }
 }
@@ -6221,27 +6221,27 @@ function parseMusicTrackFields(
 
 function parseMusicBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const firstSection = source.search(/^#\s*\S.*$/m);
   const profileFields = parseTakeoutTaggedFields(firstSection >= 0 ? source.slice(0, firstSection).trim() : source);
-  const recentTracks = extractMusicBlocks(source, "最近播放").map((entry, index) =>
+  const recentTracks = extractMusicBlocks(source, "Baru diputar").map((entry, index) =>
     parseMusicTrackFields(entry.fields, `recent_track_${entry.order}`, false, index),
   );
-  const likedTracks = extractMusicBlocks(source, "收藏歌曲").map((entry, index) =>
+  const likedTracks = extractMusicBlocks(source, "Lagu Favorit").map((entry, index) =>
     parseMusicTrackFields(entry.fields, `liked_track_${entry.order}`, true, index + recentTracks.length),
   );
   const trackTitleToId = new Map<string, string>();
   for (const track of [...recentTracks, ...likedTracks]) {
     if (track.title && !trackTitleToId.has(track.title)) trackTitleToId.set(track.title, track.id);
   }
-  const playlists = extractMusicBlocks(source, "歌单").map((entry, index) => {
+  const playlists = extractMusicBlocks(source, "Daftar putar").map((entry, index) => {
     const trackIds = Object.keys(entry.fields)
       .map((key) => key.match(/^歌曲(\d+)$/)?.[1])
       .filter(Boolean)
       .map(Number)
       .sort((a, b) => a - b)
-      .map((number) => trackTitleToId.get(entry.fields[`歌曲${number}`] || ""))
+      .map((number) => trackTitleToId.get(entry.fields[`Lagu ${number}`] || ""))
       .filter(Boolean) as string[];
     return {
       id: `playlist_${entry.order}`,
@@ -6256,16 +6256,16 @@ function parseMusicBlockPayload(text: string): PhoneBlockParseResult {
   });
 
   if (recentTracks.length + likedTracks.length + playlists.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到音乐块" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Blok musik tidak ditemukan" };
   }
 
   return {
     parsed: {
       profile: {
         nickname: profileFields["昵称"] || "",
-        listeningMood: profileFields["听歌状态"] || "最近的循环方式",
-        monthlyMinutesLabel: profileFields["本月时长"] || "本月听歌",
-        topArtistLabel: profileFields["偏爱歌手"] || "最近偏爱",
+        listeningMood: profileFields["听歌状态"] || "Mode putar berulang terbaru",
+        monthlyMinutesLabel: profileFields["本月时长"] || "Lagu yang didengarkan bulan ini",
+        topArtistLabel: profileFields["偏爱歌手"] || "Lebih suka akhir-akhir ini",
       },
       nowPlayingTrackId: recentTracks[0]?.id || likedTracks[0]?.id || "",
       recentTracks,
@@ -6350,9 +6350,9 @@ function normalizeMusicPayload(payload: unknown): CheckPhoneMusicPayload | null 
 
   const profileRaw = record.profile && typeof record.profile === "object" ? record.profile as Record<string, unknown> : null;
   const nickname = typeof profileRaw?.nickname === "string" ? profileRaw.nickname.trim() : "";
-  const listeningMood = typeof profileRaw?.listeningMood === "string" && profileRaw.listeningMood.trim() ? profileRaw.listeningMood.trim() : "最近的循环方式";
-  const monthlyMinutesLabel = typeof profileRaw?.monthlyMinutesLabel === "string" && profileRaw.monthlyMinutesLabel.trim() ? profileRaw.monthlyMinutesLabel.trim() : "本月听歌";
-  const topArtistLabel = typeof profileRaw?.topArtistLabel === "string" && profileRaw.topArtistLabel.trim() ? profileRaw.topArtistLabel.trim() : "最近偏爱";
+  const listeningMood = typeof profileRaw?.listeningMood === "string" && profileRaw.listeningMood.trim() ? profileRaw.listeningMood.trim() : "Mode putar berulang terbaru";
+  const monthlyMinutesLabel = typeof profileRaw?.monthlyMinutesLabel === "string" && profileRaw.monthlyMinutesLabel.trim() ? profileRaw.monthlyMinutesLabel.trim() : "Lagu yang didengarkan bulan ini";
+  const topArtistLabel = typeof profileRaw?.topArtistLabel === "string" && profileRaw.topArtistLabel.trim() ? profileRaw.topArtistLabel.trim() : "Lebih suka akhir-akhir ini";
 
   const recentTracks = (Array.isArray(record.recentTracks) ? record.recentTracks : Array.isArray(record.historyTracks) ? record.historyTracks : [])
     .map(normalizeTrack)
@@ -6388,7 +6388,7 @@ function normalizeMusicPayload(payload: unknown): CheckPhoneMusicPayload | null 
   }));
 
   return {
-    headerTitle: "音乐",
+    headerTitle: "musik",
     profile: {
       nickname,
       listeningMood,
@@ -6408,7 +6408,7 @@ export async function generateCheckPhoneMusic(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneMusicPayload | null; summary: string; error?: string; debugRawOutput?: string; debugParseMode?: "raw" | "sanitized" | "failed"; debugParseError?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "music", preset, worldBooks, regexes, {
@@ -6424,14 +6424,14 @@ export async function generateCheckPhoneMusic(
       { skipOutputRegex: true, appId: "checkphone_music" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, parseMode, parseError } = parseMusicBlockPayload(rawOutput);
     const normalized = normalizeMusicPayload(parsed);
     if (!normalized) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析音乐内容",
+        error: "Tidak dapat mengurai konten musik",
         debugRawOutput: rawOutput,
         debugParseMode: parseMode,
         debugParseError: parseError || undefined,
@@ -6443,7 +6443,7 @@ export async function generateCheckPhoneMusic(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -6469,13 +6469,13 @@ const DOUBAN_ACTIVITY_TYPE_MAP: Record<string, CheckPhoneDoubanActivityType> = {
 };
 
 const DOUBAN_ACTIVITY_LABELS: Record<CheckPhoneDoubanActivityType, { action: string; category: string }> = {
-  post: { action: "发帖", category: "广播" },
-  movie_review: { action: "影评", category: "电影" },
-  book_review: { action: "书评", category: "图书" },
-  diary: { action: "日记", category: "日记" },
-  listened: { action: "听过", category: "音乐" },
-  want_watch: { action: "想看", category: "电影" },
-  want_read: { action: "想读", category: "图书" },
+  post: { action: "Posting", category: "Siaran" },
+  movie_review: { action: "Ulasan Film", category: "Film" },
+  book_review: { action: "Ulasan Buku", category: "Buku" },
+  diary: { action: "Diari", category: "Diari" },
+  listened: { action: "Pernah dengar", category: "musik" },
+  want_watch: { action: "Ingin Menonton", category: "Film" },
+  want_read: { action: "Ingin Membaca", category: "Buku" },
 };
 
 function normalizeDoubanActivityType(value: string | undefined): CheckPhoneDoubanActivityType {
@@ -6493,10 +6493,10 @@ function parseDoubanTopicComments(
     .sort((a, b) => a - b)
     .map((number) => ({
       id: `${topicId}_comment_${number}`,
-      authorName: fields[`评论${number}作者`] || "",
-      text: fields[`评论${number}内容`] || "",
-      createdAt: fields[`评论${number}时间`] || "",
-      replyTo: fields[`评论${number}回复`] || undefined,
+      authorName: fields[`Komentar ${number} Penulis`] || "",
+      text: fields[`Komentar ${number} Konten`] || "",
+      createdAt: fields[`Komentar ${number} Waktu`] || "",
+      replyTo: fields[`Komentar ${number} membalas`] || undefined,
     }));
 }
 
@@ -6544,9 +6544,9 @@ function parseDoubanActivityFields(
 
 function parseDoubanBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
-  const activityBlocks = extractTopLevelTaggedBlocks(source, "动态");
+  const activityBlocks = extractTopLevelTaggedBlocks(source, "dinamis");
   if (activityBlocks.length > 0) {
     const firstActivityIndex = source.search(/^#动态\d+/m);
     const profileFields = parseDouyinTaggedFields(firstActivityIndex >= 0 ? source.slice(0, firstActivityIndex).trim() : source);
@@ -6568,7 +6568,7 @@ function parseDoubanBlockPayload(text: string): PhoneBlockParseResult {
     };
   }
 
-  const myGroups = extractTopLevelTaggedBlocks(source, "小组").map((entry, index) => ({
+  const myGroups = extractTopLevelTaggedBlocks(source, "Grup").map((entry, index) => ({
     id: `group_${entry.order}`,
     name: entry.fields["名称"] || "",
     coverIcon: entry.fields["图标"] || "",
@@ -6577,15 +6577,15 @@ function parseDoubanBlockPayload(text: string): PhoneBlockParseResult {
     latestUpdate: entry.fields["最近更新"] || "",
     updatedAt: entry.fields["更新时间"] || "",
   }));
-  const repliedTopics = extractTopLevelTaggedBlocks(source, "回复帖子").map((entry) =>
+  const repliedTopics = extractTopLevelTaggedBlocks(source, "Balas postingan").map((entry) =>
     parseDoubanTopicFields(entry.fields, `replied_topic_${entry.order}`),
   );
-  const publishedTopics = extractTopLevelTaggedBlocks(source, "发布帖子").map((entry) =>
+  const publishedTopics = extractTopLevelTaggedBlocks(source, "Buat postingan").map((entry) =>
     parseDoubanTopicFields(entry.fields, `published_topic_${entry.order}`),
   );
 
   if (myGroups.length + repliedTopics.length + publishedTopics.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到豆瓣块" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Blok Douban tidak ditemukan" };
   }
 
   return {
@@ -6732,8 +6732,8 @@ function normalizeDoubanPayload(payload: unknown): CheckPhoneDoubanPayload | nul
     ...publishedTopics.map((item) => ({
       id: `legacy_${item.id}`,
       type: "post" as CheckPhoneDoubanActivityType,
-      actionLabel: "发帖",
-      categoryLabel: "小组",
+      actionLabel: "Posting",
+      categoryLabel: "Grup",
       title: item.title,
       body: item.body,
       createdAt: item.createdAt,
@@ -6745,8 +6745,8 @@ function normalizeDoubanPayload(payload: unknown): CheckPhoneDoubanPayload | nul
     ...repliedTopics.map((item) => ({
       id: `legacy_${item.id}`,
       type: "post" as CheckPhoneDoubanActivityType,
-      actionLabel: "回帖",
-      categoryLabel: "小组",
+      actionLabel: "Balasan",
+      categoryLabel: "Grup",
       title: item.title,
       body: item.body,
       createdAt: item.createdAt,
@@ -6758,8 +6758,8 @@ function normalizeDoubanPayload(payload: unknown): CheckPhoneDoubanPayload | nul
     ...myGroups.map((item) => ({
       id: `legacy_${item.id}`,
       type: "post" as CheckPhoneDoubanActivityType,
-      actionLabel: "关注小组",
-      categoryLabel: "小组",
+      actionLabel: "Ikuti grup",
+      categoryLabel: "Grup",
       title: item.name,
       body: item.latestUpdate,
       createdAt: item.updatedAt,
@@ -6787,8 +6787,8 @@ function normalizeDoubanPayload(payload: unknown): CheckPhoneDoubanPayload | nul
   const wantReadCount = parseCheckPhoneMetricValue(profileRecord?.wantReadCount);
 
   const profile = {
-    name: profileName || "豆友",
-    bio: profileBio || "生活、电影和书籍。",
+    name: profileName || "Teman Douban",
+    bio: profileBio || "Kehidupan, film, dan buku.",
     location: profileRecord && typeof profileRecord.location === "string" && profileRecord.location.trim() ? profileRecord.location.trim() : undefined,
     joinedAt: joinedAt && isIsoTimestamp(joinedAt) ? joinedAt : undefined,
     followingCount: Number.isFinite(followingCount) ? Math.max(0, Math.round(followingCount)) : 0,
@@ -6818,8 +6818,8 @@ function normalizeDoubanPayload(payload: unknown): CheckPhoneDoubanPayload | nul
   if (normalizedActivities.length === 0) return null;
 
   return {
-    headerTitle: "我的",
-    headerSubtitle: "动态",
+    headerTitle: "Saya",
+    headerSubtitle: "dinamis",
     profile,
     activities: normalizedActivities,
     myGroups: myGroups.slice(0, 10),
@@ -6834,7 +6834,7 @@ export async function generateCheckPhoneDouban(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneDoubanPayload | null; summary: string; error?: string; debugRawOutput?: string; debugParseMode?: "raw" | "sanitized" | "failed"; debugParseError?: string; debugNormalizeError?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "douban", preset, worldBooks, regexes, {
@@ -6850,14 +6850,14 @@ export async function generateCheckPhoneDouban(
       { skipOutputRegex: true, appId: "checkphone_douban" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, parseMode, parseError } = parseDoubanBlockPayload(rawOutput);
     const normalized = normalizeDoubanPayload(parsed);
     if (!normalized) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析豆瓣内容",
+        error: "Tidak dapat mengurai konten Douban",
         debugRawOutput: rawOutput,
         debugParseMode: parseMode,
         debugParseError: parseError || undefined,
@@ -6870,13 +6870,13 @@ export async function generateCheckPhoneDouban(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
 
 function diagnoseDoubanNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
 
   const myGroups = Array.isArray(record.myGroups) ? record.myGroups : Array.isArray(record.groups) ? record.groups : [];
@@ -6901,97 +6901,97 @@ function diagnoseDoubanNormalizeFailure(payload: unknown): string {
   };
 
   const duplicateGroupId = findDuplicateId(myGroups);
-  if (duplicateGroupId) return `myGroups 存在重复 id: ${duplicateGroupId}`;
+  if (duplicateGroupId) return `myGroups memiliki id duplikat: ${duplicateGroupId}`;
   const duplicateRepliedId = findDuplicateId(repliedTopics);
-  if (duplicateRepliedId) return `repliedTopics 存在重复 id: ${duplicateRepliedId}`;
+  if (duplicateRepliedId) return `repliedTopics memiliki id duplikat: ${duplicateRepliedId}`;
   const duplicatePublishedId = findDuplicateId(publishedTopics);
-  if (duplicatePublishedId) return `publishedTopics 存在重复 id: ${duplicatePublishedId}`;
+  if (duplicatePublishedId) return `publishedTopics memiliki id duplikat: ${duplicatePublishedId}`;
   const duplicateActivityId = findDuplicateId(activities);
-  if (duplicateActivityId) return `activities 存在重复 id: ${duplicateActivityId}`;
+  if (duplicateActivityId) return `activities memiliki id duplikat: ${duplicateActivityId}`;
 
   if (activities.length > 0) {
     for (let index = 0; index < activities.length; index += 1) {
       const item = activities[index];
-      if (!item || typeof item !== "object") return `activities[${index}] 不是对象`;
+      if (!item || typeof item !== "object") return `activities[${index} ] bukan objek`;
       const entry = item as Record<string, unknown>;
-      if (typeof entry.id !== "string" || !entry.id.trim()) return `activities[${index}].id 缺失`;
-      if (typeof entry.title !== "string" || !entry.title.trim()) return `activities[${index}].title 缺失`;
-      if (typeof entry.body !== "string" || !entry.body.trim()) return `activities[${index}].body 缺失`;
+      if (typeof entry.id !== "string" || !entry.id.trim()) return `activities[${index} ].id tidak ada`;
+      if (typeof entry.title !== "string" || !entry.title.trim()) return `activities[${index} ].title tidak ada`;
+      if (typeof entry.body !== "string" || !entry.body.trim()) return `activities[${index} ].body tidak ada`;
       if (typeof entry.createdAt !== "string" || !entry.createdAt.trim() || !isIsoTimestamp(entry.createdAt)) {
-        return `activities[${index}].createdAt 非法`;
+        return `activities[${index} ].createdAt tidak valid`;
       }
       if (!Number.isFinite(parseCheckPhoneMetricValue(entry.reactionCount))) {
-        return `activities[${index}].reactionCount 非法`;
+        return `activities[${index} ].reactionCount tidak sah`;
       }
       if (!Number.isFinite(parseCheckPhoneMetricValue(entry.commentCount))) {
-        return `activities[${index}].commentCount 非法`;
+        return `activities[${index} ].commentCount tidak valid`;
       }
     }
   }
 
   for (let index = 0; index < myGroups.length; index += 1) {
     const item = myGroups[index];
-    if (!item || typeof item !== "object") return `myGroups[${index}] 不是对象`;
+    if (!item || typeof item !== "object") return `myGroups[${index} ] bukan objek`;
     const entry = item as Record<string, unknown>;
-    if (typeof entry.id !== "string" || !entry.id.trim()) return `myGroups[${index}].id 缺失`;
-    if (typeof entry.name !== "string" || !entry.name.trim()) return `myGroups[${index}].name 缺失`;
-    if (typeof entry.coverIcon !== "string" || !entry.coverIcon.trim()) return `myGroups[${index}].coverIcon 缺失`;
-    if (!validTone(entry.tone)) return `myGroups[${index}].tone 非法`;
+    if (typeof entry.id !== "string" || !entry.id.trim()) return `myGroups[${index} ].id tidak ada`;
+    if (typeof entry.name !== "string" || !entry.name.trim()) return `myGroups[${index} ].name tidak ada`;
+    if (typeof entry.coverIcon !== "string" || !entry.coverIcon.trim()) return `myGroups[${index} ].coverIcon tidak ada`;
+    if (!validTone(entry.tone)) return `myGroups[${index} ] .tone tidak valid`;
     if (!Number.isFinite(parseCheckPhoneMetricValue(entry.memberCount))) {
-      return `myGroups[${index}].memberCount 非法`;
+      return `myGroups[${index} ].memberCount tidak sah`;
     }
-    if (typeof entry.latestUpdate !== "string" || !entry.latestUpdate.trim()) return `myGroups[${index}].latestUpdate 缺失`;
+    if (typeof entry.latestUpdate !== "string" || !entry.latestUpdate.trim()) return `myGroups[${index} ].latestUpdate hilang`;
     if (typeof entry.updatedAt !== "string" || !entry.updatedAt.trim() || !isIsoTimestamp(entry.updatedAt)) {
-      return `myGroups[${index}].updatedAt 非法`;
+      return `myGroups[${index} ].updatedAt tidak sah`;
     }
   }
 
   const inspectTopic = (items: unknown[], label: "repliedTopics" | "publishedTopics") => {
     for (let index = 0; index < items.length; index += 1) {
       const item = items[index];
-      if (!item || typeof item !== "object") return `${label}[${index}] 不是对象`;
+      if (!item || typeof item !== "object") return `${label}[${index} ] bukan objek`;
       const entry = item as Record<string, unknown>;
-      if (typeof entry.id !== "string" || !entry.id.trim()) return `${label}[${index}].id 缺失`;
-      if (typeof entry.groupName !== "string" || !entry.groupName.trim()) return `${label}[${index}].groupName 缺失`;
-      if (typeof entry.title !== "string" || !entry.title.trim()) return `${label}[${index}].title 缺失`;
-      if (typeof entry.authorName !== "string" || !entry.authorName.trim()) return `${label}[${index}].authorName 缺失`;
-      if (typeof entry.body !== "string" || !entry.body.trim()) return `${label}[${index}].body 缺失`;
+      if (typeof entry.id !== "string" || !entry.id.trim()) return `${label}[${index} ].id tidak ada`;
+      if (typeof entry.groupName !== "string" || !entry.groupName.trim()) return `${label}[${index} ].groupName hilang`;
+      if (typeof entry.title !== "string" || !entry.title.trim()) return `${label}[${index} ].title tidak ada`;
+      if (typeof entry.authorName !== "string" || !entry.authorName.trim()) return `${label}[${index} ] .authorName hilang`;
+      if (typeof entry.body !== "string" || !entry.body.trim()) return `${label}[${index} ].body tidak ada`;
       if (typeof entry.createdAt !== "string" || !entry.createdAt.trim() || !isIsoTimestamp(entry.createdAt)) {
-        return `${label}[${index}].createdAt 非法`;
+        return `${label}[${index} ].createdAt tidak valid`;
       }
       if (!Number.isFinite(parseCheckPhoneMetricValue(entry.likeCount))) {
-        return `${label}[${index}].likeCount 非法`;
+        return `${label}[${index} ].likeCount tidak valid`;
       }
       if (!Number.isFinite(parseCheckPhoneMetricValue(entry.saveCount))) {
-        return `${label}[${index}].saveCount 非法`;
+        return `${label}[${index} ].saveCount tidak sah`;
       }
       if (!Number.isFinite(parseCheckPhoneMetricValue(entry.repostCount))) {
-        return `${label}[${index}].repostCount 非法`;
+        return `${label}[${index} ].repostCount tidak valid`;
       }
-      if (!Array.isArray(entry.comments)) return `${label}[${index}].comments 缺失`;
+      if (!Array.isArray(entry.comments)) return `${label}[${index} ].comments hilang`;
       const commentIds = new Set<string>();
       for (let commentIndex = 0; commentIndex < entry.comments.length; commentIndex += 1) {
         const comment = entry.comments[commentIndex];
-        if (!comment || typeof comment !== "object") return `${label}[${index}].comments[${commentIndex}] 不是对象`;
+        if (!comment || typeof comment !== "object") return `${label}[${index}].comments[${commentIndex} ] bukan objek`;
         const commentEntry = comment as Record<string, unknown>;
         const commentId = typeof commentEntry.id === "string" ? commentEntry.id.trim() : "";
-        if (!commentId) return `${label}[${index}].comments[${commentIndex}].id 缺失`;
-        if (commentIds.has(commentId)) return `${label}[${index}].comments 存在重复 id: ${commentId}`;
+        if (!commentId) return `${label}[${index}].comments[${commentIndex} ].id tidak ada`;
+        if (commentIds.has(commentId)) return `${label}[${index} ].comments memiliki id duplikat: ${commentId}`;
         commentIds.add(commentId);
         if (typeof commentEntry.authorName !== "string" || !commentEntry.authorName.trim()) {
-          return `${label}[${index}].comments[${commentIndex}].authorName 缺失`;
+          return `${label}[${index}].comments[${commentIndex} ] .authorName hilang`;
         }
         if (typeof commentEntry.text !== "string" || !commentEntry.text.trim()) {
-          return `${label}[${index}].comments[${commentIndex}].text 缺失`;
+          return `${label}[${index}].comments[${commentIndex} ] .text hilang`;
         }
         if (typeof commentEntry.createdAt !== "string" || !commentEntry.createdAt.trim() || !isIsoTimestamp(commentEntry.createdAt)) {
-          return `${label}[${index}].comments[${commentIndex}].createdAt 非法`;
+          return `${label}[${index}].comments[${commentIndex} ].createdAt tidak valid`;
         }
         if (
           commentEntry.replyTo !== undefined &&
           (typeof commentEntry.replyTo !== "string" || !commentEntry.replyTo.trim())
         ) {
-          return `${label}[${index}].comments[${commentIndex}].replyTo 非法`;
+          return `${label}[${index}].comments[${commentIndex} ].replyTo tidak sah`;
         }
       }
     }
@@ -7003,7 +7003,7 @@ function diagnoseDoubanNormalizeFailure(payload: unknown): string {
   const publishedIssue = inspectTopic(publishedTopics, "publishedTopics");
   if (publishedIssue) return publishedIssue;
 
-  return "结构存在字段缺失、枚举非法或重复 id";
+  return "Struktur kehilangan bidang, enum tidak sah, atau id duplikat";
 }
 
 function deriveXiaohongshuTone(index: number): CheckPhoneXiaohongshuPayload["homeNotes"][number]["tone"] {
@@ -7019,7 +7019,7 @@ function parseSocialComments(fields: Record<string, string>, itemId: string): Ar
     .sort((a, b) => a - b);
   const availableNumbers = new Set(commentNumbers);
   return commentNumbers.map((number) => {
-    const replyTarget = (fields[`评论${number}回复对象`] || "").trim();
+    const replyTarget = (fields[`Komentar ${number} Membalas ke`] || "").trim();
     const replyTargetNumber = Number(replyTarget.match(/^评论\s*(\d+)$/)?.[1] ?? replyTarget.match(/^(\d+)$/)?.[1] ?? NaN);
     const replyToCommentId =
       Number.isFinite(replyTargetNumber) && replyTargetNumber > 0 && replyTargetNumber < number && availableNumbers.has(replyTargetNumber)
@@ -7027,9 +7027,9 @@ function parseSocialComments(fields: Record<string, string>, itemId: string): Ar
         : undefined;
     return {
       id: `${itemId}_comment_${number}`,
-      authorName: fields[`评论${number}作者`] || "",
-      text: fields[`评论${number}内容`] || "",
-      replyTo: fields[`评论${number}回复`] || undefined,
+      authorName: fields[`Komentar ${number} Penulis`] || "",
+      text: fields[`Komentar ${number} Konten`] || "",
+      replyTo: fields[`Komentar ${number} membalas`] || undefined,
       replyToCommentId,
     };
   });
@@ -7045,12 +7045,12 @@ function parseSocialThreadMessages(
     .map(Number)
     .sort((a, b) => a - b)
     .map((number) => {
-      const direction = fields[`消息${number}方向`] === "outgoing" ? "outgoing" : "incoming";
+      const direction = fields[`informasi ${number} Arah`] === "outgoing" ? "outgoing" : "incoming";
       return {
         id: `${threadId}_message_${number}`,
-        authorName: fields[`消息${number}作者`] || "",
-        text: fields[`消息${number}正文`] || "",
-        timeLabel: fields[`消息${number}时间`] || "",
+        authorName: fields[`informasi ${number} Penulis`] || "",
+        text: fields[`informasi ${number} teks`] || "",
+        timeLabel: fields[`informasi ${number} Waktu`] || "",
         direction,
       };
     });
@@ -7088,20 +7088,20 @@ function parseXiaohongshuThreadType(typeValue?: string, tagLabel?: string): Chec
 
 function parseXiaohongshuBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const firstSection = source.search(/^#\s*\S.*$/m);
   const profileFields = parseTakeoutTaggedFields(firstSection >= 0 ? source.slice(0, firstSection).trim() : source);
-  const homeNotes = extractTopLevelTaggedBlocks(source, "首页笔记").map((entry, index) =>
+  const homeNotes = extractTopLevelTaggedBlocks(source, "Catatan Beranda").map((entry, index) =>
     parseXiaohongshuNoteFields(entry.fields, `home_note_${entry.order}`, index),
   );
-  const videoNotes = extractTopLevelTaggedBlocks(source, "视频笔记").map((entry, index) =>
+  const videoNotes = extractTopLevelTaggedBlocks(source, "Catatan Video").map((entry, index) =>
     parseXiaohongshuNoteFields(entry.fields, `video_note_${entry.order}`, index + homeNotes.length),
   );
-  const myNotes = extractTopLevelTaggedBlocks(source, "我的笔记").map((entry, index) =>
+  const myNotes = extractTopLevelTaggedBlocks(source, "Catatan Saya").map((entry, index) =>
     parseXiaohongshuNoteFields(entry.fields, `my_note_${entry.order}`, index + homeNotes.length + videoNotes.length),
   );
-  const messageThreads = extractTopLevelTaggedBlocks(source, "消息").map((entry) => {
+  const messageThreads = extractTopLevelTaggedBlocks(source, "informasi").map((entry) => {
     const type = parseXiaohongshuThreadType(entry.fields["类型"], entry.fields["标签"]);
     const messages = parseSocialThreadMessages(entry.fields, `xhs_thread_${entry.order}`);
     const lastMessage = messages[messages.length - 1];
@@ -7110,13 +7110,13 @@ function parseXiaohongshuBlockPayload(text: string): PhoneBlockParseResult {
       name: entry.fields["名称"] || "",
       type,
       unread: lastMessage?.direction === "incoming",
-      tagLabel: entry.fields["标签"] || (type === "group" ? "群聊" : "私信"),
+      tagLabel: entry.fields["标签"] || (type === "group" ? "obrolan grup" : "Pesan langsung"),
       messages,
     };
   });
 
   if (homeNotes.length + videoNotes.length + myNotes.length + messageThreads.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到小红书块" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Blok Xiaohongshu tidak ditemukan" };
   }
 
   return {
@@ -7305,7 +7305,7 @@ function normalizeXiaohongshuPayload(payload: unknown, characterName = ""): Chec
       typeof thread.type === "string" ? thread.type : undefined,
       typeof thread.tagLabel === "string" ? thread.tagLabel : undefined,
     );
-    const tagLabel = typeof thread.tagLabel === "string" && thread.tagLabel.trim() ? thread.tagLabel.trim() : (type === "group" ? "群聊" : "私信");
+    const tagLabel = typeof thread.tagLabel === "string" && thread.tagLabel.trim() ? thread.tagLabel.trim() : (type === "group" ? "obrolan grup" : "Pesan langsung");
     const messages = (Array.isArray(thread.messages) ? thread.messages : [])
       .map((entry) => normalizeThreadMessage(entry))
       .filter(Boolean) as CheckPhoneXiaohongshuPayload["messageThreads"][number]["messages"];
@@ -7397,8 +7397,8 @@ function normalizeXiaohongshuPayload(payload: unknown, characterName = ""): Chec
     }));
 
   return {
-    headerTitle: "小红书",
-    headerSubtitle: "发现今日灵感",
+    headerTitle: "Xiaohongshu",
+    headerSubtitle: "Temukan inspirasi hari ini",
     profile: {
       name: profileName,
       ...(handle ? { handle } : {}),
@@ -7445,37 +7445,37 @@ function parseWeiboPostFields(
 
 function parseWeiboBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const firstSection = source.search(/^#\s*\S.*$/m);
   const profileFields = parseTakeoutTaggedFields(firstSection >= 0 ? source.slice(0, firstSection).trim() : source);
-  const homePosts = extractTopLevelTaggedBlocks(source, "首页微博").map((entry, index) =>
+  const homePosts = extractTopLevelTaggedBlocks(source, "Weibo Beranda").map((entry, index) =>
     parseWeiboPostFields(entry.fields, `home_post_${entry.order}`, index),
   );
-  const trendingTopics = extractTopLevelTaggedBlocks(source, "热搜").map((entry) => ({
+  const trendingTopics = extractTopLevelTaggedBlocks(source, "Tren").map((entry) => ({
     id: `trend_${entry.order}`,
     title: entry.fields["标题"] || "",
     heatLabel: entry.fields["热度"] || "",
     summary: entry.fields["摘要"] || "",
     relatedPostIds: [],
   }));
-  const messageThreads = extractTopLevelTaggedBlocks(source, "消息").map((entry) => {
+  const messageThreads = extractTopLevelTaggedBlocks(source, "informasi").map((entry) => {
     const type = entry.fields["类型"] === "group" ? "group" : "direct";
     return {
       id: `weibo_thread_${entry.order}`,
       name: entry.fields["名称"] || "",
       type,
       unread: parseBlockBoolean(entry.fields["未读"]),
-      tagLabel: entry.fields["标签"] || (type === "group" ? "群聊" : "私信"),
+      tagLabel: entry.fields["标签"] || (type === "group" ? "obrolan grup" : "Pesan langsung"),
       messages: parseSocialThreadMessages(entry.fields, `weibo_thread_${entry.order}`),
     };
   });
-  const myPosts = extractTopLevelTaggedBlocks(source, "我的微博").map((entry, index) =>
+  const myPosts = extractTopLevelTaggedBlocks(source, "Weibo Saya").map((entry, index) =>
     parseWeiboPostFields(entry.fields, `my_post_${entry.order}`, index + homePosts.length),
   );
 
   if (homePosts.length + trendingTopics.length + messageThreads.length + myPosts.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到微博块" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Blok Weibo tidak ditemukan" };
   }
 
   const mentionsCount = parseBlockInteger(profileFields["提及通知"]);
@@ -7613,7 +7613,7 @@ function normalizeWeiboPayload(payload: unknown, characterName?: string): CheckP
     const id = typeof item.id === "string" ? item.id.trim() : "";
     const name = typeof item.name === "string" ? normalizeWeiboName(item.name) : "";
     const type = item.type === "direct" || item.type === "group" ? item.type : null;
-    const tagLabel = typeof item.tagLabel === "string" && item.tagLabel.trim() ? item.tagLabel.trim() : type === "group" ? "群聊" : "私信";
+    const tagLabel = typeof item.tagLabel === "string" && item.tagLabel.trim() ? item.tagLabel.trim() : type === "group" ? "obrolan grup" : "Pesan langsung";
     const messages = (Array.isArray(item.messages) ? item.messages : [])
       .map((message) => normalizeThreadMessage(message))
       .filter(Boolean) as CheckPhoneWeiboPayload["messageThreads"][number]["messages"];
@@ -7691,8 +7691,8 @@ function normalizeWeiboPayload(payload: unknown, characterName?: string): CheckP
     }));
 
   return {
-    headerTitle: "微博",
-    headerSubtitle: "今天也在刷新的话题",
+    headerTitle: "Weibo",
+    headerSubtitle: "Menyegarkan topik hari ini juga",
     profile: {
       name,
       handle,
@@ -7741,14 +7741,14 @@ function parseReadingBookFields(
 
 function parseReadingBlockPayload(text: string): PhoneBlockParseResult {
   const source = stripJsonWrapperNoise(text).replace(/\r/g, "").trim();
-  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM 返回为空" };
+  if (!source) return { parsed: null, sanitizedCandidate: "", parseMode: "failed", parseError: "LLM mengembalikan kosong" };
 
   const firstSection = source.search(/^#\s*\S.*$/m);
   const profileFields = parseTakeoutTaggedFields(firstSection >= 0 ? source.slice(0, firstSection).trim() : source);
-  const currentBooks = extractTopLevelTaggedBlocks(source, "在读").map((entry, index) =>
+  const currentBooks = extractTopLevelTaggedBlocks(source, "Sedang Dibaca").map((entry, index) =>
     parseReadingBookFields(entry.fields, `current_book_${entry.order}`, index),
   );
-  const libraryBooks = extractTopLevelTaggedBlocks(source, "书架").map((entry, index) =>
+  const libraryBooks = extractTopLevelTaggedBlocks(source, "Rak Buku").map((entry, index) =>
     parseReadingBookFields(entry.fields, `library_book_${entry.order}`, index + currentBooks.length),
   );
 
@@ -7757,14 +7757,14 @@ function parseReadingBlockPayload(text: string): PhoneBlockParseResult {
     if (book.title && !bookTitleToId.has(book.title)) bookTitleToId.set(book.title, book.id);
   }
 
-  const highlights = extractTopLevelTaggedBlocks(source, "书摘").map((entry) => ({
+  const highlights = extractTopLevelTaggedBlocks(source, "Kutipan Buku").map((entry) => ({
     id: `highlight_${entry.order}`,
     bookId: bookTitleToId.get(entry.fields["书名"] || "") || "",
     quote: entry.fields["摘录"] || "",
     chapterLabel: entry.fields["章节"] || "",
     note: entry.fields["注记"] || "",
   }));
-  const notes = extractTopLevelTaggedBlocks(source, "笔记").map((entry) => ({
+  const notes = extractTopLevelTaggedBlocks(source, "Catatan").map((entry) => ({
     id: `reading_note_${entry.order}`,
     bookId: bookTitleToId.get(entry.fields["书名"] || "") || "",
     title: entry.fields["标题"] || "",
@@ -7773,13 +7773,13 @@ function parseReadingBlockPayload(text: string): PhoneBlockParseResult {
   }));
 
   if (currentBooks.length + libraryBooks.length + highlights.length + notes.length === 0) {
-    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "未找到阅读块" };
+    return { parsed: null, sanitizedCandidate: source, parseMode: "failed", parseError: "Blok bacaan tidak ditemukan" };
   }
 
   return {
     parsed: {
       profile: {
-        status: profileFields["阅读状态"] || "最近的阅读痕迹",
+        status: profileFields["阅读状态"] || "Jejak bacaan terbaru",
         updatedLabel: profileFields["落款时间"] || profileFields["时间"] || "",
       },
       currentBooks,
@@ -7802,7 +7802,7 @@ function normalizeReadingPayload(payload: unknown): CheckPhoneReadingPayload | n
       ? profileRaw.status.trim()
       : typeof profileRaw?.summary === "string" && profileRaw.summary.trim()
         ? profileRaw.summary.trim()
-        : "最近的阅读痕迹";
+        : "Jejak bacaan terbaru";
   const profileUpdatedLabel =
     typeof profileRaw?.updatedLabel === "string" && profileRaw.updatedLabel.trim()
       ? profileRaw.updatedLabel.trim()
@@ -7884,8 +7884,8 @@ function normalizeReadingPayload(payload: unknown): CheckPhoneReadingPayload | n
   }
 
   return {
-    headerTitle: "阅读",
-    headerSubtitle: "慢一点，读进去",
+    headerTitle: "Baca",
+    headerSubtitle: "Pelan-pelan, resapi isinya",
     profile: {
       status: profileStatus,
       updatedLabel: profileUpdatedLabel,
@@ -7911,7 +7911,7 @@ export async function generateCheckPhoneXiaohongshu(
   debugNormalizeError?: string;
 }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "xiaohongshu", preset, worldBooks, regexes, {
@@ -7928,18 +7928,18 @@ export async function generateCheckPhoneXiaohongshu(
       { skipOutputRegex: true, appId: "checkphone_xiaohongshu" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, parseMode, parseError } = parseXiaohongshuBlockPayload(rawOutput);
     const normalized = normalizeXiaohongshuPayload(parsed, characterName);
     if (!normalized) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析小红书内容",
+        error: "Gagal mengurai konten Xiaohongshu",
         debugRawOutput: rawOutput,
         debugParseMode: parseMode,
         debugParseError: parseError || undefined,
-        debugNormalizeError: parsed ? "结构存在字段缺失或格式非法" : undefined,
+        debugNormalizeError: parsed ? "Struktur memiliki field yang hilang atau format tidak sah" : undefined,
       };
     }
     return {
@@ -7948,7 +7948,7 @@ export async function generateCheckPhoneXiaohongshu(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
@@ -7959,7 +7959,7 @@ export async function generateCheckPhoneWeibo(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneWeiboPayload | null; summary: string; error?: string; debugRawOutput?: string; debugParseMode?: "raw" | "sanitized" | "failed"; debugParseError?: string; debugNormalizeError?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "", debugParseMode: "failed" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "", debugParseMode: "failed" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "weibo", preset, worldBooks, regexes, {
@@ -7975,7 +7975,7 @@ export async function generateCheckPhoneWeibo(
       { skipOutputRegex: true, appId: "checkphone_weibo" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, parseMode, parseError } = parseWeiboBlockPayload(rawOutput);
     const characterName = loadCharacters().find((item) => item.id === characterId)?.name;
     const normalized = normalizeWeiboPayload(parsed, characterName);
@@ -7984,7 +7984,7 @@ export async function generateCheckPhoneWeibo(
       return {
         payload: null,
         summary: "",
-        error: "无法解析微博内容",
+        error: "Gagal mengurai konten Weibo",
         debugRawOutput: rawOutput,
         debugParseMode: parseMode,
         debugParseError: parseError || undefined,
@@ -7997,28 +7997,28 @@ export async function generateCheckPhoneWeibo(
       debugParseMode: parseMode,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }
 
 function diagnoseWeiboNormalizeFailure(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "顶层不是对象";
+  if (!payload || typeof payload !== "object") return "Lapisan atas bukan objek";
   const record = payload as Record<string, unknown>;
 
   const profileRaw = record.profile && typeof record.profile === "object" ? (record.profile as Record<string, unknown>) : null;
-  if (!profileRaw) return "缺少 profile 对象";
-  if (typeof profileRaw.name !== "string" || !profileRaw.name.trim()) return "profile.name 缺失";
-  if (typeof profileRaw.handle !== "string" || !profileRaw.handle.trim()) return "profile.handle 缺失";
-  if (typeof profileRaw.bio !== "string" || !profileRaw.bio.trim()) return "profile.bio 缺失";
+  if (!profileRaw) return "Objek profil hilang";
+  if (typeof profileRaw.name !== "string" || !profileRaw.name.trim()) return "profile.name tidak ada";
+  if (typeof profileRaw.handle !== "string" || !profileRaw.handle.trim()) return "profile.handle tidak ada";
+  if (typeof profileRaw.bio !== "string" || !profileRaw.bio.trim()) return "profile.bio tidak ada";
   if (!Number.isFinite(parseCheckPhoneMetricValue(profileRaw.followingCount))) {
-    return "profile.followingCount 非法";
+    return "profile.followingCount tidak valid";
   }
   if (!Number.isFinite(parseCheckPhoneMetricValue(profileRaw.followerCount))) {
-    return "profile.followerCount 非法";
+    return "profile.followerCount tidak valid";
   }
   if (!Number.isFinite(parseCheckPhoneMetricValue(profileRaw.likedTotal))) {
-    return "profile.likedTotal 非法";
+    return "profile.likedTotal tidak sah";
   }
 
   const homePosts = Array.isArray(record.homePosts) ? record.homePosts : Array.isArray(record.feedPosts) ? record.feedPosts : [];
@@ -8027,18 +8027,18 @@ function diagnoseWeiboNormalizeFailure(payload: unknown): string {
   const messageThreads = Array.isArray(record.messageThreads) ? record.messageThreads : Array.isArray(record.threads) ? record.threads : [];
 
   const overviewRaw = record.messageOverview && typeof record.messageOverview === "object" ? (record.messageOverview as Record<string, unknown>) : null;
-  if (!overviewRaw) return "缺少 messageOverview";
+  if (!overviewRaw) return "Kekurangan messageOverview";
   if (!Number.isFinite(parseCheckPhoneMetricValue(overviewRaw.mentionsCount))) {
-    return "messageOverview.mentionsCount 非法";
+    return "messageOverview.mentionsCount tidak sah";
   }
   if (!Number.isFinite(parseCheckPhoneMetricValue(overviewRaw.commentsCount))) {
-    return "messageOverview.commentsCount 非法";
+    return "messageOverview.commentsCount tidak sah";
   }
   if (!Number.isFinite(parseCheckPhoneMetricValue(overviewRaw.likesCount))) {
-    return "messageOverview.likesCount 非法";
+    return "messageOverview.likesCount tidak sah";
   }
 
-  return "结构存在字段缺失、枚举非法或重复 id";
+  return "Struktur kehilangan bidang, enum tidak sah, atau id duplikat";
 }
 
 export async function generateCheckPhoneReading(
@@ -8047,7 +8047,7 @@ export async function generateCheckPhoneReading(
   previousUpdatedAt?: string,
 ): Promise<{ payload: CheckPhoneReadingPayload | null; summary: string; error?: string; debugRawOutput?: string; debugSanitizedOutput?: string; debugParseMode?: "raw" | "sanitized" | "failed"; debugParseError?: string }> {
   const { apiConfig, preset, worldBooks, regexes } = resolveCheckPhoneConfigs(characterId);
-  if (!apiConfig) return { payload: null, summary: "", error: "未找到可用的 API 配置", debugRawOutput: "" };
+  if (!apiConfig) return { payload: null, summary: "", error: "Konfigurasi API yang tersedia tidak ditemukan", debugRawOutput: "" };
 
   try {
     const messages = await buildCheckPhoneAppMessages(characterId, "reading", preset, worldBooks, regexes, {
@@ -8063,14 +8063,14 @@ export async function generateCheckPhoneReading(
       { skipOutputRegex: true, appId: "checkphone_reading" },
     );
 
-    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM 返回为空", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
+    if (!rawOutput?.trim()) return { payload: null, summary: "", error: "LLM mengembalikan kosong", debugRawOutput: rawOutput ?? "", debugParseMode: "failed" };
     const { parsed, sanitizedCandidate, parseMode, parseError } = parseReadingBlockPayload(rawOutput);
     const normalized = normalizeReadingPayload(parsed);
     if (!normalized) {
       return {
         payload: null,
         summary: "",
-        error: "无法解析阅读内容",
+        error: "Gagal mengurai konten bacaan",
         debugRawOutput: rawOutput ?? "",
         debugSanitizedOutput: parseMode === "failed" ? sanitizedCandidate : undefined,
         debugParseMode: parseMode,
@@ -8085,7 +8085,7 @@ export async function generateCheckPhoneReading(
       debugParseError: parseError || undefined,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "生成失败";
+    const message = error instanceof Error ? error.message : "Pembuatan gagal";
     return { payload: null, summary: "", error: message, debugRawOutput: "", debugParseMode: "failed", debugParseError: message };
   }
 }

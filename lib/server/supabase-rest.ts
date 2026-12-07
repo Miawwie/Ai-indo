@@ -19,10 +19,10 @@ export function formatSupabaseRestError(err: unknown): string {
   const cause = err instanceof Error && "cause" in err ? String((err as { cause?: unknown }).cause ?? "") : "";
   const details = `${message} ${cause}`;
   if (/getaddrinfo|EAI_AGAIN|ENOTFOUND/i.test(details)) {
-    return "Supabase 域名解析失败，请检查当前 Next 运行环境的网络/DNS。";
+    return "Resolusi nama domain Supabase gagal, silakan periksa jaringan/DNS lingkungan operasi Berikutnya saat ini.";
   }
   if (/fetch failed/i.test(message)) {
-    return "无法连接 Supabase，请检查当前 Next 运行环境是否能访问 Supabase。";
+    return "Tidak dapat terhubung ke Supabase, periksa apakah lingkungan operasi Berikutnya saat ini dapat mengakses Supabase.";
   }
   return message;
 }

@@ -59,7 +59,7 @@ function getMediaLabel(part: ParsedMessagePart): string {
 }
 
 function getVoiceTranscript(part: ParsedMessagePart): string {
-    return getMediaLabel(part) || "语音消息";
+    return getMediaLabel(part) || "pesan suara";
 }
 
 function getVoiceSpeechText(transcript: string): string {
@@ -81,31 +81,31 @@ function partToWeixinText(part: ParsedMessagePart, charName: string): string | n
 
     if (part.mediaType === "audio") {
         const label = getMediaLabel(part);
-        return label ? `语音：${label}` : "发来一条语音";
+        return label ? `Pesan suara: ${label}` : "Mengirim pesan suara";
     }
     if (part.mediaType === "quote") {
         const quote = cleanText(data.quotePreview);
-        return quote ? `引用「${quote}」：${content}` : content || null;
+        return quote ? `Membalas " ${quote}」：${content}` : content || null;
     }
     if (part.mediaType === "poke") {
         const sender = cleanText(data.pokeSender) || charName;
-        const target = cleanText(data.pokeTarget) || "你";
-        return `${sender === "我" ? charName : sender} 拍了拍 ${target}`;
+        const target = cleanText(data.pokeTarget) || "Anda";
+        return `${sender === "我" ? charName : sender} ditepuk ${target}`;
     }
-    if (part.mediaType === "voice_call") return `${charName}向你发起了语音通话`;
-    if (part.mediaType === "video_call") return `${charName}向你发起了视频通话`;
-    if (part.mediaType === "accept_red_packet") return `${charName}领取了红包`;
-    if (part.mediaType === "decline_red_packet") return `${charName}退回了红包`;
-    if (part.mediaType === "accept_transfer") return `${charName}接受了转账`;
-    if (part.mediaType === "decline_transfer") return `${charName}拒收了转账`;
+    if (part.mediaType === "voice_call") return `${charName} Memulai panggilan suara dengan Anda`;
+    if (part.mediaType === "video_call") return `${charName} Memulai panggilan video dengan Anda`;
+    if (part.mediaType === "accept_red_packet") return `${charName} Mengambil amplop merah`;
+    if (part.mediaType === "decline_red_packet") return `${charName} Mengembalikan amplop merah`;
+    if (part.mediaType === "accept_transfer") return `${charName} Menerima transfer`;
+    if (part.mediaType === "decline_transfer") return `${charName} Menolak transfer`;
     if (part.mediaType === "payment_request") return formatShoppingPaymentRequestHistory({
         amount: data.amount,
         amountLabel: data.paymentRequestAmountLabel,
         items: data.paymentRequestItems,
         itemsText: data.paymentRequestItemsText,
     });
-    if (part.mediaType === "accept_payment_request") return `${charName}接受了代付`;
-    if (part.mediaType === "decline_payment_request") return `${charName}拒绝了代付`;
+    if (part.mediaType === "accept_payment_request") return `${charName} Menerima pembayaran atas nama`;
+    if (part.mediaType === "decline_payment_request") return `${charName} Menolak pembayaran atas nama`;
 
     return content || null;
 }
@@ -256,7 +256,7 @@ function drawRedPacketIcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
     ctx.font = canvasFont(800, 13);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("福", x + w / 2, y + h / 2 + 2);
+    ctx.fillText("Fu", x + w / 2, y + h / 2 + 2);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
 }
@@ -319,16 +319,16 @@ function renderRedPacketCard(part: ParsedMessagePart): string | null {
     drawRedPacketIcon(ctx, 16, 21, 34, 34);
     ctx.fillStyle = "#ffffff";
     ctx.font = canvasFont(500, 15);
-    drawSingleLineText(ctx, cleanText(data.label) || "恭喜发财，大吉大利", 62, 36, 160);
+    drawSingleLineText(ctx, cleanText(data.label) || "Selamat menjadi kaya dan semoga sukses", 62, 36, 160);
     if (typeof data.count === "number" && data.count > 1) {
         ctx.fillStyle = "rgba(255,255,255,0.74)";
         ctx.font = canvasFont(500, 12);
-        ctx.fillText(`共 ${data.count} 个`, 62, 56);
+        ctx.fillText(`Total ${data.count} 个`, 62, 56);
     }
 
     ctx.fillStyle = data.status === "declined" ? "#a9a9a9" : "#8a8a8a";
     ctx.font = canvasFont(400, 11);
-    ctx.fillText("微信红包", 16, 97);
+    ctx.fillText("Amplop merah WeChat", 16, 97);
     ctx.restore();
     return canvas.toDataURL("image/png");
 }
@@ -357,23 +357,23 @@ function renderTransferCard(part: ParsedMessagePart): string | null {
     ctx.fillText(moneyText(data.amount) || "¥0", 62, 38);
     ctx.font = canvasFont(500, 13);
     ctx.fillStyle = "rgba(255,255,255,0.86)";
-    drawSingleLineText(ctx, cleanText(data.label) || "转账", 62, 59, 154);
+    drawSingleLineText(ctx, cleanText(data.label) || "transfer", 62, 59, 154);
     if (hasRecipient) {
         ctx.font = canvasFont(500, 12);
         ctx.fillStyle = "rgba(255,255,255,0.72)";
-        drawSingleLineText(ctx, `转给 ${cleanText(data.recipientName)}`, 16, 91, 208);
+        drawSingleLineText(ctx, `transfer ke ${cleanText(data.recipientName)}`, 16, 91, 208);
     }
 
     ctx.fillStyle = "#8a8a8a";
     ctx.font = canvasFont(400, 12);
-    ctx.fillText("微信转账", 16, hasRecipient ? 120 : 98);
+    ctx.fillText("Pemindahan WeChat", 16, hasRecipient ? 120 : 98);
     if (data.status === "received") {
         ctx.textAlign = "right";
-        ctx.fillText("已收款", 224, hasRecipient ? 120 : 98);
+        ctx.fillText("Pembayaran diterima", 224, hasRecipient ? 120 : 98);
         ctx.textAlign = "left";
     } else if (data.status === "declined") {
         ctx.textAlign = "right";
-        ctx.fillText("已退回", 224, hasRecipient ? 120 : 98);
+        ctx.fillText("Kembali", 224, hasRecipient ? 120 : 98);
         ctx.textAlign = "left";
     }
     ctx.restore();
@@ -411,15 +411,15 @@ function renderPaymentRequestCard(part: ParsedMessagePart): string | null {
     drawSingleLineText(ctx, amountText, 66, 42, 166);
     ctx.fillStyle = "rgba(255,255,255,0.88)";
     ctx.font = canvasFont(500, 13);
-    drawSingleLineText(ctx, "请TA代付", 66, 64, 166);
+    drawSingleLineText(ctx, "Minta Orang Lain Bayar", 66, 64, 166);
 
     ctx.fillStyle = "#3f4f49";
     ctx.font = canvasFont(600, 12);
-    drawWrappedText(ctx, itemsText || "商品", 16, 108, 198, 15, 2);
+    drawWrappedText(ctx, itemsText || "Produk", 16, 108, 198, 15, 2);
     ctx.fillStyle = "#8a8a8a";
     ctx.font = canvasFont(500, 11);
     ctx.textAlign = "right";
-    const status = data.status === "paid" ? "已代付" : data.status === "declined" ? "已拒绝" : "待代付";
+    const status = data.status === "paid" ? "Dibayar atas nama" : data.status === "declined" ? "Ditolak" : "Harus dibayar";
     ctx.fillText(status, 244, 120);
     ctx.textAlign = "left";
     ctx.restore();
@@ -428,8 +428,8 @@ function renderPaymentRequestCard(part: ParsedMessagePart): string | null {
 
 function renderGiftCard(part: ParsedMessagePart): string | null {
     const data = part.mediaData || {};
-    const title = cleanText(data.giftName) || cleanText(data.label) || "礼物";
-    const merchant = cleanText(data.giftMerchantLabel) || "角色赠礼";
+    const title = cleanText(data.giftName) || cleanText(data.label) || "Hadiah";
+    const merchant = cleanText(data.giftMerchantLabel) || "Hadiah karakter";
     const recipient = cleanText(data.recipientName);
     const serial = (cleanText(data.shoppingGiftId) || cleanText(data.giftOrderId) || title || "gift")
         .replace(/[^a-z0-9]/gi, "")
@@ -454,7 +454,7 @@ function renderGiftCard(part: ParsedMessagePart): string | null {
     fillRoundedRect(ctx, 180, 20, 48, 24, 4, "rgba(0,0,0,0.055)");
     ctx.fillStyle = "#2c3440";
     ctx.font = canvasFont(700, 11);
-    ctx.fillText("已送出", 187, 36);
+    ctx.fillText("Terkirim", 187, 36);
 
     ctx.strokeStyle = "rgba(0,0,0,0.12)";
     ctx.beginPath();
@@ -470,10 +470,10 @@ function renderGiftCard(part: ParsedMessagePart): string | null {
     drawWrappedText(ctx, title, 20, 136, 208, 28, 3);
 
     const cells: Array<[string, string, boolean?]> = [
-        ...(recipient ? [["收礼人", recipient, true] as [string, string, boolean]] : []),
-        ["编号", `G-${serial}`],
-        ["来源", merchant],
-        ["礼物值", cleanText(data.giftPriceLabel) || "心意礼物"],
+        ...(recipient ? [["penerima", recipient, true] as [string, string, boolean]] : []),
+        ["nomor seri", `G-${serial}`],
+        ["sumber", merchant],
+        ["nilai hadiah", cleanText(data.giftPriceLabel) || "hadiah yang bijaksana"],
     ];
     let x = 20;
     let y = 220;
@@ -503,7 +503,7 @@ function renderGiftCard(part: ParsedMessagePart): string | null {
 }
 
 function renderPhotoCard(part: ParsedMessagePart): string | null {
-    const label = getMediaLabel(part) || "照片";
+    const label = getMediaLabel(part) || "foto";
     const canvasPack = makeCanvas(180, 180);
     if (!canvasPack) return null;
     const { canvas, ctx } = canvasPack;
@@ -518,7 +518,7 @@ function renderPhotoCard(part: ParsedMessagePart): string | null {
 }
 
 function renderLocationCard(part: ParsedMessagePart): string | null {
-    const label = getMediaLabel(part) || "位置";
+    const label = getMediaLabel(part) || "Lokasi";
     const canvasPack = makeCanvas(220, 140);
     if (!canvasPack) return null;
     const { canvas, ctx } = canvasPack;
@@ -551,7 +551,7 @@ function renderLocationCard(part: ParsedMessagePart): string | null {
 
 function renderMusicShareCard(part: ParsedMessagePart): string | null {
     const data = part.mediaData || {};
-    const title = cleanText(data.musicTitle) || getMediaLabel(part) || "未知歌曲";
+    const title = cleanText(data.musicTitle) || getMediaLabel(part) || "lagu yang tidak diketahui";
     const artist = cleanText(data.musicArtist);
     const canvasPack = makeCanvas(220, 92);
     if (!canvasPack) return null;
@@ -579,14 +579,14 @@ function renderMusicShareCard(part: ParsedMessagePart): string | null {
     drawMusicIcon(ctx, 12, 74, 0.34, "#5b7b64");
     ctx.fillStyle = "rgba(91,123,100,0.72)";
     ctx.font = canvasFont(500, 10);
-    ctx.fillText("音乐", 30, 83);
+    ctx.fillText("musik", 30, 83);
     return canvas.toDataURL("image/png");
 }
 
 function renderXiaohongshuShareCard(part: ParsedMessagePart): string | null {
     const data = part.mediaData || {};
-    const title = cleanText(data.xiaohongshuTitle) || getMediaLabel(part) || "小红书帖子";
-    const author = cleanText(data.xiaohongshuAuthor) || "小红书用户";
+    const title = cleanText(data.xiaohongshuTitle) || getMediaLabel(part) || "Postingan Xiaohongshu";
+    const author = cleanText(data.xiaohongshuAuthor) || "Pengguna Xiaohongshu";
     const body = cleanText(data.xiaohongshuDescription) || cleanText(data.xiaohongshuBody);
     const tags = Array.isArray(data.xiaohongshuTags) ? data.xiaohongshuTags.map(cleanText).filter(Boolean).slice(0, 3) : [];
     const canvasPack = makeCanvas(236, tags.length ? 164 : 138);
@@ -600,7 +600,7 @@ function renderXiaohongshuShareCard(part: ParsedMessagePart): string | null {
     ctx.fillText("RED", 17, 21);
     ctx.fillStyle = "#6b4a50";
     ctx.font = canvasFont(600, 10);
-    ctx.fillText(data.xiaohongshuNoteType === "video" ? "视频帖子" : "小红书帖子", 48, 21);
+    ctx.fillText(data.xiaohongshuNoteType === "video" ? "kiriman video" : "Postingan Xiaohongshu", 48, 21);
 
     const coverGradient = ctx.createLinearGradient(11, 34, 69, 106);
     coverGradient.addColorStop(0, "#fff1f4");
@@ -610,7 +610,7 @@ function renderXiaohongshuShareCard(part: ParsedMessagePart): string | null {
     ctx.font = canvasFont(800, 24);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(cleanText(data.xiaohongshuCoverIcon) || (data.xiaohongshuNoteType === "video" ? "▶" : "小"), 40, 70);
+    ctx.fillText(cleanText(data.xiaohongshuCoverIcon) || (data.xiaohongshuNoteType === "video" ? "▶" : "Kecil"), 40, 70);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
 
@@ -640,7 +640,7 @@ function renderXiaohongshuShareCard(part: ParsedMessagePart): string | null {
 }
 
 function renderStickerPlaceholder(part: ParsedMessagePart): string | null {
-    const label = getMediaLabel(part) || "表情包";
+    const label = getMediaLabel(part) || "Emotikon";
     const canvasPack = makeCanvas(120, 120);
     if (!canvasPack) return null;
     const { canvas, ctx } = canvasPack;
@@ -701,7 +701,7 @@ function renderVoiceMessageCard(transcript: string, duration: number): string | 
     ctx.fillStyle = "#5f6c5d";
     ctx.font = canvasFont(700, 12);
     ctx.textBaseline = "alphabetic";
-    ctx.fillText("转文字", 28, 127);
+    ctx.fillText("Konversi teks", 28, 127);
 
     ctx.fillStyle = "#242b24";
     ctx.font = canvasFont(500, 16);
@@ -796,7 +796,7 @@ async function partToWeixinOutgoing(part: ParsedMessagePart, charName: string, c
                 console.warn("[WeixinBridge] voice synthesis failed:", err);
             }
         }
-        return fallbackImageDataUrl ? { kind: "image", imageDataUrl: fallbackImageDataUrl } : { kind: "text", text: `语音：${transcript}` };
+        return fallbackImageDataUrl ? { kind: "image", imageDataUrl: fallbackImageDataUrl } : { kind: "text", text: `Pesan suara: ${transcript}` };
     }
     const card = await renderMediaCard(part, charName);
     if (card) return { kind: "image", imageDataUrl: card };
@@ -928,7 +928,7 @@ async function handleIncomingMessage(
         }));
     } catch (err: unknown) {
         const errMsg = err instanceof Error ? err.message : String(err);
-        pushBridgeNotice(session.id, `[微信] AI 生成失败: ${errMsg}`);
+        pushBridgeNotice(session.id, `[WeChat] Pembuatan AI gagal: ${errMsg}`);
         return;
     } finally {
         if (typingTimer) clearInterval(typingTimer);
@@ -954,7 +954,7 @@ async function handleIncomingMessage(
     // 解析角色名
     const sessions = loadChatSessions();
     const sess = sessions.find(s => s.id === session.id);
-    const charName = sess?.alias || bot.nickname || "对方";
+    const charName = sess?.alias || bot.nickname || "sisi lain";
 
     const visibleParts: ParsedMessagePart[] = [];
     const weixinOutbox: WeixinOutgoing[] = [];
@@ -968,10 +968,10 @@ async function handleIncomingMessage(
             || p.mediaType === "accept_payment_request" || p.mediaType === "decline_payment_request") continue;
         if (p.mediaType === "poke") {
             const pokeSender = (p.mediaData?.pokeSender === "我" ? charName : p.mediaData?.pokeSender) || charName;
-            const pokeTarget = p.mediaData?.pokeTarget || "你";
+            const pokeTarget = p.mediaData?.pokeTarget || "Anda";
             pushChatMessage({
                 sessionId: session.id, role: "system",
-                content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                content: `${pokeSender} ditepuk ${pokeTarget}`,
                 mediaType: "poke", mediaData: { pokeSender, pokeTarget },
             });
             continue;
@@ -1027,7 +1027,7 @@ async function handleIncomingMessage(
                 });
                 if (!sendImageRes.ok) {
                     const errText = await sendImageRes.text();
-                    pushBridgeNotice(session.id, `[微信转发] 第${i + 1}张图片失败: ${errText.slice(0, 200)}`);
+                    pushBridgeNotice(session.id, `[Penerusan WeChat] Bagian ${i + 1} gambar gagal: ${errText.slice(0, 200)}`);
                 }
                 continue;
             }
@@ -1047,7 +1047,7 @@ async function handleIncomingMessage(
                 });
                 if (!sendVoiceRes.ok) {
                     const errText = await sendVoiceRes.text();
-                    pushBridgeNotice(session.id, `[微信转发] 第${i + 1}条语音失败: ${errText.slice(0, 200)}`);
+                    pushBridgeNotice(session.id, `[Penerusan WeChat] Bagian ${i + 1} suara gagal: ${errText.slice(0, 200)}`);
                     if (item.fallbackImageDataUrl) {
                         const fallbackRes = await fetch("/api/weixin", {
                             method: "POST",
@@ -1062,7 +1062,7 @@ async function handleIncomingMessage(
                         });
                         if (!fallbackRes.ok) {
                             const fallbackErr = await fallbackRes.text();
-                            pushBridgeNotice(session.id, `[微信转发] 第${i + 1}条语音图片失败: ${fallbackErr.slice(0, 200)}`);
+                            pushBridgeNotice(session.id, `[Penerusan WeChat] Bagian ${i + 1} gambar suara gagal: ${fallbackErr.slice(0, 200)}`);
                         }
                     }
                 }
@@ -1092,11 +1092,11 @@ async function handleIncomingMessage(
             });
             if (!sendRes.ok) {
                 const errText = await sendRes.text();
-                pushBridgeNotice(session.id, `[微信转发] 第${i + 1}条失败: ${errText.slice(0, 200)}`);
+                pushBridgeNotice(session.id, `[Penerusan WeChat] Bagian ${i + 1} gagal: ${errText.slice(0, 200)}`);
             }
         } catch (err: unknown) {
             const errMsg = err instanceof Error ? err.message : String(err);
-            pushBridgeNotice(session.id, `[微信转发] 第${i + 1}条异常: ${errMsg}`);
+            pushBridgeNotice(session.id, `[Penerusan WeChat] Bagian ${i + 1} pengecualian: ${errMsg}`);
         }
     }
 
@@ -1132,7 +1132,7 @@ async function handleIncomingMessage(
                         imageDataUrl: dataUrl,
                     }),
                 });
-                if (!res.ok) pushBridgeNotice(session.id, `[微信转发] 工具图片${i + 1}失败: ${(await res.text()).slice(0, 200)}`);
+                if (!res.ok) pushBridgeNotice(session.id, `[Penerusan WeChat] Gambar Alat ${i + 1} Gagal: ${(await res.text()).slice(0, 200)}`);
             } else if (att.type === "audio" && dataUrl.startsWith("data:audio/")) {
                 const res = await fetch("/api/weixin", {
                     method: "POST",
@@ -1145,7 +1145,7 @@ async function handleIncomingMessage(
                         audioDataUrl: dataUrl,
                     }),
                 });
-                if (!res.ok) pushBridgeNotice(session.id, `[微信转发] 工具音频${i + 1}失败: ${(await res.text()).slice(0, 200)}`);
+                if (!res.ok) pushBridgeNotice(session.id, `[Penerusan WeChat] Audio Alat ${i + 1} Gagal: ${(await res.text()).slice(0, 200)}`);
             } else if (att.type === "video" || att.type === "file") {
                 const defaultExt = att.type === "video" ? "mp4" : "bin";
                 const rawName = att.title || "file";
@@ -1162,16 +1162,16 @@ async function handleIncomingMessage(
                         fileName,
                     }),
                 });
-                if (!res.ok) pushBridgeNotice(session.id, `[微信转发] 工具文件${i + 1}失败: ${(await res.text()).slice(0, 200)}`);
+                if (!res.ok) pushBridgeNotice(session.id, `[Penerusan WeChat] Berkas Alat ${i + 1} Gagal: ${(await res.text()).slice(0, 200)}`);
             }
         } catch (err) {
-            pushBridgeNotice(session.id, `[微信转发] 工具媒体${i + 1}异常: ${err instanceof Error ? err.message : String(err)}`);
+            pushBridgeNotice(session.id, `[Penerusan WeChat] Media Alat ${i + 1} Pengecualian: ${err instanceof Error ? err.message : String(err)}`);
         }
     }
 
   } catch (outerErr: unknown) { // ← 顶层 catch
     const errMsg = outerErr instanceof Error ? outerErr.message : String(outerErr);
-    pushBridgeNotice(session.id, `[微信桥接] 整体错误: ${errMsg}`);
+    pushBridgeNotice(session.id, `[Jembatan WeChat] Kesalahan Keseluruhan: ${errMsg}`);
   }
 }
 
@@ -1211,7 +1211,7 @@ export async function runBotLoop(
 
             // Token 过期（-14）：停止，提示重新登录
             if (data.error_code === -14) {
-                onStatusChange("error", "Token 已过期，请重新扫码");
+                onStatusChange("error", "Token kedaluwarsa, silakan pindai ulang kode QR");
                 return;
             }
 
@@ -1237,7 +1237,7 @@ export async function runBotLoop(
             console.warn(`[WeixinBridge] poll error (${consecutiveErrors}):`, errMsg);
 
             if (consecutiveErrors >= 5) {
-                onStatusChange("error", `连续请求失败: ${errMsg}`);
+                onStatusChange("error", `Permintaan gagal terus-menerus: ${errMsg}`);
                 return;
             }
 

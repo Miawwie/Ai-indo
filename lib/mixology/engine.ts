@@ -74,7 +74,7 @@ function assembleFromSession(session: MixSession, sections?: MixHookSection[]): 
     const active = pickActiveMixMaterials(entries, buildMixConditionContext(session));
     const character = active.character?.[0];
     if (!character || character.kind !== "character") {
-        throw new ChatEngineError("这杯特调的角色卡已不在酒柜里，无法继续对局。");
+        throw new ChatEngineError("Kartu karakter untuk racikan khusus ini sudah tidak ada di lemari minuman, permainan tidak dapat dilanjutkan.");
     }
     const prompt = assembleMixPrompt({
         character: character as MixCharacterCard,
@@ -218,7 +218,7 @@ export function startMixSession(
     const characterId = mixSlotFirstId(recipe.slots, "character");
     const card = characterId ? getMixMaterial(characterId) : null;
     if (!card || card.kind !== "character") {
-        throw new ChatEngineError("特调里没有角色卡，装不满这一杯。");
+        throw new ChatEngineError("Tidak ada kartu karakter dalam racikan khusus, tidak dapat memenuhi gelas ini.");
     }
     // 用户的名字：显式传入 > 面具材料里填的（装配器同规则，这里快照进对局供界面用）
     const personaId = mixSlotFirstId(recipe.slots, "persona");
@@ -499,7 +499,7 @@ async function runMixGeneration(
 ): Promise<MixReplyResult> {
     const apiConfig = resolveMixApiConfig();
     if (!apiConfig) {
-        throw new ChatEngineError("还没有配置 API 接口，请先到设置里添加。");
+        throw new ChatEngineError("Antarmuka API belum dikonfigurasi, silakan tambahkan di pengaturan terlebih dahulu.");
     }
     // 落杯前：这里覆盖继续/重说/编辑后重生成三条路径（玩家发言那条在 generateMixReply 里，
     // 因为改写要发生在发言落库之前）；这些路径没有新发言，机括只能追加临时提示
@@ -524,7 +524,7 @@ async function runMixGeneration(
     const combinedNudge = [nudge, extraNote].filter(Boolean).join("\n\n") || undefined;
     const { prompt: assembled, tickets, encores, active } = assembleFromSession(working, hookSections);
     const messages = buildMixMessages(working, assembled, combinedNudge, buildFeedResolver(working, tickets, encores), hookLastReply);
-    const meta = { characterName: working.charName, userName: working.userName || "你" };
+    const meta = { characterName: working.charName, userName: working.userName || "Anda" };
     // skipTimestampStrip：特调是"所见即模型所写"，不走聊天那套幻觉时间戳剥离——
     // 那个剥离器在流式时会扣住尾部 64 字等括号闭合，机括的末尾标记行会整行压在里面不出来
     const llmOptions = { appId: MIX_PROMPT_APP_ID, appTags: MIX_PROMPT_TAGS, skipOutputRegex: true, skipTimestampStrip: true, signal };
@@ -564,7 +564,7 @@ async function runMixGeneration(
     const encoreBlocks = stripped.encoreBlocks;
     const text = stripped.text;
     if (!text && !ticketBlocks.length) {
-        throw new ChatEngineError("模型没有给出内容，请再试一次。");
+        throw new ChatEngineError("Model tidak memberikan konten, silakan coba lagi.");
     }
     ticketBlocks = orderMixBlocks(ticketBlocks, contractTickets);
     // 记住的值：用这一轮各张小票自己的块更新，抽不到的保留上一轮；顺带把结果快照在这一轮上，
@@ -624,9 +624,9 @@ export async function generateMixReply(
     onDelta?: (text: string) => void,
 ): Promise<MixReplyResult> {
     const current = getMixSession(sessionId);
-    if (!current) throw new ChatEngineError("对局不存在。");
+    if (!current) throw new ChatEngineError("Pertandingan tidak ada.");
     const trimmed = userText.trim();
-    if (!trimmed) throw new ChatEngineError("先说点什么吧。");
+    if (!trimmed) throw new ChatEngineError("Katakan sesuatu terlebih dahulu.");
     // 落杯前钩子放在发言落库之前跑：机括改写的是玩家这一句本身
     //（比如把「/掷骰」换成一段带随机数的指令），落库的就是改写后的版本
     const before = await runBeforeSendHooks(current, trimmed);
@@ -730,17 +730,17 @@ function withRolledBackState(session: MixSession, turns: MixTurn[]): MixSession 
 /** 重说：丢弃最后一条 assistant 回复重新生成（开场白除外） */
 export async function rerollMixReply(sessionId: string, signal?: AbortSignal, onDelta?: (text: string) => void): Promise<MixReplyResult> {
     const current = getMixSession(sessionId);
-    if (!current) throw new ChatEngineError("对局不存在。");
+    if (!current) throw new ChatEngineError("Pertandingan tidak ada.");
     const last = current.turns[current.turns.length - 1];
     if (!last || last.role !== "assistant" || current.turns.length <= 1) {
-        throw new ChatEngineError("现在没有可以重说的回复。");
+        throw new ChatEngineError("Tidak ada balasan yang bisa diulang saat ini.");
     }
     const trimmedSession = withRolledBackState(current, current.turns.slice(0, -1));
     saveMixSession(trimmedSession);
     const beforeLast = trimmedSession.turns[trimmedSession.turns.length - 1];
     // 上一条也是 assistant（继续产生的），补一个不落库的推进指令避免连续 assistant 消息
     const nudge = beforeLast?.role === "assistant"
-        ? "（请接着上文继续推进剧情，换一个写法，不要重复。）"
+        ? "(Silakan lanjutkan cerita dari konteks sebelumnya dengan gaya penulisan berbeda, jangan diulang.)"
         : undefined;
     return runMixGeneration(trimmedSession, nudge, signal, false, onDelta);
 }
@@ -748,8 +748,8 @@ export async function rerollMixReply(sessionId: string, signal?: AbortSignal, on
 /** 继续：不发言，让角色接着写（推进指令不落库） */
 export async function continueMix(sessionId: string, signal?: AbortSignal, onDelta?: (text: string) => void): Promise<MixReplyResult> {
     const current = getMixSession(sessionId);
-    if (!current) throw new ChatEngineError("对局不存在。");
-    return runMixGeneration(current, "（请接着上文继续推进剧情，直接续写，不要重复已写过的内容。）", signal, false, onDelta);
+    if (!current) throw new ChatEngineError("Pertandingan tidak ada.");
+    return runMixGeneration(current, "(Silakan lanjutkan cerita dari konteks sebelumnya secara langsung, jangan ulangi konten yang sudah ditulis.)", signal, false, onDelta);
 }
 
 /**
@@ -786,9 +786,9 @@ export function refreshMixOpening(sessionId: string): { session: MixSession; cha
 /** 回溯到某条消息：保留它，删除其后的全部内容 */
 export function truncateMixAfterTurn(sessionId: string, turnId: string): MixSession {
     const current = getMixSession(sessionId);
-    if (!current) throw new ChatEngineError("对局不存在。");
+    if (!current) throw new ChatEngineError("Pertandingan tidak ada.");
     const idx = current.turns.findIndex((t) => t.id === turnId);
-    if (idx < 0) throw new ChatEngineError("消息不存在。");
+    if (idx < 0) throw new ChatEngineError("Pesan tidak ada.");
     const updated = withRolledBackState(current, current.turns.slice(0, idx + 1));
     saveMixSession(updated);
     return updated;
@@ -809,7 +809,7 @@ export function truncateMixAfterTurn(sessionId: string, turnId: string): MixSess
  */
 export function rerunMixFilters(sessionId: string): { changed: number; total: number; rules: number } {
     const session = getMixSession(sessionId);
-    if (!session) throw new ChatEngineError("对局不存在。");
+    if (!session) throw new ChatEngineError("Pertandingan tidak ada.");
     const entries = resolveMixRecipeMaterials(session.recipe).entries;
     let changed = 0;
     let total = 0;
@@ -832,11 +832,11 @@ export function rerunMixFilters(sessionId: string): { changed: number; total: nu
 
 export function editMixTurn(sessionId: string, turnId: string, newText: string): MixSession {
     const current = getMixSession(sessionId);
-    if (!current) throw new ChatEngineError("对局不存在。");
+    if (!current) throw new ChatEngineError("Pertandingan tidak ada.");
     const idx = current.turns.findIndex((t) => t.id === turnId);
-    if (idx < 0) throw new ChatEngineError("消息不存在。");
+    if (idx < 0) throw new ChatEngineError("Pesan tidak ada.");
     const trimmed = newText.trim();
-    if (!trimmed) throw new ChatEngineError("消息不能为空。");
+    if (!trimmed) throw new ChatEngineError("Pesan tidak boleh kosong.");
     const kept = current.turns.slice(0, idx);
     let edited: MixTurn;
     if (current.turns[idx].role === "assistant") {
@@ -1066,19 +1066,19 @@ export async function runMixEditSync(sessionId: string, turnId: string): Promise
 /** 对当前历史直接生成回复（编辑玩家发言后的重新生成） */
 export async function regenerateMixTail(sessionId: string, signal?: AbortSignal, onDelta?: (text: string) => void): Promise<MixReplyResult> {
     const current = getMixSession(sessionId);
-    if (!current) throw new ChatEngineError("对局不存在。");
+    if (!current) throw new ChatEngineError("Pertandingan tidak ada.");
     return runMixGeneration(current, undefined, signal, false, onDelta);
 }
 
 /** 撤回最后一轮：删掉最后一条玩家发言及其后的全部回复 */
 export function undoMixLastRound(sessionId: string): MixSession {
     const current = getMixSession(sessionId);
-    if (!current) throw new ChatEngineError("对局不存在。");
+    if (!current) throw new ChatEngineError("Pertandingan tidak ada.");
     let lastUserIdx = -1;
     for (let i = current.turns.length - 1; i >= 0; i -= 1) {
         if (current.turns[i].role === "user") { lastUserIdx = i; break; }
     }
-    if (lastUserIdx < 0) throw new ChatEngineError("还没有可以撤回的发言。");
+    if (lastUserIdx < 0) throw new ChatEngineError("Belum ada pesan yang bisa ditarik.");
     const updated = withRolledBackState(current, current.turns.slice(0, lastUserIdx));
     saveMixSession(updated);
     return updated;

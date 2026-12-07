@@ -231,7 +231,7 @@ async function exportIndexedDbSource(
     // 打不开 ≠ 没数据：无版本 open 对不存在的库会新建空库并成功返回，
     // 走到这里说明是真报错（被浏览器清除中/损坏/被占用）。必须带出错误，
     // 否则会打出一个"看起来成功、实际缺整库"的备份（用户实报踩坑）。
-    return { type: "indexeddb", dbName: source.dbName, stores: [], error: `无法打开数据库 ${source.dbName}（可能已被浏览器清除或损坏）` };
+    return { type: "indexeddb", dbName: source.dbName, stores: [], error: `Tidak dapat membuka database ${source.dbName} (mungkin telah dihapus atau rusak oleh browser)` };
   }
 
   try {
@@ -303,7 +303,7 @@ async function readKvRecords(source: KvSource): Promise<{ key: string; value: st
   const byKey = new Map<string, { key: string; value: string }>();
   const db = await openDb("AiPhoneKvDB");
   if (!db) {
-    throw new Error("本机数据库（AiPhoneKvDB）打不开，为避免生成不完整的备份已中止。请重启浏览器后重试。");
+    throw new Error("Database lokal (AiPhoneKvDB) tidak dapat dibuka, dibatalkan untuk menghindari pembuatan cadangan yang tidak lengkap. Silakan restart browser dan coba lagi.");
   }
   try {
     // 库刚建、还没有 entries 表 = 这台设备确实没写过 KV 数据，不算读取失败
@@ -324,7 +324,7 @@ async function readKvRecords(source: KvSource): Promise<{ key: string; value: st
       });
     }
   } catch (error) {
-    throw new Error(`本机数据读取失败，为避免生成不完整的备份已中止（${error instanceof Error ? error.message : String(error)}）。请重试。`);
+    throw new Error(`Gagal membaca data lokal, dibatalkan untuk menghindari pembuatan cadangan yang tidak lengkap ( ${error instanceof Error ? error.message : String(error)} ). Silakan coba lagi.`);
   } finally {
     db.close();
   }
@@ -423,7 +423,7 @@ export async function inspectSource(source: DataSource): Promise<SourceStats> {
     bytes,
     details: [{
       id: source.type === "kv" ? `kv/${source.label ?? "selected"}` : `localStorage/${source.label ?? "selected"}`,
-      label: source.label ?? (source.type === "kv" ? "键值数据" : "localStorage"),
+      label: source.label ?? (source.type === "kv" ? "Data key-value" : "localStorage"),
       records: payload.records.length,
       bytes,
     }],
@@ -593,7 +593,7 @@ export async function importSource(
     payload.stores.map((s) => ({ name: s.name, keyPath: s.keyPath, autoIncrement: s.autoIncrement, indexes: s.indexes })),
   );
   if (!db) {
-    result.errors.push(`无法打开 ${payload.dbName}`);
+    result.errors.push(`Tidak dapat membuka ${payload.dbName}`);
     return result;
   }
   try {
@@ -601,7 +601,7 @@ export async function importSource(
       if (!db.objectStoreNames.contains(storePayload.name)) {
         // 升级被其它连接挡住又等不到 → 该 store 建不出来。一次性上报清楚，
         // 而不是对每条记录抛一个 NotFoundError。
-        result.errors.push(`${payload.dbName}.${storePayload.name}: 数据库被其它页面占用，无法创建该对象仓库，已跳过 ${storePayload.records.length} 条（请关闭其它标签页后重试）`);
+        result.errors.push(`${payload.dbName}.${storePayload.name} : Database sedang digunakan oleh halaman lain, tidak dapat membuat object store, dilewati ${storePayload.records.length} catatan (silakan tutup tab lain dan coba lagi)`);
         doneRecords += storePayload.records.length;
         onProgress?.(doneRecords, totalRecords);
         continue;

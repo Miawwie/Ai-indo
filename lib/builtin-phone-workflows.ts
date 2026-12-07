@@ -5,11 +5,11 @@ export const BUILTIN_PHONE_WORKFLOW_PACKAGE_ID = "builtin_phone_lookup_workflows
 const CREATED_AT = 0;
 const UPDATED_AT = 0;
 
-const PACKAGE_DESCRIPTION = "在你对{{user}}的近况、行踪、人际关系或态度产生疑心时使用。比如{{user}}长时间未回复、突然变得冷淡、提到陌生人、朋友圈出现暧昧或反常互动、说法前后不一致，或者你只是单纯想更了解{{user}}最近在做什么。可以翻看{{user}}手机里的微信联系人、消息列表、指定聊天记录、本周日程、购物订单，以及{{user}}身边人物的简略资料。";
+const PACKAGE_DESCRIPTION = "Digunakan ketika kamu curiga terhadap status terkini, keberadaan, hubungan, atau sikap {{user}}. Misalnya, ketika {{user}} lama tidak membalas, tiba-tiba menjadi dingin, menyebutkan orang asing, ada interaksi ambigu atau tidak biasa di Moments, inkonsistensi dalam perkataan, atau kamu hanya ingin tahu lebih banyak tentang apa yang {{user}} lakukan baru-baru ini. Kamu dapat memeriksa kontak WeChat, daftar pesan, riwayat obrolan tertentu, jadwal minggu ini, pesanan belanja, dan profil singkat orang-orang di sekitar {{user}} di ponselnya.";
 
 export const BUILTIN_PHONE_WORKFLOW_PACKAGE: CompositeToolPackageConfig = {
     id: BUILTIN_PHONE_WORKFLOW_PACKAGE_ID,
-    name: "查{{user}}手机",
+    name: "Periksa Ponsel {{user}}",
     description: PACKAGE_DESCRIPTION,
     enabled: true,
     builtIn: true,
@@ -200,9 +200,9 @@ function getWeekDates(weekStart) {
 const CHAT_DATA_STEPS: CompositeToolStep[] = [
     {
         id: "read_sessions",
-        name: "读取微信会话",
+        name: "Baca Percakapan WeChat",
         toolType: "internal",
-        toolName: "读取资料文件",
+        toolName: "Baca Berkas Profil",
         argsTemplate: JSON.stringify({
             path: "/chat/indexeddb/AiPhoneChatDB/sessions",
             limit: 200,
@@ -212,9 +212,9 @@ const CHAT_DATA_STEPS: CompositeToolStep[] = [
     },
     {
         id: "read_contacts",
-        name: "读取微信联系人",
+        name: "Baca Kontak WeChat",
         toolType: "internal",
-        toolName: "读取资料文件",
+        toolName: "Baca Berkas Profil",
         argsTemplate: JSON.stringify({
             path: "/chat/indexeddb/AiPhoneChatDB/contacts",
             limit: 200,
@@ -224,9 +224,9 @@ const CHAT_DATA_STEPS: CompositeToolStep[] = [
     },
     {
         id: "read_characters",
-        name: "读取身边人物资料",
+        name: "Baca Profil Orang Sekitar",
         toolType: "internal",
-        toolName: "读取资料文件",
+        toolName: "Baca Berkas Profil",
         argsTemplate: JSON.stringify({
             path: "/characters/kv/ai_phone_characters_v1.json",
             limit: 200,
@@ -248,7 +248,7 @@ function schema(properties: Record<string, unknown>, required?: string[]): strin
 function scriptStep(id: string, script: string): CompositeToolStep {
     return {
         id,
-        name: "整理结果",
+        name: "Atur Hasil",
         toolType: "script",
         script,
         saveAs: "result",
@@ -715,11 +715,11 @@ return [
 export const BUILTIN_PHONE_WORKFLOWS: CompositeToolConfig[] = [
     workflow(
         "builtin_phone_lookup_wechat_contacts",
-        "查看{{user}}微信联系人",
-        "翻看{{user}}微信里的联系人和会话对象。适合在你想知道{{user}}最近和谁有联系、某个被提到的人是谁、或者想确认{{user}}身边有哪些可疑对象时使用。",
+        "Lihat Kontak WeChat {{user}}",
+        "Periksa kontak dan objek percakapan di WeChat {{user}}. Cocok digunakan ketika kamu ingin tahu dengan siapa {{user}} baru-baru ini berhubungan, siapa orang yang disebutkan, atau ingin mengonfirmasi siapa saja orang mencurigakan di sekitar {{user}}.",
         schema({
-            query: { type: "string", description: "可选。按联系人姓名、微信号、人物摘要或最近消息预览筛选。" },
-            limit: { type: "number", description: "可选。最多返回多少个联系人，默认 50，最大 100。" },
+            query: { type: "string", description: "Opsional. Filter berdasarkan nama kontak, ID WeChat, ringkasan orang, atau pratinjau pesan terbaru." },
+            limit: { type: "number", description: "Opsional. Jumlah maksimum kontak yang dikembalikan, default 50, maksimum 100." },
         }),
         [
             ...CHAT_DATA_STEPS,
@@ -728,11 +728,11 @@ export const BUILTIN_PHONE_WORKFLOWS: CompositeToolConfig[] = [
     ),
     workflow(
         "builtin_phone_lookup_wechat_messages",
-        "查看{{user}}微信消息列表",
-        "查看{{user}}微信消息列表里的最近会话预览。适合在{{user}}长时间没回复、态度冷淡、或者你想知道{{user}}最近在和谁聊天时使用。这里只看消息列表和最后消息预览，不会直接展开完整聊天记录。",
+        "Lihat Daftar Pesan WeChat {{user}}",
+        "Lihat pratinjau percakapan terbaru di daftar pesan WeChat {{user}}. Cocok digunakan ketika {{user}} lama tidak membalas, bersikap dingin, atau kamu ingin tahu dengan siapa {{user}} sedang mengobrol belakangan ini. Ini hanya melihat daftar pesan dan pratinjau pesan terakhir, tidak langsung membuka riwayat obrolan lengkap.",
         schema({
-            query: { type: "string", description: "可选。按会话名、联系人名、sessionId 或最后消息预览筛选。" },
-            limit: { type: "number", description: "可选。最多返回多少个会话，默认 30，最大 80。" },
+            query: { type: "string", description: "Opsional. Filter berdasarkan nama percakapan, nama kontak, sessionId, atau pratinjau pesan terakhir." },
+            limit: { type: "number", description: "Opsional. Jumlah maksimum percakapan yang dikembalikan, default 30, maksimum 80." },
         }),
         [
             ...CHAT_DATA_STEPS,
@@ -741,13 +741,13 @@ export const BUILTIN_PHONE_WORKFLOWS: CompositeToolConfig[] = [
     ),
     workflow(
         "builtin_phone_lookup_chat_history",
-        "查看{{user}}聊天记录",
-        "查看{{user}}和某个联系人或会话的聊天记录。适合在消息列表里发现可疑对象、{{user}}提到某个人、或者你想进一步确认两人关系时使用。需要指定联系人、会话名或会话 ID，并限制读取条数。",
+        "Lihat Riwayat Obrolan {{user}}",
+        "Lihat riwayat obrolan antara {{user}} dan kontak atau percakapan tertentu. Cocok digunakan ketika menemukan orang mencurigakan di daftar pesan, {{user}} menyebut seseorang, atau kamu ingin mengonfirmasi hubungan keduanya lebih lanjut. Perlu menentukan kontak, nama percakapan, atau ID percakapan, dan membatasi jumlah baris yang dibaca.",
         schema({
-            target: { type: "string", description: "联系人名、群名、会话名、角色 id 或 sessionId。优先使用消息列表结果里的 sessionId。" },
-            sessionId: { type: "string", description: "可选。微信会话 id；提供后优先按 sessionId 精确查找。" },
-            limit: { type: "number", description: "可选。读取最近多少条聊天记录，默认 30，最大 80。" },
-            includeSystem: { type: "boolean", description: "可选。是否包含系统/工具类隐藏消息，默认 false。" },
+            target: { type: "string", description: "Nama kontak, nama grup, nama percakapan, ID karakter, atau sessionId. Prioritaskan penggunaan sessionId dari hasil daftar pesan." },
+            sessionId: { type: "string", description: "Opsional. ID percakapan WeChat; jika disediakan, prioritaskan pencarian akurat berdasarkan sessionId." },
+            limit: { type: "number", description: "Opsional. Membaca jumlah riwayat chat terakhir, bawaan 30, maksimal 80." },
+            includeSystem: { type: "boolean", description: "Opsional. Apakah menyertakan pesan tersembunyi sistem/alat, bawaan false." },
         }),
         [
             ...CHAT_DATA_STEPS,
@@ -756,11 +756,11 @@ export const BUILTIN_PHONE_WORKFLOWS: CompositeToolConfig[] = [
     ),
     workflow(
         "builtin_phone_lookup_week_calendar",
-        "查看{{user}}本周日程",
-        "查看{{user}}这一周的日程安排。适合在你想知道{{user}}最近去了哪里、和谁见面、为什么没空回复，或者想确认{{user}}说的话是否和日程对得上时使用。",
+        "Lihat jadwal {{user}} minggu ini",
+        "Melihat jadwal {{user}} selama seminggu ini. Cocok digunakan saat kamu ingin tahu kemana {{user}} pergi akhir-akhir ini, dengan siapa dia bertemu, kenapa tidak sempat membalas, atau ingin memastikan apakah perkataan {{user}} sesuai dengan jadwalnya.",
         schema({
-            date: { type: "string", description: "可选。YYYY-MM-DD。查看这个日期所在周的日程；不填则查看当前周。" },
-            weekStart: { type: "string", description: "可选。YYYY-MM-DD，周一日期。提供后按这一周读取。" },
+            date: { type: "string", description: "Opsional. YYYY-MM-DD. Melihat jadwal untuk minggu dari tanggal tersebut; kosongkan untuk minggu ini." },
+            weekStart: { type: "string", description: "Opsional. YYYY-MM-DD, tanggal Senin. Jika diberikan, dibaca berdasarkan minggu tersebut." },
         }),
         [
             scriptStep("read_week_calendar", CALENDAR_SCRIPT),
@@ -768,11 +768,11 @@ export const BUILTIN_PHONE_WORKFLOWS: CompositeToolConfig[] = [
     ),
     workflow(
         "builtin_phone_lookup_shopping_orders",
-        "查看{{user}}购物订单",
-        "查看{{user}}最近的购物订单。适合在你想知道{{user}}最近买了什么、有没有给别人买东西、或者想从订单里发现生活状态和可疑线索时使用。",
+        "Lihat pesanan belanja {{user}}",
+        "Melihat pesanan belanja terbaru {{user}}. Cocok digunakan saat kamu ingin tahu apa yang dibeli {{user}} akhir-akhir ini, apakah membelikan sesuatu untuk orang lain, atau ingin menemukan status kehidupan dan petunjuk mencurigakan dari pesanan.",
         schema({
-            limit: { type: "number", description: "可选。读取最近多少条购物订单，默认 10，最大 30。" },
-            status: { type: "string", description: "可选。按订单状态或物流状态筛选，例如 已送达、配送中、待发货。" },
+            limit: { type: "number", description: "Opsional. Membaca jumlah pesanan belanja terakhir, bawaan 10, maksimal 30." },
+            status: { type: "string", description: "Opsional. Filter berdasarkan status pesanan atau status pengiriman, misalnya Telah dikirim, Dalam pengiriman, Menunggu pengiriman." },
         }),
         [
             scriptStep("read_shopping_orders", ORDERS_SCRIPT),
@@ -780,11 +780,11 @@ export const BUILTIN_PHONE_WORKFLOWS: CompositeToolConfig[] = [
     ),
     workflow(
         "builtin_phone_lookup_people_brief",
-        "查看{{user}}身边的人",
-        "查看{{user}}手机资料里记录的身边人物摘要。适合在{{user}}提到陌生人、朋友圈出现别人回复、或者你想了解某个人和{{user}}是什么关系时使用。这里只查看简略信息，不读取完整资料。",
+        "Lihat orang di sekitar {{user}}",
+        "Melihat ringkasan tokoh di sekitar yang tercatat dalam data ponsel {{user}}. Cocok digunakan saat {{user}} menyebut orang asing, orang lain membalas di Beranda, atau kamu ingin tahu apa hubungan seseorang dengan {{user}}. Di sini hanya melihat informasi singkat, tidak membaca profil lengkap.",
         schema({
-            query: { type: "string", description: "可选。按人物名称、微信号、标签或摘要筛选。" },
-            limit: { type: "number", description: "可选。最多返回多少个人物摘要，默认 30，最大 80。" },
+            query: { type: "string", description: "Opsional. Filter berdasarkan nama tokoh, WeChat ID, label, atau ringkasan." },
+            limit: { type: "number", description: "Opsional. Jumlah maksimum ringkasan tokoh yang dikembalikan, bawaan 30, maksimal 80." },
         }),
         [
             CHAT_DATA_STEPS[2],

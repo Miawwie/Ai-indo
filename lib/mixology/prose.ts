@@ -79,8 +79,8 @@ function makeFamily(names: string): TagFamily {
     };
 }
 
-const TICKET_TAGS = makeFamily("状态栏|小票");
-const ENCORE_TAGS = makeFamily("小剧场|尾调");
+const TICKET_TAGS = makeFamily("Bilah Status | Struk");
+const ENCORE_TAGS = makeFamily("Teater Mini | Finishing");
 
 function lastMatch(re: RegExp, text: string): RegExpExecArray | null {
     re.lastIndex = 0;

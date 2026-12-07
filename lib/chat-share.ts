@@ -30,9 +30,9 @@ export function formatXiaohongshuShareForPrompt(input: {
     body?: string;
     description?: string;
 }): string {
-    const author = compactShareText(input.author, "未知作者");
-    const title = compactShareText(input.title, "无标题");
-    const body = compactShareText(input.body, "无正文内容");
+    const author = compactShareText(input.author, "Penulis tidak dikenal");
+    const title = compactShareText(input.title, "Tanpa judul");
+    const body = compactShareText(input.body, "Tanpa konten isi");
     const description = compactShareText(input.description, "");
-    return `分享了一条小红书帖子，作者：${author}, 标题：${title}, 正文内容：${body}，图片/视频描述：${description || "无"}`;
+    return `membagikan sebuah postingan Xiaohongshu, penulis: ${author} , judul: ${title} , isi: ${body} , deskripsi gambar/video: ${description || "Tidak ada"}`;
 }

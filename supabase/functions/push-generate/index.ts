@@ -172,7 +172,7 @@ function extractResponseText(providerKind: ProviderKind, data: unknown): string 
 }
 
 // ── 内嵌：lib/push-preview-split 的弹窗预览分条 ──
-const RICH_MEDIA_NAMES = new Set(["红包", "转账", "照片", "位置", "表情包", "引用", "语音", "音乐"]);
+const RICH_MEDIA_NAMES = new Set(["Amplop merah", "transfer", "foto", "Lokasi", "Emotikon", "Mengutip", "Suara", "musik"]);
 
 function stripStateValues(text: string): string {
   const regex = /\[([^\[\]:：]+)[：:](\d+(?:\.\d+)?)\]/g;
@@ -192,22 +192,22 @@ function humanizeSegment(segment: string): string {
   const marker = segment.match(/^\[([^\][：:]{1,12})[：:]([\s\S]*?)\]$/);
   if (!marker) return segment;
   const kind = marker[1];
-  if (/表情包/.test(kind)) return "[表情包]";
-  if (/图片|照片|图片描述/.test(kind)) return `发了一张照片: ${marker[2].slice(0, 40)}`;
-  if (/语音通话/.test(kind)) return "发起了语音通话";
-  if (/视频通话/.test(kind)) return "发起了视频通话";
-  if (/语音/.test(kind)) return "[语音]";
-  if (/红包/.test(kind)) return "[红包]";
-  if (/转账/.test(kind)) return "[转账]";
-  if (/位置/.test(kind)) return "[位置]";
-  if (/拍一拍|拍了拍/.test(kind)) return "拍了拍你";
+  if (/表情包/.test(kind)) return "[Stiker]";
+  if (/图片|照片|图片描述/.test(kind)) return `Memposting foto: ${marker[2].slice(0, 40)}`;
+  if (/语音通话/.test(kind)) return "Memulai panggilan suara";
+  if (/视频通话/.test(kind)) return "Memulai panggilan video";
+  if (/语音/.test(kind)) return "[Suara]";
+  if (/红包/.test(kind)) return "[Angpao]";
+  if (/转账/.test(kind)) return "[Transfer]";
+  if (/位置/.test(kind)) return "[Lokasi]";
+  if (/拍一拍|拍了拍/.test(kind)) return "Menepuk Anda";
   return segment;
 }
 
 function splitResponseForPushPreview(rawText: string): string[] {
   let text = stripStateValues(rawText);
-  text = stripBracketBlock(text, "状态栏");
-  text = stripBracketBlock(text, "内心");
+  text = stripBracketBlock(text, "Bilah Status");
+  text = stripBracketBlock(text, "Batin");
   text = text.replace(/\n{3,}/g, "\n\n").trim();
   return text
     .split(/\n\n+/)
@@ -303,7 +303,7 @@ type ShortcutCommandRow = {
 // （模型爱把 JSON 展开写），所以参数段用 [\s\S] 而不是 [^\n]。
 /** 识图关着时代替截图进上下文的说明：不留这句话，模型面对的是空白，
  *  既不知道图回没回来，也不知道自己为什么看不见。 */
-const SHORTCUT_VISION_OFF_NOTE = "（系统记录：未配置或未启用图像识别，本轮回传的图片没有交给你；请结合上一条的文字内容回应。）";
+const SHORTCUT_VISION_OFF_NOTE = "(Catatan sistem: Pengenalan gambar belum dikonfigurasi atau diaktifkan, gambar yang dikirimkan kali ini tidak diberikan kepada Anda; silakan tanggapi berdasarkan konten teks sebelumnya.)";
 
 const SHORTCUT_MARKER_RE = /【快捷动作[：:]\s*([^(（）)】\n]{1,60}?)\s*(?:[(（]([\s\S]{0,2000}?)[)）])?\s*】/;
 const SHORTCUT_MARKER_STRIP_RE = new RegExp(SHORTCUT_MARKER_RE.source, "g");
@@ -320,7 +320,7 @@ function parseShortcutMarkerArgs(raw: string | undefined): Record<string, unknow
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
     } catch { /* try next */ }
   }
-  console.warn(`[push-generate] 快捷动作参数解析失败 raw=${text.slice(0, 200)}`);
+  console.warn(`[push-generate] Gagal mengurai parameter aksi cepat raw= ${text.slice(0, 200)}`);
   return {};
 }
 
@@ -335,23 +335,23 @@ function shortcutResultText(value: unknown): string {
 }
 
 function formatShortcutResult(command: ShortcutCommandRow, style: "text" | "native"): string {
-  const actionName = String(command.action_name || "快捷动作").replace(/"/g, "&quot;");
+  const actionName = String(command.action_name || "Aksi cepat").replace(/"/g, "&quot;");
   const success = command.status === "succeeded";
   const detail = success
-    ? shortcutResultText(command.result) || "快捷指令已执行成功。"
-    : command.error || (command.status === "expired" ? "等待手机执行超时。" : `命令状态：${command.status}`);
+    ? shortcutResultText(command.result) || "Pintasan berhasil dieksekusi."
+    : command.error || (command.status === "expired" ? "Batas waktu tunggu eksekusi ponsel." : `Status perintah: ${command.status}`);
   if (style === "native") {
     return [
       `<action_result name="${actionName}" success="${success ? "true" : "false"}">`,
       detail,
       "</action_result>",
-      "工具结果已经返回给你，不要重复你之前已经说过的内容，不要再次执行相同的动作。",
+      "Hasil alat telah dikembalikan kepada Anda, jangan ulangi apa yang telah Anda katakan sebelumnya, dan jangan jalankan tindakan yang sama lagi.",
     ].join("\n");
   }
   const resultTag = success
     ? `<action_result name="${actionName}">${detail}</action_result>`
     : `<action_result name="${actionName}" error="${detail.replace(/"/g, "&quot;")}"></action_result>`;
-  return `以下是系统处理结果：\n${resultTag}\n请基于以上结果，继续以角色身份回复用户。不要重复你之前已经说过的内容，不要再次执行相同的动作。`;
+  return `Berikut adalah hasil pemrosesan sistem:\n ${resultTag} \nBerdasarkan hasil di atas, teruslah membalas pengguna sebagai karakter. Jangan ulangi apa yang telah Anda katakan sebelumnya, dan jangan jalankan tindakan yang sama lagi.`;
 }
 
 function replaceMarker(value: unknown, marker: string, replacement: string): boolean {
@@ -413,7 +413,7 @@ function injectShortcutImage(
   marker: string,
   image: { mimeType: string; base64: string } | null,
 ): void {
-  const text = image ? "系统记录：这是快捷指令刚刚回传的截图。" : "系统记录：快捷指令截图读取失败。";
+  const text = image ? "Catatan sistem: Ini adalah tangkapan layar yang baru saja dikembalikan oleh pintasan." : "Catatan sistem: Gagal membaca tangkapan layar pintasan.";
   if (providerKind === "anthropic") {
     for (const message of Array.isArray(body.messages) ? body.messages : []) {
       const content = (message as { content?: unknown[] }).content;
@@ -538,7 +538,7 @@ Deno.serve(async (req: Request) => {
           return;
         }
         command.status = "expired";
-        command.error = "等待手机执行超时。";
+        command.error = "Batas waktu tunggu eksekusi ponsel.";
         await rest(`push_shortcut_commands?id=eq.${encodeURIComponent(command.id)}&status=in.(pending,claimed)`, {
           method: "PATCH",
           body: JSON.stringify({ status: "expired", error: command.error, updated_at: new Date().toISOString() }),
@@ -676,7 +676,7 @@ Deno.serve(async (req: Request) => {
       // 加一句新的失败文案就会从关键词表里漏出去，静默丢掉本该给用户的提示。
       // 这里只在真正投递出去时收到含 delivered 的 note。
       if (!/delivered/.test(note)) {
-        shortcutDeliveryError = `快捷动作「${actionName}」未能送达：${note.replace(/^, /, "")}`.slice(0, 300);
+        shortcutDeliveryError = `Tindakan cepat " ${actionName} " Tidak dapat mengirim: ${note.replace(/^, /, "")}`.slice(0, 300);
       }
       return note;
     };
@@ -707,7 +707,7 @@ Deno.serve(async (req: Request) => {
         // 令牌没同步上来，绝大多数是个人云还没跑过新版 schema（site_bridge_token
         // 是后加的列）。这句会经 outbox meta 显示给用户，所以要写成可操作的。
         if (!siteBridgeToken) {
-          return ", 站点代发未启用：请到「设置 → 云服务部署」重新部署个人云";
+          return ", Pengiriman situs belum diaktifkan: Buka \"Pengaturan → Penyebaran Layanan Cloud\" untuk menyebarkan ulang cloud pribadi";
         }
 
         const response = await fetch(`${siteOrigin}/api/push/shortcut-commands/deliver-email`, {
@@ -769,7 +769,7 @@ Deno.serve(async (req: Request) => {
       }
       if (!deferredShortcutCommandId) return;
       const commandId = deferredShortcutCommandId;
-      const actionName = deferredShortcutActionName || "快捷动作";
+      const actionName = deferredShortcutActionName || "Aksi cepat";
       deferredShortcutCommandId = "";
       deferredShortcutActionName = "";
       try {
@@ -895,7 +895,7 @@ Deno.serve(async (req: Request) => {
                   replaceMarker(
                     contRequest.body,
                     continuation.imageMarker,
-                    isImage ? SHORTCUT_VISION_OFF_NOTE : "（该动作没有图片回传）",
+                    isImage ? SHORTCUT_VISION_OFF_NOTE : "(Aksi ini tidak memiliki gambar yang dikembalikan)",
                   );
                 }
                 const expiresIn = Math.max(30, Math.min(900, Number(action.expiresInSeconds) || 120));
@@ -903,7 +903,7 @@ Deno.serve(async (req: Request) => {
                   request: contRequest,
                   shortcut: {
                     commandId,
-                    actionName: String(action.name ?? "快捷动作"),
+                    actionName: String(action.name ?? "Aksi cepat"),
                     resultMode,
                     resultMarker: continuation.resultMarker,
                     ...(canSendImage && continuation.imageMarker ? { imageMarker: continuation.imageMarker } : {}),
@@ -969,7 +969,7 @@ Deno.serve(async (req: Request) => {
 
     // ── 离线改送微信：普通任务由 AI 首行【发到微信】选择；真实微信快捷动作
     // 的结果续跑使用 force，保证第二轮无需模型再次决定渠道也回到同一 bot。 ──
-    const WEIXIN_MARKER = "【发到微信】";
+    const WEIXIN_MARKER = "[Kirim ke WeChat]";
     let deliveredViaWeixin = false;
     {
       const head = rawText.slice(0, 200);
@@ -1084,16 +1084,16 @@ Deno.serve(async (req: Request) => {
       ? { publicKey: vapidRow.vapid_public_key, privateKey: vapidRow.vapid_private_key, subject: siteOrigin || "mailto:push@ai-phone.local" }
       : null;
     if (!vapid && webSubs.length > 0) pushErrors.push("no vapid config");
-    const title = payload.notify?.title || "小手机";
+    const title = payload.notify?.title || "ponsel kecil";
     const callSessionId = typeof payload.merge?.sessionId === "string" ? payload.merge.sessionId : "";
     // 来电：单条推送（不分段），点开带 ring 参数直达振铃；正文照常进 outbox
     const targetUrl = deliverAsCall && callSessionId
       ? `/?ring=${encodeURIComponent(callSessionId)}&rt=${Date.now()}`
       : (payload.notify?.url || "/");
     let parts = deliverAsCall
-      ? ["来电话了…"]
+      ? ["Ada panggilan telepon..."]
       : splitResponseForPushPreview(rawText).slice(0, 6);
-    if (parts.length === 0) parts = ["发来一条消息"];
+    if (parts.length === 0) parts = ["mengirim pesan"];
 
     for (let index = 0; index < parts.length; index += 1) {
       if (index > 0) await sleep(500);

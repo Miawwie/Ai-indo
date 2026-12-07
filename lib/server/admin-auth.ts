@@ -45,7 +45,7 @@ export async function getModeratorContext(request: Request): Promise<ModeratorCo
     return { account, viaKey: false, actorLabel: account.displayName || account.username };
   }
   if (hasAdminKey(request)) {
-    return { account, viaKey: true, actorLabel: "站长密钥" };
+    return { account, viaKey: true, actorLabel: "Kunci Webmaster" };
   }
   return null;
 }

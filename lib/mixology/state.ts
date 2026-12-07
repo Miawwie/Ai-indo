@@ -186,21 +186,21 @@ export function pickActiveMixMaterials(
 
 /** 条件的人话描述，界面上直接显示 */
 export function describeMixCondition(when: MixCondition | undefined): string {
-    if (!when) return "一直出现";
+    if (!when) return "Selalu muncul";
     switch (when.type) {
         case "turn":
-            return `聊到第 ${Math.max(0, Math.floor(when.after))} 轮之后`;
+            return `Hingga putaran ke- ${Math.max(0, Math.floor(when.after))} setelah`;
         case "var":
-            return `当「${when.name}」${when.op} ${when.value}`;
+            return `Saat dalam ${when.name}」${when.op} ${when.value}`;
         case "keyword": {
             const words = when.words.filter((w) => w.trim());
             const within = Math.max(1, Math.floor(when.within ?? 1));
-            const scope = within > 1 ? `最近 ${within} 轮内` : "";
-            return `${scope}提到「${words.join("、") || "…"}」的时候`;
+            const scope = within > 1 ? `bahan yang diunggah ${within} putaran` : "";
+            return `${scope} menyebutkan " ${words.join("、") || "…"} "`;
         }
         case "chance":
-            return `随机 ${Math.max(0, Math.min(100, when.percent))}% 的时候`;
+            return `Acak ${Math.max(0, Math.min(100, when.percent))} % saat`;
         default:
-            return "一直出现";
+            return "Selalu muncul";
     }
 }

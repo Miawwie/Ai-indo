@@ -37,7 +37,7 @@ export async function triggerDeleteFriendReaction(characterId: string): Promise<
     const char = chars.find(c => c.id === characterId);
     if (!char) return;
 
-    const userName = resolveUserIdentity(characterId, "chat")?.name ?? "用户";
+    const userName = resolveUserIdentity(characterId, "chat")?.name ?? "pengguna";
 
     // Find the session (still exists after contact removal)
     const sessions = loadChatSessions();
@@ -48,7 +48,7 @@ export async function triggerDeleteFriendReaction(characterId: string): Promise<
     pushChatMessage({
         sessionId: session.id,
         role: "system",
-        content: `${char.name}已被${userName}删除好友`,
+        content: `${char.name} telah ${userName} hapus teman`,
     });
 
     // Call LLM for AI reaction
@@ -64,7 +64,7 @@ export async function triggerRejectReaction(characterId: string): Promise<void> 
     const char = chars.find(c => c.id === characterId);
     if (!char) return;
 
-    const userName = resolveUserIdentity(characterId, "chat")?.name ?? "用户";
+    const userName = resolveUserIdentity(characterId, "chat")?.name ?? "pengguna";
     const latest = getLatestRequestForCharacter(characterId);
     const currentRound = latest?.round ?? 1;
 
@@ -78,7 +78,7 @@ export async function triggerRejectReaction(characterId: string): Promise<void> 
     pushChatMessage({
         sessionId: session.id,
         role: "system",
-        content: `${userName}拒绝了${char.name}的好友申请`,
+        content: `${userName} ditolak ${char.name} Permohonan teman dari`,
     });
 
     // Call LLM for next round
@@ -95,7 +95,7 @@ export async function handleAcceptFriendRequest(
 ): Promise<ChatSession> {
     const chars = loadCharacters();
     const char = chars.find(c => c.id === characterId);
-    const userName = resolveUserIdentity(characterId, "chat")?.name ?? "用户";
+    const userName = resolveUserIdentity(characterId, "chat")?.name ?? "pengguna";
 
     // Re-add to contacts
     addChatContact(characterId);
@@ -107,7 +107,7 @@ export async function handleAcceptFriendRequest(
     pushChatMessage({
         sessionId: session.id,
         role: "system",
-        content: `${userName}通过了${char?.name ?? "角色"}的好友申请`,
+        content: `${userName} telah menyetujui ${char?.name ?? "Karakter"} Permohonan teman dari`,
     });
 
     // Clean up friend requests for this character
@@ -145,7 +145,7 @@ async function generateAndStoreFriendRequest(
             id: "virtual_round_hint",
             sessionId: session.id,
             role: "system" as const,
-            content: `这是你第${round}次做出反应，你最多有${MAX_ROUNDS}次机会。`,
+            content: `Ini adalah yang ke- ${round} kali kamu bereaksi, kamu memiliki paling banyak ${MAX_ROUNDS} kesempatan.`,
             status: "sent" as const,
             createdAt: new Date().toISOString(),
         }];
@@ -168,13 +168,13 @@ async function generateAndStoreFriendRequest(
         if (parsed.action === "add" && parsed.message) {
             const chars = loadCharacters();
             const char = chars.find(c => c.id === characterId);
-            const userName = resolveUserIdentity(characterId, "chat")?.name ?? "用户";
+            const userName = resolveUserIdentity(characterId, "chat")?.name ?? "pengguna";
 
             // Record the friend request in chat history (enters short-term memory)
             pushChatMessage({
                 sessionId: session.id,
                 role: "system",
-                content: `${char?.name ?? "角色"}向${userName}发起了好友申请，备注：${parsed.message}`,
+                content: `${char?.name ?? "Karakter"} Terhadap ${userName} mengajukan permohonan teman, catatan: ${parsed.message}`,
             });
 
             // Store the friend request

@@ -41,10 +41,10 @@ import type { LLMMessage } from "./llm-prompt-assembler";
 const CALL_INVITE_WINDOW_MS = 20 * 60 * 60 * 1000;
 const CALL_INVITE_STORE_KEY = "ai_phone_call_invite_armed_v1";
 
-const CALL_INVITE_INSTRUCTION = "（可选能力：如果你此刻更想直接给对方打语音电话——想念、着急、有情绪、"
-    + "或者事情几句话说不清——就在回复的第一行使用你已有的小手机通话格式：[我向当前聊天对象发起了语音通话]，"
-    + "其中聊天对象按当前用户填写；从第二行开始写你接通后要说的话。"
-    + "不适合打电话就正常发消息。无论选哪种，都不要提及本条说明。）";
+const CALL_INVITE_INSTRUCTION = "(Kemampuan opsional: Jika saat ini Anda lebih ingin melakukan panggilan suara langsung kepada pihak lain——karena rindu, cemas, emosional,"
+    + "atau ada hal yang tidak dapat dijelaskan dengan beberapa kalimat——gunakan format panggilan ponsel kecil Anda yang sudah ada di baris pertama balasan: [Saya memulai panggilan suara ke objek obrolan saat ini],"
+    + "di mana objek obrolan diisi sesuai pengguna saat ini; mulai dari baris kedua, tulis apa yang ingin Anda katakan setelah terhubung."
+    + "Jika tidak cocok untuk menelepon, kirim pesan seperti biasa. Apapun yang dipilih, jangan sebutkan petunjuk ini.)";
 
 function readCallInviteArmedMap(): Record<string, number> {
     try {
@@ -157,7 +157,7 @@ export async function armReplyBailout(params: {
                     prevCount: 0,
                     regexes: params.regexes,
                     characterName: params.characterName,
-                    userName: params.userName ?? "用户",
+                    userName: params.userName ?? "pengguna",
                     appId: "chat",
                     appTags: ["chat", "text"],
                     armAt,
@@ -230,7 +230,7 @@ export function buildFollowUpSilenceMessages(
                 id: `_marker_${currentRound}_${atMs}`,
                 sessionId: session.id,
                 role: "user",
-                content: `[对方没有回复你的消息，距上次回复已过约${silenceSec}秒]`,
+                content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${silenceSec} detik telah berlalu sejak balasan terakhir]`,
                 status: "sent",
                 createdAt: msg.createdAt,
             });
@@ -245,7 +245,7 @@ export function buildFollowUpSilenceMessages(
             id: `_silence_${atMs}`,
             sessionId: session.id,
             role: "system",
-            content: `[对方没有回复你的消息，距上次回复已过约${finalSilenceSec}秒]`,
+            content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${finalSilenceSec} detik telah berlalu sejak balasan terakhir]`,
             status: "sent",
             createdAt: new Date(atMs).toISOString(),
         },
@@ -310,7 +310,7 @@ export async function armFollowUpBailout(
                         prevCount,
                         regexes,
                         characterName: character.name,
-                        userName: userIdentity?.name ?? "用户",
+                        userName: userIdentity?.name ?? "pengguna",
                         appId: "chat",
                         appTags: ["chat", "text", "followup"],
                         followUpCount: count,
@@ -395,21 +395,21 @@ function buildQuietWindowMeta(): { startMin: number; endMin: number; tzOffsetMin
 /** 冷场重连兜底：按「用户最后一条消息 + 间隔」预约服务端触发；
  *  服务端触发一次后会自动排下一发（连发上限内），用户回复后客户端重挂新周期。 */
 export async function armIdleReconnectBailout(rule: IdleReconnectRule): Promise<BailoutArmResult> {
-    if (!bailoutEnabled()) return { ok: false, reason: "当前环境不支持服务端离线预约" };
+    if (!bailoutEnabled()) return { ok: false, reason: "Lingkungan saat ini tidak mendukung reservasi offline sisi server" };
     try {
-        if (!(await hasAccountPushSubscription())) return { ok: false, reason: "当前账号没有可用的离线推送订阅" };
+        if (!(await hasAccountPushSubscription())) return { ok: false, reason: "Akun saat ini tidak memiliki langganan dorongan offline yang tersedia" };
         const session = loadChatSessions().find(s => s.id === rule.sessionId);
-        if (!session || session.isGroup || session.contactId !== rule.characterId) return { ok: false, reason: "找不到对应的单聊会话" };
+        if (!session || session.isGroup || session.contactId !== rule.characterId) return { ok: false, reason: "Sesi obrolan pribadi yang sesuai tidak ditemukan" };
         const history = loadChatMessages(session.id);
         const lastUser = [...history].reverse().find(m => m.role === "user");
-        if (!lastUser) return { ok: false, reason: "这个会话还没有你的消息，无法计算沉默时间" };
+        if (!lastUser) return { ok: false, reason: "Sesi ini belum memiliki pesan dari Anda, waktu hening tidak dapat dihitung" };
         const lastUserAt = new Date(lastUser.createdAt).getTime();
 
         const effectiveConsecutive = rule.lastFiredAt && rule.lastFiredAt > lastUserAt ? rule.consecutiveCount : 0;
         if (effectiveConsecutive >= IDLE_RECONNECT_MAX_CONSECUTIVE) {
             // 不再挂新单，把该规则的存量排队任务清干净
             await cancelBailoutPrefix(`idle:${rule.id}:`);
-            return { ok: false, reason: "已达到连续主动联系上限" };
+            return { ok: false, reason: "Batas kontak proaktif berturut-turut telah tercapai" };
         }
 
         const intervalMs = Math.max(1, rule.intervalMinutes) * 60_000;
@@ -422,7 +422,7 @@ export async function armIdleReconnectBailout(rule: IdleReconnectRule): Promise<
         if (isWithinPushQuietHours(fireAt)) {
             // 首发落在安静时段就不挂（本地醒着时会择机触发），存量任务一并清掉
             await cancelBailoutPrefix(`idle:${rule.id}:`);
-            return { ok: false, reason: "触发时间落在推送安静时段内" };
+            return { ok: false, reason: "Waktu pemicu berada dalam periode tenang dorongan" };
         }
 
         const elapsedMinutes = Math.max(1, Math.round((fireAt - lastUserAt) / 60000));
@@ -457,7 +457,7 @@ export async function armIdleReconnectBailout(rule: IdleReconnectRule): Promise<
                 prevCount: 0,
                 regexes,
                 characterName: character.name,
-                userName: userIdentity?.name ?? "用户",
+                userName: userIdentity?.name ?? "pengguna",
                 appId: "chat",
                 appTags: ["chat", "text", "idle_wake"],
                 armAt: new Date(fireAt).toISOString(),
@@ -465,7 +465,7 @@ export async function armIdleReconnectBailout(rule: IdleReconnectRule): Promise<
                 ...(remaining > 0 ? { idleRepeat: { intervalMs, remaining, quietWin: buildQuietWindowMeta() } } : {}),
             },
         });
-        if (!posted) return { ok: false, reason: "服务端预约接口没有确认成功" };
+        if (!posted) return { ok: false, reason: "Antarmuka reservasi sisi server tidak berhasil dikonfirmasi" };
         // 清理不阻塞结果：新单已挂稳；旧键偶尔清不掉，下次任一重挂时机会再清
         void cancelBailoutPrefix(`idle:${rule.id}:`, triggerKey);
         // 服务端是"生成完才插入下一轮续排任务"——上面的清理可能赶在插入前跑完，
@@ -482,12 +482,12 @@ export async function armIdleReconnectBailout(rule: IdleReconnectRule): Promise<
 /** 定时唤醒（稍后主动联系）兜底：创建/刷新时把到点生成预约到服务端。
  *  "已过X分钟"的语境按预定触发时刻精确烤入。 */
 export async function armTimedWakeBailout(schedule: TimedWakeSchedule): Promise<BailoutArmResult> {
-    if (!bailoutEnabled()) return { ok: false, reason: "当前环境不支持服务端离线预约" };
+    if (!bailoutEnabled()) return { ok: false, reason: "Lingkungan saat ini tidak mendukung reservasi offline sisi server" };
     try {
-        if (!(await hasAccountPushSubscription())) return { ok: false, reason: "当前账号没有可用的离线推送订阅" };
-        if (isWithinPushQuietHours(schedule.fireAt)) return { ok: false, reason: "触发时间落在推送安静时段内" };
+        if (!(await hasAccountPushSubscription())) return { ok: false, reason: "Akun saat ini tidak memiliki langganan dorongan offline yang tersedia" };
+        if (isWithinPushQuietHours(schedule.fireAt)) return { ok: false, reason: "Waktu pemicu berada dalam periode tenang dorongan" };
         const session = loadChatSessions().find(s => s.id === schedule.sessionId);
-        if (!session || session.isGroup || session.contactId !== schedule.characterId) return { ok: false, reason: "找不到对应的单聊会话" };
+        if (!session || session.isGroup || session.contactId !== schedule.characterId) return { ok: false, reason: "Sesi obrolan pribadi yang sesuai tidak ditemukan" };
         const history = loadChatMessages(session.id);
         const elapsedMinutes = resolveTimedWakeElapsedMinutes(schedule, history);
 
@@ -518,13 +518,13 @@ export async function armTimedWakeBailout(schedule: TimedWakeSchedule): Promise<
                 prevCount: 0,
                 regexes,
                 characterName: character.name,
-                userName: userIdentity?.name ?? "用户",
+                userName: userIdentity?.name ?? "pengguna",
                 appId: "chat",
                 appTags: ["chat", "text", wakeTag],
                 armAt: new Date(schedule.fireAt).toISOString(),
             },
         });
-        return posted ? { ok: true } : { ok: false, reason: "服务端预约接口没有确认成功" };
+        return posted ? { ok: true } : { ok: false, reason: "Antarmuka reservasi sisi server tidak berhasil dikonfirmasi" };
     } catch (err) {
         console.warn("[PushBailout] timed wake arm failed:", err);
         return { ok: false, reason: err instanceof Error ? err.message : String(err) };
@@ -560,7 +560,7 @@ export async function armPeriodCareBailouts(): Promise<void> {
                 if (seen.has(session.contactId)) continue;
                 seen.add(session.contactId);
                 if (hasMenstrualPeriodCareTriggered(session.contactId, event.cycleKey)) continue;
-                const characterName = loadCharacters().find(c => c.id === session.contactId)?.name ?? "小手机";
+                const characterName = loadCharacters().find(c => c.id === session.contactId)?.name ?? "ponsel kecil";
                 const history = loadChatMessages(session.id);
                 const { llmMessages, config: apiConfig, preset, regexes, userIdentity } = await buildChatPromptMessages(
                     session,
@@ -585,7 +585,7 @@ export async function armPeriodCareBailouts(): Promise<void> {
                         prevCount: 0,
                         regexes,
                         characterName,
-                        userName: userIdentity?.name ?? "用户",
+                        userName: userIdentity?.name ?? "pengguna",
                         appId: "chat",
                         appTags: ["chat", "text", "period_care"],
                         armAt: new Date(executeAtMs).toISOString(),

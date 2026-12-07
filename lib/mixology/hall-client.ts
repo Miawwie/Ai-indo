@@ -61,7 +61,7 @@ async function fetchJson<T>(input: RequestInfo | URL, init?: RequestInit): Promi
         if (!response.ok || data?.ok === false) throw new Error(data?.error || `HTTP ${response.status}`);
         return data as T;
     } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") throw new Error("请求超时，请稍后再试。");
+        if (err instanceof DOMException && err.name === "AbortError") throw new Error("Waktu permintaan habis, silakan coba lagi nanti.");
         throw err;
     } finally {
         window.clearTimeout(timeout);
@@ -79,7 +79,7 @@ export async function fetchHallMaterials(kind?: MixMaterialKind, mine?: boolean)
 
 export async function fetchHallMaterial(id: string): Promise<MixHallMaterial> {
     const data = await fetchJson<HallEntryResponse>(`/api/mixology/hall?type=material&id=${encodeURIComponent(id)}`, { cache: "no-store" });
-    if (!data.entry) throw new Error("材料详情加载失败");
+    if (!data.entry) throw new Error("Gagal memuat detail bahan");
     return data.entry as MixHallMaterial;
 }
 
@@ -93,7 +93,7 @@ export async function fetchHallRecipes(mine?: boolean): Promise<{ entries: MixHa
 
 export async function fetchHallRecipe(id: string): Promise<MixHallRecipe> {
     const data = await fetchJson<HallEntryResponse>(`/api/mixology/hall?type=recipe&id=${encodeURIComponent(id)}`, { cache: "no-store" });
-    if (!data.entry) throw new Error("配方详情加载失败");
+    if (!data.entry) throw new Error("Gagal memuat detail resep");
     return data.entry as MixHallRecipe;
 }
 
@@ -102,7 +102,7 @@ export async function shareHallMaterial(material: MixMaterial): Promise<MixHallM
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "material", kind: material.kind, name: material.name, hook: material.hook ?? "", cover: await hallCover(material), tags: material.tags ?? [], payload: stripLocalOnly(material), ...authorFields() }),
     });
-    if (!data.entry) throw new Error("分享失败");
+    if (!data.entry) throw new Error("Gagal membagikan");
     return data.entry as MixHallMaterial;
 }
 
@@ -115,7 +115,7 @@ export async function shareHallRecipe(input: MixHallRecipeShareInput): Promise<M
     const data = await fetchJson<HallEntryResponse>("/api/mixology/hall", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "recipe", ...input, ...authorFields() }),
     });
-    if (!data.entry) throw new Error("分享失败");
+    if (!data.entry) throw new Error("Gagal membagikan");
     return data.entry as MixHallRecipe;
 }
 
@@ -130,12 +130,12 @@ async function putHall(body: Record<string, unknown>): Promise<unknown> {
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || data?.ok === false) {
-            if (data?.gone) throw new MixHallGoneError(data?.error || "内容已下架");
+            if (data?.gone) throw new MixHallGoneError(data?.error || "Konten telah diturunkan");
             throw new Error(data?.error || `HTTP ${response.status}`);
         }
         return (data as { entry?: unknown }).entry;
     } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") throw new Error("请求超时，请稍后再试。");
+        if (err instanceof DOMException && err.name === "AbortError") throw new Error("Waktu permintaan habis, silakan coba lagi nanti.");
         throw err;
     } finally { window.clearTimeout(timeout); }
 }
@@ -159,7 +159,7 @@ export async function backfillHallThumb(publishedId: string, material: MixMateri
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "material", id: publishedId, action: "thumb", cover }),
     });
-    if (!res.ok) throw new Error(res.error || "补封面失败");
+    if (!res.ok) throw new Error(res.error || "Gagal memperbarui sampul");
     return res.cover ?? "";
 }
 
@@ -180,7 +180,7 @@ export async function fetchHallComments(type: MixHallType, targetId: string): Pr
 }
 export async function postHallComment(type: MixHallType, targetId: string, content: string, parentId?: string): Promise<MixHallComment> {
     const data = await fetchJson<HallCommentsResponse>("/api/mixology/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, targetId, content, parentId }) });
-    if (!data.comment) throw new Error("评论失败");
+    if (!data.comment) throw new Error("Gagal berkomentar");
     return data.comment;
 }
 export async function deleteHallComment(commentId: string): Promise<string[]> {

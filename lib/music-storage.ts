@@ -133,7 +133,7 @@ export function parseFilename(filename: string): { title: string; artist: string
     if (sep > 0) {
         return { artist: name.slice(0, sep).trim(), title: name.slice(sep + 3).trim() };
     }
-    return { title: name, artist: "未知歌手" };
+    return { title: name, artist: "Penyanyi tidak diketahui" };
 }
 
 /** Get audio duration from a blob */

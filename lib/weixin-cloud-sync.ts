@@ -376,14 +376,14 @@ export type WeixinCloudAssistantHeartbeat = {
 function requireCloudBackupConfig(): CloudBackupConfig {
   const config = loadCloudBackupConfig();
   if (!isCloudBackupConfigured(config)) {
-    throw new Error("请先在数据管理里配置 Supabase 云端备份。");
+    throw new Error("Harap konfigurasikan cadangan cloud Supabase di manajemen data terlebih dahulu.");
   }
   return config;
 }
 
 export function buildWeixinCloudAssistantFunctionUrl(config: CloudBackupConfig = loadCloudBackupConfig()): string {
   const base = normalizeBackupUrl(config.url);
-  if (!base) throw new Error("请先在数据管理里配置 Supabase 云端备份。");
+  if (!base) throw new Error("Harap konfigurasikan cadangan cloud Supabase di manajemen data terlebih dahulu.");
   return `${base}/functions/v1/${WEIXIN_CLOUD_FUNCTION_SLUG}`;
 }
 
@@ -434,12 +434,12 @@ export function buildWeixinCloudAssistantCronSql(token: string, config: CloudBac
   return `-- AI Phone 微信云端助手定时任务：每分钟触发一次，云函数内部每 ~12 秒子轮询微信消息并自动回复。
 -- 回复速度与旧的 10 秒定时基本一致，但 Edge Function 调用次数降到 1/6（约 4.3 万次/月）。
 -- 在 Supabase Dashboard → SQL Editor 里整段执行；重复执行会覆盖同名任务，可安全重跑。
--- 前提：已在 Edge Functions 里部署名为 ${WEIXIN_CLOUD_FUNCTION_SLUG} 的云函数，并关闭其 JWT 校验。
+-- 前提：已在 Edge Functions 里部署名为 ${WEIXIN_CLOUD_FUNCTION_SLUG} fungsi cloud, dan nonaktifkan verifikasi JWT-nya.
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
-select cron.schedule('${WEIXIN_CLOUD_CRON_JOB_NAME}', '* * * * *', $CRON$
+select cron.schedule(' ${WEIXIN_CLOUD_CRON_JOB_NAME}', '* * * * *', $CRON$
   select net.http_post(
     url     := '${functionUrl}',
     headers := jsonb_build_object('Content-Type', 'application/json'),
@@ -483,7 +483,7 @@ export async function fetchWeixinCloudAssistantHeartbeat(): Promise<WeixinCloudA
 export async function deployWeixinCloudFunction(accessToken: string): Promise<void> {
   const config = requireCloudBackupConfig();
   const token = accessToken.trim();
-  if (!token) throw new Error("请先粘贴 Supabase Access Token。");
+  if (!token) throw new Error("Harap tempelkan Token Akses Supabase terlebih dahulu.");
 
   const base = normalizeBackupUrl(config.url);
   const ref = (() => {
@@ -493,10 +493,10 @@ export async function deployWeixinCloudFunction(accessToken: string): Promise<vo
       return "";
     }
   })();
-  if (!ref) throw new Error("无法从云端备份地址解析项目标识，请检查数据管理里的 Supabase URL。");
+  if (!ref) throw new Error("Tidak dapat mengurai ID proyek dari alamat cadangan cloud, harap periksa URL Supabase di manajemen data.");
 
   const codeRes = await fetch("/weixin-local-assistant/cloud-function.mjs", { cache: "no-store" });
-  if (!codeRes.ok) throw new Error("获取云函数代码失败，请刷新页面重试。");
+  if (!codeRes.ok) throw new Error("Gagal mendapatkan kode fungsi cloud, harap segarkan halaman dan coba lagi.");
   const code = await codeRes.text();
 
   // 经站点服务端代理转发（/api/weixin/deploy-function）：api.supabase.com
@@ -510,21 +510,21 @@ export async function deployWeixinCloudFunction(accessToken: string): Promise<vo
       body: JSON.stringify({ ref, token, code }),
     });
   } catch {
-    throw new Error("无法访问站点部署接口，请检查网络后重试；也可改用下方「手动部署方式」。");
+    throw new Error("Tidak dapat mengakses antarmuka penerapan situs, harap periksa jaringan Anda dan coba lagi; Anda juga dapat menggunakan \"Metode Penerapan Manual\" di bawah.");
   }
   if (res.status === 502) {
-    throw new Error("服务器暂时连不上 Supabase 管理接口，请稍后重试；也可改用下方「手动部署方式」。");
+    throw new Error("Server sementara tidak dapat terhubung ke antarmuka manajemen Supabase, coba lagi nanti; Anda juga dapat menggunakan \"Metode Penerapan Manual\" di bawah.");
   }
 
   if (res.status === 401) {
-    throw new Error("Access Token 无效或已过期，请到 supabase.com → Account → Access Tokens 重新生成。");
+    throw new Error("Access Token tidak valid atau kedaluwarsa, buka supabase.com → Account → Access Tokens untuk membuat ulang.");
   }
   if (res.status === 403) {
-    throw new Error("这个 Access Token 没有该项目的权限，请确认它来自和云端备份同一个 Supabase 账号。");
+    throw new Error("Access Token ini tidak memiliki izin untuk proyek tersebut, pastikan token berasal dari akun Supabase yang sama dengan cadangan cloud.");
   }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`部署失败（HTTP ${res.status}）：${text.slice(0, 200) || "未知错误"}`);
+    throw new Error(`Penerapan gagal (HTTP ${res.status}）：${text.slice(0, 200) || "kesalahan yang tidak diketahui"}`);
   }
 }
 
@@ -542,20 +542,20 @@ export async function setWeixinCloudAssistantScheduled(enabled: boolean): Promis
       body: JSON.stringify({ token, bucket: CLOUD_BACKUP_BUCKET, action: enabled ? "enable" : "disable" }),
     });
   } catch {
-    throw new Error("无法访问云函数。请先完成①②两步（部署 weixin-assistant 函数并关闭 JWT 校验）。");
+    throw new Error("Tidak dapat mengakses fungsi cloud. Harap selesaikan langkah ① dan ② terlebih dahulu (sebarkan fungsi weixin-assistant dan nonaktifkan verifikasi JWT).");
   }
 
   const data = await res.json().catch(() => null) as { ok?: boolean; scheduled?: boolean; error?: string } | null;
   if (res.status === 401) {
     throw new Error(data?.error === "invalid_token"
-      ? "云函数密钥不匹配，请重新部署最新的云函数代码后重试。"
-      : "云函数拒绝访问（401）。请在函数的 Settings 里关掉「Verify JWT with legacy secret」（部分版本叫 Enforce JWT verification）并保存后重试。");
+      ? "Kunci fungsi cloud tidak cocok, harap sebarkan kembali kode fungsi cloud terbaru dan coba lagi."
+      : "Fungsi cloud menolak akses (401). Harap nonaktifkan \"Verify JWT with legacy secret\" (di beberapa versi disebut Enforce JWT verification) di Pengaturan fungsi, simpan, lalu coba lagi.");
   }
   if (!res.ok || !data?.ok) {
-    throw new Error(data?.error || `云函数返回 HTTP ${res.status}`);
+    throw new Error(data?.error || `Fungsi cloud mengembalikan HTTP ${res.status}`);
   }
   if (typeof data.scheduled !== "boolean") {
-    throw new Error("云函数版本较旧，不支持在线开关。请点「复制云函数代码」，到函数的 Code 标签替换为最新代码重新部署；或使用「复制定时 SQL」手动操作。");
+    throw new Error("Versi fungsi cloud sudah lama, tidak mendukung tombol on/off online. Klik \"Salin Kode Fungsi Cloud\", buka tab Code fungsi untuk mengganti dengan kode terbaru dan sebarkan ulang; atau gunakan \"Salin SQL Terjadwal\" untuk pengoperasian manual.");
   }
   return { scheduled: data.scheduled };
 }
@@ -576,17 +576,17 @@ export async function testWeixinCloudAssistantOnce(): Promise<{ ok: boolean; sen
       body: JSON.stringify({ token, bucket: CLOUD_BACKUP_BUCKET, debug: true }),
     });
   } catch {
-    throw new Error("无法访问云函数。请确认已部署名为 weixin-assistant 的 Edge Function，并已关闭该函数的 JWT 校验。");
+    throw new Error("Tidak dapat mengakses fungsi cloud. Harap konfirmasikan bahwa Edge Function bernama weixin-assistant telah disebarkan, dan verifikasi JWT untuk fungsi tersebut telah dinonaktifkan.");
   }
 
   const data = await res.json().catch(() => null) as { ok?: boolean; sent?: number; error?: string } | null;
   if (res.status === 401) {
     throw new Error(data?.error === "invalid_token"
-      ? "云函数密钥不匹配，请重新复制定时 SQL 并在 SQL Editor 里重新执行。"
-      : "云函数拒绝访问（401）。请在函数的 Settings 里关掉「Verify JWT with legacy secret」（部分版本叫 Enforce JWT verification）并保存后重试。");
+      ? "Kunci fungsi cloud tidak cocok, harap salin ulang SQL terjadwal dan jalankan kembali di SQL Editor."
+      : "Fungsi cloud menolak akses (401). Harap nonaktifkan \"Verify JWT with legacy secret\" (di beberapa versi disebut Enforce JWT verification) di Pengaturan fungsi, simpan, lalu coba lagi.");
   }
   if (!res.ok || !data?.ok) {
-    throw new Error(data?.error || `云函数返回 HTTP ${res.status}`);
+    throw new Error(data?.error || `Fungsi cloud mengembalikan HTTP ${res.status}`);
   }
   return { ok: true, sent: Number(data.sent) || 0, error: data.error };
 }
@@ -596,7 +596,7 @@ export function buildWeixinLocalAssistantConfigCode(
 ): string {
   const cloudConfig = loadCloudBackupConfig();
   if (!isCloudBackupConfigured(cloudConfig)) {
-    throw new Error("请先在数据管理里配置 Supabase 云端备份。");
+    throw new Error("Harap konfigurasikan cadangan cloud Supabase di manajemen data terlebih dahulu.");
   }
   const payload: WeixinLocalAssistantConfig = {
     format: "ai-phone-weixin-local-assistant-config",
@@ -616,11 +616,11 @@ export async function buildWeixinCloudRuntimeSnapshot(
   await Promise.all([hydrateChatStorage(), ensureSettingsStorageHydrated()]);
 
   const bot = loadWeixinBots().find(item => item.id === botId);
-  if (!bot) throw new Error("未找到微信 Bot 配置。");
-  if (!bot.botToken?.trim()) throw new Error("该微信 Bot 缺少登录 token，请重新扫码。");
+  if (!bot) throw new Error("Konfigurasi Bot WeChat tidak ditemukan.");
+  if (!bot.botToken?.trim()) throw new Error("Bot WeChat ini tidak memiliki token masuk, harap pindai ulang kode QR.");
 
   const character = loadCharacters().find(item => item.id === bot.characterId);
-  if (!character) throw new Error("该微信 Bot 绑定的角色不存在。");
+  if (!character) throw new Error("Peran yang terikat pada Bot WeChat ini tidak ada.");
 
   const session = createOrGetSession(character.id);
   const messageLimit = Math.max(10, Math.min(300, Math.floor(options?.messageLimit ?? DEFAULT_MESSAGE_LIMIT)));
@@ -632,7 +632,7 @@ export async function buildWeixinCloudRuntimeSnapshot(
   const apiConfig = bindingSlot.apiConfigId
     ? loadApiConfigs().find(item => item.id === bindingSlot.apiConfigId)
     : undefined;
-  if (!apiConfig) throw new Error(`角色「${character.name}」没有绑定可用于聊天的 API 配置。`);
+  if (!apiConfig) throw new Error(`Karakter " ${character.name} " tidak memiliki konfigurasi API yang tersedia untuk obrolan.`);
 
   const voiceConfig = bindingSlot.voiceConfigId
     ? loadVoiceConfigs().find(item => item.id === bindingSlot.voiceConfigId) ?? null
@@ -711,7 +711,7 @@ export function buildWeixinCloudPromptMessages(
 ): LLMMessage[] {
   const context = snapshot.promptContext;
   if (!context) {
-    throw new Error("运行包缺少 promptContext，请先在小手机内重新同步运行包。");
+    throw new Error("Paket berjalan tidak memiliki promptContext, harap sinkronkan ulang paket berjalan di ponsel kecil terlebih dahulu.");
   }
   const history = options?.history ?? context.promptHistory;
   const unifiedRecentItems = buildWeixinCloudUnifiedRecentItems(context, history);
@@ -934,7 +934,7 @@ function splitPromptMessagesByTokens(messages: LLMMessage[], tokens: string[]): 
   }
 
   if (tokenIndex !== tokens.length) {
-    throw new Error("生成微信本地助手运行包失败：未找到微信消息插入点。");
+    throw new Error("Gagal membuat paket berjalan asisten lokal WeChat: titik sisipan pesan WeChat tidak ditemukan.");
   }
   return segments;
 }
@@ -1022,7 +1022,7 @@ export async function syncWeixinBotRuntimeToCloud(
 ): Promise<WeixinCloudSyncResult> {
   const cloudConfig = options?.cloudConfig ?? loadCloudBackupConfig();
   if (!isCloudBackupConfigured(cloudConfig)) {
-    throw new Error("请先在数据管理里配置 Supabase 云端备份。");
+    throw new Error("Harap konfigurasikan cadangan cloud Supabase di manajemen data terlebih dahulu.");
   }
 
   const snapshot = await buildWeixinCloudRuntimeSnapshot(botId, { messageLimit: options?.messageLimit });
@@ -1097,7 +1097,7 @@ async function buildWeixinCloudPromptContext(params: {
   const promptTimeContext = buildCharacterTimeContext(params.character.timeZone, now);
   // 微信链路不执行原生 tool_calls；个人云助手会在运行时另行读取并注入
   // iPhone 快捷动作目录，所以这里仅禁用原生工具，不与快捷动作能力冲突。
-  const toolsPrompt = "<tool_availability>当前对话正通过微信进行：原生工具调用不可用。不要输出「获取指令」「执行动作」或其他原生工具调用格式，也不要模仿历史消息中的原生工具调用记录；如运行时另有明确的 iPhone 快捷动作能力说明，可按该说明使用。</tool_availability>";
+  const toolsPrompt = "<tool_availability>Percakapan ini sedang berlangsung melalui WeChat: pemanggilan alat asli tidak tersedia. Jangan keluarkan \"Dapatkan Perintah\", \"Jalankan Aksi\", atau format pemanggilan alat asli lainnya, dan jangan tiru catatan pemanggilan alat asli dalam riwayat pesan; jika ada instruksi kemampuan aksi pintasan iPhone lain saat runtime, Anda dapat menggunakannya sesuai instruksi tersebut.</tool_availability>";
 
   const promptContext: WeixinCloudPromptContext = {
     appId,
@@ -1119,7 +1119,7 @@ async function buildWeixinCloudPromptContext(params: {
     musicLocal,
     musicCloud,
     musicOnlineHint: isNeteaseConfigured()
-      ? "- 你可以推荐任何歌曲，系统会在线搜索并播放。不局限于用户本地音乐库。\n"
+      ? "- Anda dapat merekomendasikan lagu apa pun, sistem akan mencari dan memutar secara online. Tidak terbatas pada perpustakaan musik lokal pengguna.\n"
       : "\n",
     tools: toolsPrompt,
     chatBilingualInstruction: params.session.isGroup
@@ -1229,7 +1229,7 @@ function loadWeixinCloudDataUrlImage(dataUrl: string): Promise<HTMLImageElement>
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("参考图解码失败"));
+    image.onerror = () => reject(new Error("Gagal mendekode gambar referensi"));
     image.src = dataUrl;
   });
 }
@@ -1279,7 +1279,7 @@ export async function pullWeixinCloudMessagesFromCloud(
   await Promise.all([hydrateChatStorage(), ensureSettingsStorageHydrated()]);
   const cloudConfig = options?.cloudConfig ?? loadCloudBackupConfig();
   if (!isCloudBackupConfigured(cloudConfig)) {
-    throw new Error("请先在数据管理里配置 Supabase 云端备份。");
+    throw new Error("Harap konfigurasikan cadangan cloud Supabase di manajemen data terlebih dahulu.");
   }
 
   const index = await loadRuntimeIndex(cloudConfig);
@@ -1425,11 +1425,11 @@ export function startWeixinCloudRealtimeSync(): () => void {
         if (result.added > 0) dispatchPulledSessions(result.sessionIds);
         if (result.errors.length > 0) {
           console.warn("[WeixinCloudSync] pull errors:", result.errors);
-          emitWeixinSyncToast(`微信消息拉取失败：${result.errors[0]}`, { id: "weixin-pull", throttleMs: 30_000, duration: 4000 });
+          emitWeixinSyncToast(`Gagal menarik pesan WeChat: ${result.errors[0]}`, { id: "weixin-pull", throttleMs: 30_000, duration: 4000 });
         }
       } catch (err) {
         console.warn("[WeixinCloudSync] auto pull failed:", err);
-        emitWeixinSyncToast(`微信消息拉取失败：${err instanceof Error ? err.message : String(err)}`, { id: "weixin-pull", throttleMs: 30_000, duration: 4000 });
+        emitWeixinSyncToast(`Gagal menarik pesan WeChat: ${err instanceof Error ? err.message : String(err)}`, { id: "weixin-pull", throttleMs: 30_000, duration: 4000 });
       }
     })();
     pullInFlight = running;
@@ -1456,7 +1456,7 @@ export function startWeixinCloudRealtimeSync(): () => void {
       }
     } catch (err) {
       console.warn("[WeixinCloudSync] local upload failed:", err);
-      emitWeixinSyncToast(`微信消息上传云端失败：${err instanceof Error ? err.message : String(err)}`, { id: "weixin-upload", throttleMs: 30_000, duration: 4000 });
+      emitWeixinSyncToast(`Gagal mengunggah pesan WeChat ke cloud: ${err instanceof Error ? err.message : String(err)}`, { id: "weixin-upload", throttleMs: 30_000, duration: 4000 });
     } finally {
       uploadInFlight = false;
       if (uploadQueue.size > 0) scheduleUploadFlush();
@@ -1490,7 +1490,7 @@ export function startWeixinCloudRealtimeSync(): () => void {
     void syncEditedWeixinCloudMessageToCloud(detail.messages, detail.rawResponseText)
       .catch((err) => {
         console.warn("[WeixinCloudSync] edited reply write-back failed:", err);
-        emitWeixinSyncToast(`编辑回写微信云端失败：${err instanceof Error ? err.message : String(err)}`, { id: "weixin-edit", duration: 4000 });
+        emitWeixinSyncToast(`Gagal mengedit tulis ulang ke cloud WeChat: ${err instanceof Error ? err.message : String(err)}`, { id: "weixin-edit", duration: 4000 });
       });
 
     // 只回写云消息还不够：这条回复若已经烘焙进当前运行包，助手会因为它的时间戳
@@ -1545,7 +1545,7 @@ export function startWeixinCloudRealtimeSync(): () => void {
       lastRuntimeSyncAt = Date.now();
     } catch (err) {
       console.warn("[WeixinCloudSync] runtime auto sync failed:", err);
-      emitWeixinSyncToast(`微信运行包同步失败：${err instanceof Error ? err.message : String(err)}`, { id: "weixin-runtime", throttleMs: 30_000, duration: 4000 });
+      emitWeixinSyncToast(`Gagal menyinkronkan paket berjalan WeChat: ${err instanceof Error ? err.message : String(err)}`, { id: "weixin-runtime", throttleMs: 30_000, duration: 4000 });
     } finally {
       runtimeSyncInFlight = false;
     }
@@ -1733,7 +1733,7 @@ export async function deleteWeixinCloudMessagesFromCloud(messages: ChatMessage[]
     }
   }
   if (failed > 0) {
-    throw new Error(`有 ${failed} 条云端消息没删掉（已删 ${deleted} 条），请重试。`);
+    throw new Error(`Ya ${failed} pesan cloud tidak terhapus (telah dihapus ${deleted} item), silakan coba lagi.`);
   }
   return deleted;
 }
@@ -1784,7 +1784,7 @@ function encodeConfigCode(json: string): string {
   if (typeof Buffer !== "undefined") {
     return Buffer.from(json, "utf8").toString("base64url");
   }
-  throw new Error("当前环境不支持生成配置码。");
+  throw new Error("Lingkungan saat ini tidak mendukung pembuatan kode konfigurasi.");
 }
 
 function runtimeSnapshotPath(botId: string): string {
@@ -1898,7 +1898,7 @@ function normalizeCloudAssistantContentForImport(
       .map(id => allRegexes.find(item => item.id === id))
       .filter((item): item is RegexConfig => Boolean(item));
     if (regexes.length === 0) return content;
-    const macroEngine = new MacroEngine(characterName, resolveUserIdentity(stored.characterId)?.name || "你");
+    const macroEngine = new MacroEngine(characterName, resolveUserIdentity(stored.characterId)?.name || "Anda");
     return applyEditRegex(content, regexes, 2, { macroEngine, activeTags: ["chat", "text"] });
   } catch {
     return content;
@@ -1928,7 +1928,7 @@ function normalizeStoredShortcutMarker(
     let argsJson = "{}";
     try { argsJson = JSON.stringify(legacy.args ?? {}); } catch { /* 保底空对象 */ }
     return {
-      text: `【快捷动作：${legacy.name}${argsJson === "{}" ? "" : `(${argsJson})`}】`,
+      text: `[Aksi Cepat: ${legacy.name}${argsJson === "{}" ? "" : `(${argsJson})`}】`,
       insertAt: Number.MAX_SAFE_INTEGER,
       name: legacy.name,
     };
@@ -1948,7 +1948,7 @@ function importCloudAssistantMessage(
   );
   if (existing) return { inserted: false, sessionId: session.id };
 
-  const characterName = loadCharacters().find(item => item.id === stored.characterId)?.name || "对方";
+  const characterName = loadCharacters().find(item => item.id === stored.characterId)?.name || "sisi lain";
   // 兜底再剥一次幻觉时间戳：助手侧已经剥过，但旧运行包/旧云函数按老正则清洗，
   // 桶里存量消息仍可能残留 (2026-08-19 13:54 Asia/Shanghai) 这类尾巴。
   // 放在正则整形之前，长按编辑时看到的原文（rawResponseText）也是干净的。
@@ -1979,10 +1979,10 @@ function importCloudAssistantMessage(
   visibleParts.forEach((part, index) => {
     if (part.mediaType === "poke") {
       const pokeSender = (part.mediaData?.pokeSender === "我" ? characterName : part.mediaData?.pokeSender) || characterName;
-      const pokeTarget = part.mediaData?.pokeTarget || "你";
+      const pokeTarget = part.mediaData?.pokeTarget || "Anda";
       messages.push(makeCloudImportedMessage(stored, session.id, createdAt, index, {
         role: "system",
-        content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+        content: `${pokeSender} ditepuk ${pokeTarget}`,
         mediaType: "poke",
         mediaData: { pokeSender, pokeTarget },
       }, strippedContent));
@@ -2045,7 +2045,7 @@ function importCloudAssistantMessage(
       }, strippedContent),
       makeCloudImportedMessage(stored, session.id, createdAt, 901, {
         role: "system",
-        content: `发出快捷动作「${marker.name}」`,
+        content: `Mengirim tindakan cepat " ${marker.name}」`,
         mediaType: "tool_notice",
       }, strippedContent),
     );
@@ -2134,7 +2134,7 @@ function cloneMessageForCloud(message: ChatMessage): ChatMessage {
     cloned.mediaUrl = undefined;
     cloned.mediaData = {
       ...(cloned.mediaData || {}),
-      label: cloned.mediaData?.label || "本地媒体未上传到云端",
+      label: cloned.mediaData?.label || "Media lokal belum diunggah ke cloud",
     };
   }
   return cloned;

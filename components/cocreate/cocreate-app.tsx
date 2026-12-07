@@ -724,7 +724,7 @@ export function CoCreateApp({ onClose, onNotice }: CoCreateAppProps) {
       writerNotebook: writerNotebookDraft.replace(/\r\n/g, "\n").trim(),
     });
     setWriterNotebookDirty(false);
-    setStatus("Buku catatan创作 telah disimpan.");
+    setStatus("Catatan创作 telah disimpan.");
   }
 
   function openLibrary(): void {

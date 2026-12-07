@@ -129,7 +129,7 @@ async function fetchWithTimeout(url: string, init?: RequestInit): Promise<Respon
 }
 
 async function fetchMirrored(source: ResourceHubSource, path: string): Promise<Response> {
-    let lastError: Error = new Error("无可用镜像");
+    let lastError: Error = new Error("Tidak ada cermin yang tersedia");
     for (const url of buildMirrorUrls(source, path)) {
         try {
             const res = await fetchWithTimeout(url);
@@ -163,7 +163,7 @@ export function resolveResourceHubAssetUrl(source: ResourceHubSource, pathOrUrl:
 function normalizeIndex(raw: unknown): ShareIndex {
     const record = (raw ?? {}) as Record<string, unknown>;
     if (record.schema !== "ai_phone_share_index" || !Array.isArray(record.entries) || !Array.isArray(record.folders)) {
-        throw new Error("索引格式不正确");
+        throw new Error("Format indeks salah");
     }
     const folders: ShareIndexFolder[] = [];
     for (const f of record.folders) {
@@ -212,13 +212,13 @@ function stripHiddenFolders(index: ShareIndex): ShareIndex {
 }
 
 /** 资源统一存放的仓库根目录 */
-export const RESOURCE_ROOT = "资源";
+export const RESOURCE_ROOT = "Sumber daya";
 
 /** 兜底：_index.json 不可用时，用 jsDelivr data API 的文件树现场构建索引（无时间与说明）。 */
 async function buildIndexFromTree(source: ResourceHubSource): Promise<ShareIndex> {
     const { owner, repo, branch } = source;
     const res = await fetchWithTimeout(`https://data.jsdelivr.com/v1/packages/gh/${owner}/${repo}@${branch}?structure=flat`);
-    if (!res.ok) throw new Error(`文件树获取失败（HTTP ${res.status}）`);
+    if (!res.ok) throw new Error(`Gagal mendapatkan pohon file (HTTP ${res.status}）`);
     const data = await res.json() as { files?: Array<{ name?: string }> };
     // 只认 资源/ 下的内容：资源/<分类>/<资源子文件夹或孤立文件>
     const paths = (data.files ?? [])
@@ -329,26 +329,26 @@ export function checkImportFileForDestination(destination: ImportDestination, pa
         case "game":
         case "theater":
         case "status_bar":
-            return isJson ? null : "该目的地需要 JSON 文件";
+            return isJson ? null : "Tujuan tersebut memerlukan file JSON";
         case "character":
-            return isJson || lower.endsWith(".png") ? null : "角色卡需要 JSON 或 PNG 文件";
+            return isJson || lower.endsWith(".png") ? null : "Kartu karakter memerlukan file JSON atau PNG";
         case "chat_session_css":
         case "chat_app_css":
         case "global_css":
-            return lower.endsWith(".css") || lower.endsWith(".txt") ? null : "CSS 目的地需要 .css 或 .txt 文件";
+            return lower.endsWith(".css") || lower.endsWith(".txt") ? null : "Tujuan CSS memerlukan file .css atau .txt";
         case "custom_app":
-            return lower.endsWith(".zip") || lower.endsWith(".html") || lower.endsWith(".htm") ? null : "应用需要 zip 安装包或单 HTML 文件";
+            return lower.endsWith(".zip") || lower.endsWith(".html") || lower.endsWith(".htm") ? null : "Aplikasi memerlukan paket instalasi zip atau file HTML tunggal";
         case "plugin":
-            return lower.endsWith(".js") || lower.endsWith(".mjs") || lower.endsWith(".txt") ? null : "插件需要 JS 源码文件";
+            return lower.endsWith(".js") || lower.endsWith(".mjs") || lower.endsWith(".txt") ? null : "Plugin memerlukan file sumber JS";
         case "preset_entry":
-            return isJson ? null : "预设条目需要 JSON 文件";
+            return isJson ? null : "Entri prasetel memerlukan file JSON";
         case "theme":
             // 现在导出的就是 .zip；.ai-theme 是旧版后缀，留作兼容。
             // 真正的校验在 installThemePackageFile 里按包内 manifest.json 做，
             // 这里只是个便宜的前置过滤。
-            return lower.endsWith(".zip") || lower.endsWith(".ai-theme") ? null : "主题包需要 zip 文件（旧版 .ai-theme 也可以）";
+            return lower.endsWith(".zip") || lower.endsWith(".ai-theme") ? null : "Paket tema memerlukan file zip (format lama .ai-theme juga bisa)";
         case "mixology":
-            return isJson || lower.endsWith(".png") ? null : "特调材料需要 JSON 或 PNG 文件（独家特调的导出格式）";
+            return isJson || lower.endsWith(".png") ? null : "Bahan racikan butuh file JSON atau PNG (format ekspor racikan eksklusif)";
     }
 }
 
@@ -363,9 +363,9 @@ export async function fetchPresetEntry(source: ResourceHubSource, path: string):
     const parsed = parseSinglePromptEntry(await fetchResourceHubText(source, path));
     if (parsed.ok) return parsed.prompt;
     if (parsed.reason === "multiple") {
-        throw new Error(`这个文件里有 ${parsed.count} 条条目，不是单条。整份预设请改用「预设」目的地导入。`);
+        throw new Error(`File ini berisi ${parsed.count} item, bukan satu item saja. Untuk seluruh preset, gunakan tujuan "Preset" untuk mengimpor.`);
     }
-    throw new Error("解析失败，请确认这是预设条目左滑「导出」生成的 JSON");
+    throw new Error("Gagal mengurai, pastikan ini adalah JSON yang dihasilkan dari geser kiri \"Ekspor\" entri preset");
 }
 
 /** 把取到的条目插入/覆盖进指定预设，落盘并返回给用户看的说明。 */
@@ -380,7 +380,7 @@ export async function applyPresetEntry(
     const { insertPromptAfter, replacePromptEntry } = await import("./preset-entry-import");
     const presets = loadPresets();
     const target = presets.find(p => p.id === presetId);
-    if (!target) throw new Error("目标预设不存在，可能已被删除");
+    if (!target) throw new Error("Preset target tidak ada, mungkin telah dihapus");
     const next = mode === "replace" && anchorIdentifier
         ? replacePromptEntry(target, anchorIdentifier, prompt)
         : insertPromptAfter(target, anchorIdentifier, prompt);
@@ -388,8 +388,8 @@ export async function applyPresetEntry(
     dispatch("settings-presets-updated");
     const label = prompt.name || prompt.identifier;
     return mode === "replace"
-        ? `已覆盖预设「${target.name}」里的一条条目为「${label}」`
-        : `条目「${label}」已插入预设「${target.name}」`;
+        ? `Telah menimpa satu item dalam preset " ${target.name} " menjadi " ${label}」`
+        : `Item " ${label} " telah dimasukkan ke preset " ${target.name}」`;
 }
 
 function dispatch(eventName: string): void {
@@ -418,8 +418,8 @@ function translateParseError<T>(run: () => T): T {
         return run();
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        if (message === "UNSUPPORTED_IMPORT_FORMAT") throw new Error("不支持该文件的格式，请确认它是本应用导出的");
-        if (message === "CHAR_BLOCKED_FIELDS") throw new Error("不支持包含开场白、场景或示例对话的角色卡");
+        if (message === "UNSUPPORTED_IMPORT_FORMAT") throw new Error("Format file tidak didukung, pastikan ini diekspor dari aplikasi ini");
+        if (message === "CHAR_BLOCKED_FIELDS") throw new Error("Kartu karakter dengan salam, latar belakang, atau contoh dialog tidak didukung");
         throw err;
     }
 }
@@ -456,38 +456,38 @@ export async function importResourceHubFile(
         case "preset": {
             const presetText = await fetchResourceHubText(source, path);
             const preset = translateParseError(() => parsePresetFromJson(presetText, displayName));
-            if (!preset) throw new Error("预设解析失败，请确认文件是预设管理页导出的 JSON");
+            if (!preset) throw new Error("Gagal mengurai preset, pastikan file adalah JSON yang diekspor dari halaman manajemen preset");
             // 与各管理页一致：新导入的排在最前，别沉到长列表底部
             savePresets([preset, ...loadPresets()]);
             dispatch("settings-presets-updated");
-            return `预设「${preset.name}」已导入`;
+            return `Preset " ${preset.name} " telah diimpor`;
         }
         case "status_bar": {
             const statusText = await fetchResourceHubText(source, path);
             let statusParsed: Record<string, unknown>;
             try { statusParsed = JSON.parse(statusText) as Record<string, unknown>; }
-            catch { throw new Error("状态栏解析失败，请确认文件是聊天信息页导出的 JSON"); }
+            catch { throw new Error("Gagal mengurai bilah status, pastikan file adalah JSON yang diekspor dari halaman info obrolan"); }
             const statusContract = typeof statusParsed.contract === "string" ? statusParsed.contract : "";
             const statusRender = typeof statusParsed.renderHtml === "string" ? statusParsed.renderHtml : "";
-            if (!statusContract.trim() || !statusRender.trim()) throw new Error("状态栏解析失败，缺少输出契约或渲染代码");
+            if (!statusContract.trim() || !statusRender.trim()) throw new Error("Gagal mengurai bilah status, kontrak keluaran atau kode render hilang");
             const statusPreview = typeof statusParsed.previewRaw === "string" ? statusParsed.previewRaw : "";
             saveScheme(STATUS_REGION_SCHEME_TARGET, displayName, JSON.stringify({ contract: statusContract, renderHtml: statusRender, previewRaw: statusPreview }));
-            return `状态栏方案「${displayName}」已存入方案库，在聊天信息 → 自定义状态栏中应用`;
+            return `Skema bilah status " ${displayName} " telah disimpan ke pustaka skema, terapkan di Info Obrolan → Bilah Status Kustom`;
         }
         case "regex": {
             const regexText = await fetchResourceHubText(source, path);
             const regex = translateParseError(() => parseRegexFromJson(regexText, displayName));
-            if (!regex) throw new Error("正则解析失败，请确认文件是正则管理页导出的 JSON");
+            if (!regex) throw new Error("Gagal mengurai Regex, pastikan file adalah JSON yang diekspor dari halaman manajemen Regex");
             saveRegexes([regex, ...loadRegexes()]);  // saveRegexes 自带事件派发
-            return `正则组「${regex.name}」已导入`;
+            return `Grup Regex " ${regex.name} " telah diimpor`;
         }
         case "worldbook": {
             const bookText = await fetchResourceHubText(source, path);
             const book = translateParseError(() => parseWorldBookFromJson(bookText));
-            if (!book) throw new Error("世界书解析失败，请确认文件是世界书管理页导出的 JSON");
+            if (!book) throw new Error("Gagal mengurai World Book, pastikan file adalah JSON yang diekspor dari halaman manajemen World Book");
             saveWorldBooks([book, ...loadWorldBooks()]);
             dispatch("settings-worldbooks-updated");
-            return `世界书「${book.name}」已导入`;
+            return `World Book " ${book.name} " telah diimpor`;
         }
         case "character": {
             let avatar = "";
@@ -502,36 +502,36 @@ export async function importResourceHubFile(
                 const charText = await fetchResourceHubText(source, path);
                 data = translateParseError(() => parseCharacterFromJson(charText));
             }
-            if (!data) throw new Error("角色卡解析失败");
+            if (!data) throw new Error("Gagal mengurai kartu karakter");
             if (!avatar && typeof data.avatar === "string" && data.avatar.trim()) avatar = data.avatar;
             const character = createCharacter(avatar ? { ...data, avatar } : data);
             saveCharacters([character, ...loadCharacters()]);
-            return `角色「${character.name}」已加入角色库`;
+            return `Karakter " ${character.name} " telah ditambahkan ke pustaka karakter`;
         }
         case "chat_session_css": {
             const contactId = options?.contactId;
-            if (!contactId) throw new Error("请选择要应用的角色");
+            if (!contactId) throw new Error("Silakan pilih karakter yang akan diterapkan");
             const css = await fetchResourceHubText(source, path);
             const session = createOrGetSession(contactId);
             const sessions = loadChatSessions().map(s => s.id === session.id ? { ...s, customCSS: css } : s);
             saveChatSessions(sessions);
             window.dispatchEvent(new CustomEvent("chat-session-css-updated", { detail: { sessionId: session.id, css } }));
             saveScheme("chat_session", displayName, css);
-            return `聊天室 CSS 已应用，并存入方案库「${displayName}」`;
+            return `CSS ruang obrolan telah diterapkan dan disimpan ke pustaka skema " ${displayName}」`;
         }
         case "chat_app_css": {
             const css = await fetchResourceHubText(source, path);
             kvSet(CHAT_APP_CSS_KEY, css);
             window.dispatchEvent(new CustomEvent("chat-app-css-updated"));
             saveScheme("chat_app", displayName, css);
-            return `聊天主页 CSS 已应用，并存入方案库「${displayName}」`;
+            return `CSS beranda obrolan telah diterapkan dan disimpan ke pustaka skema " ${displayName}」`;
         }
         case "global_css": {
             const css = await fetchResourceHubText(source, path);
             writeThemeProfile({ ...readThemeProfile(), globalCustomCSS: css });
             window.dispatchEvent(new CustomEvent("theme-css-updated"));
             saveScheme("global", displayName, css);
-            return `全局 CSS 已应用（外观页可调整），并存入方案库「${displayName}」`;
+            return `CSS global telah diterapkan (dapat disesuaikan di halaman Tampilan) dan disimpan ke pustaka skema " ${displayName}」`;
         }
         case "custom_app": {
             const buffer = await fetchResourceHubBinary(source, path);
@@ -563,7 +563,7 @@ export async function importResourceHubFile(
             try {
                 await applyCustomAppRegistrationsAsync(installed);
             } catch (err) {
-                registerWarning = `（附带内容注册失败：${err instanceof Error ? err.message : String(err)}）`;
+                registerWarning = `(Pendaftaran konten terlampir gagal: ${err instanceof Error ? err.message : String(err)}）`;
             }
             // 请桌面摆图标：应用广场走 onInstallToDesktop 回调，我们够不着它，
             // 改派同一套事件（小坊装应用也是这么做的）。漏了这步图标不会出现在桌面。
@@ -571,13 +571,13 @@ export async function importResourceHubFile(
                 window.dispatchEvent(new CustomEvent(CUSTOM_APP_PLACE_DESKTOP_EVENT, { detail: { appId: installed.id } }));
             }
             return existing
-                ? `应用「${installed.name}」已更新（原有数据保留）${registerWarning}`
-                : `应用「${installed.name}」已安装，桌面可找到图标（集市来的作品仅供本机使用，不能再发布）${registerWarning}`;
+                ? `Aplikasi " ${installed.name} " telah diperbarui (data lama dipertahankan) ${registerWarning}`
+                : `Aplikasi " ${installed.name} " telah dipasang, ikon dapat ditemukan di beranda (karya dari Bazaar hanya untuk penggunaan lokal, tidak dapat diterbitkan ulang) ${registerWarning}`;
         }
         case "game": {
             const payload = JSON.parse(await fetchResourceHubText(source, path)) as { type?: string; title?: string; draft?: unknown };
             if (payload?.type !== "ai-phone-game-draft" || !payload.draft || typeof payload.draft !== "object") {
-                throw new Error("不是有效的游戏草稿文件（需要游戏草稿箱「导出文件」生成）");
+                throw new Error("Bukan file draf game yang valid (memerlukan \"File Ekspor\" kotak draf game)");
             }
             // 别人的作品直接进「我的柜子」当成品玩，不进草稿箱——草稿是可编辑
             // 可发布的，落草稿等于开了二次编辑与转发布的口子。
@@ -601,7 +601,7 @@ export async function importResourceHubFile(
                 coverImage: gstr("coverImage"),
                 tags: gstr("tagsText").split(/[\s,，、]+/).filter(Boolean).slice(0, 8),
                 authorId: "resource_hub",
-                authorName: gstr("authorName") || options?.authorName?.trim() || "集市投稿人",
+                authorName: gstr("authorName") || options?.authorName?.trim() || "Kontributor Bazaar",
                 authorAvatar: "",
                 source: "local",
                 version: 1,
@@ -617,13 +617,13 @@ export async function importResourceHubFile(
                 createdAt: now,
                 updatedAt: now,
             });
-            if (!gameResult.ok) throw new Error(gameResult.error || "游戏包无效");
-            return `游戏「${title}」已进我的柜子，直接可玩（集市来的作品不能编辑，也不能发布到大厅）`;
+            if (!gameResult.ok) throw new Error(gameResult.error || "Paket game tidak valid");
+            return `Game ' ${title} " telah masuk ke lemari saya dan langsung dapat dimainkan (karya dari Bazaar tidak dapat diedit atau diterbitkan ke lobi)`;
         }
         case "theater": {
             const payload = JSON.parse(await fetchResourceHubText(source, path)) as { type?: string; title?: string; draft?: unknown };
             if (payload?.type !== "ai-phone-theater-draft" || !payload.draft || typeof payload.draft !== "object") {
-                throw new Error("不是有效的剧场草稿文件（需要剧场草稿箱「导出文件」生成）");
+                throw new Error("Bukan file draf teater yang valid (memerlukan \"File Ekspor\" kotak draf teater)");
             }
             // 别人的作品直接进「本地暗柜」当成品演，不进草稿箱——理由同游戏：
             // 草稿可编辑可上架，落草稿等于开了二次编辑与转发布的口子。
@@ -632,7 +632,7 @@ export async function importResourceHubFile(
             const theaterTitle = (typeof payload.title === "string" && payload.title.trim()) || str("title") || displayName;
             const aiInstruction = str("aiInstruction");
             const openingHtml = str("openingHtml");
-            if (!aiInstruction || !openingHtml) throw new Error("剧场草稿缺少演出指令或开场画面");
+            if (!aiInstruction || !openingHtml) throw new Error("Draf teater kurang perintah pertunjukan atau layar pembuka");
             let renderRules: unknown[] = [];
             try {
                 const parsedRules = JSON.parse(str("renderRulesText") || "[]");
@@ -653,7 +653,7 @@ export async function importResourceHubFile(
                 glyph: "◆",
                 price: 0,
                 authorId: "resource_hub",
-                authorName: str("authorName") || options?.authorName?.trim() || "集市投稿人",
+                authorName: str("authorName") || options?.authorName?.trim() || "Kontributor Bazaar",
                 source: "local",
                 version: 1,
                 durationTurns: 8,
@@ -669,8 +669,8 @@ export async function importResourceHubFile(
                 createdAt: theaterNow,
                 updatedAt: theaterNow,
             });
-            if (!theaterResult.ok) throw new Error(theaterResult.error || "夜间档案无效");
-            return `剧场「${theaterTitle}」已进本地暗柜，可直接开演（集市来的作品不能编辑，也不能上架）`;
+            if (!theaterResult.ok) throw new Error(theaterResult.error || "Arsip malam tidak valid");
+            return `Teater " ${theaterTitle} " telah masuk ke lemari rahasia lokal, dapat langsung dimainkan (karya dari Bazaar tidak dapat diedit atau dicantumkan)`;
         }
         case "theme": {
             const buffer = await fetchResourceHubBinary(source, path);
@@ -680,12 +680,12 @@ export async function importResourceHubFile(
             // 但桌面上那些 React 状态还是旧的，得派事件让 shell 重新落地一次。
             const result = await installThemePackageFile(new File([buffer], filename));
             dispatchWith(THEME_PACKAGE_INSTALLED_EVENT, result);
-            return `主题包已应用：${result.summary.assetCount} 个资源，${result.summary.widgetCount} 个桌面组件`;
+            return `Paket tema telah diterapkan: ${result.summary.assetCount} sumber daya, ${result.summary.widgetCount} widget beranda`;
         }
         case "preset_entry":
             // 这条目的地要先选预设和位置，走 fetchPresetEntry + applyPresetEntry 两步，
             // 不经过这里。留个明确的兜底，免得以后有人直接调进来静默什么都不做。
-            throw new Error("预设条目需要先选择目标预设与位置");
+            throw new Error("Entri preset harus memilih preset target dan posisi terlebih dahulu");
         case "mixology": {
             const { importMixRecipePack, mixTrustedMechanismNames, parseMixMaterialsFromJson, parseMixMaterialsFromPng, parseMixRecipeFile } = await import("./mixology/transfer");
             const { loadMixCabinet, saveMixMaterial, MIX_CABINET_UPDATED_EVENT } = await import("./mixology/storage");
@@ -695,7 +695,7 @@ export async function importResourceHubFile(
                 const names = mixTrustedMechanismNames(list);
                 if (!names.length) return;
                 const ok = options?.confirmTrusted ? await options.confirmTrusted(names) : false;
-                if (!ok) throw new Error("已取消：这份资源里有信任模式的机括，未入柜");
+                if (!ok) throw new Error("Dibatalkan: Sumber daya ini memiliki mekanisme mode tepercaya, belum masuk lemari");
             };
             let materials;
             if (lower.endsWith(".png")) {
@@ -710,7 +710,7 @@ export async function importResourceHubFile(
                 }
                 materials = parseMixMaterialsFromJson(text);
             }
-            if (!materials.length) throw new Error("没有解析到特调材料，请确认文件是独家特调导出的 JSON 或 PNG");
+            if (!materials.length) throw new Error("Bahan racikan khusus tidak terbaca, pastikan file adalah JSON atau PNG ekspor eksklusif");
             await gateTrusted(materials);
             // 种类与件数文件自带，全部自动入柜，用户不用选。集市来源打 imported 标记，
             // 与酒材大厅入柜同一套规矩：不能发布、不能编辑，角色卡正文封存，小卷工具拒改。
@@ -732,20 +732,20 @@ export async function importResourceHubFile(
             }
             dispatch(MIX_CABINET_UPDATED_EVENT);
             const listed = materials.slice(0, 4).map((m) => `${MIX_KIND_LABELS[m.kind]}「${m.name}」`).join("、");
-            const more = materials.length > 4 ? ` 等 ${materials.length} 件` : "";
-            const updatedNote = updated ? `，其中 ${updated} 件是柜中导入件的更新` : "";
-            return `${listed}${more}已入柜${updatedNote}（集市来的作品不能发布，角色卡不可编辑）`;
+            const more = materials.length > 4 ? ` Dll ${materials.length} Item` : "";
+            const updatedNote = updated ? `，di mana ${updated} item adalah pembaruan dari item impor di lemari` : "";
+            return `${listed}${more} Masuk lemari ${updatedNote} (Karya dari pasar tidak dapat dipublikasikan, kartu karakter tidak dapat diedit)`;
         }
         case "plugin": {
             const code = await fetchResourceHubText(source, path);
             const { installChatPluginFromCode } = await import("./chat-plugin-loader");
             // 装插件即执行代码（模块顶层在校验阶段就会跑），与插件管理页同样的告知不能省
             const result = await installChatPluginFromCode(code);
-            if (!result.ok) throw new Error(result.error || "插件安装失败");
+            if (!result.ok) throw new Error(result.error || "Gagal menginstal plugin");
             // persistChatPlugin 对新插件直接 enabled: true，装完就已经在跑了
             return result.upgraded
-                ? `插件「${result.name}」已升级（${result.fromVersion} → ${result.toVersion}）`
-                : `插件「${result.name}」已安装并启用，可在聊天设置的插件管理里关闭`;
+                ? `Plugin " ${result.name} " telah diperbarui ( ${result.fromVersion} → ${result.toVersion}）`
+                : `Plugin " ${result.name} " telah diinstal dan diaktifkan, dapat dimatikan di manajemen plugin pengaturan obrolan`;
         }
     }
 }

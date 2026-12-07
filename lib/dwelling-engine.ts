@@ -54,12 +54,12 @@ async function buildDwellingMessages(
     macros?: { dwellingRoom?: string; dwellingFurniture?: string; dwellingItem?: string; dwellingItemPreview?: string },
 ): Promise<LLMMessage[]> {
     const character = loadCharacters().find(c => c.id === characterId);
-    if (!character) throw new Error("角色不存在");
+    if (!character) throw new Error("Karakter tidak ada");
 
     const userIdentity = resolveUserIdentity(characterId, "dwelling");
     const memConfig = loadMemoryConfig();
     const { recentBlocks, wbActivationContext, unifiedRecentItems } = prepareShortTermContext(characterId, "dwelling", {
-        userName: userIdentity?.name ?? "用户",
+        userName: userIdentity?.name ?? "pengguna",
         history: [],
     });
 
@@ -200,7 +200,7 @@ function extractJSON(text: string): unknown | null {
 
 export function formatDwellingContext(layout: DwellingLayout, updatedAt: string): string {
     const ts = updatedAt.slice(0, 16).replace("T", " ");
-    const lines = [`[房屋布局 ${ts} 更新]`];
+    const lines = [`[Tata letak rumah ${ts} Pembaruan`];
     for (const room of layout.rooms) {
         const parts: string[] = [];
         for (const f of room.furniture) {
@@ -225,7 +225,7 @@ export async function generateDwellingLayout(
     signal?: AbortSignal,
 ): Promise<{ layout: DwellingLayout | null; error?: string }> {
     const { apiConfig, preset, worldBooks, regexes } = resolveDwellingConfigs(characterId);
-    if (!apiConfig) return { layout: null, error: "未找到可用的 API 配置" };
+    if (!apiConfig) return { layout: null, error: "Konfigurasi API yang tersedia tidak ditemukan" };
 
     // Load existing layout for context injection
     const oldCached = await loadDwellingLayout(characterId);
@@ -246,16 +246,16 @@ export async function generateDwellingLayout(
             appTags,
         });
 
-        if (!rawOutput) return { layout: null, error: "LLM 返回为空" };
+        if (!rawOutput) return { layout: null, error: "LLM mengembalikan kosong" };
 
         const parsed = extractJSON(rawOutput);
         if (!parsed || typeof parsed !== "object") {
-            return { layout: null, error: "无法解析 LLM 返回的 JSON" };
+            return { layout: null, error: "Tidak dapat menguraikan JSON yang dikembalikan oleh LLM" };
         }
 
         const obj = parsed as Record<string, unknown>;
         if (!Array.isArray(obj.rooms) || obj.rooms.length === 0) {
-            return { layout: null, error: "LLM 返回格式不正确（缺少 rooms）" };
+            return { layout: null, error: "Format pengembalian LLM tidak valid (kurang 'rooms')" };
         }
 
         let layout = obj as DwellingLayout;
@@ -290,7 +290,7 @@ export async function generateDwellingLayout(
 
         return { layout };
     } catch (e) {
-        const msg = e instanceof Error ? e.message : "生成失败";
+        const msg = e instanceof Error ? e.message : "Pembuatan gagal";
         return { layout: null, error: msg };
     }
 }
@@ -305,7 +305,7 @@ export async function generateItemHtml(
     itemPreview: string,
 ): Promise<{ html: string | null; error?: string }> {
     const { apiConfig, preset, worldBooks, regexes } = resolveDwellingConfigs(characterId);
-    if (!apiConfig) return { html: null, error: "未找到可用的 API 配置" };
+    if (!apiConfig) return { html: null, error: "Konfigurasi API yang tersedia tidak ditemukan" };
     const appTags = ["dwelling", "explore"];
 
     try {
@@ -324,7 +324,7 @@ export async function generateItemHtml(
 
         return { html: rawOutput || null };
     } catch (e) {
-        const msg = e instanceof Error ? e.message : "生成失败";
+        const msg = e instanceof Error ? e.message : "Pembuatan gagal";
         return { html: null, error: msg };
     }
 }
@@ -334,7 +334,7 @@ export async function previewDwellingPromptPayload(
     mode: DwellingRefreshMode | "explore" = "full",
 ): Promise<{ messages: LLMMessage[]; characterName: string; model: string; presetName: string }> {
     const { apiConfig, preset, worldBooks, regexes } = resolveDwellingConfigs(characterId);
-    if (!apiConfig) throw new Error("未找到可用的 API 配置");
+    if (!apiConfig) throw new Error("Konfigurasi API yang tersedia tidak ditemukan");
     const character = loadCharacters().find(c => c.id === characterId);
     const cached = await loadDwellingLayout(characterId);
     const dwellingContext = cached ? formatDwellingContext(cached.layout, cached.updatedAt) : undefined;
@@ -350,18 +350,18 @@ export async function previewDwellingPromptPayload(
             appTags,
             undefined,
             {
-                dwellingRoom: cached?.layout.rooms[0]?.name ?? "房间",
-                dwellingFurniture: cached?.layout.rooms[0]?.furniture[0]?.label ?? "家具",
-                dwellingItem: cached?.layout.rooms[0]?.furniture[0]?.items[0]?.name ?? "物品",
-                dwellingItemPreview: cached?.layout.rooms[0]?.furniture[0]?.items[0]?.preview ?? "物品外观与细节",
+                dwellingRoom: cached?.layout.rooms[0]?.name ?? "Ruangan",
+                dwellingFurniture: cached?.layout.rooms[0]?.furniture[0]?.label ?? "Perabotan",
+                dwellingItem: cached?.layout.rooms[0]?.furniture[0]?.items[0]?.name ?? "Item",
+                dwellingItemPreview: cached?.layout.rooms[0]?.furniture[0]?.items[0]?.preview ?? "Penampilan & detail item",
             },
         )
         : await buildDwellingMessages(characterId, preset, worldBooks, regexes, appTags, dwellingContext);
 
     return {
         messages: previewMessagesForApi(apiConfig, preset, llmMessages),
-        characterName: `栖所:${character?.name ?? characterId}`,
+        characterName: `Tempat tinggal: ${character?.name ?? characterId}`,
         model: apiConfig.defaultModel,
-        presetName: preset?.name ?? "默认预设",
+        presetName: preset?.name ?? "Preset Default",
     };
 }

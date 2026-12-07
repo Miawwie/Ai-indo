@@ -56,10 +56,10 @@ export function saveMusicBg(cfg: MusicBgConfig): { ok: boolean; message: string 
             kvSet(MUSIC_BG_KEY, JSON.stringify(cfg));
         }
         window.dispatchEvent(new CustomEvent(MUSIC_BG_EVENT));
-        return { ok: true, message: "背景已更新" };
+        return { ok: true, message: "Latar belakang telah diperbarui" };
     } catch {
         // Most likely storage quota exceeded by a large data URL
-        return { ok: false, message: "保存失败，图片可能过大" };
+        return { ok: false, message: "Gagal menyimpan, gambar mungkin terlalu besar" };
     }
 }
 
@@ -73,7 +73,7 @@ export function fileToCompressedDataUrl(file: File, maxDim = 1440, quality = 0.8
     return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("图片读取失败")); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Pembacaan gambar gagal")); };
         img.onload = () => {
             URL.revokeObjectURL(url);
             try {
@@ -84,11 +84,11 @@ export function fileToCompressedDataUrl(file: File, maxDim = 1440, quality = 0.8
                 canvas.width = w;
                 canvas.height = h;
                 const ctx = canvas.getContext("2d");
-                if (!ctx) { reject(new Error("图片处理失败")); return; }
+                if (!ctx) { reject(new Error("Gagal memproses gambar")); return; }
                 ctx.drawImage(img, 0, 0, w, h);
                 resolve(canvas.toDataURL("image/jpeg", quality));
             } catch {
-                reject(new Error("图片处理失败"));
+                reject(new Error("Gagal memproses gambar"));
             }
         };
         img.src = url;

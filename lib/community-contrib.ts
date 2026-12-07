@@ -59,9 +59,9 @@ async function ghPublic(path: string, token?: string): Promise<Record<string, un
         },
     });
     if (!res.ok) {
-        if (res.status === 403) throw new Error("GitHub 接口触发临时频率限制，请一小时后再试");
-        if (res.status === 404) throw new Error("仓库或分支不存在（fork 地址对吗？私有 fork 需先在工坊「连接仓库」里连接它）");
-        throw new Error(`GitHub 接口错误 ${res.status}`);
+        if (res.status === 403) throw new Error("Pemicu antarmuka GitHub mencapai batas frekuensi sementara, silakan coba lagi dalam satu jam.");
+        if (res.status === 404) throw new Error("Repositori atau cabang tidak ada (apakah alamat fork sudah benar? Fork privat perlu dihubungkan terlebih dahulu di \"Hubungkan Repositori\" pada Workshop)");
+        throw new Error(`Kesalahan antarmuka GitHub ${res.status}`);
     }
     return await res.json() as Record<string, unknown>;
 }
@@ -124,14 +124,14 @@ export async function fetchForkFileText(forkRepo: string, branch: string, path: 
             headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${token}` },
         })
         : await fetch(`https://raw.githubusercontent.com/${forkRepo}/${encodeURIComponent(branch)}/${encodedPath}`);
-    if (!res.ok) throw new Error(`读取 fork 文件失败 ${res.status}（${path}）`);
+    if (!res.ok) throw new Error(`Gagal membaca file fork ${res.status}（${path}）`);
     return unwrapContentsApiEnvelope(await res.text());
 }
 
 /** 读官方 main 某个文件的当前内容 */
 export async function fetchUpstreamFileText(path: string): Promise<string> {
     const res = await fetch(`https://raw.githubusercontent.com/${UPSTREAM_REPO}/main/${path.split("/").map(encodeURIComponent).join("/")}`);
-    if (!res.ok) throw new Error(`读取官方文件失败 ${res.status}（${path}）`);
+    if (!res.ok) throw new Error(`Gagal membaca file resmi ${res.status}（${path}）`);
     return await res.text();
 }
 
@@ -171,7 +171,7 @@ function looksLikeContentsEnvelope(content: string): boolean {
 export async function submitContribution(input: ContribSubmitInput): Promise<{ prNumber: number; prUrl: string }> {
     for (const file of input.files) {
         if (looksLikeContentsEnvelope(file.content)) {
-            throw new Error(`${file.path} 的内容是 GitHub API 元数据而不是源码——通常是读取文件时镜像源返回了 JSON 信封。请重新用「读取文件」获取该文件的真实内容后再提交。`);
+            throw new Error(`${file.path} isinya adalah metadata API GitHub, bukan kode sumber—biasanya sumber mirror mengembalikan amplop JSON saat membaca file. Silakan gunakan kembali "Baca File" untuk mendapatkan konten asli file tersebut sebelum mengirimkan.`);
         }
     }
     const res = await fetch(input.endpoint, {
@@ -187,7 +187,7 @@ export async function submitContribution(input: ContribSubmitInput): Promise<{ p
         }),
     });
     const data = await res.json().catch(() => ({})) as { ok?: boolean; error?: string; prNumber?: number; prUrl?: string };
-    if (!res.ok || !data.ok) throw new Error(data.error || `提交失败（${res.status}）`);
+    if (!res.ok || !data.ok) throw new Error(data.error || `Gagal mengirimkan ( ${res.status}）`);
     return { prNumber: data.prNumber || 0, prUrl: data.prUrl || "" };
 }
 
@@ -220,7 +220,7 @@ export function parseContribWallJson(text: string): MergedContribution[] | null 
                 return {
                     number,
                     title,
-                    contributor: (typeof item.contributor === "string" && item.contributor.trim()) || "匿名",
+                    contributor: (typeof item.contributor === "string" && item.contributor.trim()) || "Anonim",
                     mergedAt: typeof item.mergedAt === "string" ? item.mergedAt : "",
                     url: typeof item.url === "string" ? item.url : "",
                 };
@@ -261,7 +261,7 @@ export async function fetchMergedContributions(): Promise<MergedContribution[]> 
         return {
             number: Number(item.number) || 0,
             title: String(item.title || ""),
-            contributor: (match ? match[1].trim() : String(user?.login || "匿名")) || "匿名",
+            contributor: (match ? match[1].trim() : String(user?.login || "Anonim")) || "Anonim",
             mergedAt: String((item.pull_request as Record<string, unknown> | undefined)?.merged_at || item.closed_at || ""),
             url: String(item.html_url || ""),
         };

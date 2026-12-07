@@ -778,14 +778,14 @@ export function formatMediaMaintenanceResult(result: MediaMaintenanceResult): st
     + result.xiaohongshuImagesCleaned
     + result.musicTracksCleaned
     + result.deletedAssets;
-  if (dynamicChanged === 0) return "没有发现需要清理的过期媒体或孤儿主题素材。";
+  if (dynamicChanged === 0) return "Tidak ditemukan media kedaluwarsa atau materi tema yatim yang perlu dibersihkan.";
   return [
-    `聊天图片：压缩 ${result.chatImagesCompressed}，清理 ${result.chatImagesCleaned}`,
-    `朋友圈图片：压缩 ${result.momentImagesCompressed}，清理 ${result.momentImagesCleaned}`,
-    `小红书图片：压缩 ${result.xiaohongshuImagesCompressed}，清理 ${result.xiaohongshuImagesCleaned}`,
-    `本地音乐：清理 ${result.musicTracksCleaned}`,
-    `孤儿主题素材：删除 ${result.deletedAssets}`,
-    `预计释放 ${formatStorageBytes(result.freedBytes)}`,
+    `Gambar obrolan: dikompresi ${result.chatImagesCompressed} , dibersihkan ${result.chatImagesCleaned}`,
+    `Gambar Momen: dikompresi ${result.momentImagesCompressed} , dibersihkan ${result.momentImagesCleaned}`,
+    `Gambar Xiaohongshu: Kompres ${result.xiaohongshuImagesCompressed} , dibersihkan ${result.xiaohongshuImagesCleaned}`,
+    `Musik Lokal: Bersihkan ${result.musicTracksCleaned}`,
+    `Materi Tema Yatim: Hapus ${result.deletedAssets}`,
+    `Estimasi pelepasan ${formatStorageBytes(result.freedBytes)}`,
   ].join("；");
 }
 

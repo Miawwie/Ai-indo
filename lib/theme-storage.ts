@@ -19,7 +19,7 @@ export const ANIMATED_ASSET_MAX_BYTES = 3 * 1024 * 1024;
 /** 动图体积超限：调用方应提示用户换一张更小的图。 */
 export class AnimatedAssetTooLargeError extends Error {
   constructor() {
-    super("动图体积超出限制");
+    super("Ukuran GIF melebihi batas");
     this.name = "AnimatedAssetTooLargeError";
   }
 }
@@ -34,14 +34,14 @@ export function checkAnimatedAssetSize(blob: Blob): string | null {
   if (!isAnimatedImageBlob(blob)) return null;
   if (blob.size <= ANIMATED_ASSET_MAX_BYTES) return null;
   const limitMb = Math.round(ANIMATED_ASSET_MAX_BYTES / (1024 * 1024));
-  return `GIF 需小于 ${limitMb}MB（当前 ${(blob.size / (1024 * 1024)).toFixed(1)}MB），请换一张`;
+  return `GIF harus kurang dari ${limitMb} MB (saat ini ${(blob.size / (1024 * 1024)).toFixed(1)} MB), silakan pilih yang lain`;
 }
 
 /** 把上传异常翻译成给用户看的文案。 */
-export function describeAssetSaveError(error: unknown, fallback = "上传失败，请重试"): string {
+export function describeAssetSaveError(error: unknown, fallback = "Unggah gagal, silakan coba lagi"): string {
   if (error instanceof AnimatedAssetTooLargeError) {
     const limitMb = Math.round(ANIMATED_ASSET_MAX_BYTES / (1024 * 1024));
-    return `GIF 需小于 ${limitMb}MB，请换一张`;
+    return `GIF harus kurang dari ${limitMb} MB, silakan pilih yang lain`;
   }
   return fallback;
 }

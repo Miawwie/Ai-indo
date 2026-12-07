@@ -48,7 +48,7 @@ function resolveGameConfigs(characterId?: string): GameConfigs {
   const activeSlot = resolveBinding(bindings, characterId, GAME_BINDING_APP_ID);
   if (!activeSlot.apiConfigId) {
     throw new ChatEngineError(character
-      ? `No API Configuration bound for ${character.name}. Please go to Settings -> 绑定管理 -> 游戏 to assign one.`
+      ? `No API Configuration bound for ${character.name} . Silakan pergi ke Pengaturan -> Manajemen Pengikatan -> Game untuk menetapkan satu.`
       : "No API Configuration bound for game.");
   }
 
@@ -82,7 +82,7 @@ export async function buildGameRolePackage(input: {
   if (!configs.character) throw new ChatEngineError(`Character not found: ${input.characterId}`);
 
   const userIdentity = resolveUserIdentity(input.characterId, GAME_BINDING_APP_ID);
-  const userName = userIdentity?.name || "用户";
+  const userName = userIdentity?.name || "pengguna";
   const memConfig = loadMemoryConfig();
 
   const shortTerm = input.mode === "full"
@@ -132,10 +132,10 @@ export async function callGameLLM(input: {
   characterId?: string;
 }): Promise<{ content: string; model: string; presetName: string }> {
   const configs = resolveGameConfigs(input.characterId);
-  const characterName = configs.character?.name || "游戏";
+  const characterName = configs.character?.name || "Game";
   const userName = input.characterId
-    ? resolveUserIdentity(input.characterId, GAME_BINDING_APP_ID)?.name || "用户"
-    : "用户";
+    ? resolveUserIdentity(input.characterId, GAME_BINDING_APP_ID)?.name || "pengguna"
+    : "pengguna";
   // 优先流式：长生成在 iOS Safari 上非流式约 60 秒无数据就会断开（见 sendLLMRequestPreferStream）
   const content = await sendLLMRequestPreferStream(configs.apiConfig, configs.preset, input.messages, configs.regexes, {
     characterName,
@@ -147,6 +147,6 @@ export async function callGameLLM(input: {
   return {
     content,
     model: configs.apiConfig.defaultModel,
-    presetName: configs.preset?.name || "默认预设",
+    presetName: configs.preset?.name || "Preset Default",
   };
 }

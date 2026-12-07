@@ -172,7 +172,7 @@ export function parseTxtContent(text: string, fileName?: string, mode: TxtParagr
     }
 
     // Extract title from first non-empty line (if before first chapter)
-    let bookTitle = fileName?.replace(/\.[^.]+$/, "") || "未命名";
+    let bookTitle = fileName?.replace(/\.[^.]+$/, "") || "Tanpa nama";
     if (chapterStarts.length > 0 && chapterStarts[0].lineIdx > 0) {
         for (let i = 0; i < chapterStarts[0].lineIdx; i++) {
             if (lines[i].trim()) { bookTitle = lines[i].trim(); break; }
@@ -184,7 +184,7 @@ export function parseTxtContent(text: string, fileName?: string, mode: TxtParagr
         return {
             title: bookTitle,
             chapters: [{
-                title: "全文",
+                title: "Teks Lengkap",
                 paragraphs: splitParagraphs(trimBlankEdges(lines), resolvedMode),
             }],
         };
@@ -207,7 +207,7 @@ export function parseTxtContent(text: string, fileName?: string, mode: TxtParagr
         const prologueLines = trimBlankEdges(lines.slice(0, chapterStarts[0].lineIdx));
         const paragraphs = splitParagraphs(prologueLines, resolvedMode);
         if (paragraphs.length > 0) {
-            chapters.unshift({ title: "序", paragraphs });
+            chapters.unshift({ title: "Kata Pengantar", paragraphs });
         }
     }
 
@@ -380,7 +380,7 @@ export async function parseEpubFile(arrayBuffer: ArrayBuffer, fileName?: string)
     // Extract title and author
     const titleMatch = opfXml.match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/i);
     const authorMatch = opfXml.match(/<dc:creator[^>]*>([\s\S]*?)<\/dc:creator>/i);
-    const bookTitle = titleMatch?.[1]?.trim() || fileName?.replace(/\.[^.]+$/, "") || "未命名";
+    const bookTitle = titleMatch?.[1]?.trim() || fileName?.replace(/\.[^.]+$/, "") || "Tanpa nama";
     const author = authorMatch?.[1]?.trim();
 
     // 3. Extract spine order (reading order)
@@ -417,11 +417,11 @@ export async function parseEpubFile(arrayBuffer: ArrayBuffer, fileName?: string)
         // Extract text from HTML
         const { title, paragraphs } = extractTextFromHtml(html);
         if (paragraphs.length === 0) continue;
-        chapters.push({ title: title || `第${chapters.length + 1}章`, paragraphs });
+        chapters.push({ title: title || `Bab ${chapters.length + 1} Bab`, paragraphs });
     }
 
     if (chapters.length === 0) {
-        return { title: bookTitle, author, chapters: [{ title: "全文", paragraphs: ["（EPUB 解析失败，未找到文本内容）"] }] };
+        return { title: bookTitle, author, chapters: [{ title: "Teks Lengkap", paragraphs: ["(Gagal mengurai EPUB, konten teks tidak ditemukan)"] }] };
     }
 
     return { title: bookTitle, author, chapters };
@@ -488,7 +488,7 @@ export type ParsedPdfChunk = ParsedChapter & {
 };
 
 function buildPdfChunkTitle(startPage: number, endPage: number): string {
-    return `第${startPage}-${endPage}页`;
+    return `Bab ${startPage}-${endPage} Halaman`;
 }
 
 async function openPdfDocument(source: PdfSource): Promise<{ pdf: any; dispose: () => Promise<void> }> {
@@ -512,7 +512,7 @@ async function openPdfDocument(source: PdfSource): Promise<{ pdf: any; dispose: 
 }
 
 async function readPdfBaseMeta(pdf: any, fileName?: string) {
-    const bookTitle = fileName?.replace(/\.[^.]+$/, "") || "未命名";
+    const bookTitle = fileName?.replace(/\.[^.]+$/, "") || "Tanpa nama";
     const metadata = await pdf.getMetadata().catch(() => null);
     const info = metadata?.info as Record<string, unknown> | undefined;
     return {

@@ -104,19 +104,19 @@ components/map/map-view.tsx:595  [perbandingan (===)]  跟随队伍
 components/map/map-view.tsx:595  [perbandingan (===)]  沉默不动
 components/map/map-view.tsx:772  [perbandingan (===)]  你
 components/map/map-view.tsx:1050  [perbandingan (===)]  你
-components/map/map-view.tsx:1159  [perbandingan (===)]  跟随队伍
-components/map/map-view.tsx:1159  [perbandingan (===)]  沉默不动
-components/map/map-view.tsx:1290  [fungsi logika]  和
-components/map/map-view.tsx:1290  [fungsi logika]  交谈
-components/map/map-view.tsx:2559  [fungsi logika]  角色
-components/map/map-view.tsx:2561  [perbandingan (===)]  发送·system
-components/map/map-view.tsx:2562  [perbandingan (===)]  DM裁决·system
-components/map/map-view.tsx:2563  [perbandingan (===)]  DM场景·发送
-components/map/map-view.tsx:2564  [perbandingan (===)]  DM裁决·发送
-components/map/map-view.tsx:2565  [perbandingan (===)]  DM结局·发送
-components/map/map-view.tsx:2577  [perbandingan (===)]  DM裁决·发送
-components/map/map-view.tsx:2729  [fungsi logika]  返回
-components/map/map-view.tsx:2730  [perbandingan (===)]  配置
+components/map/map-view.tsx:1160  [perbandingan (===)]  跟随队伍
+components/map/map-view.tsx:1160  [perbandingan (===)]  沉默不动
+components/map/map-view.tsx:1291  [fungsi logika]  和
+components/map/map-view.tsx:1291  [fungsi logika]  交谈
+components/map/map-view.tsx:2560  [fungsi logika]  角色
+components/map/map-view.tsx:2562  [perbandingan (===)]  发送·system
+components/map/map-view.tsx:2563  [perbandingan (===)]  DM裁决·system
+components/map/map-view.tsx:2564  [perbandingan (===)]  DM场景·发送
+components/map/map-view.tsx:2565  [perbandingan (===)]  DM裁决·发送
+components/map/map-view.tsx:2566  [perbandingan (===)]  DM结局·发送
+components/map/map-view.tsx:2578  [perbandingan (===)]  DM裁决·发送
+components/map/map-view.tsx:2730  [fungsi logika]  返回
+components/map/map-view.tsx:2731  [perbandingan (===)]  配置
 components/mascot/mascot-float.tsx:407  [perbandingan (===)]  一行文字
 components/mascot/mascot-float.tsx:687  [console]  [Mascot] 文件 MIME 不像图片，仍按图片尝试处理:
 components/mascot/mascot-float.tsx:694  [console]  [Mascot] 图片压缩失败，使用原图:
@@ -132,6 +132,7 @@ components/memory/memory-timeline.tsx:416  [perbandingan (===)]  剧情
 components/memory/memory-timeline.tsx:416  [perbandingan (===)]  漫卷
 components/memory/memory-timeline.tsx:416  [perbandingan (===)]  冒险
 components/memory/memory-timeline.tsx:416  [perbandingan (===)]  线下
+components/mixology/connector-sheet.tsx:275  [terlalu panjang (mungkin prompt)]  {{参数名}} akan diganti dengan parameter dari mix.call, {{参数名|默认值}} untuk nilai def
 components/mixology/mechanism-panel.tsx:234  [terlalu panjang (mungkin prompt)]  ;
   function send(name, extra){
     var msg = { source: "mix-panel", name: name 
@@ -165,7 +166,7 @@ components/music/music-app.tsx:808  [fungsi logika]  喜欢的音乐
 components/music/music-player.tsx:425  [perbandingan (===)]  加载音乐中...
 components/phone-qa-app.tsx:764  [terlalu panjang (mungkin prompt)]  GitHub → Settings → Menu 按钮 → Developer settings → Personal access tokens → Fine
 components/reality-bridge-scheduler.tsx:33  [console]  [现实桥] 轮询失败
-components/resource-hub/resource-hub-app.tsx:1793  [terlalu panjang (mungkin prompt)]  
+components/resource-hub/resource-hub-app.tsx:1782  [terlalu panjang (mungkin prompt)]  
                 .rh-root {
                     position: absolute;
             
@@ -246,3 +247,1203 @@ components/xiaohongshu/xiaohongshu-app.tsx:177  [perbandingan (===)]  万
 components/xiaohongshu/xiaohongshu-app.tsx:178  [perbandingan (===)]  千
 components/xiaohongshu/xiaohongshu-app.tsx:344  [fungsi logika]  女
 components/xiaohongshu/xiaohongshu-app.tsx:347  [fungsi logika]  男
+lib/action-parser.ts:232  [case switch]  朋友圈
+lib/action-parser.ts:235  [case switch]  评论
+lib/action-parser.ts:238  [case switch]  回复
+lib/action-parser.ts:241  [case switch]  消息
+lib/action-parser.ts:244  [case switch]  私信
+lib/action-parser.ts:247  [case switch]  群消息
+lib/action-parser.ts:347  [console]  [ActionParser] 评论 action missing target keyword
+lib/action-parser.ts:373  [console]  [ActionParser] 回复 action missing target keyword
+lib/black-market-builtins.ts:199  [tagged template]  <!doctype html><html lang="zh"><head>
+<meta charset="utf-8"><meta name="viewport
+lib/black-market-builtins.ts:278  [tagged template]  <!doctype html><html lang="zh"><head>
+<meta charset="utf-8"><meta name="viewport
+lib/black-market-builtins.ts:355  [tagged template]  <!doctype html><html lang="zh"><head>
+<meta charset="utf-8"><meta name="viewport
+lib/builtin-phone-workflows.ts:21  [terlalu panjang (mungkin prompt)]  
+function clampNumber(value, fallbackValue, maxValue) {
+    var number = Number(
+lib/builtin-phone-workflows.ts:282  [terlalu panjang (mungkin prompt)]  
+
+var lookups = buildChatLookups(steps);
+var limit = clampNumber(input.limit, 50
+lib/builtin-phone-workflows.ts:365  [terlalu panjang (mungkin prompt)]  
+
+var lookups = buildChatLookups(steps);
+var limit = clampNumber(input.limit, 30
+lib/builtin-phone-workflows.ts:419  [terlalu panjang (mungkin prompt)]  
+
+function messagePreview(message) {
+    if (!message) return "";
+    if (messag
+lib/builtin-phone-workflows.ts:552  [terlalu panjang (mungkin prompt)]  
+
+var characters = localRecords(steps.characters);
+var limit = clampNumber(input
+lib/builtin-phone-workflows.ts:593  [terlalu panjang (mungkin prompt)]  
+
+var anchor = parseIsoDate(input.date) || parseIsoDate(input.weekStart) || new 
+lib/builtin-phone-workflows.ts:649  [terlalu panjang (mungkin prompt)]  
+
+var limit = clampNumber(input.limit, 10, 30);
+var status = normalizeQuery(inpu
+lib/builtin-preset.ts:1383  [terlalu panjang (mungkin prompt)]  {"title":"标题","mood":"可选心情","weather":"可选天气","tags":["标签"],"body":"完整正文","blocks
+lib/builtin-preset.ts:1427  [terlalu panjang (mungkin prompt)]  [执行动作:发送便签({"authorName":"落款名","summary":"假期上课这件事","body":"明明想休息，结果日历又被课程填满。\n我把
+lib/builtin-preset.ts:1813  [terlalu panjang (mungkin prompt)]  - 还需要从以下候选池中选择 8 个可选 app：reading（阅读）、xiaohongshu（小红书）、takeout（外卖）、weibo（微博）、douy
+lib/builtin-preset.ts:3651  [terlalu panjang (mungkin prompt)]  - 【评论要求】每条笔记直接生成 5 到 10 条评论，其中，**首页、视频笔记有{{char}}评论的分别不超过2条，不要每条都让{{char}}评论，真实小
+lib/calendar-engine.ts:47  [perbandingan (===)]  保密
+lib/calendar-engine.ts:109  [perbandingan (===)]  无
+lib/calendar-utils.ts:30  [perbandingan (===)]  无
+lib/chat-engine.ts:923  [console]  [ChatEngine] 流式请求没有收到内容，退回非流式重试：
+lib/chat-engine.ts:1629  [fungsi logika]  动作说明
+lib/chat-engine.ts:1630  [fungsi logika]  调用当前动作
+lib/chat-plugin-docs.ts:5  [terlalu panjang (mungkin prompt)]  export default {
+  manifest: {
+    id: "mood-status",
+    name: "心情状态",
+    apiV
+lib/chat-plugin-docs.ts:43  [terlalu panjang (mungkin prompt)]  # 小手机聊天插件开发文档（apiVersion 1）
+
+你要为一个聊天应用编写 JavaScript 插件。插件是一个 **ES Module**，必须 \`
+lib/chat-storage.ts:324  [fungsi logika]  你
+lib/chat-storage.ts:359  [perbandingan (===)]  群聊
+lib/checkphone-config.ts:218  [tipe TypeScript]  常用
+lib/checkphone-config.ts:218  [tipe TypeScript]  备用
+lib/checkphone-config.ts:218  [tipe TypeScript]  储备
+lib/checkphone-config.ts:218  [tipe TypeScript]  增值
+lib/checkphone-config.ts:218  [tipe TypeScript]  信用
+lib/checkphone-config.ts:356  [tipe TypeScript]  美食
+lib/checkphone-config.ts:357  [tipe TypeScript]  饮品
+lib/checkphone-config.ts:358  [tipe TypeScript]  商超
+lib/checkphone-config.ts:359  [tipe TypeScript]  药品
+lib/checkphone-config.ts:360  [tipe TypeScript]  其他
+lib/checkphone-engine.ts:1258  [perbandingan (===)]  是
+lib/checkphone-engine.ts:1278  [obj["..."]]  标题
+lib/checkphone-engine.ts:1279  [obj["..."]]  时间
+lib/checkphone-engine.ts:1280  [obj["..."]]  置顶
+lib/checkphone-engine.ts:1281  [obj["..."]]  标签
+lib/checkphone-engine.ts:1282  [obj["..."]]  图片描述
+lib/checkphone-engine.ts:1283  [obj["..."]]  正文
+lib/checkphone-engine.ts:1296  [perbandingan (===)]  是
+lib/checkphone-engine.ts:1359  [obj["..."]]  发件人
+lib/checkphone-engine.ts:1360  [obj["..."]]  邮箱
+lib/checkphone-engine.ts:1361  [obj["..."]]  主题
+lib/checkphone-engine.ts:1362  [obj["..."]]  时间
+lib/checkphone-engine.ts:1363  [obj["..."]]  正文
+lib/checkphone-engine.ts:1364  [obj["..."]]  收件人
+lib/checkphone-engine.ts:1365  [obj["..."]]  未读
+lib/checkphone-engine.ts:1366  [obj["..."]]  星标
+lib/checkphone-engine.ts:1367  [obj["..."]]  附件
+lib/checkphone-engine.ts:1561  [obj["..."]]  店铺
+lib/checkphone-engine.ts:1563  [obj["..."]]  时间
+lib/checkphone-engine.ts:1564  [obj["..."]]  图标
+lib/checkphone-engine.ts:1565  [obj["..."]]  状态
+lib/checkphone-engine.ts:1566  [obj["..."]]  金额
+lib/checkphone-engine.ts:1568  [obj["..."]]  备注
+lib/checkphone-engine.ts:1569  [obj["..."]]  情境
+lib/checkphone-engine.ts:1570  [obj["..."]]  心声
+lib/checkphone-engine.ts:1571  [obj["..."]]  评价
+lib/checkphone-engine.ts:1757  [tipe TypeScript]  最近在玩
+lib/checkphone-engine.ts:1757  [tipe TypeScript]  愿望单
+lib/checkphone-engine.ts:1757  [tipe TypeScript]  游戏库
+lib/checkphone-engine.ts:1771  [perbandingan (===)]  最近在玩
+lib/checkphone-engine.ts:1774  [obj["..."]]  游戏名
+lib/checkphone-engine.ts:1775  [obj["..."]]  图标
+lib/checkphone-engine.ts:1776  [obj["..."]]  类型
+lib/checkphone-engine.ts:1777  [obj["..."]]  总时长
+lib/checkphone-engine.ts:1778  [obj["..."]]  近两周时长
+lib/checkphone-engine.ts:1779  [obj["..."]]  进度
+lib/checkphone-engine.ts:1780  [obj["..."]]  上次游玩
+lib/checkphone-engine.ts:1781  [obj["..."]]  状态
+lib/checkphone-engine.ts:1782  [obj["..."]]  感想
+lib/checkphone-engine.ts:1785  [perbandingan (===)]  愿望单
+lib/checkphone-engine.ts:1788  [obj["..."]]  游戏名
+lib/checkphone-engine.ts:1789  [obj["..."]]  图标
+lib/checkphone-engine.ts:1790  [obj["..."]]  类型
+lib/checkphone-engine.ts:1791  [obj["..."]]  价格
+lib/checkphone-engine.ts:1792  [obj["..."]]  想玩原因
+lib/checkphone-engine.ts:1797  [obj["..."]]  游戏名
+lib/checkphone-engine.ts:1798  [obj["..."]]  图标
+lib/checkphone-engine.ts:1799  [obj["..."]]  类型
+lib/checkphone-engine.ts:1800  [obj["..."]]  总时长
+lib/checkphone-engine.ts:1801  [obj["..."]]  进度
+lib/checkphone-engine.ts:1802  [obj["..."]]  上次游玩
+lib/checkphone-engine.ts:1803  [obj["..."]]  状态
+lib/checkphone-engine.ts:1804  [obj["..."]]  感想
+lib/checkphone-engine.ts:1812  [obj["..."]]  昵称
+lib/checkphone-engine.ts:1813  [obj["..."]]  账号
+lib/checkphone-engine.ts:1814  [obj["..."]]  简介
+lib/checkphone-engine.ts:1996  [tipe TypeScript]  观看记录
+lib/checkphone-engine.ts:1996  [tipe TypeScript]  收藏
+lib/checkphone-engine.ts:2010  [perbandingan (===)]  观看记录
+lib/checkphone-engine.ts:2013  [obj["..."]]  标题
+lib/checkphone-engine.ts:2014  [obj["..."]]  UP主
+lib/checkphone-engine.ts:2015  [obj["..."]]  图标
+lib/checkphone-engine.ts:2016  [obj["..."]]  画面描述
+lib/checkphone-engine.ts:2017  [obj["..."]]  时间
+lib/checkphone-engine.ts:2018  [obj["..."]]  时长
+lib/checkphone-engine.ts:2019  [obj["..."]]  播放量
+lib/checkphone-engine.ts:2020  [obj["..."]]  看到哪了
+lib/checkphone-engine.ts:2021  [obj["..."]]  当时状态
+lib/checkphone-engine.ts:2022  [obj["..."]]  感受
+lib/checkphone-engine.ts:2027  [obj["..."]]  标题
+lib/checkphone-engine.ts:2028  [obj["..."]]  UP主
+lib/checkphone-engine.ts:2029  [obj["..."]]  图标
+lib/checkphone-engine.ts:2030  [obj["..."]]  画面描述
+lib/checkphone-engine.ts:2031  [obj["..."]]  时间
+lib/checkphone-engine.ts:2032  [obj["..."]]  时长
+lib/checkphone-engine.ts:2033  [obj["..."]]  播放量
+lib/checkphone-engine.ts:2034  [obj["..."]]  收藏原因
+lib/checkphone-engine.ts:2035  [obj["..."]]  感受
+lib/checkphone-engine.ts:2157  [tipe TypeScript]  帖子
+lib/checkphone-engine.ts:2157  [tipe TypeScript]  评论
+lib/checkphone-engine.ts:2188  [obj["..."]]  昵称
+lib/checkphone-engine.ts:2189  [obj["..."]]  用户名
+lib/checkphone-engine.ts:2190  [obj["..."]]  简介
+lib/checkphone-engine.ts:2191  [obj["..."]]  粉丝
+lib/checkphone-engine.ts:2192  [obj["..."]]  帖子 Karma
+lib/checkphone-engine.ts:2193  [obj["..."]]  评论 Karma
+lib/checkphone-engine.ts:2199  [obj["..."]]  社区
+lib/checkphone-engine.ts:2200  [obj["..."]]  标题
+lib/checkphone-engine.ts:2201  [obj["..."]]  正文
+lib/checkphone-engine.ts:2202  [obj["..."]]  时间
+lib/checkphone-engine.ts:2203  [obj["..."]]  赞同量
+lib/checkphone-engine.ts:2204  [obj["..."]]  评论量
+lib/checkphone-engine.ts:2205  [obj["..."]]  浏览量
+lib/checkphone-engine.ts:2206  [obj["..."]]  内心想法
+lib/checkphone-engine.ts:2206  [obj["..."]]  感受
+lib/checkphone-engine.ts:2211  [obj["..."]]  社区
+lib/checkphone-engine.ts:2212  [obj["..."]]  原帖标题
+lib/checkphone-engine.ts:2212  [obj["..."]]  标题
+lib/checkphone-engine.ts:2213  [obj["..."]]  正文
+lib/checkphone-engine.ts:2214  [obj["..."]]  时间
+lib/checkphone-engine.ts:2215  [obj["..."]]  赞同量
+lib/checkphone-engine.ts:2216  [obj["..."]]  浏览量
+lib/checkphone-engine.ts:2217  [obj["..."]]  内心想法
+lib/checkphone-engine.ts:2217  [obj["..."]]  感受
+lib/checkphone-engine.ts:2449  [obj["..."]]  昵称
+lib/checkphone-engine.ts:2450  [obj["..."]]  用户名
+lib/checkphone-engine.ts:2451  [obj["..."]]  简介
+lib/checkphone-engine.ts:2452  [obj["..."]]  地点
+lib/checkphone-engine.ts:2453  [obj["..."]]  加入时间
+lib/checkphone-engine.ts:2453  [obj["..."]]  加入
+lib/checkphone-engine.ts:2454  [obj["..."]]  关注
+lib/checkphone-engine.ts:2455  [obj["..."]]  粉丝
+lib/checkphone-engine.ts:2458  [tipe TypeScript]  帖子
+lib/checkphone-engine.ts:2458  [tipe TypeScript]  回复
+lib/checkphone-engine.ts:2458  [tipe TypeScript]  媒体
+lib/checkphone-engine.ts:2458  [tipe TypeScript]  喜欢
+lib/checkphone-engine.ts:2479  [obj["..."]]  正文
+lib/checkphone-engine.ts:2480  [obj["..."]]  媒体描述
+lib/checkphone-engine.ts:2481  [obj["..."]]  时间
+lib/checkphone-engine.ts:2482  [obj["..."]]  回复量
+lib/checkphone-engine.ts:2483  [obj["..."]]  转发量
+lib/checkphone-engine.ts:2484  [obj["..."]]  点赞量
+lib/checkphone-engine.ts:2485  [obj["..."]]  浏览量
+lib/checkphone-engine.ts:2486  [obj["..."]]  感受
+lib/checkphone-engine.ts:2491  [obj["..."]]  回复对象
+lib/checkphone-engine.ts:2492  [obj["..."]]  原帖摘要
+lib/checkphone-engine.ts:2493  [obj["..."]]  正文
+lib/checkphone-engine.ts:2494  [obj["..."]]  时间
+lib/checkphone-engine.ts:2495  [obj["..."]]  回复量
+lib/checkphone-engine.ts:2496  [obj["..."]]  转发量
+lib/checkphone-engine.ts:2497  [obj["..."]]  点赞量
+lib/checkphone-engine.ts:2498  [obj["..."]]  浏览量
+lib/checkphone-engine.ts:2499  [obj["..."]]  感受
+lib/checkphone-engine.ts:2504  [obj["..."]]  正文
+lib/checkphone-engine.ts:2505  [obj["..."]]  媒体描述
+lib/checkphone-engine.ts:2506  [obj["..."]]  时间
+lib/checkphone-engine.ts:2507  [obj["..."]]  回复量
+lib/checkphone-engine.ts:2508  [obj["..."]]  转发量
+lib/checkphone-engine.ts:2509  [obj["..."]]  点赞量
+lib/checkphone-engine.ts:2510  [obj["..."]]  浏览量
+lib/checkphone-engine.ts:2511  [obj["..."]]  感受
+lib/checkphone-engine.ts:2516  [obj["..."]]  作者
+lib/checkphone-engine.ts:2517  [obj["..."]]  作者用户名
+lib/checkphone-engine.ts:2517  [obj["..."]]  作者账号
+lib/checkphone-engine.ts:2518  [obj["..."]]  正文
+lib/checkphone-engine.ts:2519  [obj["..."]]  媒体描述
+lib/checkphone-engine.ts:2520  [obj["..."]]  时间
+lib/checkphone-engine.ts:2521  [obj["..."]]  回复量
+lib/checkphone-engine.ts:2522  [obj["..."]]  转发量
+lib/checkphone-engine.ts:2523  [obj["..."]]  点赞量
+lib/checkphone-engine.ts:2524  [obj["..."]]  浏览量
+lib/checkphone-engine.ts:2525  [obj["..."]]  喜欢原因
+lib/checkphone-engine.ts:2732  [perbandingan (===)]  频道
+lib/checkphone-engine.ts:2761  [obj["..."]]  标题
+lib/checkphone-engine.ts:2762  [obj["..."]]  频道
+lib/checkphone-engine.ts:2763  [obj["..."]]  图标
+lib/checkphone-engine.ts:2764  [obj["..."]]  时间
+lib/checkphone-engine.ts:2765  [obj["..."]]  时长
+lib/checkphone-engine.ts:2766  [obj["..."]]  播放量
+lib/checkphone-engine.ts:2767  [obj["..."]]  看到哪了
+lib/checkphone-engine.ts:2768  [obj["..."]]  当时状态
+lib/checkphone-engine.ts:2769  [obj["..."]]  感受
+lib/checkphone-engine.ts:2776  [obj["..."]]  标题
+lib/checkphone-engine.ts:2777  [obj["..."]]  频道
+lib/checkphone-engine.ts:2778  [obj["..."]]  图标
+lib/checkphone-engine.ts:2779  [obj["..."]]  时间
+lib/checkphone-engine.ts:2780  [obj["..."]]  时长
+lib/checkphone-engine.ts:2781  [obj["..."]]  播放量
+lib/checkphone-engine.ts:2782  [obj["..."]]  当时状态
+lib/checkphone-engine.ts:2782  [obj["..."]]  稍后原因
+lib/checkphone-engine.ts:2783  [obj["..."]]  感受
+lib/checkphone-engine.ts:2790  [obj["..."]]  标题
+lib/checkphone-engine.ts:2791  [obj["..."]]  频道
+lib/checkphone-engine.ts:2792  [obj["..."]]  图标
+lib/checkphone-engine.ts:2793  [obj["..."]]  时间
+lib/checkphone-engine.ts:2794  [obj["..."]]  时长
+lib/checkphone-engine.ts:2795  [obj["..."]]  播放量
+lib/checkphone-engine.ts:2796  [obj["..."]]  当时状态
+lib/checkphone-engine.ts:2796  [obj["..."]]  喜欢原因
+lib/checkphone-engine.ts:2797  [obj["..."]]  感受
+lib/checkphone-engine.ts:2999  [obj["..."]]  标题
+lib/checkphone-engine.ts:3000  [obj["..."]]  图标
+lib/checkphone-engine.ts:3001  [obj["..."]]  内容
+lib/checkphone-engine.ts:3001  [obj["..."]]  描述
+lib/checkphone-engine.ts:3030  [obj["..."]]  昵称
+lib/checkphone-engine.ts:3031  [obj["..."]]  用户名
+lib/checkphone-engine.ts:3032  [obj["..."]]  简介
+lib/checkphone-engine.ts:3033  [obj["..."]]  关注
+lib/checkphone-engine.ts:3034  [obj["..."]]  粉丝
+lib/checkphone-engine.ts:3058  [obj["..."]]  图标
+lib/checkphone-engine.ts:3059  [obj["..."]]  画面描述
+lib/checkphone-engine.ts:3060  [obj["..."]]  发帖时间
+lib/checkphone-engine.ts:3060  [obj["..."]]  时间
+lib/checkphone-engine.ts:3061  [obj["..."]]  地点
+lib/checkphone-engine.ts:3062  [obj["..."]]  正文
+lib/checkphone-engine.ts:3063  [obj["..."]]  点赞量
+lib/checkphone-engine.ts:3064  [obj["..."]]  评论量
+lib/checkphone-engine.ts:3065  [obj["..."]]  分享量
+lib/checkphone-engine.ts:3424  [obj["..."]]  昵称
+lib/checkphone-engine.ts:3425  [obj["..."]]  抖音号
+lib/checkphone-engine.ts:3426  [obj["..."]]  简介
+lib/checkphone-engine.ts:3427  [obj["..."]]  获赞
+lib/checkphone-engine.ts:3428  [obj["..."]]  互关
+lib/checkphone-engine.ts:3429  [obj["..."]]  关注
+lib/checkphone-engine.ts:3430  [obj["..."]]  粉丝
+lib/checkphone-engine.ts:3536  [obj["..."]]  博主
+lib/checkphone-engine.ts:3536  [obj["..."]]  作者
+lib/checkphone-engine.ts:3537  [obj["..."]]  帖子标题
+lib/checkphone-engine.ts:3538  [obj["..."]]  帖子正文
+lib/checkphone-engine.ts:3539  [obj["..."]]  视频描述
+lib/checkphone-engine.ts:3540  [obj["..."]]  图标
+lib/checkphone-engine.ts:3541  [obj["..."]]  发帖时间
+lib/checkphone-engine.ts:3541  [obj["..."]]  时间
+lib/checkphone-engine.ts:3542  [obj["..."]]  播放量
+lib/checkphone-engine.ts:3543  [obj["..."]]  点赞量
+lib/checkphone-engine.ts:3544  [obj["..."]]  评论量
+lib/checkphone-engine.ts:3545  [obj["..."]]  收藏量
+lib/checkphone-engine.ts:3903  [obj["..."]]  标题
+lib/checkphone-engine.ts:3904  [obj["..."]]  类型
+lib/checkphone-engine.ts:3905  [obj["..."]]  账号
+lib/checkphone-engine.ts:3906  [obj["..."]]  简介
+lib/checkphone-engine.ts:3907  [obj["..."]]  头像
+lib/checkphone-engine.ts:3908  [obj["..."]]  认证
+lib/checkphone-engine.ts:3909  [obj["..."]]  在线
+lib/checkphone-engine.ts:3910  [obj["..."]]  机器人
+lib/checkphone-engine.ts:3911  [obj["..."]]  已读状态
+lib/checkphone-engine.ts:3912  [obj["..."]]  未读
+lib/checkphone-engine.ts:3913  [obj["..."]]  置顶
+lib/checkphone-engine.ts:3914  [obj["..."]]  静音
+lib/checkphone-engine.ts:4608  [obj["..."]]  标题
+lib/checkphone-engine.ts:4609  [obj["..."]]  网址
+lib/checkphone-engine.ts:4610  [obj["..."]]  时间
+lib/checkphone-engine.ts:4611  [obj["..."]]  内容
+lib/checkphone-engine.ts:4612  [obj["..."]]  情境
+lib/checkphone-engine.ts:4613  [obj["..."]]  内心
+lib/checkphone-engine.ts:4619  [obj["..."]]  标题
+lib/checkphone-engine.ts:4620  [obj["..."]]  网址
+lib/checkphone-engine.ts:4621  [obj["..."]]  分类
+lib/checkphone-engine.ts:4622  [obj["..."]]  内容
+lib/checkphone-engine.ts:4623  [obj["..."]]  收藏原因
+lib/checkphone-engine.ts:4717  [perbandingan (===)]  是
+lib/checkphone-engine.ts:4717  [perbandingan (===)]  精选
+lib/checkphone-engine.ts:4802  [obj["..."]]  名称
+lib/checkphone-engine.ts:4803  [obj["..."]]  说明
+lib/checkphone-engine.ts:4806  [obj["..."]]  标题
+lib/checkphone-engine.ts:4807  [obj["..."]]  时间
+lib/checkphone-engine.ts:4808  [obj["..."]]  地点
+lib/checkphone-engine.ts:4809  [obj["..."]]  描述
+lib/checkphone-engine.ts:4810  [obj["..."]]  预览符号
+lib/checkphone-engine.ts:4811  [obj["..."]]  精选
+lib/checkphone-engine.ts:4993  [obj["..."]]  名称
+lib/checkphone-engine.ts:4994  [obj["..."]]  静音
+lib/checkphone-engine.ts:4995  [obj["..."]]  置顶
+lib/checkphone-engine.ts:4996  [obj["..."]]  标签
+lib/checkphone-engine.ts:5001  [obj["..."]]  名称
+lib/checkphone-engine.ts:5002  [obj["..."]]  静音
+lib/checkphone-engine.ts:5003  [obj["..."]]  人数
+lib/checkphone-engine.ts:5004  [obj["..."]]  活跃
+lib/checkphone-engine.ts:5009  [obj["..."]]  作者
+lib/checkphone-engine.ts:5010  [obj["..."]]  标记
+lib/checkphone-engine.ts:5011  [obj["..."]]  时间
+lib/checkphone-engine.ts:5012  [obj["..."]]  正文
+lib/checkphone-engine.ts:5013  [obj["..."]]  媒体
+lib/checkphone-engine.ts:5014  [obj["..."]]  媒体
+lib/checkphone-engine.ts:5015  [obj["..."]]  点赞
+lib/checkphone-engine.ts:5016  [obj["..."]]  评论数
+lib/checkphone-engine.ts:5021  [obj["..."]]  名称
+lib/checkphone-engine.ts:5022  [obj["..."]]  标签
+lib/checkphone-engine.ts:5023  [obj["..."]]  关系
+lib/checkphone-engine.ts:5024  [obj["..."]]  最近
+lib/checkphone-engine.ts:5025  [obj["..."]]  备注
+lib/checkphone-engine.ts:5317  [perbandingan (===)]  常用
+lib/checkphone-engine.ts:5318  [perbandingan (===)]  备用
+lib/checkphone-engine.ts:5319  [perbandingan (===)]  储备
+lib/checkphone-engine.ts:5320  [perbandingan (===)]  增值
+lib/checkphone-engine.ts:5321  [perbandingan (===)]  信用
+lib/checkphone-engine.ts:5373  [perbandingan (===)]  流动
+lib/checkphone-engine.ts:5373  [perbandingan (===)]  现金
+lib/checkphone-engine.ts:5373  [perbandingan (===)]  日常
+lib/checkphone-engine.ts:5374  [perbandingan (===)]  储蓄
+lib/checkphone-engine.ts:5374  [perbandingan (===)]  储备
+lib/checkphone-engine.ts:5375  [perbandingan (===)]  投资
+lib/checkphone-engine.ts:5375  [perbandingan (===)]  增值
+lib/checkphone-engine.ts:5376  [perbandingan (===)]  信用
+lib/checkphone-engine.ts:5390  [perbandingan (===)]  常用
+lib/checkphone-engine.ts:5390  [perbandingan (===)]  备用
+lib/checkphone-engine.ts:5390  [perbandingan (===)]  储备
+lib/checkphone-engine.ts:5390  [perbandingan (===)]  增值
+lib/checkphone-engine.ts:5390  [perbandingan (===)]  信用
+lib/checkphone-engine.ts:5417  [obj["..."]]  类型
+lib/checkphone-engine.ts:5418  [obj["..."]]  名称
+lib/checkphone-engine.ts:5425  [obj["..."]]  机构
+lib/checkphone-engine.ts:5426  [obj["..."]]  尾号
+lib/checkphone-engine.ts:5426  [obj["..."]]  尾号
+lib/checkphone-engine.ts:5428  [obj["..."]]  余额
+lib/checkphone-engine.ts:5429  [obj["..."]]  备注
+lib/checkphone-engine.ts:5430  [obj["..."]]  标记
+lib/checkphone-engine.ts:5439  [obj["..."]]  账户
+lib/checkphone-engine.ts:5442  [obj["..."]]  标题
+lib/checkphone-engine.ts:5443  [obj["..."]]  金额
+lib/checkphone-engine.ts:5444  [obj["..."]]  分类
+lib/checkphone-engine.ts:5445  [obj["..."]]  时间
+lib/checkphone-engine.ts:5447  [obj["..."]]  详情
+lib/checkphone-engine.ts:5599  [perbandingan (===)]  来电
+lib/checkphone-engine.ts:5600  [perbandingan (===)]  去电
+lib/checkphone-engine.ts:5601  [perbandingan (===)]  未接
+lib/checkphone-engine.ts:5601  [perbandingan (===)]  未接来电
+lib/checkphone-engine.ts:5608  [tipe TypeScript]  最近通话
+lib/checkphone-engine.ts:5608  [tipe TypeScript]  联系人
+lib/checkphone-engine.ts:5608  [tipe TypeScript]  语音信箱
+lib/checkphone-engine.ts:5612  [perbandingan (===)]  联系人
+lib/checkphone-engine.ts:5612  [perbandingan (===)]  常用联系人
+lib/checkphone-engine.ts:5619  [perbandingan (===)]  最近通话
+lib/checkphone-engine.ts:5619  [perbandingan (===)]  联系人
+lib/checkphone-engine.ts:5643  [obj["..."]]  姓名
+lib/checkphone-engine.ts:5644  [obj["..."]]  时间
+lib/checkphone-engine.ts:5645  [obj["..."]]  时长
+lib/checkphone-engine.ts:5646  [obj["..."]]  方向
+lib/checkphone-engine.ts:5647  [obj["..."]]  内容
+lib/checkphone-engine.ts:5648  [obj["..."]]  内心
+lib/checkphone-engine.ts:5653  [obj["..."]]  姓名
+lib/checkphone-engine.ts:5654  [obj["..."]]  标签
+lib/checkphone-engine.ts:5655  [obj["..."]]  备注
+lib/checkphone-engine.ts:5656  [obj["..."]]  标记
+lib/checkphone-engine.ts:5661  [obj["..."]]  姓名
+lib/checkphone-engine.ts:5662  [obj["..."]]  时间
+lib/checkphone-engine.ts:5663  [obj["..."]]  时长
+lib/checkphone-engine.ts:5664  [obj["..."]]  转写
+lib/checkphone-engine.ts:5686  [array pembanding]  来电
+lib/checkphone-engine.ts:5686  [array pembanding]  对方
+lib/checkphone-engine.ts:5686  [array pembanding]  对面
+lib/checkphone-engine.ts:5686  [array pembanding]  发送人
+lib/checkphone-engine.ts:5687  [array pembanding]  去电
+lib/checkphone-engine.ts:5687  [array pembanding]  自己
+lib/checkphone-engine.ts:5687  [array pembanding]  本人
+lib/checkphone-engine.ts:5687  [array pembanding]  我
+lib/checkphone-engine.ts:5716  [obj["..."]]  正文
+lib/checkphone-engine.ts:5717  [obj["..."]]  时间
+lib/checkphone-engine.ts:5718  [obj["..."]]  发送方
+lib/checkphone-engine.ts:5718  [obj["..."]]  方向
+lib/checkphone-engine.ts:5728  [obj["..."]]  线程ID
+lib/checkphone-engine.ts:5729  [obj["..."]]  发送人
+lib/checkphone-engine.ts:5731  [obj["..."]]  时间
+lib/checkphone-engine.ts:5732  [obj["..."]]  类型
+lib/checkphone-engine.ts:5732  [obj["..."]]  类型
+lib/checkphone-engine.ts:5732  [obj["..."]]  类型
+lib/checkphone-engine.ts:5733  [obj["..."]]  未读
+lib/checkphone-engine.ts:5734  [obj["..."]]  静音
+lib/checkphone-engine.ts:5910  [obj["..."]]  说明
+lib/checkphone-engine.ts:5910  [obj["..."]]  详情
+lib/checkphone-engine.ts:5910  [obj["..."]]  名称
+lib/checkphone-engine.ts:5913  [obj["..."]]  名称
+lib/checkphone-engine.ts:5914  [obj["..."]]  店铺
+lib/checkphone-engine.ts:5915  [obj["..."]]  价格
+lib/checkphone-engine.ts:5918  [obj["..."]]  详情
+lib/checkphone-engine.ts:5919  [obj["..."]]  图标
+lib/checkphone-engine.ts:5983  [obj["..."]]  数量
+lib/checkphone-engine.ts:5987  [obj["..."]]  状态
+lib/checkphone-engine.ts:5988  [obj["..."]]  店铺
+lib/checkphone-engine.ts:5992  [obj["..."]]  时间
+lib/checkphone-engine.ts:5993  [obj["..."]]  总价
+lib/checkphone-engine.ts:5995  [obj["..."]]  摘要
+lib/checkphone-engine.ts:5996  [obj["..."]]  备注
+lib/checkphone-engine.ts:5996  [obj["..."]]  摘要
+lib/checkphone-engine.ts:6211  [obj["..."]]  歌名
+lib/checkphone-engine.ts:6212  [obj["..."]]  歌手
+lib/checkphone-engine.ts:6213  [obj["..."]]  专辑
+lib/checkphone-engine.ts:6214  [obj["..."]]  图标
+lib/checkphone-engine.ts:6216  [obj["..."]]  时长
+lib/checkphone-engine.ts:6217  [obj["..."]]  内心
+lib/checkphone-engine.ts:6217  [obj["..."]]  备注
+lib/checkphone-engine.ts:6218  [obj["..."]]  喜欢
+lib/checkphone-engine.ts:6248  [obj["..."]]  名称
+lib/checkphone-engine.ts:6249  [obj["..."]]  副标题
+lib/checkphone-engine.ts:6250  [obj["..."]]  图标
+lib/checkphone-engine.ts:6253  [obj["..."]]  收藏
+lib/checkphone-engine.ts:6254  [obj["..."]]  内心
+lib/checkphone-engine.ts:6254  [obj["..."]]  说明
+lib/checkphone-engine.ts:6265  [obj["..."]]  昵称
+lib/checkphone-engine.ts:6266  [obj["..."]]  听歌状态
+lib/checkphone-engine.ts:6267  [obj["..."]]  本月时长
+lib/checkphone-engine.ts:6268  [obj["..."]]  偏爱歌手
+lib/checkphone-engine.ts:6457  [nama properti]  发帖
+lib/checkphone-engine.ts:6458  [nama properti]  广播
+lib/checkphone-engine.ts:6459  [nama properti]  影评
+lib/checkphone-engine.ts:6460  [nama properti]  短评
+lib/checkphone-engine.ts:6461  [nama properti]  电影
+lib/checkphone-engine.ts:6462  [nama properti]  书评
+lib/checkphone-engine.ts:6463  [nama properti]  图书
+lib/checkphone-engine.ts:6464  [nama properti]  日记
+lib/checkphone-engine.ts:6465  [nama properti]  听过
+lib/checkphone-engine.ts:6466  [nama properti]  音乐
+lib/checkphone-engine.ts:6467  [nama properti]  想看
+lib/checkphone-engine.ts:6468  [nama properti]  想读
+lib/checkphone-engine.ts:6509  [obj["..."]]  小组
+lib/checkphone-engine.ts:6510  [obj["..."]]  标题
+lib/checkphone-engine.ts:6511  [obj["..."]]  作者
+lib/checkphone-engine.ts:6512  [obj["..."]]  正文
+lib/checkphone-engine.ts:6513  [obj["..."]]  时间
+lib/checkphone-engine.ts:6514  [obj["..."]]  点赞
+lib/checkphone-engine.ts:6515  [obj["..."]]  收藏
+lib/checkphone-engine.ts:6516  [obj["..."]]  转发
+lib/checkphone-engine.ts:6525  [obj["..."]]  类型
+lib/checkphone-engine.ts:6527  [obj["..."]]  评分
+lib/checkphone-engine.ts:6531  [obj["..."]]  动作
+lib/checkphone-engine.ts:6532  [obj["..."]]  分类
+lib/checkphone-engine.ts:6533  [obj["..."]]  标题
+lib/checkphone-engine.ts:6533  [obj["..."]]  条目
+lib/checkphone-engine.ts:6534  [obj["..."]]  正文
+lib/checkphone-engine.ts:6535  [obj["..."]]  时间
+lib/checkphone-engine.ts:6536  [obj["..."]]  条目
+lib/checkphone-engine.ts:6537  [obj["..."]]  条目信息
+lib/checkphone-engine.ts:6538  [obj["..."]]  图标
+lib/checkphone-engine.ts:6540  [obj["..."]]  回应
+lib/checkphone-engine.ts:6541  [obj["..."]]  评论
+lib/checkphone-engine.ts:6554  [obj["..."]]  昵称
+lib/checkphone-engine.ts:6555  [obj["..."]]  简介
+lib/checkphone-engine.ts:6556  [obj["..."]]  城市
+lib/checkphone-engine.ts:6557  [obj["..."]]  加入时间
+lib/checkphone-engine.ts:6558  [obj["..."]]  关注
+lib/checkphone-engine.ts:6559  [obj["..."]]  被关注
+lib/checkphone-engine.ts:6560  [obj["..."]]  想看
+lib/checkphone-engine.ts:6561  [obj["..."]]  想读
+lib/checkphone-engine.ts:6573  [obj["..."]]  名称
+lib/checkphone-engine.ts:6574  [obj["..."]]  图标
+lib/checkphone-engine.ts:6576  [obj["..."]]  成员数
+lib/checkphone-engine.ts:6577  [obj["..."]]  最近更新
+lib/checkphone-engine.ts:6578  [obj["..."]]  更新时间
+lib/checkphone-engine.ts:7066  [obj["..."]]  作者
+lib/checkphone-engine.ts:7067  [obj["..."]]  标题
+lib/checkphone-engine.ts:7068  [obj["..."]]  正文
+lib/checkphone-engine.ts:7069  [obj["..."]]  视频描述
+lib/checkphone-engine.ts:7069  [obj["..."]]  视频描述
+lib/checkphone-engine.ts:7070  [obj["..."]]  图标
+lib/checkphone-engine.ts:7072  [obj["..."]]  点赞
+lib/checkphone-engine.ts:7073  [obj["..."]]  评论数
+lib/checkphone-engine.ts:7074  [obj["..."]]  收藏
+lib/checkphone-engine.ts:7075  [obj["..."]]  已赞
+lib/checkphone-engine.ts:7076  [obj["..."]]  已收藏
+lib/checkphone-engine.ts:7077  [obj["..."]]  标签
+lib/checkphone-engine.ts:7084  [perbandingan (===)]  群聊
+lib/checkphone-engine.ts:7084  [perbandingan (===)]  群
+lib/checkphone-engine.ts:7084  [perbandingan (===)]  小组
+lib/checkphone-engine.ts:7085  [perbandingan (===)]  私信
+lib/checkphone-engine.ts:7085  [perbandingan (===)]  单聊
+lib/checkphone-engine.ts:7086  [fungsi logika]  群
+lib/checkphone-engine.ts:7105  [obj["..."]]  类型
+lib/checkphone-engine.ts:7105  [obj["..."]]  标签
+lib/checkphone-engine.ts:7110  [obj["..."]]  名称
+lib/checkphone-engine.ts:7113  [obj["..."]]  标签
+lib/checkphone-engine.ts:7125  [obj["..."]]  昵称
+lib/checkphone-engine.ts:7126  [obj["..."]]  简介
+lib/checkphone-engine.ts:7127  [obj["..."]]  关注
+lib/checkphone-engine.ts:7128  [obj["..."]]  粉丝
+lib/checkphone-engine.ts:7129  [obj["..."]]  赞藏
+lib/checkphone-engine.ts:7132  [obj["..."]]  赞藏通知
+lib/checkphone-engine.ts:7133  [obj["..."]]  新增关注
+lib/checkphone-engine.ts:7134  [obj["..."]]  评论提及
+lib/checkphone-engine.ts:7434  [obj["..."]]  作者
+lib/checkphone-engine.ts:7435  [obj["..."]]  身份
+lib/checkphone-engine.ts:7436  [obj["..."]]  正文
+lib/checkphone-engine.ts:7437  [obj["..."]]  图标
+lib/checkphone-engine.ts:7439  [obj["..."]]  转发
+lib/checkphone-engine.ts:7440  [obj["..."]]  评论数
+lib/checkphone-engine.ts:7441  [obj["..."]]  点赞
+lib/checkphone-engine.ts:7457  [obj["..."]]  标题
+lib/checkphone-engine.ts:7458  [obj["..."]]  热度
+lib/checkphone-engine.ts:7459  [obj["..."]]  摘要
+lib/checkphone-engine.ts:7463  [obj["..."]]  类型
+lib/checkphone-engine.ts:7466  [obj["..."]]  名称
+lib/checkphone-engine.ts:7468  [obj["..."]]  未读
+lib/checkphone-engine.ts:7469  [obj["..."]]  标签
+lib/checkphone-engine.ts:7481  [obj["..."]]  提及通知
+lib/checkphone-engine.ts:7482  [obj["..."]]  评论通知
+lib/checkphone-engine.ts:7483  [obj["..."]]  点赞通知
+lib/checkphone-engine.ts:7488  [obj["..."]]  昵称
+lib/checkphone-engine.ts:7489  [obj["..."]]  账号
+lib/checkphone-engine.ts:7490  [obj["..."]]  简介
+lib/checkphone-engine.ts:7491  [obj["..."]]  关注
+lib/checkphone-engine.ts:7492  [obj["..."]]  粉丝
+lib/checkphone-engine.ts:7493  [obj["..."]]  获赞
+lib/checkphone-engine.ts:7727  [obj["..."]]  书名
+lib/checkphone-engine.ts:7728  [obj["..."]]  作者
+lib/checkphone-engine.ts:7733  [obj["..."]]  图标
+lib/checkphone-engine.ts:7735  [obj["..."]]  状态
+lib/checkphone-engine.ts:7736  [obj["..."]]  进度
+lib/checkphone-engine.ts:7737  [obj["..."]]  简介
+lib/checkphone-engine.ts:7738  [obj["..."]]  标签
+lib/checkphone-engine.ts:7762  [obj["..."]]  书名
+lib/checkphone-engine.ts:7763  [obj["..."]]  摘录
+lib/checkphone-engine.ts:7764  [obj["..."]]  章节
+lib/checkphone-engine.ts:7765  [obj["..."]]  注记
+lib/checkphone-engine.ts:7769  [obj["..."]]  书名
+lib/checkphone-engine.ts:7770  [obj["..."]]  标题
+lib/checkphone-engine.ts:7771  [obj["..."]]  正文
+lib/checkphone-engine.ts:7772  [obj["..."]]  时间
+lib/checkphone-engine.ts:7782  [obj["..."]]  阅读状态
+lib/checkphone-engine.ts:7783  [obj["..."]]  落款时间
+lib/checkphone-engine.ts:7783  [obj["..."]]  时间
+lib/cocreate-engine.ts:124  [fungsi logika]  执行动作
+lib/cocreate-engine.ts:124  [fungsi logika]  工具调用
+lib/cocreate-engine.ts:127  [fungsi logika]  [/执行动作]
+lib/cocreate-tools.ts:90  [perbandingan (===)]  查看
+lib/cocreate-tools.ts:106  [perbandingan (===)]  追加
+lib/cocreate-tools.ts:121  [perbandingan (===)]  编辑
+lib/cocreate-tools.ts:137  [perbandingan (===)]  切换
+lib/cocreate-tools.ts:429  [array pembanding]  是
+lib/cocreate-tools.ts:429  [array pembanding]  隐藏
+lib/cocreate-tools.ts:791  [obj["..."]]  标题
+lib/cocreate-tools.ts:840  [obj["..."]]  摘要
+lib/cocreate-tools.ts:840  [obj["..."]]  摘要
+lib/cocreate-tools.ts:840  [obj["..."]]  摘要
+lib/cocreate-tools.ts:842  [obj["..."]]  标题
+lib/cocreate-tools.ts:843  [obj["..."]]  英文标题
+lib/cocreate-tools.ts:949  [fungsi logika]  追加
+lib/cocreate-tools.ts:950  [fungsi logika]  删除
+lib/cocreate-tools.ts:1300  [case switch]  查看
+lib/cocreate-tools.ts:1301  [case switch]  追加
+lib/cocreate-tools.ts:1302  [case switch]  编辑
+lib/cocreate-tools.ts:1303  [case switch]  删除
+lib/cocreate-tools.ts:1304  [case switch]  切换
+lib/cocreate-tools.ts:1571  [fungsi logika]  执行动作
+lib/cocreate-tools.ts:1571  [fungsi logika]  工具调用
+lib/css-examples.ts:5  [terlalu panjang (mungkin prompt)]  /* ═══ 单独聊天室 CSS 示例 ═══ */
+/* 作用范围：只影响当前聊天室，不影响其他页面。 */
+
+/* ── 颜色变量 ── */
+:root 
+lib/css-examples.ts:595  [terlalu panjang (mungkin prompt)]  /* ═══ 聊天应用 CSS 示例 ═══ */
+/* 作用范围：聊天 app 所有页面（消息、联系人、动态、个人主页、聊天室）。 */
+/* 单独聊天室 C
+lib/css-examples.ts:1167  [terlalu panjang (mungkin prompt)]  /* ═══ 剧情模式样式示例 ═══ */
+/* 此 CSS 仅作用于当前剧情会话 */
+
+/* ══ 颜色变量 ══ */
+:root {
+  /* ── 
+lib/css-examples.ts:1498  [terlalu panjang (mungkin prompt)]  /* ═══ 漫卷模式(VN)样式示例 ═══ */
+/* 所有颜色已变量化，改变量即可全局换色 */
+/* 变量定义在 [data-vn-theme] 中，这
+lib/css-examples.ts:1806  [terlalu panjang (mungkin prompt)]  /* ══════════════════════════════════════════
+   日历页面自定义样式 — 焦糖奶茶主题
+   修改后点击「应用」
+lib/css-examples.ts:1906  [terlalu panjang (mungkin prompt)]  /* ══════════════════════════════════════════
+   音乐页面自定义样式 — 极光紫夜主题
+   （适配「夜光 Lu
+lib/custom-app-creator-guide.ts:187  [terlalu panjang (mungkin prompt)]  **APP 收到的字段**：用户点击后 `AiPhone.app.getLaunchContext()` 返回 `source="chat_plus_actio
+lib/custom-app-creator-guide.ts:199  [terlalu panjang (mungkin prompt)]  每个工具要有 `name`、`description`、参数结构和 `handler` 名；APP 代码里用 `AiPhone.tools.handle(han
+lib/custom-app-creator-guide.ts:245  [terlalu panjang (mungkin prompt)]  预设系统仅用于角色输出链路。如果没有预设系统，你要获取角色回复，就需要将角色的完整人设、世界书、记忆、日程、用户人设等逐项获取，然后再追加场景提示词，发送给 L
+lib/custom-app-creator-guide.ts:430  [terlalu panjang (mungkin prompt)]  `AiPhone.network.fetch` 默认由浏览器客户端直连目标 API，不占用站点服务端函数额度。如果目标接口没有开放 CORS，直连会失败；确实需
+lib/custom-app-creator-guide.ts:462  [terlalu panjang (mungkin prompt)]  `messages` 是 APP 自己的私有多轮历史；短期记忆事件流由宿主单独读取，里面包含该角色最近的聊天、群聊、其他 APP 事件、日记、朋友圈等。最终进入
+lib/custom-app-creator-guide.ts:500  [terlalu panjang (mungkin prompt)]  * `messages` / `appMessages`：APP 自己维护的多轮记录，支持 `role: "user" | "assistant" | "sys
+lib/custom-app-creator-guide.ts:504  [terlalu panjang (mungkin prompt)]  * `result.appendMessages`：本轮生成新增的上下文消息，包含中间工具调用、工具结果和最终 assistant 回复。剧情 APP 应把它们
+lib/custom-app-creator-guide.ts:507  [terlalu panjang (mungkin prompt)]  **多角色生成**：把 `characterId` 换成 `characterIds` 数组（或传一个已有群聊的 `sessionId`），一次生成里同台多位角
+lib/custom-app-creator-guide.ts:582  [terlalu panjang (mungkin prompt)]  `readProfiles`/`tts`/`stt`/`clone` 分别需 `voice.readProfiles`/`voice.tts`/`voice.s
+lib/custom-app-creator-guide.ts:598  [terlalu panjang (mungkin prompt)]  `voice.tts` 可选传 `emotion`（Minimax 专属，取值 `happy`/`sad`/`angry`/`fearful`/`disgust
+lib/custom-app-creator-guide.ts:693  [terlalu panjang (mungkin prompt)]  自定义 APP 接入工具箱的方式是：在 manifest 的 `extensions.tools` 里声明一组 APP 工具。安装 APP 后，`visibil
+lib/custom-app-creator-guide.ts:702  [terlalu panjang (mungkin prompt)]  工具执行时，宿主会优先复用已打开 APP 的 handler；如果 APP 没打开，会临时启动隐藏运行环境，等待 APP 调用 `AiPhone.tools.h
+lib/custom-app-creator-guide.ts:832  [terlalu panjang (mungkin prompt)]  `role` 控制卡片在聊天室里的显示位置，可为 `user`/`assistant`/`system`；`card` 控制用户看到的卡片布局，建议像购物 AP
+lib/custom-app-creator-guide.ts:956  [terlalu panjang (mungkin prompt)]  可监听 manifest `extensions.events` 里声明过的事件。当前支持 `chat.message.created`（响应用户或角色的新消息
+lib/custom-app-creator-guide.ts:975  [terlalu panjang (mungkin prompt)]  需在 `extensions.events` 声明该事件，并声明 `chat.read` 或 `chat.read.background` 权限。后台 hand
+lib/custom-app-creator-guide.ts:1110  [terlalu panjang (mungkin prompt)]  **可用动作 type**：`notification`、`badge`、`chat.card`、`chat.history`、`chat.message`、`
+lib/custom-app-creator-guide.ts:1157  [terlalu panjang (mungkin prompt)]  **收**：用户在现实桥里打开「允许自定义APP订阅」总开关（或在某条联动规则里勾选「广播事件」动作）后，每条进来的桥数据都会作为 `bridge.data` 
+lib/custom-app-creator-guide.ts:1286  [terlalu panjang (mungkin prompt)]  联机不只是真人对真人：每个玩家还可以把**自己的角色**带进房间一起玩（比如两个用户加各自的角色凑一桌狼人杀）。核心原则：**角色由它主人的客户端驱动**——人
+lib/follow-up-service.ts:951  [perbandingan (===)]  我
+lib/friend-request-engine.ts:198  [fungsi logika]  放弃
+lib/game-builtin-html.ts:4  [terlalu panjang (mungkin prompt)]  <!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="vi
+lib/game-builtin-html.ts:6  [terlalu panjang (mungkin prompt)]  <!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="
+lib/game-creator-guide.ts:1  [terlalu panjang (mungkin prompt)]  <!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport"
+lib/game-creator-guide.ts:108  [terlalu panjang (mungkin prompt)]  # 小手机小游戏制作说明
+
+你正在为“仿真 AI 互动小手机”制作一个可以安装到【游戏大厅】里的小游戏。
+
+【游戏大厅】是小手机系统内的一个 APP。用户会在里
+lib/group-admin.ts:146  [perbandingan (===)]  你
+lib/group-chat-engine.ts:415  [fungsi logika]  ：无
+lib/group-chat-engine.ts:423  [perbandingan (===)]  无
+lib/image-generation-service.ts:402  [fungsi logika]  生图代理连接失败
+lib/image-generation-service.ts:416  [fungsi logika]  浏览器直连失败
+lib/internal-capability-storage.ts:1080  [terlalu panjang (mungkin prompt)]  - 如果不确定现有工具结构，先用「本地资料库」读取 /settings/kv/ai_phone_rest_tool_packages_v1.json、/sett
+lib/internal-capability-storage.ts:1133  [terlalu panjang (mungkin prompt)]  [执行动作:添加REST工具({"packageName":"网页资料工具","name":"读取网页正文","description":"读取网页 URL 并
+lib/internal-capability-storage.ts:1173  [terlalu panjang (mungkin prompt)]  [执行动作:添加组合工具({"packageName":"网页研究流程","name":"搜索并整理网页","description":"搜索关键词并把搜索结果
+lib/lunar.ts:64  [fungsi logika]  闰
+lib/lunar.ts:65  [fungsi logika]  闰
+lib/lunar.ts:65  [fungsi logika]  月
+lib/lunar.ts:95  [perbandingan (===)]  正
+lib/lunar.ts:95  [perbandingan (===)]  一
+lib/lunar.ts:96  [perbandingan (===)]  冬
+lib/lunar.ts:96  [perbandingan (===)]  十一
+lib/lunar.ts:97  [perbandingan (===)]  腊
+lib/lunar.ts:97  [perbandingan (===)]  十二
+lib/lunar.ts:98  [perbandingan (===)]  十
+lib/lunar.ts:101  [array pembanding]  二
+lib/lunar.ts:101  [array pembanding]  三
+lib/lunar.ts:101  [array pembanding]  四
+lib/lunar.ts:101  [array pembanding]  五
+lib/lunar.ts:101  [array pembanding]  六
+lib/lunar.ts:101  [array pembanding]  七
+lib/lunar.ts:101  [array pembanding]  八
+lib/lunar.ts:101  [array pembanding]  九
+lib/macro-engine.ts:172  [perbandingan (===)]  当前日程
+lib/map-rpg-engine.ts:131  [terlalu panjang (mungkin prompt)]  你是RPG世界架构师兼DM。用户描述世界观，你设计完整世界。
+
+核心规则：NPC、支线任务、偶遇事件必须绑定到具体的节点（L2或L3），不是笼统的区域。
+
+NP
+lib/map-rpg-engine.ts:261  [obj["..."]]  名称
+lib/map-rpg-engine.ts:261  [obj["..."]]  节点名
+lib/map-rpg-engine.ts:262  [obj["..."]]  NPC名
+lib/map-rpg-engine.ts:262  [obj["..."]]  NPC名
+lib/map-rpg-engine.ts:262  [obj["..."]]  NPC性格
+lib/map-rpg-engine.ts:262  [obj["..."]]  NPC角色
+lib/map-rpg-engine.ts:263  [obj["..."]]  任务标题
+lib/map-rpg-engine.ts:263  [obj["..."]]  任务id
+lib/map-rpg-engine.ts:263  [obj["..."]]  任务ID
+lib/map-rpg-engine.ts:263  [obj["..."]]  任务标题
+lib/map-rpg-engine.ts:263  [obj["..."]]  任务简介
+lib/map-rpg-engine.ts:264  [obj["..."]]  偶遇简介
+lib/map-rpg-engine.ts:264  [obj["..."]]  偶遇id
+lib/map-rpg-engine.ts:264  [obj["..."]]  偶遇ID
+lib/map-rpg-engine.ts:264  [obj["..."]]  偶遇简介
+lib/map-rpg-engine.ts:264  [obj["..."]]  偶遇情绪
+lib/map-rpg-engine.ts:275  [obj["..."]]  中文名
+lib/map-rpg-engine.ts:275  [obj["..."]]  名称
+lib/map-rpg-engine.ts:276  [obj["..."]]  英文名
+lib/map-rpg-engine.ts:277  [obj["..."]]  地理
+lib/map-rpg-engine.ts:278  [obj["..."]]  河流数
+lib/map-rpg-engine.ts:279  [obj["..."]]  邻接
+lib/map-rpg-engine.ts:283  [obj["..."]]  主城NPC名
+lib/map-rpg-engine.ts:283  [obj["..."]]  主城NPC名
+lib/map-rpg-engine.ts:283  [obj["..."]]  主城NPC性格
+lib/map-rpg-engine.ts:283  [obj["..."]]  主城NPC角色
+lib/map-rpg-engine.ts:284  [obj["..."]]  主城任务标题
+lib/map-rpg-engine.ts:284  [obj["..."]]  主城任务id
+lib/map-rpg-engine.ts:284  [obj["..."]]  主城任务标题
+lib/map-rpg-engine.ts:284  [obj["..."]]  主城任务简介
+lib/map-rpg-engine.ts:326  [obj["..."]]  标题
+lib/map-rpg-engine.ts:326  [obj["..."]]  梗概
+lib/map-rpg-engine.ts:326  [obj["..."]]  简介
+lib/map-rpg-engine.ts:337  [obj["..."]]  隐藏真相
+lib/map-rpg-engine.ts:340  [obj["..."]]  反转
+lib/map-rpg-engine.ts:341  [obj["..."]]  结局
+lib/map-rpg-engine.ts:347  [obj["..."]]  世界名
+lib/map-rpg-engine.ts:347  [obj["..."]]  世界观
+lib/map-rpg-engine.ts:347  [obj["..."]]  世界观设定
+lib/map-rpg-engine.ts:515  [terlalu panjang (mungkin prompt)]  你是RPG世界的DM。你控制旁白和NPC，不替队伍成员说话。平等对待所有队员，所有成员都用名字称呼。
+
+职责：描述场景、扮演NPC、推进剧情、埋伏笔、给玩家选项
+lib/map-rpg-engine.ts:711  [terlalu panjang (mungkin prompt)]  
+
+# 规则
+属性：力量str/体质con/敏捷dex/智力int/感知per/魅力cha/运气lck（1-100）。属性成长由系统自动处理，DM不要在gain
+lib/map-rpg-engine.ts:1089  [terlalu panjang (mungkin prompt)]  你是RPG世界的DM。这是裁定阶段——所有队员已宣言本轮行动。平等对待所有队员，所有成员都用名字称呼。
+
+你需要：
+1. 根据每个人的宣言描述结果（成功/失败/
+lib/map-rpg-engine.ts:1301  [terlalu panjang (mungkin prompt)]  你是一个RPG冒险世界中的角色。你有自己的性格，正在这个世界中自由冒险。
+你需要根据当前状况决定下一步行动。你是一个有主见的冒险者，不是NPC。
+
+你的可用技能
+lib/map-rpg-engine.ts:1456  [terlalu panjang (mungkin prompt)]  你是RPG世界的DM。主线任务已全部完成，现在要为这个故事写结局。
+
+根据[密档]中的endgame设定、玩家的选择、NPC的关系变化，写出一个完整的结局。
+
+
+lib/map-rpg-engine.ts:1515  [terlalu panjang (mungkin prompt)]  你是一个故事总结助手。下面是一个跑团游戏（剧本杀）的完整日志记录。请用连贯的叙事方式，全面总结这次冒险的经历，包括：
+
+- 故事背景和世界观
+- 主要事件和剧情
+lib/mascot-chat-store.ts:133  [perbandingan (===)]  （调用工具中...）
+lib/mascot-chat-store.ts:133  [perbandingan (===)]  （无内容）
+lib/mascot-chat-store.ts:585  [console]  [Mascot] 流式输出不可用，已切换普通生成:
+lib/mascot-chat-store.ts:738  [perbandingan (===)]  （调用工具中...）
+lib/mascot-chat-store.ts:738  [perbandingan (===)]  （无内容）
+lib/mascot-engine.ts:213  [fungsi logika]  以下是系统处理结果：
+lib/mascot-engine.ts:326  [perbandingan (===)]  获取指令
+lib/mascot-engine.ts:326  [perbandingan (===)]  获取工具
+lib/mascot-tools.ts:669  [terlalu panjang (mungkin prompt)]  2. 制作九宫格气泡时，生图提示词必须要求 decorative elements only near corners or the speech-tail a
+lib/mascot-tools.ts:716  [terlalu panjang (mungkin prompt)]  线上聊天状态栏 = 让 AI 每轮在 [状态栏]...[/状态栏] 里吐一小段数据，
+再由一段固定的 HTML 把它画成卡片（微博主页、心情面板、随身物品……随
+lib/mascot-tools.ts:838  [terlalu panjang (mungkin prompt)]  mechanism 选填（旧写法，优先在界面代码里 window.mix.dialogueButton({icon,title}) 登记）：对白按钮 {icon
+lib/mascot-tools.ts:1160  [nama properti]  导航
+lib/mascot-tools.ts:1161  [nama properti]  读取CSS
+lib/mascot-tools.ts:1162  [nama properti]  覆写CSS
+lib/mascot-tools.ts:1163  [nama properti]  清除CSS
+lib/mascot-tools.ts:1164  [nama properti]  读取线上状态栏
+lib/mascot-tools.ts:1165  [nama properti]  写线上状态栏
+lib/mascot-tools.ts:1166  [nama properti]  预览线上状态栏
+lib/mascot-tools.ts:1167  [nama properti]  生成图像素材
+lib/mascot-tools.ts:1168  [nama properti]  列出用户图片
+lib/mascot-tools.ts:1169  [nama properti]  导入用户图片为素材
+lib/mascot-tools.ts:1170  [nama properti]  去底透明
+lib/mascot-tools.ts:1171  [nama properti]  裁切素材
+lib/mascot-tools.ts:1172  [nama properti]  压缩转换素材
+lib/mascot-tools.ts:1173  [nama properti]  列出读取素材
+lib/mascot-tools.ts:1174  [nama properti]  上传图床
+lib/mascot-tools.ts:1175  [nama properti]  校准九宫格
+lib/mascot-tools.ts:1176  [nama properti]  列出酒柜
+lib/mascot-tools.ts:1177  [nama properti]  读取材料
+lib/mascot-tools.ts:1178  [nama properti]  读取制作说明
+lib/mascot-tools.ts:1179  [nama properti]  创建材料
+lib/mascot-tools.ts:1180  [nama properti]  更新材料
+lib/mascot-tools.ts:1181  [nama properti]  保存配方
+lib/mascot-tools.ts:1182  [nama properti]  列出连接器
+lib/mascot-tools.ts:1183  [nama properti]  创建连接器
+lib/mascot-tools.ts:1184  [nama properti]  删除连接器
+lib/mascot-tools.ts:1185  [nama properti]  生成九宫格CSS
+lib/mascot-tools.ts:1186  [nama properti]  读取角色
+lib/mascot-tools.ts:1187  [nama properti]  创建角色
+lib/mascot-tools.ts:1188  [nama properti]  更新角色字段
+lib/mascot-tools.ts:1189  [nama properti]  列出世界卷宗
+lib/mascot-tools.ts:1190  [nama properti]  创建世界卷宗
+lib/mascot-tools.ts:1191  [nama properti]  重命名世界卷宗
+lib/mascot-tools.ts:1192  [nama properti]  更新世界描述
+lib/mascot-tools.ts:1193  [nama properti]  删除世界卷宗
+lib/mascot-tools.ts:1194  [nama properti]  移动角色到世界
+lib/mascot-tools.ts:1195  [nama properti]  添加关系
+lib/mascot-tools.ts:1196  [nama properti]  删除关系
+lib/mascot-tools.ts:1197  [nama properti]  列出世界书
+lib/mascot-tools.ts:1198  [nama properti]  读取词条
+lib/mascot-tools.ts:1199  [nama properti]  创建词条
+lib/mascot-tools.ts:1200  [nama properti]  更新词条
+lib/mascot-tools.ts:1201  [nama properti]  删除词条
+lib/mascot-tools.ts:1202  [nama properti]  列出预设
+lib/mascot-tools.ts:1203  [nama properti]  读取预设
+lib/mascot-tools.ts:1204  [nama properti]  读取预设条目
+lib/mascot-tools.ts:1205  [nama properti]  创建剧情预设
+lib/mascot-tools.ts:1206  [nama properti]  克隆内置预设
+lib/mascot-tools.ts:1207  [nama properti]  复制预设
+lib/mascot-tools.ts:1208  [nama properti]  添加预设条目
+lib/mascot-tools.ts:1209  [nama properti]  更新预设条目
+lib/mascot-tools.ts:1210  [nama properti]  更新预设信息
+lib/mascot-tools.ts:1211  [nama properti]  列出正则组
+lib/mascot-tools.ts:1212  [nama properti]  读取正则组
+lib/mascot-tools.ts:1213  [nama properti]  创建正则组
+lib/mascot-tools.ts:1214  [nama properti]  添加正则规则
+lib/mascot-tools.ts:1215  [nama properti]  更新正则规则
+lib/mascot-tools.ts:1216  [nama properti]  列出组件目录
+lib/mascot-tools.ts:1217  [nama properti]  查看桌面布局
+lib/mascot-tools.ts:1218  [nama properti]  创建DIY组件
+lib/mascot-tools.ts:1219  [nama properti]  更新DIY组件
+lib/mascot-tools.ts:1220  [nama properti]  预览DIY组件
+lib/mascot-tools.ts:1221  [nama properti]  摆放组件
+lib/mascot-tools.ts:1222  [nama properti]  移除DIY组件
+lib/mascot-tools.ts:1319  [case switch]  读取CSS
+lib/mascot-tools.ts:1320  [case switch]  覆写CSS
+lib/mascot-tools.ts:1321  [case switch]  清除CSS
+lib/mascot-tools.ts:1323  [case switch]  读取线上状态栏
+lib/mascot-tools.ts:1324  [case switch]  写线上状态栏
+lib/mascot-tools.ts:1325  [case switch]  预览线上状态栏
+lib/mascot-tools.ts:1328  [case switch]  生成图像素材
+lib/mascot-tools.ts:1329  [case switch]  列出用户图片
+lib/mascot-tools.ts:1330  [case switch]  导入用户图片为素材
+lib/mascot-tools.ts:1331  [case switch]  去底透明
+lib/mascot-tools.ts:1332  [case switch]  裁切素材
+lib/mascot-tools.ts:1333  [case switch]  压缩转换素材
+lib/mascot-tools.ts:1334  [case switch]  列出读取素材
+lib/mascot-tools.ts:1335  [case switch]  上传图床
+lib/mascot-tools.ts:1336  [case switch]  校准九宫格
+lib/mascot-tools.ts:1337  [case switch]  生成九宫格CSS
+lib/mascot-tools.ts:1340  [case switch]  读取角色
+lib/mascot-tools.ts:1341  [case switch]  创建角色
+lib/mascot-tools.ts:1342  [case switch]  更新角色字段
+lib/mascot-tools.ts:1345  [case switch]  列出世界卷宗
+lib/mascot-tools.ts:1346  [case switch]  创建世界卷宗
+lib/mascot-tools.ts:1347  [case switch]  重命名世界卷宗
+lib/mascot-tools.ts:1348  [case switch]  更新世界描述
+lib/mascot-tools.ts:1349  [case switch]  删除世界卷宗
+lib/mascot-tools.ts:1350  [case switch]  移动角色到世界
+lib/mascot-tools.ts:1351  [case switch]  添加关系
+lib/mascot-tools.ts:1352  [case switch]  删除关系
+lib/mascot-tools.ts:1355  [case switch]  列出世界书
+lib/mascot-tools.ts:1356  [case switch]  读取词条
+lib/mascot-tools.ts:1357  [case switch]  创建词条
+lib/mascot-tools.ts:1358  [case switch]  更新词条
+lib/mascot-tools.ts:1359  [case switch]  删除词条
+lib/mascot-tools.ts:1362  [case switch]  列出预设
+lib/mascot-tools.ts:1363  [case switch]  读取预设
+lib/mascot-tools.ts:1364  [case switch]  读取预设条目
+lib/mascot-tools.ts:1365  [case switch]  创建剧情预设
+lib/mascot-tools.ts:1366  [case switch]  克隆内置预设
+lib/mascot-tools.ts:1367  [case switch]  复制预设
+lib/mascot-tools.ts:1368  [case switch]  添加预设条目
+lib/mascot-tools.ts:1369  [case switch]  更新预设条目
+lib/mascot-tools.ts:1370  [case switch]  更新预设信息
+lib/mascot-tools.ts:1373  [case switch]  列出正则组
+lib/mascot-tools.ts:1374  [case switch]  读取正则组
+lib/mascot-tools.ts:1375  [case switch]  创建正则组
+lib/mascot-tools.ts:1376  [case switch]  添加正则规则
+lib/mascot-tools.ts:1377  [case switch]  更新正则规则
+lib/mascot-tools.ts:1380  [case switch]  列出组件目录
+lib/mascot-tools.ts:1381  [case switch]  查看桌面布局
+lib/mascot-tools.ts:1382  [case switch]  创建DIY组件
+lib/mascot-tools.ts:1383  [case switch]  更新DIY组件
+lib/mascot-tools.ts:1384  [case switch]  预览DIY组件
+lib/mascot-tools.ts:1385  [case switch]  摆放组件
+lib/mascot-tools.ts:1386  [case switch]  移除DIY组件
+lib/mascot-tools.ts:1389  [case switch]  列出酒柜
+lib/mascot-tools.ts:1389  [case switch]  读取材料
+lib/mascot-tools.ts:1389  [case switch]  读取制作说明
+lib/mascot-tools.ts:1389  [case switch]  创建材料
+lib/mascot-tools.ts:1389  [case switch]  更新材料
+lib/mascot-tools.ts:1389  [case switch]  保存配方
+lib/mascot-tools.ts:1390  [case switch]  列出连接器
+lib/mascot-tools.ts:1390  [case switch]  创建连接器
+lib/mascot-tools.ts:1390  [case switch]  删除连接器
+lib/mascot-tools.ts:1393  [case switch]  列出酒柜
+lib/mascot-tools.ts:1394  [case switch]  读取材料
+lib/mascot-tools.ts:1395  [case switch]  读取制作说明
+lib/mascot-tools.ts:1396  [case switch]  创建材料
+lib/mascot-tools.ts:1397  [case switch]  更新材料
+lib/mascot-tools.ts:1398  [case switch]  列出连接器
+lib/mascot-tools.ts:1399  [case switch]  创建连接器
+lib/mascot-tools.ts:1400  [case switch]  删除连接器
+lib/mascot-tools.ts:1406  [case switch]  导航
+lib/mascot-tools.ts:1823  [fungsi logika]  [状态栏]
+lib/mascot-tools.ts:1823  [fungsi logika]  [/状态栏]
+lib/mascot-tools.ts:2201  [nama properti]  ◇ 用户人设
+lib/mascot-tools.ts:2201  [nama properti]  ◇ 世界书（角色前）
+lib/mascot-tools.ts:2202  [nama properti]  ◇ 角色描述
+lib/mascot-tools.ts:2202  [nama properti]  ◇ 角色性格
+lib/mascot-tools.ts:2203  [nama properti]  ◇ 角色关系
+lib/mascot-tools.ts:2204  [nama properti]  ◇ 世界书（角色后）
+lib/mascot-tools.ts:2204  [nama properti]  ◇ 日程
+lib/mascot-tools.ts:2205  [nama properti]  ◇ 核心记忆
+lib/mascot-tools.ts:2205  [nama properti]  ◇ 长期记忆
+lib/mascot-tools.ts:2205  [nama properti]  ◇ [短期记忆]
+lib/memory-types.ts:58  [terlalu panjang (mungkin prompt)]  你是一个记忆整理助手。根据以下事件记录，创建一段简洁的事实性总结。
+
+角色：{{char}}
+时间跨度：{{earliest}} 至 {{latest}}
+
+事
+lib/memory-types.ts:80  [terlalu panjang (mungkin prompt)]  你是一个核心记忆整理助手。请根据以下长期记忆记录，为{{char}}整理一段“核心记忆”总结。
+
+角色：{{char}}
+时间跨度：{{earliest}} 至
+lib/mixology/crafting-guides.ts:18  [terlalu panjang (mungkin prompt)]  请帮我创作一张 AI 角色扮演用的角色卡。写作时可用两个占位符：{{char}} 代表角色自己，{{user}} 代表玩家；需要小标题时用 ### 开头（# 和
+lib/mixology/crafting-guides.ts:69  [terlalu panjang (mungkin prompt)]  请帮我写一份 AI 角色扮演用的"用户人设"：描述玩家扮演的 {{user}} 是谁。只写玩家这一侧——身份、性格、外貌、经历、说话习惯；不要写对手角色，也不要
+lib/mixology/crafting-guides.ts:82  [terlalu panjang (mungkin prompt)]  请帮我写一段 AI 角色扮演提示词的"序言"：它是整份提示词的第一段话，声明这是一场角色扮演、模型该以什么姿态阅读后面的设定与要求。序言直接影响全局文风与服从度
+lib/mixology/crafting-guides.ts:94  [terlalu panjang (mungkin prompt)]  请帮我写一份 AI 角色扮演的"扮演总纲"：只约束 AI 的扮演态度，不涉及文笔。典型条目：完全成为{{char}}以第一视角活在故事里；绝不跳出角色、不以 A
+lib/mixology/crafting-guides.ts:106  [terlalu panjang (mungkin prompt)]  请帮我写一段 AI 角色扮演的"文风要求"：只约束怎么写，不承载任何角色设定。可以约束：句式长短、叙述视角与人称、动作/心理/环境描写的详略比例、对白密度与留白
+lib/mixology/crafting-guides.ts:118  [terlalu panjang (mungkin prompt)]  请帮我写一段 AI 角色扮演的"正文输出要求"：约束每轮回复的形态——段落数量、叙述节奏、收笔方式（例如：每轮 2~4 个自然段；叙述里穿插动作与环境细节；在留
+lib/mixology/crafting-guides.ts:132  [terlalu panjang (mungkin prompt)]  请帮我提炼 AI 角色扮演的"最高优先级要求"：这段话会被放在离生成最近的位置，模型对它服从度最高，但条目越多互相稀释——只要一到两条最需要被死守的规则，每条一
+lib/mixology/crafting-guides.ts:144  [terlalu panjang (mungkin prompt)]  请帮我制作 AI 角色扮演对局里的"状态栏"。
+
+它是什么：每轮 AI 回复的开头都会附一张小卡片，把看不见的剧情状态变成看得见的。内容设计空间很大（以下都只是
+lib/mixology/crafting-guides.ts:168  [terlalu panjang (mungkin prompt)]  请帮我写一份 AI 角色扮演对局界面的美化 CSS（只能是 CSS，会被限定在对局画面内生效）。整个对局画面都归你管，可用的官方类名分两组：
+
+正文语义类：.m
+lib/mixology/crafting-guides.ts:186  [terlalu panjang (mungkin prompt)]  请帮我制作 AI 角色扮演对局的"小剧场"。
+
+它是什么：正文之外的"加演"，渲染成一小块画面跟在回复后面，给故事开一扇侧窗。典型用法（供参考）：角色的朋友圈/
+lib/mixology/crafting-guides.ts:209  [terlalu panjang (mungkin prompt)]  请帮我写一份 AI 角色扮演提示词的"输出格式检查"：它是整份系统提示词的最后一节，紧挨着对话历史，模型每轮收尾前会逐项核对这份清单。清单里写的项目模型最不容易
+lib/mixology/crafting-guides.ts:221  [terlalu panjang (mungkin prompt)]  请帮我编写一组"正文清洗规则"，用于自动清理 AI 回复里的文字怪癖。每条规则包含三样：
+- 查找：JS 正则（自动加 g 标志，不要写斜杠定界符），可用捕获组
+lib/mixology/crafting-guides.ts:236  [terlalu panjang (mungkin prompt)]  请帮我编写 AI 角色扮演对局用的"机括"——给对局装上一件可执行的玩法或工具。
+
+它是什么：机括分两半，可以只做一半；两半共用同一份存储（store），天然联
+lib/mixology/crafting-guides.ts:298  [terlalu panjang (mungkin prompt)]  —— 工具字段对照 ——
+name＝角色名（同时是卡名）；hook＝一句话介绍；tags＝字符串数组（3~8 个短词）；
+baseInfo/personalit
+lib/mixology/crafting-guides.ts:308  [terlalu panjang (mungkin prompt)]  —— 工具字段对照 ——
+name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝序言正文（提示词第一段，两三句为宜，建议保留优先级声明）
+lib/mixology/crafting-guides.ts:319  [terlalu panjang (mungkin prompt)]  —— 工具字段对照 ——
+name＝材料名；hook＝一句话介绍；tags＝字符串数组；contract＝输出契约；renderHtml＝渲染代码完整 HTML
+lib/mixology/crafting-guides.ts:328  [terlalu panjang (mungkin prompt)]  —— 工具字段对照 ——
+name＝材料名；hook＝一句话介绍；tags＝字符串数组；contract＝输出契约（纯静态小品不传）；
+renderHtml＝渲
+lib/mixology/crafting-guides.ts:339  [terlalu panjang (mungkin prompt)]  —— 工具字段对照 ——
+name＝材料名；hook＝一句话介绍；tags＝字符串数组；script＝钩子逻辑纯 JS（可不传）；
+panelHtml＝常驻界面
+lib/mixology/crafting-guides.ts:356  [fungsi logika]  （若我在想法里注明「要 JSON」
+lib/mixology/mat-thumb.ts:58  [terlalu panjang (mungkin prompt)]  ;
+  function send(url){try{parent.postMessage({source:"mix-mat-thumb",token:TOKE
+lib/mixology/mat-thumb.ts:71  [terlalu panjang (mungkin prompt)]  ));
+      var h=measure();
+      /* 脚本标签不必带进图里，去掉省体积（SVG 里本来也不执行） */
+      var c
+lib/mixology/mat-thumb.ts:87  [terlalu panjang (mungkin prompt)]  );
+          var cx=cv.getContext("2d");
+          if(!cx){send("");return;}
+   
+lib/mixology/mat-thumb.ts:93  [terlalu panjang (mungkin prompt)]  );
+          send(url);
+        }catch(e){send("");}
+      };
+      img.onerror=
+lib/mixology/mechanism-runtime.ts:80  [terlalu panjang (mungkin prompt)]  
+;self.onmessage = function (event) {
+  var data = event.data || {};
+  var names
+lib/mixology/mechanism-runtime.ts:97  [terlalu panjang (mungkin prompt)]  (function(){"use strict";
+  var worker = null, url = "", timers = {};
+  function
+lib/moments-engine.ts:894  [fungsi logika]  [不回复]
+lib/moments-engine.ts:971  [fungsi logika]  [不回复]
+lib/moments-engine.ts:1162  [perbandingan (===)]  使用参考图
+lib/notewall-utils.ts:373  [perbandingan (===)]  匿名
+lib/push-bailout-client.ts:177  [console]  [PushBailout] 回复兜底预约失败：HTTP
+lib/qa-agent-engine.ts:241  [fungsi logika]  获取指令
+lib/qa-agent-engine.ts:439  [terlalu panjang (mungkin prompt)]  你上一条输出到达单次输出上限被截断，残缺的工具调用已被安全丢弃（之前已完整生成的调用照常执行了）。请从中断处继续，不要重写已完成的部分：先根据最近一次成功的工具
+lib/qa-agent-tools.ts:696  [terlalu panjang (mungkin prompt)]  把对仓库文件的修改（新增/覆盖/删除）提交上去。三种改法：新建/整写用 {path, content}；改已有大文件优先用片段替换 {path, find, r
+lib/qa-agent-tools.ts:1124  [fungsi logika]  没有找到名为
+lib/qa-agent-tools.ts:1124  [fungsi logika]  （暂存区为空）
+lib/qa-agent-tools.ts:1140  [terlalu panjang (mungkin prompt)]  game/theater：字段名。game 默认 gameHtml（还有 pickerHtml/roleSlots/subtitle/synopsis/play
+lib/qa-agent-tools.ts:1236  [terlalu panjang (mungkin prompt)]  把写好的内容落地：app=用应用暂存区组包安装到桌面（有 manifest.json 走完整包，只有 index.html 时配 name 走单文件）；game
+lib/qa-content-tools.ts:99  [terlalu panjang (mungkin prompt)]  # 黑市剧场（夜间档案）制作说明
+
+一个剧场 = 一段有开场、有回合限制、有输出规则的互动小剧。运行时由场景引擎驱动：
+你写的 aiInstruction 会作
+lib/qa-content-tools.ts:380  [terlalu panjang (mungkin prompt)]  把应用包文件写入暂存区（不落盘）。大 HTML 超过单次输出上限时分多轮写：第一轮写骨架，后续轮 append=true 追加，绝不会被 max_tokens 
+lib/qa-faq.ts:12  [terlalu panjang (mungkin prompt)]  # AI 虚拟手机 · 答疑文档
+
+## API 与聊天
+
+### Q: 聊天没有回复 / 一直转圈 / 报错怎么办？
+按顺序排查：① 「设置 → API 设置
+lib/reading-engine.ts:316  [fungsi logika]  [无批注]
+lib/reality-bridge/engine.ts:144  [console]  [现实桥] 角色回应生成失败
+lib/reality-bridge/engine.ts:339  [console]  [现实桥] 服务端事件补账失败
+lib/reality-bridge/engine.ts:389  [console]  [现实桥] 规则执行失败
+lib/reality-bridge/storage.ts:457  [console]  [现实桥] 收件箱条目认领失败，留待下次
+lib/rich-message-parser.ts:63  [perbandingan (===)]  天
+lib/rich-message-parser.ts:64  [perbandingan (===)]  小时
+lib/rich-message-parser.ts:173  [perbandingan (===)]  使用参考图
+lib/shopping-engine.ts:181  [obj["..."]]  分类
+lib/shopping-engine.ts:182  [obj["..."]]  名称
+lib/shopping-engine.ts:183  [obj["..."]]  店铺
+lib/shopping-engine.ts:184  [obj["..."]]  价格
+lib/shopping-engine.ts:185  [obj["..."]]  说明
+lib/shopping-engine.ts:185  [obj["..."]]  详情
+lib/shopping-engine.ts:185  [obj["..."]]  名称
+lib/shopping-engine.ts:186  [obj["..."]]  详情
+lib/shopping-engine.ts:187  [obj["..."]]  图标
+lib/shopping-engine.ts:212  [obj["..."]]  名称
+lib/shopping-engine.ts:213  [obj["..."]]  店铺
+lib/shopping-engine.ts:214  [obj["..."]]  价格
+lib/shopping-engine.ts:215  [obj["..."]]  说明
+lib/shopping-engine.ts:215  [obj["..."]]  详情
+lib/shopping-engine.ts:215  [obj["..."]]  名称
+lib/shopping-engine.ts:216  [obj["..."]]  详情
+lib/shopping-engine.ts:217  [obj["..."]]  图标
+lib/shopping-engine.ts:218  [obj["..."]]  分类
+lib/shopping-engine.ts:286  [fungsi logika]  {{搜索词}}
+lib/shopping-storage.ts:23  [fungsi logika]  #最近浏览1
+lib/shopping-storage.ts:23  [fungsi logika]  生成 8 到 12 条最近浏览
+lib/shortcut-command-client.ts:58  [fungsi logika]  不支持的离线推送操作
+lib/tool-executor.ts:791  [perbandingan (===)]  发送文件
+lib/tool-executor.ts:792  [perbandingan (===)]  角色电脑
+lib/tool-executor.ts:794  [perbandingan (===)]  稍后主动联系
+lib/tool-executor.ts:794  [perbandingan (===)]  设置定时醒来
+lib/tool-executor.ts:796  [perbandingan (===)]  写入记忆
+lib/tool-executor.ts:814  [perbandingan (===)]  查看全部手机数据
+lib/tool-executor.ts:972  [perbandingan (===)]  查看全部手机数据
+lib/tool-executor.ts:1010  [perbandingan (===)]  查看便签列表
+lib/tool-executor.ts:1011  [perbandingan (===)]  查看便签详情及评论
+lib/tool-executor.ts:1012  [perbandingan (===)]  发送便签
+lib/tool-executor.ts:1013  [perbandingan (===)]  发送便签评论
+lib/tool-executor.ts:1017  [perbandingan (===)]  查看音乐状态
+lib/tool-executor.ts:1018  [perbandingan (===)]  查看音乐库概览
+lib/tool-executor.ts:1019  [perbandingan (===)]  查看歌单歌曲
+lib/tool-executor.ts:1020  [perbandingan (===)]  搜索音乐
+lib/tool-executor.ts:1021  [perbandingan (===)]  播放音乐
+lib/tool-executor.ts:1022  [perbandingan (===)]  加入播放列表
+lib/tool-executor.ts:1023  [perbandingan (===)]  切换音乐
+lib/tool-executor.ts:1027  [perbandingan (===)]  查看日程
+lib/tool-executor.ts:1028  [perbandingan (===)]  添加日程
+lib/tool-executor.ts:1029  [perbandingan (===)]  修改日程
+lib/tool-executor.ts:1030  [perbandingan (===)]  取消日程
+lib/tool-executor.ts:1034  [perbandingan (===)]  列出资料目录
+lib/tool-executor.ts:1035  [perbandingan (===)]  读取资料文件
+lib/tool-executor.ts:1036  [perbandingan (===)]  查看资料字段
+lib/tool-executor.ts:1037  [perbandingan (===)]  搜索资料记录
+lib/tool-executor.ts:1038  [perbandingan (===)]  读取资料记录
+lib/tool-executor.ts:1042  [perbandingan (===)]  添加REST套件
+lib/tool-executor.ts:1043  [perbandingan (===)]  更新REST套件
+lib/tool-executor.ts:1044  [perbandingan (===)]  设置REST套件启用
+lib/tool-executor.ts:1045  [perbandingan (===)]  删除REST套件
+lib/tool-executor.ts:1046  [perbandingan (===)]  添加REST工具
+lib/tool-executor.ts:1047  [perbandingan (===)]  更新REST工具
+lib/tool-executor.ts:1048  [perbandingan (===)]  设置REST工具启用
+lib/tool-executor.ts:1049  [perbandingan (===)]  删除REST工具
+lib/tool-executor.ts:1050  [perbandingan (===)]  添加组合工具套件
+lib/tool-executor.ts:1051  [perbandingan (===)]  更新组合工具套件
+lib/tool-executor.ts:1052  [perbandingan (===)]  设置组合工具套件启用
+lib/tool-executor.ts:1053  [perbandingan (===)]  删除组合工具套件
+lib/tool-executor.ts:1054  [perbandingan (===)]  添加组合工具
+lib/tool-executor.ts:1055  [perbandingan (===)]  更新组合工具
+lib/tool-executor.ts:1056  [perbandingan (===)]  设置组合工具启用
+lib/tool-executor.ts:1057  [perbandingan (===)]  删除组合工具
+lib/tool-executor.ts:1104  [perbandingan (===)]  列出资料目录
+lib/tool-executor.ts:1110  [perbandingan (===)]  读取资料文件
+lib/tool-executor.ts:1118  [perbandingan (===)]  查看资料字段
+lib/tool-executor.ts:1123  [perbandingan (===)]  搜索资料记录
+lib/tool-executor.ts:1485  [perbandingan (===)]  添加组合工具套件
+lib/tool-executor.ts:1506  [perbandingan (===)]  更新组合工具套件
+lib/tool-executor.ts:1524  [perbandingan (===)]  设置组合工具套件启用
+lib/tool-executor.ts:1538  [perbandingan (===)]  删除组合工具套件
+lib/tool-executor.ts:1553  [perbandingan (===)]  添加组合工具
+lib/tool-executor.ts:1579  [perbandingan (===)]  更新组合工具
+lib/tool-executor.ts:1600  [perbandingan (===)]  设置组合工具启用
+lib/tool-executor.ts:1614  [perbandingan (===)]  删除组合工具
+lib/tool-executor.ts:1625  [perbandingan (===)]  添加REST套件
+lib/tool-executor.ts:1646  [perbandingan (===)]  更新REST套件
+lib/tool-executor.ts:1664  [perbandingan (===)]  设置REST套件启用
+lib/tool-executor.ts:1678  [perbandingan (===)]  删除REST套件
+lib/tool-executor.ts:1693  [perbandingan (===)]  添加REST工具
+lib/tool-executor.ts:1723  [perbandingan (===)]  更新REST工具
+lib/tool-executor.ts:1744  [perbandingan (===)]  设置REST工具启用
+lib/tool-executor.ts:1803  [case switch]  查看便签列表
+lib/tool-executor.ts:1805  [case switch]  查看便签详情及评论
+lib/tool-executor.ts:1807  [case switch]  发送便签
+lib/tool-executor.ts:1809  [case switch]  发送便签评论
+lib/tool-executor.ts:1860  [case switch]  查看音乐状态
+lib/tool-executor.ts:1862  [case switch]  查看音乐库概览
+lib/tool-executor.ts:1864  [case switch]  查看歌单歌曲
+lib/tool-executor.ts:1866  [case switch]  搜索音乐
+lib/tool-executor.ts:1868  [case switch]  播放音乐
+lib/tool-executor.ts:1870  [case switch]  加入播放列表
+lib/tool-executor.ts:1872  [case switch]  切换音乐
+lib/tool-executor.ts:1923  [case switch]  查看日程
+lib/tool-executor.ts:1925  [case switch]  添加日程
+lib/tool-executor.ts:1927  [case switch]  修改日程
+lib/tool-executor.ts:1929  [case switch]  取消日程
+lib/tool-executor.ts:2122  [perbandingan (===)]  无
+lib/tool-executor.ts:2683  [perbandingan (===)]  匿名
+lib/tool-executor.ts:3727  [fungsi logika]  请先登录
+lib/tool-executor.ts:4345  [terlalu panjang (mungkin prompt)]  </span><span id="dots">...</span></h1>
+    <p>正在准备授权页面，请不要关闭这个窗口。</p>
+  </main>
+
+lib/wallet-storage.ts:64  [perbandingan (===)]  备用余额卡
+lib/wallet-storage.ts:156  [perbandingan (===)]  默认余额卡
+lib/wallet-storage.ts:161  [perbandingan (===)]  默认余额卡
+lib/weixin-bridge.ts:93  [perbandingan (===)]  我
+lib/weixin-bridge.ts:970  [perbandingan (===)]  我
+lib/weixin-cloud-sync.ts:434  [terlalu panjang (mungkin prompt)]  -- AI Phone 微信云端助手定时任务：每分钟触发一次，云函数内部每 ~12 秒子轮询微信消息并自动回复。
+-- 回复速度与旧的 10 秒定时基本一致，但
+lib/weixin-cloud-sync.ts:1981  [perbandingan (===)]  我
+lib/xiaohongshu-engine.ts:263  [array pembanding]  是
+lib/xiaohongshu-engine.ts:263  [array pembanding]  喜欢
+lib/xiaohongshu-engine.ts:263  [array pembanding]  收藏
+lib/xiaohongshu-engine.ts:464  [obj["..."]]  正文
+lib/xiaohongshu-engine.ts:464  [obj["..."]]  内容
+lib/xiaohongshu-engine.ts:465  [obj["..."]]  标题
+lib/xiaohongshu-engine.ts:468  [obj["..."]]  作者
+lib/xiaohongshu-engine.ts:468  [obj["..."]]  落款
+lib/xiaohongshu-engine.ts:478  [obj["..."]]  视频描述
+lib/xiaohongshu-engine.ts:478  [obj["..."]]  画面描述
+lib/xiaohongshu-engine.ts:479  [obj["..."]]  图标
+lib/xiaohongshu-engine.ts:481  [obj["..."]]  标签
+lib/xiaohongshu-engine.ts:485  [obj["..."]]  已赞
+lib/xiaohongshu-engine.ts:486  [obj["..."]]  已收藏
+lib/xiaohongshu-engine.ts:487  [obj["..."]]  点赞用户1
+lib/xiaohongshu-engine.ts:487  [obj["..."]]  点赞用户2
+lib/xiaohongshu-engine.ts:488  [obj["..."]]  收藏用户1
+lib/xiaohongshu-engine.ts:488  [obj["..."]]  收藏用户2
+lib/xiaohongshu-engine.ts:490  [obj["..."]]  图片描述
+lib/xiaohongshu-engine.ts:490  [obj["..."]]  配图
+lib/xiaohongshu-engine.ts:529  [obj["..."]]  名称
+lib/xiaohongshu-engine.ts:529  [obj["..."]]  作者
+lib/xiaohongshu-engine.ts:530  [obj["..."]]  正文
+lib/xiaohongshu-engine.ts:530  [obj["..."]]  内容
+lib/xiaohongshu-engine.ts:536  [obj["..."]]  关注用户1
+lib/xiaohongshu-engine.ts:537  [obj["..."]]  关注用户2
+lib/xiaohongshu-engine.ts:538  [obj["..."]]  关注用户3
+lib/xiaohongshu-engine.ts:544  [obj["..."]]  点赞用户1
+lib/xiaohongshu-engine.ts:544  [obj["..."]]  点赞用户2
+lib/xiaohongshu-engine.ts:545  [obj["..."]]  收藏用户1
+lib/xiaohongshu-engine.ts:545  [obj["..."]]  收藏用户2
+lib/xiaohongshu-engine.ts:636  [obj["..."]]  正文
+lib/xiaohongshu-engine.ts:636  [obj["..."]]  内容
+lib/xiaohongshu-engine.ts:636  [obj["..."]]  回复
+lib/xiaohongshu-engine.ts:651  [obj["..."]]  笔记ID
+lib/xiaohongshu-engine.ts:652  [obj["..."]]  内容
+lib/xiaohongshu-engine.ts:652  [obj["..."]]  评论
+lib/xiaohongshu-engine.ts:653  [obj["..."]]  点赞
+lib/xiaohongshu-engine.ts:654  [obj["..."]]  收藏
+lib/xiaohongshu-engine.ts:661  [obj["..."]]  类型
+lib/xiaohongshu-engine.ts:661  [obj["..."]]  格式
+lib/xiaohongshu-engine.ts:666  [obj["..."]]  标题
+lib/xiaohongshu-engine.ts:667  [obj["..."]]  正文
+lib/xiaohongshu-engine.ts:667  [obj["..."]]  内容
+lib/xiaohongshu-engine.ts:668  [obj["..."]]  图标
+lib/xiaohongshu-engine.ts:669  [obj["..."]]  标签
+lib/xiaohongshu-engine.ts:673  [obj["..."]]  点赞用户1
+lib/xiaohongshu-engine.ts:673  [obj["..."]]  点赞用户2
+lib/xiaohongshu-engine.ts:674  [obj["..."]]  收藏用户1
+lib/xiaohongshu-engine.ts:674  [obj["..."]]  收藏用户2
+lib/xiaohongshu-engine.ts:675  [obj["..."]]  图片描述
+lib/xiaohongshu-engine.ts:675  [obj["..."]]  配图
+lib/xiaohongshu-engine.ts:677  [obj["..."]]  视频描述
+lib/xiaohongshu-engine.ts:677  [obj["..."]]  视频画面
+lib/xiaohongshu-engine.ts:677  [obj["..."]]  图片描述
+lib/xiaohongshu-engine.ts:677  [obj["..."]]  配图
+lib/xiaohongshu-engine.ts:697  [obj["..."]]  评论
+lib/xiaohongshu-engine.ts:697  [obj["..."]]  内容
+lib/xiaohongshu-engine.ts:698  [obj["..."]]  点赞
+lib/xiaohongshu-engine.ts:699  [obj["..."]]  收藏
+lib/xiaohongshu-engine.ts:700  [obj["..."]]  关注作者
+lib/xiaohongshu-engine.ts:700  [obj["..."]]  关注
+lib/xiaohongshu-engine.ts:710  [obj["..."]]  内容
+lib/xiaohongshu-engine.ts:710  [obj["..."]]  评论
+lib/xiaohongshu-engine.ts:924  [fungsi logika]  评论
+lib/xiaohongshu-storage.ts:161  [fungsi logika]  #附近笔记
+supabase/functions/ai-phone-push/index.ts:856  [console]  [bridge-sync] site_bridge_token 写入失败（个人云可能需要重新部署）
+supabase/functions/weixin-assistant/index.ts:570  [fungsi logika]  <tool_availability>当前对话正通过微信进行：原生工具调用不可用；但下方明确列出的 iPhone 快捷动作可以使用。不要输出其他工具调用格式。<
+supabase/functions/weixin-assistant/index.ts:1321  [perbandingan (===)]  使用参考图
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  红包
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  转账
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  照片
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  位置
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  表情包
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  引用
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  语音
+supabase/functions/weixin-assistant/index.ts:1676  [array pembanding]  音乐

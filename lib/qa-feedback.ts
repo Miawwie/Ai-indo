@@ -48,7 +48,7 @@ export function updateQaFeedbackTicket(id: string, patch: Partial<QaFeedbackTick
 export function captureQaEnvironment(): string {
     if (typeof window === "undefined") return "";
     const parts = [
-        `视口 ${window.innerWidth}×${window.innerHeight}@${window.devicePixelRatio}x`,
+        `Viewport ${window.innerWidth}×${window.innerHeight}@${window.devicePixelRatio}x`,
         navigator.language,
         navigator.userAgent.slice(0, 120),
     ];
@@ -56,20 +56,20 @@ export function captureQaEnvironment(): string {
 }
 
 export function formatQaFeedbackMarkdown(ticket: QaFeedbackTicket): string {
-    const kindLabel = ticket.kind === "feature" ? "功能建议" : ticket.kind === "bug" ? "问题反馈" : "其它";
+    const kindLabel = ticket.kind === "feature" ? "Saran Fitur" : ticket.kind === "bug" ? "Umpan Balik Masalah" : "Lainnya";
     return [
         `## ${ticket.title}`,
         "",
-        `**类型**：${kindLabel}`,
-        `**时间**：${new Date(ticket.ts).toLocaleString("zh-CN")}`,
+        `**Jenis**: ${kindLabel}`,
+        `**Waktu**: ${new Date(ticket.ts).toLocaleString("zh-CN")}`,
         "",
-        "### 描述",
+        "### Deskripsi",
         ticket.detail,
         "",
-        "### 环境",
+        "### Lingkungan",
         ticket.environment,
         "",
         "---",
-        "_由工坊自动整理提交_",
+        "_Disusun dan dikirim secara otomatis oleh Workshop_",
     ].join("\n");
 }

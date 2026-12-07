@@ -66,10 +66,10 @@ export type ActiveCallRecording = {
 
 /** 按下开始录音。resolve 时麦克风已经在录；权限被拒等失败会 reject。 */
 export async function startCallRecording(): Promise<ActiveCallRecording> {
-    if (!isCallRecordingSupported()) throw new Error("当前环境不支持录音");
+    if (!isCallRecordingSupported()) throw new Error("Lingkungan saat ini tidak mendukung perekaman suara");
 
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
-        throw new Error("麦克风权限被拒绝或不可用");
+        throw new Error("Izin mikrofon ditolak atau tidak tersedia");
     });
 
     // 优先 opus：体积小、转写接口普遍支持
@@ -154,7 +154,7 @@ export async function transcribeAudioBlob(blob: Blob, config: CloudSttConfig): P
         });
         if (!res.ok) {
             const text = await res.text().catch(() => "");
-            throw new Error(`语音识别 API 错误 ${res.status}: ${text.slice(0, 200)}`);
+            throw new Error(`Kesalahan API pengenalan suara ${res.status}: ${text.slice(0, 200)}`);
         }
         const contentType = (res.headers.get("content-type") || "").toLowerCase();
         if (contentType.includes("json")) {
@@ -165,7 +165,7 @@ export async function transcribeAudioBlob(blob: Blob, config: CloudSttConfig): P
         return (await res.text()).trim();
     } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") {
-            throw new Error(`语音识别超时（超过 ${Math.round(TRANSCRIBE_TIMEOUT_MS / 1000)} 秒无响应）`);
+            throw new Error(`Waktu habis pengenalan suara (lebih dari ${Math.round(TRANSCRIBE_TIMEOUT_MS / 1000)} detik tanpa respons)`);
         }
         throw e;
     } finally {

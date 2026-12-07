@@ -87,7 +87,7 @@ export function loadDeliveredShoppingGifts(options: LoadShoppingGiftOptions = {}
           productName: item.title,
           merchantLabel: item.merchantLabel || order.merchantLabel,
           priceLabel: item.priceLabel,
-          quantityLabel: quantity > 1 ? `第 ${unitIndex}/${quantity} 件` : item.quantityLabel || "x 1",
+          quantityLabel: quantity > 1 ? `Bab ${unitIndex}/${quantity} Item` : item.quantityLabel || "x 1",
           subtitle: item.subtitle,
           detail: item.detail,
           previewIcon: item.previewIcon,

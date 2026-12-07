@@ -61,7 +61,7 @@ function _saveLogs(key: string, logs: DebugInfo[]): void {
 
 function truncateForLog(text: string, limit: number): string {
     if (text.length <= limit) return text;
-    return `${text.slice(0, limit)}\n…[日志截断：原文共 ${text.length} 字符]`;
+    return `${text.slice(0, limit)} \n…[Log dipotong: teks asli total ${text.length} Karakter]`;
 }
 
 function truncateMessagesForLog(messages: DebugInfo["messages"]): DebugInfo["messages"] {
@@ -88,7 +88,7 @@ function truncateMessagesForLog(messages: DebugInfo["messages"]): DebugInfo["mes
         first,
         ...(omittedCount > 0 ? [{
             role: "system",
-            content: `…[日志截断：省略 ${omittedCount} 条中间消息]`,
+            content: `…[Log terpotong: dihilangkan ${omittedCount} pesan tengah]`,
             marker: "log-truncated",
         }] : []),
         ...tail,

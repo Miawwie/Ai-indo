@@ -237,7 +237,7 @@ export type ToolNameMacroContext = {
 
 export function expandToolNameMacros(name: string, context?: ToolNameMacroContext): string {
     if (!name.includes("{{")) return name;
-    const engine = new MacroEngine(context?.characterName || "", context?.userName || "用户");
+    const engine = new MacroEngine(context?.characterName || "", context?.userName || "pengguna");
     return postProcessTrim(engine.expand(name));
 }
 
@@ -388,7 +388,7 @@ export function getEnabledTools(appId?: string): EnabledTool[] {
         if (children.length === 0) continue;
         tools.push({
             name: pkg.name,
-            description: pkg.description || `${children.length} 个 REST 工具`,
+            description: pkg.description || `${children.length} alat REST`,
             parameterSchema: "{}",
             source: "rest_package",
             sourceId: pkg.id,
@@ -414,7 +414,7 @@ export function getEnabledTools(appId?: string): EnabledTool[] {
         if (children.length === 0) continue;
         tools.push({
             name: pkg.name,
-            description: pkg.description || `${children.length} 个组合工具`,
+            description: pkg.description || `${children.length} alat komposit`,
             parameterSchema: "{}",
             source: "composite_package",
             sourceId: pkg.id,
@@ -427,7 +427,7 @@ export function getEnabledTools(appId?: string): EnabledTool[] {
         const discoveredCount = s.discoveredTools?.length || 0;
         tools.push({
             name: s.name,
-            description: s.description || (discoveredCount > 0 ? `${discoveredCount} 个 MCP 工具` : "MCP 工具服务器"),
+            description: s.description || (discoveredCount > 0 ? `${discoveredCount} alat MCP` : "Server alat MCP"),
             parameterSchema: "{}",
             source: "mcp_server",
             sourceId: s.id,
@@ -459,7 +459,7 @@ export function getEnabledTools(appId?: string): EnabledTool[] {
             const tool = group[0];
             tools.push({
                 name: tool.name,
-                description: tool.description || `来自「${tool.appName}」的自定义 APP 工具`,
+                description: tool.description || `Alat APP kustom dari " ${tool.appName} Alat APP kustom`,
                 parameterSchema: JSON.stringify(tool.parameterSchema || { type: "object", properties: {} }),
                 usageGuide: tool.usageGuide,
                 source: "custom_app",
@@ -472,8 +472,8 @@ export function getEnabledTools(appId?: string): EnabledTool[] {
         }
         const first = group[0];
         tools.push({
-            name: `${first.appName}工具`,
-            description: `来自「${first.appName}」的 ${group.length} 个自定义 APP 工具`,
+            name: `${first.appName} alat`,
+            description: `Alat APP kustom dari " ${first.appName} " di bagian ${group.length} alat APP kustom`,
             parameterSchema: "{}",
             source: "custom_app_package",
             sourceId: first.appId,
@@ -547,7 +547,7 @@ export function findEnabledToolForSchema(name: string, appId?: string, macroCont
         if (!toolNameMatches(tool.name, name, macroContext)) continue;
         return {
             name: tool.name,
-            description: tool.description || `来自「${tool.appName}」的自定义 APP 工具`,
+            description: tool.description || `Alat APP kustom dari " ${tool.appName} Alat APP kustom`,
             parameterSchema: JSON.stringify(tool.parameterSchema || { type: "object", properties: {} }),
             usageGuide: tool.usageGuide,
             source: "custom_app",
@@ -564,14 +564,14 @@ export function findEnabledToolForSchema(name: string, appId?: string, macroCont
 
 const BUILTIN_WEB_READER: RestToolConfig = {
     id: "builtin_web_reader",
-    name: "查看网页",
-    description: "使用 Jina Reader 读取网页 URL 并返回正文",
+    name: "Lihat halaman web",
+    description: "Gunakan Jina Reader untuk membaca URL halaman web dan mengembalikan teks lengkap",
     endpoint: "https://r.jina.ai/{{{url}}}",
     method: "GET",
     parameterSchema: JSON.stringify({
         type: "object",
         properties: {
-            url: { type: "string", description: "完整的网页URL，包含 http 或 https" },
+            url: { type: "string", description: "URL halaman web lengkap, termasuk http atau https" },
         },
         required: ["url"],
     }),
@@ -585,14 +585,14 @@ const BUILTIN_WEB_READER: RestToolConfig = {
 
 const BUILTIN_WEATHER: RestToolConfig = {
     id: "builtin_weather",
-    name: "天气查询",
-    description: "查询指定城市的实时天气信息",
+    name: "Pencarian cuaca",
+    description: "Kueri informasi cuaca waktu nyata untuk kota tertentu",
     endpoint: "https://api.weatherapi.com/v1/current.json",
     method: "GET",
     parameterSchema: JSON.stringify({
         type: "object",
         properties: {
-            q: { type: "string", description: "城市名，如「上海」「Beijing」" },
+            q: { type: "string", description: "Nama kota, seperti \"Shanghai\" atau \"Beijing\"" },
         },
     }),
     fixedParams: { key: "" },  // 用户需在设置中填入 WeatherAPI Key
@@ -605,14 +605,14 @@ const BUILTIN_WEATHER: RestToolConfig = {
 
 const BUILTIN_SEARCH: RestToolConfig = {
     id: "builtin_search",
-    name: "搜索",
-    description: "搜索互联网获取最新信息",
+    name: "mencari",
+    description: "Cari di internet untuk mendapatkan informasi terbaru",
     endpoint: "https://api.tavily.com/search",
     method: "POST",
     parameterSchema: JSON.stringify({
         type: "object",
         properties: {
-            query: { type: "string", description: "搜索关键词" },
+            query: { type: "string", description: "Kata kunci pencarian" },
         },
     }),
     fixedParams: { api_key: "" },  // 用户需在设置中填入 Tavily API Key

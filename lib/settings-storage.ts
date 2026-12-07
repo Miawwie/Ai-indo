@@ -308,7 +308,7 @@ export function createPreset(name: string): PresetConfig {
     };
 }
 
-export function parsePresetFromJson(text: string, fallbackName: string = "导入的预设"): PresetConfig | null {
+export function parsePresetFromJson(text: string, fallbackName: string = "Prasetel yang diimpor"): PresetConfig | null {
     try {
         const obj = JSON.parse(text);
         if (!obj || typeof obj !== "object") return null;
@@ -363,7 +363,7 @@ export function parsePresetFromJson(text: string, fallbackName: string = "导入
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             preset.prompts = obj.prompts.map((p: any) => normalizePresetPromptScope({
                 identifier: p.identifier || p.name || `prompt_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-                name: String(p.name || "未命名"),
+                name: String(p.name || "Tanpa nama"),
                 role: String(p.role || "system"),
                 content: String(p.content || ""),
                 injection_depth: Number(p.injection_depth) || 0,
@@ -466,7 +466,7 @@ export function parseWorldBookFromJson(text: string): WorldBookConfig | null {
 
         if (isUnsupportedWorldBookFormat(obj)) throw new Error(UNSUPPORTED_IMPORT_FORMAT);
 
-        const wb = createWorldBook(obj.name || "导入的世界书");
+        const wb = createWorldBook(obj.name || "Buku Dunia yang diimpor");
         if (Array.isArray(obj.entries)) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const parsedEntries = obj.entries.map((e: any) => parseWorldBookEntry(e));
@@ -543,7 +543,7 @@ export function createRegexGroup(name: string): RegexConfig {
     };
 }
 
-export function parseRegexFromJson(text: string, fallbackName: string = "导入的正则组"): RegexConfig | null {
+export function parseRegexFromJson(text: string, fallbackName: string = "Grup Regex Impor"): RegexConfig | null {
     try {
         const obj = JSON.parse(text);
         if (!obj) return null;
@@ -564,7 +564,7 @@ export function parseRegexFromJson(text: string, fallbackName: string = "导入�
 
         // Determine group name: JSON name > filename > first rule's scriptName > default
         const groupName = obj.name || obj.scriptName || fallbackName
-            || (rulesArray[0]?.scriptName ? String(rulesArray[0].scriptName) : "导入的正则组");
+            || (rulesArray[0]?.scriptName ? String(rulesArray[0].scriptName) : "Grup Regex Impor");
 
         const group = createRegexGroup(groupName);
         if (obj.description) group.description = String(obj.description);
@@ -587,7 +587,7 @@ export function parseRegexFromJson(text: string, fallbackName: string = "导入�
 
             return {
                 id: r.id || generateId("regex-rule"),
-                scriptName: String(r.scriptName || r.name || "未命名规则"),
+                scriptName: String(r.scriptName || r.name || "Aturan tanpa nama"),
                 findRegex: String(r.findRegex || r.regex || ""),
                 replaceString: String(r.replaceString || r.replace || ""),
                 tags: normalizeRegexRuleTags(r.tags),
@@ -669,7 +669,7 @@ export function saveVoiceConfigs(configs: VoiceApiConfig[]): void {
 
 export const DEFAULT_NOVELAI_PRESET: import("./settings-types").NovelAiPreset = {
     id: "preset_default_anime",
-    name: "默认动漫预设",
+    name: "Prasetel anime default",
     model: NOVELAI_DEFAULT_MODEL,
     resolution: NOVELAI_DEFAULT_RESOLUTION,
     steps: NOVELAI_DEFAULT_STEPS,
@@ -712,7 +712,7 @@ export const DEFAULT_IMAGE_GENERATION_SETTINGS: ImageGenerationSettings = {
 function normalizeNovelAiPreset(preset: Partial<import("./settings-types").NovelAiPreset> | null | undefined, index: number): import("./settings-types").NovelAiPreset {
     return {
         id: typeof preset?.id === "string" && preset.id.trim() ? preset.id.trim() : `preset_nai_${Date.now()}_${index}`,
-        name: typeof preset?.name === "string" && preset.name.trim() ? preset.name.trim() : `预设 ${index + 1}`,
+        name: typeof preset?.name === "string" && preset.name.trim() ? preset.name.trim() : `Preset ${index + 1}`,
         model: normalizeNovelAiModel(preset?.model),
         resolution: normalizeNovelAiResolution(preset?.resolution),
         steps: normalizeNovelAiSteps(preset?.steps),
@@ -730,7 +730,7 @@ function normalizeNovelAiPreset(preset: Partial<import("./settings-types").Novel
 function normalizeOpenAiPreset(preset: Partial<OpenAiImagePreset> | null | undefined, index: number): OpenAiImagePreset {
     return {
         id: typeof preset?.id === "string" && preset.id.trim() ? preset.id.trim() : `preset_openai_${Date.now()}_${index}`,
-        name: typeof preset?.name === "string" && preset.name.trim() ? preset.name.trim() : "默认方案",
+        name: typeof preset?.name === "string" && preset.name.trim() ? preset.name.trim() : "Skema Default",
         requestMode: preset?.requestMode === "server" || preset?.requestMode === "direct" ? preset.requestMode : DEFAULT_IMAGE_GENERATION_SETTINGS.requestMode,
         apiKey: typeof preset?.apiKey === "string" ? preset.apiKey : "",
         baseUrl: typeof preset?.baseUrl === "string" ? preset.baseUrl : DEFAULT_IMAGE_GENERATION_SETTINGS.baseUrl,
@@ -765,7 +765,7 @@ function normalizeImageGenerationSettings(settings: Partial<ImageGenerationSetti
         ? rawOpenAiPresets.map((preset, index) => normalizeOpenAiPreset(preset, index))
         : [normalizeOpenAiPreset({
             id: "preset_openai_default",
-            name: "默认方案",
+            name: "Skema Default",
             requestMode,
             apiKey: settings?.apiKey,
             baseUrl: settings?.baseUrl,
@@ -1094,16 +1094,14 @@ export type ChatSendConfig = {
     multiSendGapMs: number;      // 连续多发消息间隙（毫秒）
 };
 
-const DEFAULT_FOLLOW_UP_PROMPT = `你已经在未收到{{user}}回复的情况下主动发送了{{count}}条消息。距你上次发消息已过{{delay}}秒。请根据{{char}}的性格决定是静默还是继续发消息。
-如果继续发消息，内容应该自然，遵循chat_output_format的格式，不要重复之前说过的话。
-如果决定静默，只输出状态值和内心想法，不输出任何聊天消息。`;
+const DEFAULT_FOLLOW_UP_PROMPT = `Anda telah secara proaktif mengirim {{count}} pesan tanpa menerima balasan dari {{user}}. Sudah {{delay}} detik sejak pesan terakhir Anda. Harap tentukan apakah akan tetap diam atau terus mengirim pesan berdasarkan kepribadian {{char}}.\nJika terus mengirim pesan, isinya harus natural, ikuti format chat_output_format, dan jangan mengulangi apa yang dikatakan sebelumnya.\nJika memutuskan untuk diam, hanya keluarkan nilai status dan pikiran batin, tanpa mengeluarkan pesan obrolan apa pun.`;
 
 
 export function getDefaultFollowUpConfig(): FollowUpConfig {
     return {
         prompt: DEFAULT_FOLLOW_UP_PROMPT,
         anxietyThreshold: 50,
-        anxietyFieldName: "焦虑值",
+        anxietyFieldName: "Nilai kecemasan",
         anxietyMinDelay: 15,
         anxietyMaxDelay: 180,
     };

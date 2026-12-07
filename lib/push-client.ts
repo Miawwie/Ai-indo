@@ -185,27 +185,27 @@ async function subscribeRegistration(
 
 /** 给个人 Supabase 建立独立 SW 订阅；主 PWA 订阅保留给现实桥/快捷指令，互不覆盖。 */
 export async function ensurePersonalPushSubscription(): Promise<{ ok: boolean; error?: string }> {
-    if (!isPersonalPushCloudActive()) return { ok: false, error: "个人离线推送尚未启用。" };
+    if (!isPersonalPushCloudActive()) return { ok: false, error: "Dorongan offline pribadi belum diaktifkan." };
     const registration = await getPersonalPushRegistration(true);
-    if (!registration) return { ok: false, error: "个人推送 Service Worker 注册失败。" };
+    if (!registration) return { ok: false, error: "Pendaftaran Service Worker dorongan pribadi gagal." };
     try {
         const keyResponse = await personalPushFetch("public-key");
         const keyData = await keyResponse.json().catch(() => ({})) as { ok?: boolean; publicKey?: string; error?: string };
         if (!keyResponse.ok || !keyData.ok || !keyData.publicKey) {
-            return { ok: false, error: keyData.error || "个人推送公钥获取失败。" };
+            return { ok: false, error: keyData.error || "Gagal mendapatkan kunci publik dorongan pribadi." };
         }
         const subscription = await subscribeRegistration(registration, keyData.publicKey);
-        if (!subscription) return { ok: false, error: "个人推送订阅创建失败。" };
+        if (!subscription) return { ok: false, error: "Gagal membuat langganan dorongan pribadi." };
         const saveResponse = await personalPushFetch("subscribe", {
             method: "POST",
             body: JSON.stringify(subscription.toJSON()),
         });
         const saveData = await saveResponse.json().catch(() => ({})) as { ok?: boolean; error?: string };
-        if (!saveResponse.ok || !saveData.ok) return { ok: false, error: saveData.error || "个人推送订阅保存失败。" };
+        if (!saveResponse.ok || !saveData.ok) return { ok: false, error: saveData.error || "Gagal menyimpan langganan dorongan pribadi." };
         markAccountPushSubscribed(true);
         return { ok: true };
     } catch (error) {
-        return { ok: false, error: error instanceof Error ? error.message : "个人推送订阅失败。" };
+        return { ok: false, error: error instanceof Error ? error.message : "Langganan dorongan pribadi gagal." };
     }
 }
 
@@ -229,27 +229,27 @@ export async function getOfflinePushState(): Promise<OfflinePushState> {
 
 export async function enableOfflinePush(): Promise<{ ok: boolean; error?: string }> {
     if (isShellEnvironment()) {
-        return { ok: false, error: "App 版自带推送通道，无需在此开启；保持系统通知权限开启即可收到离线消息。" };
+        return { ok: false, error: "Versi aplikasi memiliki saluran dorong sendiri, tidak perlu diaktifkan di sini; cukup jaga izin pemberitahuan sistem tetap aktif untuk menerima pesan offline." };
     }
     if (!isPushSupported()) {
-        return { ok: false, error: "当前环境不支持系统推送。iOS 请先「添加到主屏幕」，再从主屏幕图标打开开启。" };
+        return { ok: false, error: "Lingkungan saat ini tidak mendukung dorongan sistem. Pengguna iOS harap \"Tambahkan ke Layar Utama\" terlebih dahulu, lalu buka dari ikon layar utama untuk mengaktifkan." };
     }
     const granted = await requestNotificationPermission();
     if (!granted) {
-        return { ok: false, error: "通知权限未授予。请在系统设置中允许通知后重试。" };
+        return { ok: false, error: "Izin pemberitahuan belum diberikan. Harap izinkan pemberitahuan di pengaturan sistem lalu coba lagi." };
     }
     if (isPersonalPushCloudActive()) {
         return ensurePersonalPushSubscription();
     }
     const registration = await getReadyRegistration(4000);
     if (!registration) {
-        return { ok: false, error: "Service Worker 未就绪，请刷新页面后重试（开发环境不可用）。" };
+        return { ok: false, error: "Service Worker belum siap, harap muat ulang halaman lalu coba lagi (tidak tersedia di lingkungan pengembangan)." };
     }
 
     const keyResponse = await fetch("/api/push/public-key", { credentials: "include" }).catch(() => null);
     const keyData = keyResponse ? await keyResponse.json().catch(() => ({})) as { ok?: boolean; publicKey?: string; error?: string } : null;
     if (!keyData?.ok || !keyData.publicKey) {
-        return { ok: false, error: keyData?.error || "推送服务连接失败。" };
+        return { ok: false, error: keyData?.error || "Koneksi layanan dorong gagal." };
     }
     const applicationServerKey = urlBase64ToUint8Array(keyData.publicKey);
 
@@ -279,10 +279,10 @@ export async function enableOfflinePush(): Promise<{ ok: boolean; error?: string
             subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
         } catch (err) {
             void err;
-            return { ok: false, error: "离线推送失败，可能是设备或浏览器不支持。" };
+            return { ok: false, error: "Dorongan offline gagal, mungkin perangkat atau peramban tidak mendukung." };
         }
     }
-    if (!subscription) return { ok: false, error: "离线推送失败，可能是设备或浏览器不支持。" };
+    if (!subscription) return { ok: false, error: "Dorongan offline gagal, mungkin perangkat atau peramban tidak mendukung." };
 
     const saveResponse = await fetch("/api/push/subscribe", {
         method: "POST",
@@ -292,7 +292,7 @@ export async function enableOfflinePush(): Promise<{ ok: boolean; error?: string
     }).catch(() => null);
     const saveData = saveResponse ? await saveResponse.json().catch(() => ({})) as { ok?: boolean; error?: string } : null;
     if (!saveData?.ok) {
-        return { ok: false, error: saveData?.error || "订阅保存失败。" };
+        return { ok: false, error: saveData?.error || "Gagal menyimpan langganan." };
     }
     markAccountPushSubscribed(true);
     return { ok: true };
@@ -332,8 +332,8 @@ export async function sendTestOfflinePush(): Promise<{ ok: boolean; error?: stri
         ? personalPushFetch("test", { method: "POST" })
         : fetch("/api/push/test", { method: "POST", credentials: "include"}))
         .catch(() => null);
-    if (!response) return { ok: false, error: "网络异常。" };
+    if (!response) return { ok: false, error: "Kesalahan jaringan." };
     const data = await response.json().catch(() => ({})) as { ok?: boolean; error?: string };
-    if (!data.ok) return { ok: false, error: data.error || "发送失败。" };
+    if (!data.ok) return { ok: false, error: data.error || "Gagal mengirim." };
     return { ok: true };
 }

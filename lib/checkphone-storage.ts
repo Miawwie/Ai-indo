@@ -93,7 +93,7 @@ function recordCheckPhoneSnapshotEvent(snapshot: CheckPhoneSnapshot): void {
     id: `checkphone_${snapshot.appId}_${Date.parse(timestamp) || Date.now()}`,
     appId: snapshot.appId,
     timestamp,
-    content: `${formattedTime ? `[查手机 ${formattedTime}]` : "[查手机]"} {{user}}偷窥了{{char}}的手机的${label}APP。`,
+    content: `${formattedTime ? `[Periksa Ponsel ${formattedTime}]` : "[Periksa Ponsel]"} {{user}} mengintip ponsel {{char}} ${label}APP。`,
   };
 
   const key = projectionStorageKey(characterId);

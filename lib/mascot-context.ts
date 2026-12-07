@@ -11,7 +11,7 @@ export type MascotPageContext = {
 const DEFAULT_CONTEXT: MascotPageContext = {
   page: "desktop",
   mode: "idle",
-  label: "桌面",
+  label: "Beranda",
   fields: {},
 };
 

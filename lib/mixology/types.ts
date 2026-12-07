@@ -22,19 +22,19 @@ export type MixMaterialKind =
     | "mechanism"; // 机括：沙盒里跑的钩子逻辑 + 常驻界面
 
 export const MIX_KIND_LABELS: Record<MixMaterialKind, string> = {
-    character: "角色卡",
-    persona: "面具",
-    preface: "序言",
-    base: "基底",
-    flavor: "风味",
-    glass: "杯型",
-    strength: "苦精",
-    ticket: "小票",
-    garnish: "外观",
-    encore: "尾调",
-    checklist: "核对",
-    filter: "滤网",
-    mechanism: "机括",
+    character: "Kartu Karakter",
+    persona: "Masker",
+    preface: "Prolog",
+    base: "Dasar",
+    flavor: "Rasa",
+    glass: "Bentuk Gelas",
+    strength: "Pahit",
+    ticket: "Struk",
+    garnish: "Tampilan",
+    encore: "Catatan Akhir",
+    checklist: "Verifikasi",
+    filter: "Filter",
+    mechanism: "Mekanisme",
 };
 
 /** 吧台槽位顺序（角色卡永远第一槽） */
@@ -44,19 +44,19 @@ export const MIX_SLOT_ORDER: MixMaterialKind[] = [
 
 /** TAB 上大字下面那行小字：说明这一类到底干什么（不进提示词的种类标它的实际职责） */
 export const MIX_KIND_SECTION_LABELS: Record<MixMaterialKind, string> = {
-    character: "角色资料",
-    persona: "用户资料",
-    preface: "开场说明",
-    base: "扮演总纲",
-    flavor: "文风",
-    glass: "正文输出要求",
-    strength: "最高优先级",
-    ticket: "状态栏",
-    garnish: "界面样式",
-    encore: "小剧场",
-    checklist: "输出格式检查",
-    filter: "正则替换",
-    mechanism: "可执行逻辑",
+    character: "Profil Karakter",
+    persona: "Profil Pengguna",
+    preface: "Deskripsi Pembukaan",
+    base: "Garis Besar Peran",
+    flavor: "Gaya Penulisan",
+    glass: "Persyaratan Output Teks",
+    strength: "Prioritas Tertinggi",
+    ticket: "Bilah Status",
+    garnish: "Gaya Antarmuka",
+    encore: "Teater Mini",
+    checklist: "Pemeriksaan Format Output",
+    filter: "Penggantian Regex",
+    mechanism: "Logika Eksekusi",
 };
 
 /** 必选槽：没配齐不能开局；其余槽可留空 */
@@ -231,16 +231,16 @@ export type MixSectionTitleKey =
 
 /** 各分段的默认标题（编辑器占位符与装配器共用，逐字即历史版本的标题） */
 export const MIX_SECTION_TITLE_DEFAULTS: Record<MixSectionTitleKey, string> = {
-    base: "扮演总纲",
-    character: "角色资料",
-    persona: "用户资料",
-    world: "世界与剧情",
-    flavor: "文风",
-    glass: "正文输出要求",
-    ticket: "状态栏",
-    encore: "小剧场",
-    examples: "示例对话",
-    checklist: "输出格式检查",
+    base: "Garis Besar Peran",
+    character: "Profil Karakter",
+    persona: "Profil Pengguna",
+    world: "Dunia & Alur Cerita",
+    flavor: "Gaya Penulisan",
+    glass: "Persyaratan Output Teks",
+    ticket: "Bilah Status",
+    encore: "Teater Mini",
+    examples: "Contoh Dialog",
+    checklist: "Pemeriksaan Format Output",
 };
 
 /** 纯文本类材料：序言 / 基底 / 风味 / 杯型 / 苦精 */
@@ -345,10 +345,10 @@ export type MixFilterMaterial = MixMaterialMeta & {
 export type MixDock = "left" | "right" | "bottom" | "float";
 
 export const MIX_DOCK_LABELS: Record<MixDock, string> = {
-    left: "左侧栏",
-    right: "右侧栏",
-    bottom: "底部条",
-    float: "悬浮球",
+    left: "Bilah Kiri",
+    right: "Bilah kanan",
+    bottom: "Bilah bawah",
+    float: "Bola mengambang",
 };
 
 /**
@@ -407,13 +407,13 @@ export const MIX_PANEL_SLOTS = ["float", "header", "inputbar-left", "inputbar-ri
 export type MixPanelSlot = (typeof MIX_PANEL_SLOTS)[number];
 
 export const MIX_PANEL_SLOT_LABELS: Record<MixPanelSlot, string> = {
-    float: "自由悬浮",
-    header: "标题栏按钮",
-    "inputbar-left": "输入栏左侧按钮",
-    "inputbar-right": "输入栏右侧按钮",
-    "flow-top": "正文顶部",
-    "flow-bottom": "正文尾部",
-    hidden: "无界面（后台运行）",
+    float: "Mengambang bebas",
+    header: "Tombol bilah judul",
+    "inputbar-left": "Tombol kiri bilah input",
+    "inputbar-right": "Tombol kanan bilah input",
+    "flow-top": "Atas teks",
+    "flow-bottom": "Bawah teks",
+    hidden: "Tanpa antarmuka (berjalan di latar belakang)",
 };
 
 /** 拖丢了捡不回来，所以无论怎么拖都至少留这么多在画面里（百分比） */
@@ -498,18 +498,18 @@ export function mixPanelLayoutOf(material: { layout?: MixPanelLayout; dock?: Mix
 export function mixPanelLayoutSummary(layout: MixPanelLayout): string {
     const slot = mixPanelSlotOf(layout);
     if (slot !== "float") {
-        return `${MIX_PANEL_SLOT_LABELS[slot]}${layout.icon ? ` · 图标 ${layout.icon}` : ""}`;
+        return `${MIX_PANEL_SLOT_LABELS[slot]}${layout.icon ? ` · Ikon ${layout.icon}` : ""}`;
     }
     const parts = [
-        `左 ${layout.x}% · 上 ${layout.y}%`,
-        `${layout.w}% × ${layout.autoHeight ? "随内容" : `${layout.h}%`}`,
+        `Kiri ${layout.x} % · Atas ${layout.y}%`,
+        `${layout.w}% × ${layout.autoHeight ? "Mengikuti konten" : `${layout.h}%`}`,
     ];
-    if (layout.designWidth) parts.push(`按 ${layout.designWidth}px 宽排版`);
+    if (layout.designWidth) parts.push(`Berdasarkan ${layout.designWidth} px lebar tata letak`);
     const flags: string[] = [];
-    if (layout.drag !== false) flags.push("可拖动");
-    if (layout.resize) flags.push("可缩放");
-    if ((layout.chrome ?? "bar") === "none") flags.push("无外壳");
-    if (layout.plate === false) flags.push("无底板");
+    if (layout.drag !== false) flags.push("Dapat diseret");
+    if (layout.resize) flags.push("Dapat diperbesar");
+    if ((layout.chrome ?? "bar") === "none") flags.push("Tanpa casing");
+    if (layout.plate === false) flags.push("Tanpa alas");
     if (flags.length) parts.push(flags.join("、"));
     return parts.join(" · ");
 }

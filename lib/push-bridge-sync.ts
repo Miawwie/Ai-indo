@@ -69,7 +69,7 @@ function toServerRule(rule: BridgeRule): (ServerBridgeRule & { actions: BridgeRu
     let chatMeta: ServerBridgeRule["chat"];
     if (chat?.characterId) {
         const session = ensureSessionFor(chat.characterId);
-        const characterName = loadCharacters().find(c => c.id === chat.characterId)?.name ?? "小手机";
+        const characterName = loadCharacters().find(c => c.id === chat.characterId)?.name ?? "ponsel kecil";
         chatMeta = {
             characterId: chat.characterId,
             sessionId: session.id,
@@ -147,10 +147,10 @@ async function buildRuleSnapshot(rule: BridgeRule): Promise<Record<string, unkno
             if (auxConfig) {
                 const promptWithSentinel = rule.process.prompt
                     .replace(/\{payload\}/g, BRIDGE_EVENT_SENTINEL)
-                    .replace(/\{type\}/g, rule.matchType === "*" ? "数据" : rule.matchType);
+                    .replace(/\{type\}/g, rule.matchType === "*" ? "Data" : rule.matchType);
                 const processReq = buildProviderRequest(auxConfig, null, [
-                    { role: "system", content: "你是「现实桥」的数据加工器。按用户指令处理数据，只输出处理结果本身，不要解释。" },
-                    { role: "user", content: `${promptWithSentinel}\n\n数据内容：${BRIDGE_EVENT_SENTINEL}` },
+                    { role: "system", content: "Anda adalah pemroses data \"Jembatan Realitas\". Proses data sesuai instruksi pengguna, hanya keluarkan hasil pemrosesan saja tanpa penjelasan." },
+                    { role: "user", content: `${promptWithSentinel} \n\nIsi Data: ${BRIDGE_EVENT_SENTINEL}` },
                 ]);
                 processRequest = {
                     url: processReq.url,
@@ -175,7 +175,7 @@ async function buildRuleSnapshot(rule: BridgeRule): Promise<Record<string, unkno
                 sessionId: session.id,
                 regexes,
                 characterName: character.name,
-                userName: userIdentity?.name ?? "用户",
+                userName: userIdentity?.name ?? "pengguna",
                 appId: "chat",
                 appTags: ["chat", "text"],
             },
@@ -335,7 +335,7 @@ async function buildScreenChatSnapshot(): Promise<Record<string, unknown> | null
                 sessionId: session.id,
                 regexes,
                 characterName: character.name,
-                userName: userIdentity?.name ?? "用户",
+                userName: userIdentity?.name ?? "pengguna",
                 appId: "chat",
                 appTags: ["chat", "text"],
             },

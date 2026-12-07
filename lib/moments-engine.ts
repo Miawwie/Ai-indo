@@ -150,7 +150,7 @@ async function processImmediatePostQueue() {
     // Notify UI globally
     if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("moments-immediate-post-done"));
-        window.dispatchEvent(new CustomEvent("global-notice", { detail: "朋友圈发帖完成" }));
+        window.dispatchEvent(new CustomEvent("global-notice", { detail: "Postingan Momen selesai" }));
     }
 }
 
@@ -307,7 +307,7 @@ async function triggerAIPost(characterId: string): Promise<void> {
         // Append trigger instruction
         llmMessages.push({
             role: "user",
-            content: "请发一条朋友圈。",
+            content: "Silakan posting sebuah Momen.",
             _debugMeta: { marker: "moments_trigger" },
         });
 
@@ -864,8 +864,8 @@ async function generateTargetedNPCReply(
     llmMessages.push(await buildMomentSnapshotMessage(post, character.id, apiConfig, "moments_npc_reply_data", {
         triggeringCommentIds: [triggeringComment.id],
         prefixLines: [
-            `当前扮演的NPC：${targetNpcName}`,
-            "以下是这条朋友圈当前在界面上的完整样子。你只需要判断这个NPC是否要回复“本次新互动”里直接回复自己的那条内容。",
+            `NPC yang sedang diperankan: ${targetNpcName}`,
+            "Berikut adalah tampilan lengkap Momen ini di antarmuka saat ini. Anda hanya perlu menilai apakah NPC ini ingin membalas konten yang secara langsung membalas dirinya sendiri di \"Interaksi Baru Ini\".",
             "",
         ],
     }));
@@ -1198,7 +1198,7 @@ export function attachMomentPhotoInBackground(
             aborted = isAbortError(error);
             errorMessage = error instanceof Error ? error.message : String(error);
         }
-        const reason = errorMessage || "生图配置未启用或生成失败";
+        const reason = errorMessage || "Konfigurasi grafik tidak diaktifkan atau pembuatannya gagal.";
         updateMomentPost(postId, photoUrl
             ? { photoUrl, photoGenerationStatus: "generated", photoGenerationError: undefined }
             : { photoGenerationStatus: "failed", photoGenerationError: reason });
@@ -1244,9 +1244,9 @@ export async function generateMomentPhotoUrl(
 function getUserName(characterId?: string): string {
     try {
         const identity = resolveUserIdentity(characterId, "chat");
-        return identity?.name || "我";
+        return identity?.name || "SAYA";
     } catch {
-        return "我";
+        return "SAYA";
     }
 }
 
@@ -1265,8 +1265,8 @@ function resolveMomentAuthorName(
     authorName?: string,
 ): string {
     if (authorType === "user") return userName;
-    if (authorType === "npc") return authorName || "某人";
-    return chars.find(c => c.id === authorId)?.name ?? "某人";
+    if (authorType === "npc") return authorName || "seseorang";
+    return chars.find(c => c.id === authorId)?.name ?? "seseorang";
 }
 
 function formatMomentCommentLine(
@@ -1286,8 +1286,8 @@ function formatMomentCommentLine(
             chars,
             comment.replyToAuthorName,
         )
-        : (comment.replyToAuthorName || "某人");
-    return `${authorName} 回复 ${replyTargetName}：${comment.content}`;
+        : (comment.replyToAuthorName || "seseorang");
+    return `${authorName} Balas ${replyTargetName}：${comment.content}`;
 }
 
 function buildMomentUiSnapshot(
@@ -1302,7 +1302,7 @@ function buildMomentUiSnapshot(
     const chars = loadCharacters();
     const authorName = post.authorType === "user"
         ? userName
-        : (chars.find(c => c.id === post.authorId)?.name ?? "某人");
+        : (chars.find(c => c.id === post.authorId)?.name ?? "seseorang");
     const allComments = loadMomentComments(post.id);
     const comments = characterId
         ? getVisibleMomentCommentsForCharacter(post, characterId, allComments)
@@ -1317,12 +1317,12 @@ function buildMomentUiSnapshot(
         });
 
     const parts: string[] = [];
-    parts.push(options?.snapshotTitle || "<朋友圈界面快照>");
-    parts.push(`发帖人：${authorName}`);
-    parts.push(`正文：${post.content}`);
-    if (post.location) parts.push(`地点：${post.location}`);
-    if (post.photoUrl) parts.push("配图：见附图");
-    else if (post.photoDescription) parts.push(`配图：${post.photoDescription}`);
+    parts.push(options?.snapshotTitle || "<Tangkapan Layar Antarmuka Momen>");
+    parts.push(`Pengirim: ${authorName}`);
+    parts.push(`Teks: ${post.content}`);
+    if (post.location) parts.push(`Lokasi: ${post.location}`);
+    if (post.photoUrl) parts.push("Gambar terlampir: Lihat lampiran");
+    else if (post.photoDescription) parts.push(`Gambar terlampir: ${post.photoDescription}`);
     const likes = characterId
         ? getVisibleMomentLikesForCharacter(post, characterId, post.likes)
         : post.likes;
@@ -1330,13 +1330,13 @@ function buildMomentUiSnapshot(
         const likeNames = likes.map((like) =>
             resolveMomentAuthorName(like.authorType, like.authorId, userName, chars, like.authorName)
         );
-        parts.push(`点赞：${likeNames.join("，")}`);
+        parts.push(`Suka: ${likeNames.join("，")}`);
     }
 
     parts.push("");
-    parts.push("评论区：");
+    parts.push("Kolom komentar:");
     if (commentThreads.length === 0) {
-        parts.push("- 暂无评论");
+        parts.push("Belum ada komentar");
     } else {
         for (const { root, replies } of commentThreads) {
             const rootLabel = commentIndexMap.get(root.id) || root.id;
@@ -1353,7 +1353,7 @@ function buildMomentUiSnapshot(
         const triggeringComments = comments.filter(comment => triggeringSet.has(comment.id));
         if (triggeringComments.length > 0) {
             parts.push("");
-            parts.push("本次新互动：");
+            parts.push("Interaksi baru ini:");
             for (const comment of triggeringComments) {
                 const label = commentIndexMap.get(comment.id) || comment.id;
                 parts.push(`- [${label}] ${formatMomentCommentLine(comment, userName, chars)}`);
@@ -1361,7 +1361,7 @@ function buildMomentUiSnapshot(
         }
     }
 
-    parts.push("</朋友圈界面快照>");
+    parts.push("</Tangkapan Layar Antarmuka Momen>");
     return parts.join("\n");
 }
 
@@ -1462,7 +1462,7 @@ async function executeReactionTask(task: PendingReaction) {
             const character = chars.find(c => c.id === task.characterId);
             if (!character) return;
             await generateNPCReactionsViaLLM(post, character);
-            if (isUserPost) sendBrowserNotification("朋友圈", { body: "有新的NPC互动" });
+            if (isUserPost) sendBrowserNotification("Momen", { body: "Ada interaksi NPC baru" });
             break;
         }
         case "ai_comment": {
@@ -1475,9 +1475,9 @@ async function executeReactionTask(task: PendingReaction) {
             }
             const didComment = await generateAIComment(post, character);
             if (isUserPost && didComment) {
-                sendBrowserNotification("朋友圈", { body: `${character.name} 评论了你的动态` });
+                sendBrowserNotification("Momen", { body: `${character.name} mengomentari momen Anda` });
             } else if (isUserPost && didLike) {
-                sendBrowserNotification("朋友圈", { body: `${character.name} 赞了你的朋友圈` });
+                sendBrowserNotification("Momen", { body: `${character.name} Menyukai lingkaran pertemanan Anda` });
             }
             break;
         }
@@ -1490,7 +1490,7 @@ async function executeReactionTask(task: PendingReaction) {
             if (visibleTriggeringComments.length === 0) return;
             const replyChar = chars.find(c => c.id === task.characterId);
             const didReply = await triggerCharacterReply(post, task.characterId, visibleTriggeringComments);
-            if (didReply) sendBrowserNotification("朋友圈", { body: `${replyChar?.name || "角色"} 回复了你的评论` });
+            if (didReply) sendBrowserNotification("Momen", { body: `${replyChar?.name || "Karakter"} membalas komentar Anda` });
             break;
         }
         case "npc_reply": {
@@ -1502,7 +1502,7 @@ async function executeReactionTask(task: PendingReaction) {
                 : undefined;
             if (!triggeringComment) return;
             const didReply = await generateTargetedNPCReply(post, ownerChar, triggeringComment, task.targetNpcName);
-            if (didReply) sendBrowserNotification("朋友圈", { body: `${task.targetNpcName} 回复了你的评论` });
+            if (didReply) sendBrowserNotification("Momen", { body: `${task.targetNpcName} membalas komentar Anda` });
             break;
         }
     }
@@ -1533,15 +1533,15 @@ export async function previewMomentsPostPrompt(characterId: string): Promise<Mom
     // Append trigger instruction
     llmMessages.push({
         role: "user",
-        content: "请发一条朋友圈。",
+        content: "Silakan posting sebuah Momen.",
         _debugMeta: { marker: "moments_trigger" },
     });
 
     return {
         messages: apiConfig ? previewMessagesForApi(apiConfig, preset, llmMessages) : llmMessages,
         characterName: character.name,
-        model: apiConfig?.defaultModel ?? "(未绑定)",
-        presetName: preset?.name ?? "(无预设)",
+        model: apiConfig?.defaultModel ?? "(Belum diikat)",
+        presetName: preset?.name ?? "(Tanpa prasetel)",
     };
 }
 
@@ -1567,8 +1567,8 @@ export async function previewMomentsCommentPrompt(characterId: string, postId: s
     return {
         messages: apiConfig ? previewMessagesForApi(apiConfig, preset, llmMessages) : llmMessages,
         characterName: character.name,
-        model: apiConfig?.defaultModel ?? "(未绑定)",
-        presetName: preset?.name ?? "(无预设)",
+        model: apiConfig?.defaultModel ?? "(Belum diikat)",
+        presetName: preset?.name ?? "(Tanpa prasetel)",
     };
 }
 
@@ -1590,8 +1590,8 @@ export async function previewMomentsNPCPrompt(characterId: string, postId: strin
     return {
         messages: result.apiConfig ? previewMessagesForApi(result.apiConfig, result.preset, result.messages) : result.messages,
         characterName: character.name,
-        model: result.apiConfig?.defaultModel ?? "(未绑定)",
-        presetName: result.preset?.name ?? "(无预设)",
+        model: result.apiConfig?.defaultModel ?? "(Belum diikat)",
+        presetName: result.preset?.name ?? "(Tanpa prasetel)",
     };
 }
 
@@ -1622,7 +1622,7 @@ export async function previewMomentsReplyPrompt(characterId: string, postId: str
     return {
         messages: apiConfig ? previewMessagesForApi(apiConfig, preset, llmMessages) : llmMessages,
         characterName: character.name,
-        model: apiConfig?.defaultModel ?? "(未绑定)",
-        presetName: preset?.name ?? "(无预设)",
+        model: apiConfig?.defaultModel ?? "(Belum diikat)",
+        presetName: preset?.name ?? "(Tanpa prasetel)",
     };
 }

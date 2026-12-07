@@ -129,7 +129,7 @@ async function sendWebPushRaw(
 
 /** 识图关着时代替截图进上下文的说明：不留这句话，模型面对的是空白，
  *  既不知道图回没回来，也不知道自己为什么看不见。 */
-const SHORTCUT_VISION_OFF_NOTE = "（系统记录：未配置或未启用图像识别，本轮回传的图片没有交给你；请结合上一条的文字内容回应。）";
+const SHORTCUT_VISION_OFF_NOTE = "(Catatan sistem: Pengenalan gambar belum dikonfigurasi atau diaktifkan, gambar yang dikirimkan kali ini tidak diberikan kepada Anda; silakan tanggapi berdasarkan konten teks sebelumnya.)";
 
 const BRIDGE_EVENT_SENTINEL = "BRIDGE_EVENT_TEXT";
 
@@ -179,7 +179,7 @@ function extractResponseText(providerKind: ProviderKind, data: unknown): string 
   return stripHallucinatedTimestamps(text);
 }
 
-const RICH_MEDIA_NAMES = new Set(["红包", "转账", "照片", "位置", "表情包", "引用", "语音", "音乐"]);
+const RICH_MEDIA_NAMES = new Set(["Amplop merah", "transfer", "foto", "Lokasi", "Emotikon", "Mengutip", "Suara", "musik"]);
 
 function stripStateValues(text: string): string {
   const regex = /\[([^\[\]:：]+)[：:](\d+(?:\.\d+)?)\]/g;
@@ -199,22 +199,22 @@ function humanizeSegment(segment: string): string {
   const marker = segment.match(/^\[([^\][：:]{1,12})[：:]([\s\S]*?)\]$/);
   if (!marker) return segment;
   const kind = marker[1];
-  if (/表情包/.test(kind)) return "[表情包]";
-  if (/图片|照片|图片描述/.test(kind)) return `发了一张照片: ${marker[2].slice(0, 40)}`;
-  if (/语音通话/.test(kind)) return "发起了语音通话";
-  if (/视频通话/.test(kind)) return "发起了视频通话";
-  if (/语音/.test(kind)) return "[语音]";
-  if (/红包/.test(kind)) return "[红包]";
-  if (/转账/.test(kind)) return "[转账]";
-  if (/位置/.test(kind)) return "[位置]";
-  if (/拍一拍|拍了拍/.test(kind)) return "拍了拍你";
+  if (/表情包/.test(kind)) return "[Stiker]";
+  if (/图片|照片|图片描述/.test(kind)) return `Memposting foto: ${marker[2].slice(0, 40)}`;
+  if (/语音通话/.test(kind)) return "Memulai panggilan suara";
+  if (/视频通话/.test(kind)) return "Memulai panggilan video";
+  if (/语音/.test(kind)) return "[Suara]";
+  if (/红包/.test(kind)) return "[Angpao]";
+  if (/转账/.test(kind)) return "[Transfer]";
+  if (/位置/.test(kind)) return "[Lokasi]";
+  if (/拍一拍|拍了拍/.test(kind)) return "Menepuk Anda";
   return segment;
 }
 
 function splitResponseForPushPreview(rawText: string): string[] {
   let text = stripStateValues(rawText);
-  text = stripBracketBlock(text, "状态栏");
-  text = stripBracketBlock(text, "内心");
+  text = stripBracketBlock(text, "Bilah Status");
+  text = stripBracketBlock(text, "Batin");
   text = text.replace(/\n{3,}/g, "\n\n").trim();
   return text
     .split(/\n\n+/)
@@ -552,14 +552,14 @@ Deno.serve(async (req: Request) => {
           resultUrl: ok ? String(createResult.resultUrl || "") : "",
           note: ok
             ? (deferDelivery
-              ? `快捷动作「${actionName}」已创建，等待首条回复送达`
+              ? `Tindakan cepat " ${actionName} " telah dibuat, menunggu balasan pertama tiba`
               : createResult.delivered
-              ? `已发出快捷动作「${actionName}」运行通知（服务端）`
-              : `快捷动作「${actionName}」已创建但通知未送达`)
-            : `快捷动作「${actionName}」发送失败：${(createResult.error || `HTTP ${createResponse.status}`).slice(0, 80)}`,
+              ? `Aksi cepat dikirim " ${actionName} " Jalankan Pemberitahuan (Server)`
+              : `Tindakan cepat " ${actionName} " telah dibuat tetapi pemberitahuan tidak sampai`)
+            : `Tindakan cepat " ${actionName} " Gagal mengirim: ${(createResult.error || `HTTP ${createResponse.status}`).slice(0, 80)}`,
         };
       } catch (err) {
-        return { ok: false, commandId: "", resultUrl: "", note: `快捷动作「${actionName}」发送失败：${(err instanceof Error ? err.message : String(err)).slice(0, 80)}` };
+        return { ok: false, commandId: "", resultUrl: "", note: `Tindakan cepat " ${actionName} " Gagal mengirim: ${(err instanceof Error ? err.message : String(err)).slice(0, 80)}` };
       }
     };
     /** 邮件模式的触发信请站点凭 site_bridge_token 代发：个人云没有发信服务，
@@ -568,8 +568,8 @@ Deno.serve(async (req: Request) => {
       userId: string,
       input: { commandId: string; resultUrl: string; actionId: string; actionName: string; args: Record<string, unknown> },
     ): Promise<{ ok: boolean; note: string }> => {
-      if (!siteOrigin) return { ok: false, note: "邮件代发失败：站点地址未知" };
-      if (!input.commandId || !input.resultUrl) return { ok: false, note: "邮件代发失败：命令信息不完整" };
+      if (!siteOrigin) return { ok: false, note: "Gagal mengirim email atas nama: Alamat situs tidak diketahui" };
+      if (!input.commandId || !input.resultUrl) return { ok: false, note: "Gagal mengirim email atas nama: Informasi perintah tidak lengkap" };
       try {
         const tokenResponse = await rest(
           `push_bridge_config?user_id=eq.${encodeURIComponent(userId)}&select=site_bridge_token&limit=1`,
@@ -578,7 +578,7 @@ Deno.serve(async (req: Request) => {
           ? await tokenResponse.json() as { site_bridge_token?: string | null }[]
           : [];
         const siteBridgeToken = String(tokenRows[0]?.site_bridge_token || "");
-        if (!siteBridgeToken) return { ok: false, note: "站点代发未启用：请到「设置 → 云服务部署」重新部署个人云" };
+        if (!siteBridgeToken) return { ok: false, note: "Pengiriman situs belum diaktifkan: Buka \"Pengaturan → Penyebaran Layanan Cloud\" untuk menyebarkan ulang cloud pribadi" };
         const response = await fetch(`${siteOrigin}/api/push/shortcut-commands/deliver-email`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -593,10 +593,10 @@ Deno.serve(async (req: Request) => {
         });
         const data = await response.json().catch(() => ({})) as { ok?: boolean; error?: string };
         return response.ok && data.ok === true
-          ? { ok: true, note: "触发邮件已由站点代发" }
-          : { ok: false, note: `邮件代发失败：${String(data.error || response.status).slice(0, 80)}` };
+          ? { ok: true, note: "Email pemicu telah dikirim atas nama situs" }
+          : { ok: false, note: `Gagal mengirim email atas nama: ${String(data.error || response.status).slice(0, 80)}` };
       } catch (error) {
-        return { ok: false, note: `邮件代发失败：${(error instanceof Error ? error.message : String(error)).slice(0, 80)}` };
+        return { ok: false, note: `Gagal mengirim email atas nama: ${(error instanceof Error ? error.message : String(error)).slice(0, 80)}` };
       }
     };
     const deliverShortcutCommand = async (
@@ -618,13 +618,13 @@ Deno.serve(async (req: Request) => {
         return {
           ok,
           note: ok
-            ? `已在首条回复后发出快捷动作「${actionName}」运行通知`
-            : `快捷动作「${actionName}」通知失败：${String(data.error || `HTTP ${response.status}`).slice(0, 80)}`,
+            ? `Aksi cepat dikirim setelah balasan pertama " ${actionName} " Jalankan Pemberitahuan`
+            : `Tindakan cepat " ${actionName} " Gagal memberi tahu: ${String(data.error || `HTTP ${response.status}`).slice(0, 80)}`,
         };
       } catch (err) {
         return {
           ok: false,
-          note: `快捷动作「${actionName}」通知失败：${(err instanceof Error ? err.message : String(err)).slice(0, 80)}`,
+          note: `Tindakan cepat " ${actionName} " Gagal memberi tahu: ${(err instanceof Error ? err.message : String(err)).slice(0, 80)}`,
         };
       }
     };
@@ -709,7 +709,7 @@ Deno.serve(async (req: Request) => {
           session_id: null,
           trigger_key: job.trigger_key,
           raw_text: "",
-          meta: { kind: "bridge", item, feedNote: "仅存档（无匹配规则，服务端处理）" },
+          meta: { kind: "bridge", item, feedNote: "Hanya arsip (tidak ada aturan yang cocok, diproses oleh server)" },
         });
         continue;
       }
@@ -725,7 +725,7 @@ Deno.serve(async (req: Request) => {
             session_id: null,
             trigger_key: job.trigger_key,
             raw_text: "",
-            meta: { kind: "bridge", item, ruleId: rule.id, ruleName: rule.name, feedNote: `「${rule.name}」还在触发间隔内，这次只存档（服务端）` },
+            meta: { kind: "bridge", item, ruleId: rule.id, ruleName: rule.name, feedNote: `「${rule.name} " Masih dalam interval pemicu, kali ini hanya diarsipkan (server)` },
           });
           continue;
         }
@@ -752,7 +752,7 @@ Deno.serve(async (req: Request) => {
         }
 
         if (rule.notify) {
-          await sendPush(`现实桥 · ${item.type}`, processed, `bridge-notify-${item.id}`);
+          await sendPush(`Jembatan Realitas · ${item.type}`, processed, `bridge-notify-${item.id}`);
         }
 
         // 出站快捷动作（规则勾选）：命中即由服务端直接发出运行通知。
@@ -831,11 +831,11 @@ Deno.serve(async (req: Request) => {
                 } catch { /* try next */ }
               }
               if (Object.keys(wantedArgs).length === 0) {
-                console.warn(`[push-bridge] 快捷动作参数解析失败 raw=${rawArgs.slice(0, 200)}`);
+                console.warn(`[push-bridge] Gagal mengurai parameter aksi cepat raw= ${rawArgs.slice(0, 200)}`);
               }
             }
             const catalogAction = shortcutCatalog.find(entry => String(entry.name ?? "") === wanted);
-            let aiNote = `快捷动作「${wanted}」不存在或未启用`;
+            let aiNote = `Tindakan cepat " ${wanted} " Tidak ada atau tidak diaktifkan`;
             if (catalogAction) {
               // 需回传结果的动作：武装 shortcut_resume 续跑——把桥事件文本和
               // 刚生成的回复代入续跑快照；结果回传后由 push-generate 生成下一轮。
@@ -874,7 +874,7 @@ Deno.serve(async (req: Request) => {
                     contBodyJson = substituteSentinel(
                       contBodyJson,
                       continuation.imageMarker,
-                      isImage ? SHORTCUT_VISION_OFF_NOTE : "（该动作没有图片回传）",
+                      isImage ? SHORTCUT_VISION_OFF_NOTE : "(Aksi ini tidak memiliki gambar yang dikembalikan)",
                     );
                   }
                   const expiresIn = Math.max(30, Math.min(900, Number(catalogAction.expiresInSeconds) || 120));
@@ -882,18 +882,18 @@ Deno.serve(async (req: Request) => {
                     request: { ...continuation.request, body: JSON.parse(contBodyJson) as Record<string, unknown> },
                     shortcut: {
                       commandId: created.commandId,
-                      actionName: String(catalogAction.name ?? "快捷动作"),
+                      actionName: String(catalogAction.name ?? "Aksi cepat"),
                       resultMode,
                       resultMarker: continuation.resultMarker,
                       ...(canSendImage && continuation.imageMarker ? { imageMarker: continuation.imageMarker } : {}),
                       style: "text",
                     },
-                    notify: { title: rule.chat?.characterName || "小手机", url: "/" },
+                    notify: { title: rule.chat?.characterName || "ponsel kecil", url: "/" },
                     merge: {
                       sessionId: rule.chat?.sessionId ?? null,
                       regexes: (snapshot?.reply as { regexes?: unknown } | undefined)?.regexes ?? [],
-                      characterName: rule.chat?.characterName || "小手机",
-                      userName: (snapshot?.reply as { userName?: unknown } | undefined)?.userName ?? "用户",
+                      characterName: rule.chat?.characterName || "ponsel kecil",
+                      userName: (snapshot?.reply as { userName?: unknown } | undefined)?.userName ?? "pengguna",
                       appId: "chat",
                       appTags: ["chat", "text"],
                       shortcutCommandId: created.commandId,
@@ -931,12 +931,12 @@ Deno.serve(async (req: Request) => {
                       deferredAiShortcutCommandId = created.commandId;
                       deferredAiShortcutName = String(catalogAction.name ?? wanted);
                     }
-                    aiNote += "，已挂结果续跑";
+                    aiNote += ", hasil dilampirkan untuk berjalan kembali";
                   } else {
-                    aiNote += "，结果续跑挂载失败";
+                    aiNote += ", gagal melampirkan hasil untuk berjalan kembali";
                   }
                 } catch {
-                  aiNote += "，结果续跑挂载失败";
+                  aiNote += ", gagal melampirkan hasil untuk berjalan kembali";
                 }
               }
             }
@@ -948,7 +948,7 @@ Deno.serve(async (req: Request) => {
         // 成功后回复归属微信会话（不写回箱正文、不推网页通知），失败回落普通推送。
         let deliveredViaWeixin = false;
         if (replyRaw) {
-          const WEIXIN_MARKER = "【发到微信】";
+          const WEIXIN_MARKER = "[Kirim ke WeChat]";
           const markerAt = replyRaw.slice(0, 200).indexOf(WEIXIN_MARKER);
           if (markerAt >= 0) {
             replyRaw = (replyRaw.slice(0, markerAt) + replyRaw.slice(markerAt + WEIXIN_MARKER.length)).trim();
@@ -968,7 +968,7 @@ Deno.serve(async (req: Request) => {
                   : undefined,
               );
             }
-            const weixinNote = deliveredViaWeixin ? "回复已改送微信" : "改送微信失败，回落通知";
+            const weixinNote = deliveredViaWeixin ? "Balasan dialihkan ke WeChat" : "Gagal mengalihkan ke WeChat, kembali ke pemberitahuan";
             shortcutNote = shortcutNote ? `${shortcutNote}；${weixinNote}` : weixinNote;
           }
         }
@@ -1007,10 +1007,10 @@ Deno.serve(async (req: Request) => {
 
         if (stored.ok && replyRaw && rule.chat && !deliveredViaWeixin) {
           let parts = splitResponseForPushPreview(replyRaw).slice(0, 6);
-          if (parts.length === 0) parts = ["发来一条消息"];
+          if (parts.length === 0) parts = ["mengirim pesan"];
           for (let index = 0; index < parts.length; index += 1) {
             if (index > 0) await sleep(800);
-            await sendPush(rule.chat.characterName || "小手机", parts[index], `bridge-${item.id}-${rule.id}-${index}`);
+            await sendPush(rule.chat.characterName || "ponsel kecil", parts[index], `bridge-${item.id}-${rule.id}-${index}`);
           }
         }
 

@@ -74,7 +74,7 @@ export async function middleware(request: NextRequest) {
 
   if (isApiRoute(pathname)) {
     return NextResponse.json(
-      { ok: false, error: "请先登录账号。" },
+      { ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." },
       { status: 401, headers: { "Cache-Control": "no-store" } },
     );
   }

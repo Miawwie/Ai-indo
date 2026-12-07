@@ -10,7 +10,7 @@ import { loadChatPlugins, persistChatPlugin, validateChatPluginManifest } from "
  * 注意：import 即执行模块顶层代码 —— 安装校验与运行加载共用本函数。
  */
 export async function loadChatPluginModule(code: string): Promise<{ module?: ChatPluginModule; error?: string }> {
-    if (typeof window === "undefined") return { error: "插件只能在浏览器环境加载" };
+    if (typeof window === "undefined") return { error: "Plugin hanya dapat dimuat di lingkungan browser" };
     let url = "";
     try {
         const blob = new Blob([code], { type: "text/javascript" });
@@ -19,18 +19,18 @@ export async function loadChatPluginModule(code: string): Promise<{ module?: Cha
         const mod: unknown = await import(/* webpackIgnore: true */ url);
         const def = (mod as { default?: unknown })?.default;
         if (!def || typeof def !== "object") {
-            return { error: "插件必须 export default { manifest, setup }" };
+            return { error: "Plugin harus mengekspor default { manifest, setup }" };
         }
         const candidate = def as Partial<ChatPluginModule>;
         const { manifest, error } = validateChatPluginManifest(candidate.manifest);
         if (!manifest) return { error };
         if (typeof candidate.setup !== "function") {
-            return { error: "default 导出缺少 setup(ctx) 函数" };
+            return { error: "Ekspor default kekurangan fungsi setup(ctx)" };
         }
         return { module: { manifest, setup: candidate.setup } };
     } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
-        return { error: `插件脚本执行失败：${message}` };
+        return { error: `Eksekusi skrip plugin gagal: ${message}` };
     } finally {
         if (url) URL.revokeObjectURL(url);
     }
@@ -47,11 +47,11 @@ export async function installChatPluginFromCode(code: string, opts?: {
     upgraded?: boolean; fromVersion?: string; toVersion?: string;
 }> {
     const trimmed = code.trim();
-    if (!trimmed) return { ok: false, error: "插件源码为空" };
+    if (!trimmed) return { ok: false, error: "Kode sumber plugin kosong" };
     const { module, error } = await loadChatPluginModule(trimmed);
     if (!module) return { ok: false, error };
     if (opts?.expectedId && module.manifest.id !== opts.expectedId) {
-        return { ok: false, error: `这份代码的插件 id（${module.manifest.id}）与当前插件（${opts.expectedId}）不一致，不是它的新版本` };
+        return { ok: false, error: `ID plugin dari kode ini ( ${module.manifest.id} ) tidak konsisten dengan plugin saat ini ( ${opts.expectedId} ), ini bukan versi barunya` };
     }
     const existing = loadChatPlugins().find(p => p.manifest.id === module.manifest.id);
     const persisted = persistChatPlugin(module.manifest, trimmed);

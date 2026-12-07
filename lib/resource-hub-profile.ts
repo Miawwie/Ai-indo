@@ -79,7 +79,7 @@ export async function fileToAvatarDataUrl(file: File): Promise<string> {
         work.width = workW;
         work.height = workH;
         const workCtx = work.getContext("2d", { willReadFrequently: true });
-        if (!workCtx) throw new Error("无法处理图片");
+        if (!workCtx) throw new Error("Tidak dapat memproses gambar");
         workCtx.drawImage(bitmap, 0, 0, workW, workH);
 
         const bounds = contentBounds(workCtx, workW, workH);
@@ -92,7 +92,7 @@ export async function fileToAvatarDataUrl(file: File): Promise<string> {
         canvas.width = AVATAR_SIZE;
         canvas.height = AVATAR_SIZE;
         const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("无法处理图片");
+        if (!ctx) throw new Error("Tidak dapat memproses gambar");
         // 半透明像素落到白底上，而不是透出方框的灰色
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);

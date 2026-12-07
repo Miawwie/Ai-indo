@@ -70,7 +70,7 @@ class TrustedInstance {
             slot: (name: unknown, mount: unknown) => {
                 if (typeof mount !== "function") return;
                 const key = String(name) as MixTrustedSlotName;
-                if (!(MIX_TRUSTED_SLOTS as readonly string[]).includes(key)) throw new Error(`没有叫 ${String(name)} 的坑位，可选：${MIX_TRUSTED_SLOTS.join(" / ")}`);
+                if (!(MIX_TRUSTED_SLOTS as readonly string[]).includes(key)) throw new Error(`Tidak ada ${String(name)} slot, opsional: ${MIX_TRUSTED_SLOTS.join(" / ")}`);
                 this.slots.set(key, [...(this.slots.get(key) ?? []), mount as MixTrustedSlotMount]);
                 bump();
             },
@@ -107,7 +107,7 @@ class TrustedInstance {
             // 与聊天插件同环境执行：整段代码跑一次，之后靠它登记的坑位与钩子工作
             new Function("mix", script)(this.api);
         } catch (err) {
-            this.host.toast(`机括「${this.material.name}」启动出错：${err instanceof Error ? err.message : String(err)}`);
+            this.host.toast(`Mekanisme " ${this.material.name} " kesalahan saat memulai: ${err instanceof Error ? err.message : String(err)}`);
         }
     }
 }
@@ -159,7 +159,7 @@ export async function runMixTrustedHook(sessionId: string, materialId: string, h
         const out = await Promise.resolve(fn(payload));
         return normalizeHookResult(out);
     } catch (err) {
-        instance.host.toast(`机括「${instance.material.name}」${hook} 出错：${err instanceof Error ? err.message : String(err)}`);
+        instance.host.toast(`Mekanisme " ${instance.material.name}」${hook} Kesalahan: ${err instanceof Error ? err.message : String(err)}`);
         return {};
     }
 }
@@ -171,10 +171,10 @@ export function sendMixTrustedDialogue(sessionId: string, materialId: string, ev
     if (!instance || !fn) return;
     try {
         void Promise.resolve(fn(event)).catch((err: unknown) => {
-            instance.host.toast(`机括「${instance.material.name}」对白按钮出错：${err instanceof Error ? err.message : String(err)}`);
+            instance.host.toast(`Mekanisme " ${instance.material.name} " tombol dialog bermasalah: ${err instanceof Error ? err.message : String(err)}`);
         });
     } catch (err) {
-        instance.host.toast(`机括「${instance.material.name}」对白按钮出错：${err instanceof Error ? err.message : String(err)}`);
+        instance.host.toast(`Mekanisme " ${instance.material.name} " tombol dialog bermasalah: ${err instanceof Error ? err.message : String(err)}`);
     }
 }
 

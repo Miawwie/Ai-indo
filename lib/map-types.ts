@@ -5,7 +5,7 @@
 export type StatKey = "str" | "con" | "dex" | "int" | "per" | "cha" | "lck";
 export type CharStats = Record<StatKey, number>;
 export const STAT_LABELS: Record<StatKey, string> = {
-  str: "力量", con: "体质", dex: "敏捷", int: "智力", per: "感知", cha: "魅力", lck: "运气",
+  str: "Kekuatan", con: "Konstitusi", dex: "Lincah", int: "Kecerdasan", per: "Persepsi", cha: "Kharisma", lck: "Keberuntungan",
 };
 export const ALL_STATS: StatKey[] = ["str", "con", "dex", "int", "per", "cha", "lck"];
 

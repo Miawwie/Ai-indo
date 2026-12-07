@@ -449,7 +449,7 @@ export async function exportCharacterAsPng(char: Character): Promise<void> {
 // ── 工具函数 ─────────────────────────────────────────
 
 function sanitizeFilename(name: string): string {
-  return (name || "角色").replace(/[/\\:*?"<>|]/g, "_").slice(0, 60);
+  return (name || "Karakter").replace(/[/\\:*?"<>|]/g, "_").slice(0, 60);
 }
 
 async function triggerDownload(blob: Blob, filename: string): Promise<void> {

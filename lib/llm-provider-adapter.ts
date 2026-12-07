@@ -161,7 +161,7 @@ function normalizeNativeToolMessageAdjacency(messages: LlmRequestMessage[]): Llm
                 } else {
                     result.push({
                         role: "tool",
-                        content: "[工具结果不可用：历史中缺失]",
+                        content: "[Hasil alat tidak tersedia: hilang dalam riwayat]",
                         name: call.name,
                         toolCallId: call.id,
                         marker: "protocol:synthesized-tool-result",
@@ -229,7 +229,7 @@ function stripVisionParts(messages: LlmRequestMessage[]): LlmRequestMessage[] {
     return messages.map((message) => {
         if (!Array.isArray(message.content)) return message;
         const text = message.content
-            .map((part) => part.type === "text" ? part.text : "[图片]")
+            .map((part) => part.type === "text" ? part.text : "[gambar]")
             .filter(Boolean)
             .join("\n");
         return { ...message, content: text };
@@ -243,14 +243,14 @@ export function buildProviderRequest(
     options: ProviderRequestOptions = {},
 ): LlmRequestPayload {
     const baseUrl = determineBaseUrl(config);
-    if (!baseUrl) throw new Error(`API 地址无效：provider=${config.provider}`);
-    if (!config.apiKey) throw new Error(`API Key 为空：provider=${config.provider}`);
+    if (!baseUrl) throw new Error(`Alamat API tidak valid: provider= ${config.provider}`);
+    if (!config.apiKey) throw new Error(`Kunci API kosong: provider= ${config.provider}`);
 
     const nativeToolProtocol = options.tools && options.tools.length > 0 ? nativeToolProtocolForConfig(config) : null;
     const providerKind = providerKindForConfig(config, { nativeToolProtocol });
 
     if (options.tools && options.tools.length > 0 && !nativeToolProtocol) {
-        throw new Error("当前 API 配置未启用原生工具调用。");
+        throw new Error("Konfigurasi API saat ini tidak mengaktifkan pemanggilan alat asli.");
     }
 
     // 图像识别关闭时的总闸：无论哪条路径塞入了 image_url part，一律降级为
@@ -356,8 +356,8 @@ function debugTextFromUnknownContent(content: unknown): string {
             const item = asRecord(part);
             if (typeof item.text === "string") return item.text;
             if (item.type === "text" && typeof item.text === "string") return item.text;
-            if (item.type === "image_url" || item.image_url) return "[图片]";
-            if (item.type === "image" || item.inlineData || item.inline_data) return "[图片]";
+            if (item.type === "image_url" || item.image_url) return "[gambar]";
+            if (item.type === "image" || item.inlineData || item.inline_data) return "[gambar]";
             if (item.type === "tool_result") return `[tool_result]\n${String(item.content ?? "")}`;
             if (item.type === "tool_use") return `[tool_use name="${String(item.name ?? "")}"] ${JSON.stringify(item.input ?? {})}`;
             if (item.functionCall) {
@@ -951,7 +951,7 @@ function parseStrictArgs(value: string): Record<string, unknown> {
 
 function objectArgs(value: unknown): Record<string, unknown> {
     if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
-    throw new Error("工具参数必须是 JSON object。");
+    throw new Error("Parameter alat harus berupa objek JSON.");
 }
 
 function messageForLog(message: LlmRequestMessage): { role: string; content: string | LLMContentPart[]; marker?: string } {

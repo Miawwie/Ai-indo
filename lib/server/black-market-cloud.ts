@@ -63,7 +63,7 @@ function normalizeTransaction(record: TransactionRecord): BlackMarketTransaction
     id,
     type: normalizeTransactionType(record.type),
     amount: Math.round(Number(record.amount) || 0),
-    title: cleanText(record.title, 80) || "黑市流水",
+    title: cleanText(record.title, 80) || "Arus Pasar Gelap",
     detail: cleanText(record.detail, 240),
     theaterId: cleanText(record.theater_id, 160) || undefined,
     theaterTitle: cleanText(record.theater_title, 80) || undefined,
@@ -90,7 +90,7 @@ function normalizeRenderRule(value: unknown): BlackMarketRenderRule | null {
   if (!id || !pattern) return null;
   return {
     id,
-    name: cleanText(record.name, 80) || "渲染规则",
+    name: cleanText(record.name, 80) || "aturan rendering",
     pattern,
     flags: cleanText(record.flags, 12) || "g",
     className: cleanText(record.className, 120) || "bm-render-rule",
@@ -142,7 +142,7 @@ function normalizePurchasedTheater(record: PurchasedTheaterRecord): BlackMarketT
     glyph: cleanText(value.glyph, 8) || "◆",
     price: clampCredits(value.price),
     authorId: cleanText(value.author_id ?? value.authorId, 160) || "anonymous",
-    authorName: cleanText(value.author_name ?? value.authorName, 80) || "匿名卖家",
+    authorName: cleanText(value.author_name ?? value.authorName, 80) || "penjual anonim",
     source: "community",
     version: Math.max(1, clampCredits(value.version) || 1),
     durationTurns: Math.min(30, Math.max(1, clampCredits(value.duration_turns ?? value.durationTurns) || 8)),
@@ -178,13 +178,13 @@ function rpcRecord<T>(data: unknown): T {
 
 export function mapBlackMarketCloudError(error: string): string {
   if (/black_market_wallets|black_market_purchases|black_market_wallet_transactions|black_market_purchase_theater|black_market_checkin|schema cache|does not exist|PGRST/i.test(error)) {
-    return `黑市钱包表尚未创建或函数未更新：请先在 Supabase SQL Editor 执行 docs/black-market-supabase.sql。（原始错误：${error.slice(0, 300)}）`;
+    return `Tabel dompet pasar gelap belum dibuat atau fungsi belum diperbarui: Harap jalankan docs/black-market-supabase.sql di Supabase SQL Editor terlebih dahulu. (Kesalahan asli: ${error.slice(0, 300)}）`;
   }
-  if (/already_checked_in/i.test(error)) return "今天已经签到过了。";
-  if (/theater_not_found/i.test(error)) return "夜间档案不存在或已下架。";
-  if (/cannot_purchase_own_theater/i.test(error)) return "不能购买自己发布的夜间档案。";
-  if (/already_purchased|duplicate key/i.test(error)) return "已经收入暗柜。";
-  if (/insufficient_shadow_credits/i.test(error)) return "暗影信用点不足。";
+  if (/already_checked_in/i.test(error)) return "Hari ini sudah melakukan check-in.";
+  if (/theater_not_found/i.test(error)) return "Arsip malam tidak ada atau telah dihapus dari rak.";
+  if (/cannot_purchase_own_theater/i.test(error)) return "Tidak dapat membeli arsip malam yang Anda terbitkan sendiri.";
+  if (/already_purchased|duplicate key/i.test(error)) return "Telah dimasukkan ke lemari.";
+  if (/insufficient_shadow_credits/i.test(error)) return "Kredit Bayangan tidak mencukupi.";
   return error;
 }
 

@@ -153,7 +153,7 @@ function makeSchemeId(prefix: string): string {
 export function createDefaultIconScheme(): IconSkinScheme {
   return {
     id: "icon_scheme_default",
-    name: "默认图标方案",
+    name: "Skema ikon default",
     iconSkins: {},
     updatedAt: new Date().toISOString()
   };
@@ -164,7 +164,7 @@ export function createDefaultIconScheme(): IconSkinScheme {
    ═══════════════════════════════════════════ */
 export const DEFAULT_THEME_PROFILE: ThemeProfile = {
   version: 2,
-  name: "默认主题",
+  name: "Tema default",
   wallpaperAssetId: null,
   wallpaperBlur: 0,
   wallpaperOpacity: 0.9,
@@ -246,7 +246,7 @@ function normalizeIconScheme(raw: unknown): IconSkinScheme | null {
     id: typeof source.id === "string" && source.id.trim() ? source.id.trim() : makeSchemeId("icon_scheme"),
     name: typeof source.name === "string" && source.name.trim()
       ? decodeEscapedUnicode(source.name.trim())
-      : "图标方案",
+      : "Skema ikon",
     iconSkins: normalizeIconSkins(source.iconSkins),
     updatedAt: typeof source.updatedAt === "string" ? source.updatedAt : new Date().toISOString()
   };

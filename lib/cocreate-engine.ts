@@ -46,7 +46,7 @@ const MAX_COCREATE_TOOL_ROUNDS = 3;
 const WRITE_OUTPUT_LIMIT = 2400;
 const DISCUSS_OUTPUT_LIMIT = 1600;
 const STREAM_ACTION_SAFE_TAIL = 24;
-const WRITER_NOTEBOOK_NOTE = "你有一个由你自行维护的作品笔记本。它会在每轮共创时重新注入给你，用于保持故事大纲、伏笔、人物连续性、核心设定和后续计划稳定。它是你的创作台账。当出现会影响后续创作的重要信息时，你可以主动维护它；";
+const WRITER_NOTEBOOK_NOTE = "Anda memiliki buku catatan karya yang dikelola sendiri. Buku ini akan dimasukkan kembali ke Anda setiap putaran co-kreasi untuk menjaga stabilitas garis besar cerita, petunjuk tersembunyi, kontinuitas karakter, pengaturan inti, and rencana selanjutnya. Ini adalah catatan kreatif Anda. Ketika ada informasi penting yang memengaruhi kreasi selanjutnya, Anda dapat secara aktif memeliharanya;";
 
 type CoCreateRuntime = {
   character: NonNullable<ReturnType<typeof loadCharacters>[number]>;
@@ -136,15 +136,15 @@ function peekStreamActionName(text: string, startIndex: number): string | null {
 
 function resolveRuntime(characterId: string): CoCreateRuntime {
   const character = loadCharacters().find((item) => item.id === characterId);
-  if (!character) throw new ChatEngineError("请先选择一个共创搭档角色。");
+  if (!character) throw new ChatEngineError("Silakan pilih mitra co-kreasi terlebih dahulu.");
 
   const bindings = loadBindingConfig();
   const slot = resolveBinding(bindings, characterId, COCREATE_APP_ID);
   if (!slot.apiConfigId) {
-    throw new ChatEngineError(`未给 ${character.name} 绑定共创 API。请到设置 → 绑定管理 → 共创 配置。`);
+    throw new ChatEngineError(`Belum ${character.name} mengikat API co-kreasi. Buka Pengaturan → Manajemen Ikatan → Co-kreasi untuk mengonfigurasi.`);
   }
   const apiConfig = loadApiConfigs().find((item) => item.id === slot.apiConfigId);
-  if (!apiConfig) throw new ChatEngineError(`找不到 ${character.name} 的共创 API 配置。`);
+  if (!apiConfig) throw new ChatEngineError(`Tidak dapat menemukan ${character.name} konfigurasi API co-kreasi dari`);
 
   const presets = loadPresets();
   const preset = slot.presetId
@@ -168,21 +168,21 @@ function resolveRuntime(characterId: string): CoCreateRuntime {
     preset,
     regexes,
     worldBooks,
-    userName: userIdentity?.name?.trim() || "用户",
+    userName: userIdentity?.name?.trim() || "pengguna",
   };
 }
 
 function formatCastForPrompt(session: CoCreateSession): string {
-  if (session.cast.length === 0) return "暂无已登记的小说角色。";
-  const intro = "> 未揭示暗线不会出现在本上下文中。";
+  if (session.cast.length === 0) return "Belum ada karakter novel yang terdaftar.";
+  const intro = "> Garis tersembunyi yang belum terungkap tidak akan muncul dalam konteks ini.";
   const blocks = session.cast.map((member, index) => {
     const lines = [
       `### ${index + 1}. ${member.name} / ${member.nameEn}`,
-      `- 身份：${member.role}`,
-      `- 公开设定：${member.desc}`,
-      member.major ? `- 位置/背景：${member.major}` : "",
-      member.label ? `- 标签：${member.label}` : "",
-      member.secret && !member.secretHidden ? `- 已揭示暗线：${member.secret}` : "",
+      `- Identitas: ${member.role}`,
+      `- Pengaturan Publik: ${member.desc}`,
+      member.major ? `- Lokasi/Latar Belakang: ${member.major}` : "",
+      member.label ? `- Label: ${member.label}` : "",
+      member.secret && !member.secretHidden ? `- Garis Tersembunyi yang Terungkap: ${member.secret}` : "",
     ].filter(Boolean);
     return lines.join("\n");
   });
@@ -190,25 +190,25 @@ function formatCastForPrompt(session: CoCreateSession): string {
 }
 
 function formatChaptersForPrompt(session: CoCreateSession): string {
-  if (session.chapters.length === 0) return "暂无章节目录。";
+  if (session.chapters.length === 0) return "Belum ada daftar bab.";
   return session.chapters.map((chapter) => {
-    const active = chapter.id === session.activeChapterId ? " · ⭐ 当前章节" : "";
+    const active = chapter.id === session.activeChapterId ? " · ⭐ Bab Saat Ini" : "";
     const state = chapter.archivedAt ? "archived" : "draft";
-    const head = `- **第 ${chapter.num} 章** ${chapter.title} / ${chapter.titleEn} — \`${state}\` · ${chapter.words} 字${active}`;
-    const summary = chapter.summary ? `\n  - 摘要：${chapter.summary}` : "";
+    const head = `- **Bab ${chapter.num} ** ${chapter.title} / ${chapter.titleEn} — \`${state}\` · ${chapter.words} kata ${active}`;
+    const summary = chapter.summary ? `\n  - Ringkasan: ${chapter.summary}` : "";
     return `${head}${summary}`;
   }).join("\n");
 }
 
 function formatArchivedChaptersForPrompt(session: CoCreateSession): string {
   const archived = session.chapters.filter((chapter) => Boolean(chapter.archivedAt));
-  if (archived.length === 0) return "暂无已结束章节。";
+  if (archived.length === 0) return "Belum ada bab yang telah selesai.";
   const recentFullCount = Math.max(0, Math.min(10, Number(session.settings?.recentFullTextChapters ?? 2)));
   const fullTextChapters = archived.slice(-recentFullCount).filter((chapter) => chapter.content?.trim());
-  if (fullTextChapters.length === 0) return "已结束章节的标题与摘要见上方章节目录。";
-  const intro = `> 按时间顺序，最近 ${fullTextChapters.length} 章全文；更早的章节请用「查看」动作读取。`;
+  if (fullTextChapters.length === 0) return "Judul dan ringkasan bab yang telah selesai dapat dilihat di daftar bab di atas.";
+  const intro = `> Menurut urutan kronologis, teks lengkap ${fullTextChapters.length} bab terbaru; untuk bab yang lebih lama, gunakan tindakan "Lihat".`;
   const blocks = fullTextChapters.map((chapter) => [
-    `### 第 ${chapter.num} 章 · ${chapter.title} / ${chapter.titleEn}`,
+    `### Bab ${chapter.num} · ${chapter.title} / ${chapter.titleEn}`,
     "",
     chapter.content!.trim(),
   ].join("\n"));
@@ -216,53 +216,53 @@ function formatArchivedChaptersForPrompt(session: CoCreateSession): string {
 }
 
 function formatWriterNotebookBody(session: CoCreateSession): string {
-  return session.writerNotebook?.trim() || "暂无笔记。";
+  return session.writerNotebook?.trim() || "Belum ada catatan.";
 }
 
 function modeName(mode: CoCreateMode | "archive"): string {
-  if (mode === "write") return "正文创作";
-  if (mode === "discuss") return "创作讨论";
-  return "结束章节";
+  if (mode === "write") return "Pembuatan Teks Utama";
+  if (mode === "discuss") return "Diskusi Kreatif";
+  return "Akhiri bab";
 }
 
 function buildProjectContext(session: CoCreateSession, _mode: CoCreateMode | "archive"): string {
   const sections: string[] = [
-    `# 共创项目：《${session.title}》`,
-    `- 副题：${session.subtitle}`,
+    `# Proyek Co-Kreasi: 《 ${session.title}》`,
+    `- Subtitle: ${session.subtitle}`,
     "",
-    "## 小说角色档案",
+    "## Profil Tokoh Novel",
     formatCastForPrompt(session),
     "",
-    "## 章节目录",
+    "## Daftar Bab",
     formatChaptersForPrompt(session),
     "",
-    "## 作家笔记",
+    "## Catatan Penulis",
     `> ${WRITER_NOTEBOOK_NOTE}`,
     "",
     formatWriterNotebookBody(session),
     "",
-    "## 已存档章节正文",
+    "## Isi Bab yang Diarsipkan",
     formatArchivedChaptersForPrompt(session),
   ];
   if (session.relationshipDossier?.trim()) {
-    sections.push("", "## 人物关系档案", session.relationshipDossier.trim());
+    sections.push("", "## Arsip Hubungan Karakter", session.relationshipDossier.trim());
   }
   if (session.rollingSummary?.trim()) {
-    sections.push("", "## 历史共创摘要", session.rollingSummary.trim());
+    sections.push("", "## Ringkasan Co-creation Riwayat", session.rollingSummary.trim());
   }
   return sections.join("\n");
 }
 
 function formatCurrentChapterForPrompt(session: CoCreateSession): string {
   const chapter = getActiveChapter(session);
-  if (!chapter) return "## 当前章节\n\n暂无当前章节。";
+  if (!chapter) return "## Bab Saat Ini\n\nTidak ada bab saat ini.";
   const body = chapter.content?.trim();
   return [
-    "## 当前章节",
-    `> 第 ${chapter.num} 章 · ${chapter.title} / ${chapter.titleEn}（元数据见上方章节目录）`,
+    "## Bab Saat Ini",
+    `> Bab ${chapter.num} · ${chapter.title} / ${chapter.titleEn} (Metadata dapat dilihat pada daftar bab di atas)`,
     "",
-    "### 当前正文",
-    body || "（暂无正文）",
+    "### Isi Saat Ini",
+    body || "(Belum ada isi)",
   ].join("\n");
 }
 
@@ -297,9 +297,9 @@ function buildHistory(session: CoCreateSession): ChatMessage[] {
 
 function nativeActionPromptHint(variant: "write" | "read"): string {
   if (variant === "read") {
-    return "你可以通过系统提供的原生动作读取章节、角色、人物关系和作品笔记。讨论模式只能读取，不能写入、编辑或删除；需要查看资料时直接调用动作，不要输出方括号动作指令。";
+    return "Anda dapat membaca bab, karakter, hubungan tokoh, dan catatan karya melalui tindakan bawaan yang disediakan oleh sistem. Mode diskusi hanya dapat membaca, tidak dapat menulis, mengedit, atau menghapus; saat perlu melihat data, panggil tindakan secara langsung, jangan keluarkan perintah tindakan tanda kurung siku.";
   }
-  return "你可以通过系统提供的原生动作读取或维护章节、角色、人物关系和作品笔记。需要读取或写入时直接调用动作；不要输出方括号动作指令。";
+  return "Anda dapat membaca atau mengelola bab, karakter, hubungan tokoh, dan catatan karya melalui tindakan bawaan yang disediakan oleh sistem. Saat perlu membaca atau menulis, panggil tindakan secara langsung; jangan keluarkan perintah tindakan tanda kurung siku.";
 }
 
 function formatNativeActionResult(result: CoCreateToolResult): string {
@@ -307,7 +307,7 @@ function formatNativeActionResult(result: CoCreateToolResult): string {
     `<action_result name="${result.name}" success="${result.success ? "true" : "false"}">`,
     result.success ? result.data || result.notice : result.error || result.notice,
     "</action_result>",
-    "动作结果已经展示给用户。继续时不要复述动作结果；如果还需要动作，继续调用；如果不需要，直接给出自然回应。",
+    "Hasil tindakan telah ditampilkan kepada pengguna. Jangan ulangi hasil tindakan saat melanjutkan; jika masih butuh tindakan, lanjutkan pemanggilan; jika tidak, langsung berikan respons alami.",
   ].join("\n");
 }
 
@@ -387,9 +387,9 @@ async function runNativeCoCreateLoop(params: {
     if (result.toolCalls.length === 0) {
       workingSession = finalizeCoCreateToolArtifacts(workingSession);
       return {
-        content: cleanText(cleanOutput, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || (mode === "write" ? "我已经把正文写入章节，我们可以继续往下推进。" : "我们先把这个方向拆开看。"),
+        content: cleanText(cleanOutput, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || (mode === "write" ? "Saya telah menulis isi ke dalam bab, kita bisa melanjutkan." : "Mari kita bedah arah ini terlebih dahulu."),
         model: runtime.apiConfig.defaultModel,
-        presetName: runtime.preset?.name || "默认预设",
+        presetName: runtime.preset?.name || "Preset Default",
         updatedSession: workingSession,
         toolNotices,
         toolDebugs,
@@ -447,9 +447,9 @@ async function runNativeCoCreateLoop(params: {
 
   workingSession = finalizeCoCreateToolArtifacts(workingSession);
   return {
-    content: cleanText(lastCleanOutput, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || "我已经处理了这些资料，我们继续。",
+    content: cleanText(lastCleanOutput, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || "Saya telah memproses materi ini, mari kita lanjutkan.",
     model: runtime.apiConfig.defaultModel,
-    presetName: runtime.preset?.name || "默认预设",
+    presetName: runtime.preset?.name || "Preset Default",
     updatedSession: workingSession,
     toolNotices,
     toolDebugs,
@@ -716,9 +716,9 @@ export async function generateCoCreateReply(
     if (toolCalls.length === 0) {
       workingSession = finalizeCoCreateToolArtifacts(workingSession);
       return {
-        content: cleanText(cleanOutput || raw, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || (mode === "write" ? "我已经把正文写入章节，我们可以继续往下推进。" : "我们先把这个方向拆开看。"),
+        content: cleanText(cleanOutput || raw, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || (mode === "write" ? "Saya telah menulis isi ke dalam bab, kita bisa melanjutkan." : "Mari kita bedah arah ini terlebih dahulu."),
         model: runtime.apiConfig.defaultModel,
-        presetName: runtime.preset?.name || "默认预设",
+        presetName: runtime.preset?.name || "Preset Default",
         updatedSession: workingSession,
         toolNotices,
         toolDebugs,
@@ -734,9 +734,9 @@ export async function generateCoCreateReply(
 
   workingSession = finalizeCoCreateToolArtifacts(workingSession);
   return {
-    content: cleanText(lastCleanOutput, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || "我已经处理了这些资料，我们继续。",
+    content: cleanText(lastCleanOutput, mode === "write" ? WRITE_OUTPUT_LIMIT : DISCUSS_OUTPUT_LIMIT) || "Saya telah memproses materi ini, mari kita lanjutkan.",
     model: runtime.apiConfig.defaultModel,
-    presetName: runtime.preset?.name || "默认预设",
+    presetName: runtime.preset?.name || "Preset Default",
     updatedSession: workingSession,
     toolNotices,
     toolDebugs,
@@ -811,9 +811,9 @@ export async function previewCoCreatePromptPayload(
   });
   return {
     messages: previewMessagesForApi(runtime.apiConfig, runtime.preset, llmMessages),
-    characterName: `共创:${runtime.character.name}`,
+    characterName: `Co-creation: ${runtime.character.name}`,
     model: runtime.apiConfig.defaultModel,
-    presetName: runtime.preset?.name ?? "默认预设",
+    presetName: runtime.preset?.name ?? "Preset Default",
   };
 }
 
@@ -853,30 +853,30 @@ export async function generateCoCreateChapterAutoArchive(
   const runtime = resolveRuntime(session.partnerCharacterId);
 
   const systemPrompt = [
-    "你是一位创作搭档，需要为一本正在协作的小说生成「章节摘要」和「路人短评」。",
-    "章节摘要：客观概括本章关键事件、人物状态变化、情绪/动机、铺垫和伏笔。第三人称叙述，200-400 字。",
-    "路人短评：用一个随机视角（可以是阅读这本书的读者、咖啡店里的看客、虚构的网友评论员等任意路人身份）对本章吐槽/点评，2-4 句。允许荒诞、犀利、调侃、片段式，但要扣紧本章具体情节，不要笼统赞美或冒犯作者。",
+    "Anda adalah mitra kreatif yang perlu menghasilkan \"Ringkasan Bab\" dan \"Ulasan Singkat Pengamat\" untuk novel yang sedang dikerjakan bersama.",
+    "Ringkasan Bab: Ringkas secara objektif peristiwa penting bab ini, perubahan status karakter, emosi/motivasi, petunjuk, dan foreshadowing. Narasi sudut pandang ketiga, 200-400 karakter.",
+    "Ulasan Singkat Pengamat: Gunakan sudut pandang acak (bisa pembaca buku ini, pengamat di kedai kopi, komentator netizen fiktif, atau identitas orang lewat lainnya) untuk mengomentari/mengkritik bab ini, 2-4 kalimat. Diperbolehkan absurd, tajam, menyindir, atau fragmentaris, tetapi harus sesuai dengan plot spesifik bab ini, jangan memuji secara umum atau menyinggung penulis.",
     "",
-    "严格按下面格式输出，不要任何额外解释：",
+    "Keluarkan secara ketat sesuai format berikut, tanpa penjelasan tambahan:",
     "<chapter_summary>",
-    "（章节摘要正文）",
+    "(Isi Ringkasan Bab)",
     "</chapter_summary>",
     "<archive_note>",
-    "（路人短评正文）",
+    "(Isi Ulasan Singkat Pengamat)",
     "</archive_note>",
   ].join("\n");
 
   const projectInfo = [
-    `【项目】《${session.title || "未命名作品"}》`,
-    session.subtitle ? `【副题】${session.subtitle}` : "",
-    `【章节】第 ${chapter.num} 章 · ${chapter.title} / ${chapter.titleEn}`,
-    `【字数】${chapter.words} 字`,
+    `[Proyek] " ${session.title || "Karya Tanpa Nama"}》`,
+    session.subtitle ? `[Subtitle] ${session.subtitle}` : "",
+    `[Bab] Bab ${chapter.num} · ${chapter.title} / ${chapter.titleEn}`,
+    `[Jumlah Kata] ${chapter.words} kata`,
   ].filter(Boolean).join("\n");
 
   const userPrompt = [
     projectInfo,
     "",
-    "【正文】",
+    "[Isi]",
     body,
   ].join("\n");
 
@@ -890,7 +890,7 @@ export async function generateCoCreateChapterAutoArchive(
   );
 
   if (!result.content) {
-    throw new ChatEngineError(result.error || "章节自动归档失败：模型返回空内容。");
+    throw new ChatEngineError(result.error || "Arsip otomatis bab gagal: model mengembalikan konten kosong.");
   }
 
   const raw = result.content;
@@ -899,7 +899,7 @@ export async function generateCoCreateChapterAutoArchive(
   const archiveNote = cleanText(extractXmlTag(raw, "archive_note"), 700);
 
   if (!summary) {
-    throw new ChatEngineError("章节自动归档失败：没有解析到章节摘要。");
+    throw new ChatEngineError("Arsip otomatis bab gagal: tidak ada ringkasan bab yang terurai.");
   }
 
   return {
@@ -923,7 +923,7 @@ function formatSessionMessagesForMemory(messages: CoCreateMessage[], userName: s
   return messages.map((message, index) => {
     if (message.role === "system" || message.role === "tool") return null;
     if (message.promptHidden) return null;
-    const who = message.role === "user" ? userName : message.role === "assistant" ? partnerName : message.authorName || "系统";
+    const who = message.role === "user" ? userName : message.role === "assistant" ? partnerName : message.authorName || "Sistem";
     const body = message.content?.trim();
     if (!body) return null;
     return `${index + 1}. [${who}] ${body}`;
@@ -936,7 +936,7 @@ export async function generateCoCreateSessionMemory(
 ): Promise<CoCreateSessionMemoryResult | null> {
   const apiConfig = resolveAuxiliaryApiConfig("memorySummaryApiConfigId");
   if (!apiConfig) {
-    throw new ChatEngineError("未配置记忆总结 API（设置 → 绑定管理 → 辅助 API 绑定）。");
+    throw new ChatEngineError("API ringkasan memori belum dikonfigurasi (Pengaturan -> Manajemen Pengikatan -> Pengikatan API Pembantu).");
   }
 
   const since = options?.sinceTimestamp;
@@ -956,17 +956,17 @@ export async function generateCoCreateSessionMemory(
   if (!formatted) return null;
 
   const systemPrompt = [
-    "你是创作项目的记忆助理。请把下面这段共创对话总结成一条简短的「记忆条目」，写给后续创作的{{自己}}看。",
-    "要点：",
-    "- 提取这段对话浮现出的关键想法、判断、风格倾向、伏笔决定、待办、情绪基调。",
-    "- 不要复述每一句；要做沉淀。",
-    "- 100-300 字。",
-    "- 直接输出纯文本，不要 XML / JSON / 标题 / 解释。",
+    "Anda adalah asisten memori untuk proyek kreatif. Harap rangkum dialog co-creation berikut menjadi \"Entri Memori\" singkat, yang ditulis untuk {{diri sendiri}} di masa mendatang.",
+    "Poin penting:",
+    "- Ekstrak ide kunci, penilaian, kecenderungan gaya, keputusan foreshadowing, hal yang harus dilakukan, dan nada emosional yang muncul dari dialog ini.",
+    "- Jangan ulangi setiap kalimat; lakukan pengendapan.",
+    "- 100-300 karakter.",
+    "- Langsung keluarkan teks murni, tanpa XML / JSON / judul / penjelasan.",
   ].join("\n");
 
   const userPrompt = [
-    `【项目】《${session.title || "未命名作品"}》`,
-    `【对话片段】（${candidateMessages.length} 条）`,
+    `[Proyek] " ${session.title || "Karya Tanpa Nama"}》`,
+    `[Kutipan Percakapan] ( ${candidateMessages.length} pesan)`,
     "",
     formatted,
   ].join("\n");
@@ -981,7 +981,7 @@ export async function generateCoCreateSessionMemory(
   );
 
   if (!result.content) {
-    throw new ChatEngineError(result.error || "会话记忆总结失败：模型返回空内容。");
+    throw new ChatEngineError(result.error || "Ringkasan memori sesi gagal: Model mengembalikan konten kosong.");
   }
 
   return {

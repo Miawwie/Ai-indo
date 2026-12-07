@@ -44,7 +44,7 @@ export async function generateAndApplyChatGeneratedImage(
 ): Promise<ChatMessage> {
     const previousDescription = message.mediaData?.label?.trim() || "";
     const description = (options?.description ?? previousDescription).trim();
-    if (!description) throw new Error("缺少图片描述，无法重新生成");
+    if (!description) throw new Error("Deskripsi gambar hilang, tidak dapat membuat ulang");
 
     const effectiveUseReference = options?.useReferenceImage !== undefined
         ? options.useReferenceImage
@@ -79,7 +79,7 @@ export async function generateAndApplyChatGeneratedImage(
             useReferenceImage: effectiveUseReference,
             signal: options?.signal,
         });
-        if (!generated) throw new Error("生图配置未启用或不完整");
+        if (!generated) throw new Error("Konfigurasi pembuatan gambar tidak aktif atau tidak lengkap");
 
         const fileName = generatedImageFilename(description, generated.mimeType);
         const previousData = message.mediaData ?? {};
@@ -101,7 +101,7 @@ export async function generateAndApplyChatGeneratedImage(
             mediaUrl: generated.dataUrl,
             mediaData: nextData,
         });
-        if (!updated) throw new Error("原消息不存在，无法替换图片");
+        if (!updated) throw new Error("Pesan asli tidak ada, tidak dapat mengganti gambar");
         dispatchChatMessagesUpdated(updated.sessionId, updated);
         return updated;
     } catch (error) {
@@ -137,7 +137,7 @@ export async function retryMomentGeneratedPhoto(
     useReferenceImage?: boolean,
 ): Promise<MomentPost> {
     const description = (nextDescription ?? post.photoDescription)?.trim();
-    if (!description) throw new Error("缺少图片描述，无法重新生成");
+    if (!description) throw new Error("Deskripsi gambar hilang, tidak dapat membuat ulang");
 
     const effectiveUseReference = useReferenceImage !== undefined
         ? useReferenceImage
@@ -158,7 +158,7 @@ export async function retryMomentGeneratedPhoto(
             characterId: post.authorType === "character" ? post.authorId : undefined,
             useReferenceImage: effectiveUseReference,
         });
-        if (!generated) throw new Error("生图配置未启用或不完整");
+        if (!generated) throw new Error("Konfigurasi pembuatan gambar tidak aktif atau tidak lengkap");
 
         const assetId = await saveChatImageToIndexedDB(generated.blob);
         const updated = updateMomentPost(post.id, {
@@ -169,7 +169,7 @@ export async function retryMomentGeneratedPhoto(
             photoGenerationPrompt: generated.prompt,
             photoGenerationError: undefined,
         });
-        if (!updated) throw new Error("原朋友圈不存在，无法替换图片");
+        if (!updated) throw new Error("Momen asli tidak ada, tidak dapat mengganti gambar");
         dispatchMomentsUpdated();
         return updated;
     } catch (error) {

@@ -54,7 +54,7 @@ function normalizeProduct(value: unknown): ShoppingState["catalog"]["recommendat
     title,
     merchantLabel,
     priceLabel,
-    tagLabel: cleanText(record.tagLabel, 80) || "商品",
+    tagLabel: cleanText(record.tagLabel, 80) || "Produk",
     subtitle: subtitle || detail || title,
     detail: detail || subtitle || title,
     previewIcon,
@@ -83,7 +83,7 @@ function normalizeCartItem(value: unknown): ShoppingState["cartItems"][number] |
   const record = value as Record<string, unknown>;
   return {
     ...product,
-    tagLabel: product.tagLabel || "购物车",
+    tagLabel: product.tagLabel || "Keranjang",
     quantityLabel: cleanText(record.quantityLabel, 40) || "x 1",
   };
 }
@@ -98,7 +98,7 @@ function normalizeShippingEvent(value: unknown): ShoppingShippingEvent | null {
   if (!timestamp || Number.isNaN(time.getTime())) return null;
   return {
     status,
-    label: cleanText(record.label, 80) || "物流更新",
+    label: cleanText(record.label, 80) || "Pembaruan Logistik",
     timeLabel: cleanText(record.timeLabel, 80) || time.toLocaleString("zh-CN", {
       month: "2-digit",
       day: "2-digit",
@@ -212,8 +212,8 @@ export function loadShoppingState(): ShoppingState {
           : legacyRecommendations.length > 0
             ? [{
               id: "featured",
-              title: "精选推荐",
-              subtitle: "历史首页推荐",
+              title: "Rekomendasi Pilihan",
+              subtitle: "Riwayat rekomendasi beranda",
               items: legacyRecommendations,
             }]
             : [],

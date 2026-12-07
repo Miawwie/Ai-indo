@@ -25,7 +25,7 @@ export function installQaErrorLog(): void {
         push({
             ts: Date.now(),
             kind: "error",
-            message: String(event.message || event.error || "未知错误").slice(0, 400),
+            message: String(event.message || event.error || "kesalahan yang tidak diketahui").slice(0, 400),
             source: event.filename ? `${event.filename.split("/").pop()}:${event.lineno}` : undefined,
         });
     });
@@ -33,7 +33,7 @@ export function installQaErrorLog(): void {
         let message: string;
         const reason: unknown = event.reason;
         if (reason instanceof Error) message = reason.message;
-        else message = typeof reason === "string" ? reason : JSON.stringify(reason ?? "未知");
+        else message = typeof reason === "string" ? reason : JSON.stringify(reason ?? "tidak dikenal");
         push({ ts: Date.now(), kind: "unhandledrejection", message: message.slice(0, 400) });
     });
     // 收集来自游戏/剧场 iframe 的运行时报错（见 qa-iframe-error-bridge）

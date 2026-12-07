@@ -89,7 +89,7 @@ Deno.serve(async (request: Request) => {
   const commandId = cleanText(url.searchParams.get("command"), 100);
   const ticket = cleanText(url.searchParams.get("ticket"), 64);
   if (!COMMAND_ID_PATTERN.test(commandId) || !CALLBACK_TOKEN_PATTERN.test(ticket)) {
-    return json({ ok: false, error: "结果地址无效。" }, 403);
+    return json({ ok: false, error: "Alamat hasil tidak valid." }, 403);
   }
 
   const restHeaders = {
@@ -119,19 +119,19 @@ Deno.serve(async (request: Request) => {
       + `&callback_token=eq.${encodeURIComponent(ticket)}`
       + "&select=id,user_id,callback_token,result_mode,status,result,error,expires_at&limit=1",
     );
-    if (!selected.ok) return json({ ok: false, error: "命令读取失败。" }, 500);
+    if (!selected.ok) return json({ ok: false, error: "Gagal membaca perintah." }, 500);
     const rows = await selected.json() as ShortcutCommandRow[];
     const command = rows[0];
-    if (!command) return json({ ok: false, error: "命令不存在或结果地址已失效。" }, 404);
+    if (!command) return json({ ok: false, error: "Perintah tidak ada atau alamat hasil telah kedaluwarsa." }, 404);
 
     if (request.method === "GET" && url.searchParams.get("download") === "1") {
       if (command.status !== "succeeded" || command.result_mode !== "image") {
-        return json({ ok: false, error: "图片尚未就绪。" }, 409);
+        return json({ ok: false, error: "Gambar belum siap." }, 409);
       }
       const path = validStoragePath(command.result, command.user_id, command.id);
-      if (!path) return json({ ok: false, error: "图片不存在。" }, 404);
+      if (!path) return json({ ok: false, error: "Gambar tidak ada." }, 404);
       const file = await storage(path);
-      if (!file.ok || !file.body) return json({ ok: false, error: "图片读取失败。" }, file.status || 404);
+      if (!file.ok || !file.body) return json({ ok: false, error: "Gagal membaca gambar." }, file.status || 404);
       return new Response(file.body, {
         status: 200,
         headers: {
@@ -158,7 +158,7 @@ Deno.serve(async (request: Request) => {
           { method: "PATCH", body: JSON.stringify({ status: "expired", updated_at: now.toISOString() }) },
         ).catch(() => undefined);
       }
-      return json({ ok: false, error: "结果地址已过期。" }, 410);
+      return json({ ok: false, error: "Alamat hasil telah kedaluwarsa." }, 410);
     }
 
     const wakeContinuation = async () => {
@@ -191,44 +191,44 @@ Deno.serve(async (request: Request) => {
       return empty(204);
     }
     if (command.status !== "pending" && command.status !== "claimed") {
-      return json({ ok: false, error: `命令状态：${command.status}` }, 409);
+      return json({ ok: false, error: `Status perintah: ${command.status}` }, 409);
     }
     if (request.method !== "POST" && request.method !== "GET") return empty(405);
 
     if (command.result_mode === "image") {
-      if (request.method !== "POST") return json({ ok: false, error: "图片必须使用 POST 上传。" }, 405);
+      if (request.method !== "POST") return json({ ok: false, error: "Gambar harus diunggah menggunakan POST." }, 405);
       const bodyContentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
       const isJsonBody = bodyContentType === "application/json";
       // JSON 形态比裸字节多 ~37% 的 Base64 膨胀，请求体上限相应放宽；解码后仍按 8MB 卡
       const maxBodyBytes = isJsonBody ? Math.ceil(MAX_MEDIA_BYTES * 1.4) + 32_000 : MAX_MEDIA_BYTES;
       const declaredLength = Number(request.headers.get("content-length")) || 0;
-      if (declaredLength > maxBodyBytes) return json({ ok: false, error: "图片超过 8MB，请先压缩。" }, 413);
+      if (declaredLength > maxBodyBytes) return json({ ok: false, error: "Ukuran gambar melebihi 8MB, harap kompres terlebih dahulu." }, 413);
 
       let attachedText = "";
       let bytes: Uint8Array;
       if (isJsonBody) {
         const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-        if (!body) return json({ ok: false, error: "JSON 解析失败。" }, 400);
+        if (!body) return json({ ok: false, error: "Gagal mengurai JSON." }, 400);
         attachedText = cleanText(body.ocr ?? body.text, 8000);
         // 兼容 dataURL 前缀（快捷指令「Base64 编码」给的是裸 base64，这里防御性剥一层）
         const imageBase64 = typeof body.image === "string"
           ? body.image.replace(/^data:[^,]*,/, "").replace(/\s+/g, "")
           : "";
-        if (!imageBase64) return json({ ok: false, error: "JSON 里缺少 image 字段（图片的 Base64 编码）。" }, 400);
+        if (!imageBase64) return json({ ok: false, error: "Field image (enkode Base64 gambar) tidak ada dalam JSON." }, 400);
         try {
           bytes = bytesFromBase64(imageBase64);
         } catch {
-          return json({ ok: false, error: "图片 Base64 解码失败。" }, 400);
+          return json({ ok: false, error: "Gagal mendekode Base64 gambar." }, 400);
         }
       } else {
         bytes = new Uint8Array(await request.arrayBuffer());
       }
       if (bytes.byteLength === 0 || bytes.byteLength > MAX_MEDIA_BYTES) {
-        return json({ ok: false, error: bytes.byteLength === 0 ? "没有收到图片文件。" : "图片超过 8MB，请先压缩。" }, 413);
+        return json({ ok: false, error: bytes.byteLength === 0 ? "File gambar tidak diterima." : "Ukuran gambar melebihi 8MB, harap kompres terlebih dahulu." }, 413);
       }
       const buffer = bytes.buffer as ArrayBuffer;
       const image = detectImage(bytes, isJsonBody ? "" : bodyContentType);
-      if (!image) return json({ ok: false, error: "只支持 JPEG、PNG 或 WebP 图片。" }, 415);
+      if (!image) return json({ ok: false, error: "Hanya mendukung gambar JPEG, PNG, atau WebP." }, 415);
 
       const storagePath = `${command.user_id}/${command.id}.${image.extension}`;
       const uploaded = await storage(storagePath, {
@@ -238,7 +238,7 @@ Deno.serve(async (request: Request) => {
       });
       if (!uploaded.ok) {
         const detail = await uploaded.text().catch(() => "");
-        return json({ ok: false, error: detail || "图片存储失败。" }, uploaded.status);
+        return json({ ok: false, error: detail || "Gagal menyimpan gambar." }, uploaded.status);
       }
 
       const mediaUrl = new URL(`${supabaseUrl}/functions/v1/push-shortcut-result`);
@@ -246,7 +246,7 @@ Deno.serve(async (request: Request) => {
       mediaUrl.searchParams.set("ticket", ticket);
       mediaUrl.searchParams.set("download", "1");
       const result = {
-        text: attachedText || "快捷指令已回传图片。",
+        text: attachedText || "Pintasan telah mengirimkan kembali gambar.",
         mediaUrl: mediaUrl.toString(),
         mediaType: "image",
         mimeType: image.mime,
@@ -269,7 +269,7 @@ Deno.serve(async (request: Request) => {
       const completedRows = completed.ok ? await completed.json() as { id: string }[] : [];
       if (!completedRows[0]) {
         await storage(storagePath, { method: "DELETE" }).catch(() => undefined);
-        return json({ ok: false, error: "命令状态已经变化。" }, 409);
+        return json({ ok: false, error: "Status perintah telah berubah." }, 409);
       }
       await wakeContinuation();
       return json({ ok: true, commandId: command.id, mediaUrl: mediaUrl.toString(), mimeType: image.mime });
@@ -300,9 +300,9 @@ Deno.serve(async (request: Request) => {
         body: JSON.stringify({
           status,
           result: failed ? null : {
-            text: command.result_mode === "none" ? "邮件自动化已执行。" : (resultText || "快捷指令已执行。"),
+            text: command.result_mode === "none" ? "Automasi email telah dijalankan." : (resultText || "Pintasan telah dijalankan."),
           },
-          error: failed ? (error || "快捷指令执行失败。") : null,
+          error: failed ? (error || "Gagal menjalankan pintasan.") : null,
           completed_at: now.toISOString(),
           updated_at: now.toISOString(),
         }),

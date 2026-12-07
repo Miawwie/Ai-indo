@@ -228,7 +228,7 @@ export type NeteasePlayInfo = {
 /** Get playable URL for a Netease song, with a concrete failure reason. */
 export async function getNeteasePlayInfo(songId: number): Promise<NeteasePlayInfo> {
     const base = neteaseBase();
-    if (!base) return { url: null, trial: false, reason: "音乐 API 未配置" };
+    if (!base) return { url: null, trial: false, reason: "API musik belum dikonfigurasi" };
     try {
         const resp = await fetch(withNeteaseParams(`${base}/song/url?id=${songId}`));
         const data = await resp.json();
@@ -242,10 +242,10 @@ export async function getNeteasePlayInfo(songId: number): Promise<NeteasePlayInf
         const fee = d?.fee;
         const loggedIn = !!loadNeteaseCookie();
         if (fee === 1) {
-            return { url: null, trial: false, reason: loggedIn ? "VIP 歌曲，当前账号没有黑胶会员" : "VIP 歌曲，请先在设置中登录网易云账号" };
+            return { url: null, trial: false, reason: loggedIn ? "Lagu VIP, akun saat ini tidak memiliki keanggotaan Vinyl" : "Lagu VIP, harap masuk ke akun NetEase Cloud di pengaturan terlebih dahulu" };
         }
         if (fee === 4) {
-            return { url: null, trial: false, reason: "付费专辑歌曲，需购买后才能播放" };
+            return { url: null, trial: false, reason: "Lagu album berbayar, harus dibeli sebelum dapat diputar" };
         }
         // Ask check/music for a human-readable reason (e.g. 无版权)
         try {
@@ -253,10 +253,10 @@ export async function getNeteasePlayInfo(songId: number): Promise<NeteasePlayInf
             const msg = chk?.message ? String(chk.message).replace(/^亲爱的[,，]?/, "").trim() : "";
             if (chk?.success === false && msg) return { url: null, trial: false, reason: msg };
         } catch { /* check endpoint unavailable — fall through */ }
-        return { url: null, trial: false, reason: "该歌曲暂时无法播放" };
+        return { url: null, trial: false, reason: "Lagu ini sementara tidak dapat diputar" };
     } catch (e) {
         console.warn("[MusicService] Get play URL failed:", e);
-        return { url: null, trial: false, reason: "网络异常，加载失败" };
+        return { url: null, trial: false, reason: "Kesalahan jaringan, gagal memuat" };
     }
 }
 
@@ -328,7 +328,7 @@ export async function checkQrStatus(baseUrl: string, key: string): Promise<{ cod
         const data = await resp.json();
         return { code: data?.code || 0, message: data?.message || "", nickname: data?.profile?.nickname, cookie: data?.cookie };
     } catch (e) {
-        return { code: 0, message: e instanceof Error ? e.message : "检查失败" };
+        return { code: 0, message: e instanceof Error ? e.message : "Gagal memeriksa" };
     }
 }
 
@@ -521,7 +521,7 @@ export async function getPlaylistDetail(playlistId: number): Promise<NeteasePlay
 function mapComment(c: any): NeteaseComment {
     return {
         id: c.commentId,
-        userName: c.user?.nickname || "网易云用户",
+        userName: c.user?.nickname || "Pengguna NetEase Cloud",
         avatarUrl: secureHttpUrl(c.user?.avatarUrl),
         content: c.content || "",
         likedCount: c.likedCount || 0,
@@ -573,31 +573,31 @@ export async function getFloorComments(songId: number, parentCommentId: number, 
 /** Post a comment on a song or playlist (requires Netease login cookie) */
 export async function postSongComment(songId: number, content: string, resType: NeteaseCommentResType = 0): Promise<{ ok: boolean; message: string }> {
     const base = neteaseBase();
-    if (!base) return { ok: false, message: "API 未配置" };
-    if (!loadNeteaseCookie()) return { ok: false, message: "发送评论需要先登录网易云账号" };
+    if (!base) return { ok: false, message: "API belum dikonfigurasi" };
+    if (!loadNeteaseCookie()) return { ok: false, message: "Mengirim komentar harus masuk ke akun NetEase Cloud terlebih dahulu" };
     try {
         const resp = await fetch(withNeteaseParams(`${base}/comment?t=1&type=${resType}&id=${songId}&content=${encodeURIComponent(content)}&timestamp=${Date.now()}`));
         const data = await resp.json();
-        if (data?.code === 200) return { ok: true, message: "评论已发送" };
-        return { ok: false, message: data?.message || data?.msg || "发送失败" };
+        if (data?.code === 200) return { ok: true, message: "Komentar telah dikirim" };
+        return { ok: false, message: data?.message || data?.msg || "Pengiriman gagal" };
     } catch (e) {
-        return { ok: false, message: e instanceof Error ? e.message : "发送失败" };
+        return { ok: false, message: e instanceof Error ? e.message : "Pengiriman gagal" };
     }
 }
 
 /** Subscribe / unsubscribe a playlist (requires Netease login cookie) */
 export async function subscribePlaylist(playlistId: number, subscribe: boolean): Promise<{ ok: boolean; message: string }> {
     const base = neteaseBase();
-    if (!base) return { ok: false, message: "API 未配置" };
-    if (!loadNeteaseCookie()) return { ok: false, message: "收藏歌单需要先登录网易云账号" };
+    if (!base) return { ok: false, message: "API belum dikonfigurasi" };
+    if (!loadNeteaseCookie()) return { ok: false, message: "Menyimpan playlist harus masuk ke akun NetEase Cloud terlebih dahulu" };
     try {
         const resp = await fetch(withNeteaseParams(`${base}/playlist/subscribe?t=${subscribe ? 1 : 2}&id=${playlistId}&timestamp=${Date.now()}`));
         const data = await resp.json();
-        if (data?.code === 200) return { ok: true, message: subscribe ? "已收藏歌单" : "已取消收藏" };
-        if (data?.code === 501) return { ok: true, message: "已收藏过这个歌单" };
-        return { ok: false, message: data?.message || data?.msg || "操作失败" };
+        if (data?.code === 200) return { ok: true, message: subscribe ? "Playlist disimpan" : "Batal menyimpan" };
+        if (data?.code === 501) return { ok: true, message: "Playlist ini sudah disimpan" };
+        return { ok: false, message: data?.message || data?.msg || "Operasi gagal" };
     } catch (e) {
-        return { ok: false, message: e instanceof Error ? e.message : "操作失败" };
+        return { ok: false, message: e instanceof Error ? e.message : "Operasi gagal" };
     }
 }
 
@@ -739,35 +739,35 @@ export function getTrackPlaylistId(trackId: number): number | null {
 /** Add tracks to a Netease playlist */
 export async function addTracksToPlaylist(playlistId: number, trackIds: number[]): Promise<{ ok: boolean; message: string }> {
     const base = neteaseBase();
-    if (!base) return { ok: false, message: "API 未配置" };
+    if (!base) return { ok: false, message: "API belum dikonfigurasi" };
     try {
         const resp = await fetch(withNeteaseParams(`${base}/playlist/tracks?op=add&pid=${playlistId}&tracks=${trackIds.join(",")}&timestamp=${Date.now()}`));
         const data = await resp.json();
         if (data?.body?.code === 200 || data?.status === 200 || data?.code === 200) {
-            return { ok: true, message: "已添加到歌单" };
+            return { ok: true, message: "Ditambahkan ke playlist" };
         }
         if (data?.body?.code === 502) {
-            return { ok: false, message: "歌曲已在歌单中" };
+            return { ok: false, message: "Lagu sudah ada di dalam playlist" };
         }
-        return { ok: false, message: data?.body?.message || data?.message || "添加失败" };
+        return { ok: false, message: data?.body?.message || data?.message || "Gagal menambahkan" };
     } catch (e) {
-        return { ok: false, message: e instanceof Error ? e.message : "添加失败" };
+        return { ok: false, message: e instanceof Error ? e.message : "Gagal menambahkan" };
     }
 }
 
 /** Remove tracks from a Netease playlist */
 export async function removeTracksFromPlaylist(playlistId: number, trackIds: number[]): Promise<{ ok: boolean; message: string }> {
     const base = neteaseBase();
-    if (!base) return { ok: false, message: "API 未配置" };
+    if (!base) return { ok: false, message: "API belum dikonfigurasi" };
     try {
         const resp = await fetch(withNeteaseParams(`${base}/playlist/tracks?op=del&pid=${playlistId}&tracks=${trackIds.join(",")}&timestamp=${Date.now()}`));
         const data = await resp.json();
         if (data?.body?.code === 200 || data?.status === 200 || data?.code === 200) {
-            return { ok: true, message: "已从歌单移除" };
+            return { ok: true, message: "Dihapus dari playlist" };
         }
-        return { ok: false, message: data?.body?.message || data?.message || "移除失败" };
+        return { ok: false, message: data?.body?.message || data?.message || "Gagal menghapus" };
     } catch (e) {
-        return { ok: false, message: e instanceof Error ? e.message : "移除失败" };
+        return { ok: false, message: e instanceof Error ? e.message : "Gagal menghapus" };
     }
 }
 
@@ -778,13 +778,13 @@ export async function testNeteaseConnection(baseUrl: string): Promise<{ ok: bool
         const resp = await fetch(withNeteaseParams(`${url}/search?keywords=test&limit=1`), { signal: AbortSignal.timeout(20000) });
         if (!resp.ok) return { ok: false, message: `HTTP ${resp.status}` };
         const data = await resp.json();
-        if (data?.result?.songs) return { ok: true, message: "连接成功" };
-        return { ok: false, message: "返回格式异常" };
+        if (data?.result?.songs) return { ok: true, message: "Koneksi berhasil" };
+        return { ok: false, message: "Format pengembalian tidak normal" };
     } catch (e) {
         if (e instanceof DOMException && (e.name === "AbortError" || e.name === "TimeoutError")) {
-            return { ok: false, message: "连接超时，可能是服务冷启动或网络较慢" };
+            return { ok: false, message: "Waktu koneksi habis, mungkin layanan dimulai dingin atau jaringan lambat" };
         }
-        return { ok: false, message: e instanceof Error ? e.message : "连接失败" };
+        return { ok: false, message: e instanceof Error ? e.message : "Koneksi gagal" };
     }
 }
 

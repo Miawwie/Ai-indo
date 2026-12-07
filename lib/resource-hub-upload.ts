@@ -138,7 +138,7 @@ export async function submitOwnershipClaim(input: OwnershipClaimInput): Promise<
         }),
     });
     const data = await res.json().catch(() => ({})) as { ok?: boolean; error?: string; prNumber?: number; prUrl?: string };
-    if (!res.ok || !data.ok) throw new Error(data.error || `提交失败（${res.status}）`);
+    if (!res.ok || !data.ok) throw new Error(data.error || `Gagal mengirimkan ( ${res.status}）`);
     return { prNumber: data.prNumber || 0, prUrl: data.prUrl || "" };
 }
 
@@ -189,7 +189,7 @@ export async function uploadViaService(endpoint: string, payload: UploadPayload)
     });
     const data = await res.json().catch(() => ({})) as { ok?: boolean; error?: string; prUrl?: string; path?: string };
     if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `上传服务返回 HTTP ${res.status}`);
+        throw new Error(data.error || `Layanan unggah mengembalikan HTTP ${res.status}`);
     }
     recordMyUpload({
         // 服务端会把标题安全化成文件夹名，以它返回的真实路径为准，
@@ -211,7 +211,7 @@ export async function editViaService(endpoint: string, record: MyUploadRecord, p
     });
     const data = await res.json().catch(() => ({})) as { ok?: boolean; error?: string };
     if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `编辑服务返回 HTTP ${res.status}`);
+        throw new Error(data.error || `Layanan edit mengembalikan HTTP ${res.status}`);
     }
     // 标题可能改了，本机记录跟着更新
     saveMyUploads(loadMyUploads().map(r => (r.path === record.path ? { ...r, name: payload.title || r.name } : r)));
@@ -226,7 +226,7 @@ export async function ownerDeleteViaService(endpoint: string, record: MyUploadRe
     });
     const data = await res.json().catch(() => ({})) as { ok?: boolean; error?: string };
     if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `删除服务返回 HTTP ${res.status}`);
+        throw new Error(data.error || `Layanan hapus mengembalikan HTTP ${res.status}`);
     }
     removeMyUploadRecord(record.path);
 }
@@ -320,7 +320,7 @@ async function commitFiles(
             if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
         }
     }
-    throw lastError instanceof Error ? lastError : new Error("提交失败，请稍后重试");
+    throw lastError instanceof Error ? lastError : new Error("Pengiriman gagal, coba lagi nanti");
 }
 
 /** 标题 → 安全的文件夹名（与上传服务的规则保持一致） */
@@ -340,14 +340,14 @@ export async function uploadViaToken(token: string, source: ResourceHubSource, p
     // 在传任何东西之前就拦下来（判定看上游仓库，fork 里的副本不算数）。
     // 作者要更新自己的资源走「编辑」入口，那条路凭 .owner 认人。
     if (await pathExists(token, `${owner}/${repo}`, dir, branch)) {
-        throw new Error(`「${payload.folder}」里已经有叫「${dirName}」的资源了，换个名字再发`);
+        throw new Error(`「${payload.folder} sudah ada sumber bernama ${dirName} , ubah nama lalu kirim`);
     }
 
     const ownerKey = await generateOwnerKey();
     const toWrite: UploadPayloadFile[] = [...payload.files];
     if (payload.description.trim()) {
         toWrite.push({
-            name: "说明.txt",
+            name: "Keterangan.txt",
             contentBase64: btoa(unescape(encodeURIComponent(payload.description.trim()))),
         });
     }
@@ -369,7 +369,7 @@ export async function uploadViaToken(token: string, source: ResourceHubSource, p
     // 有写权限（仓库主/协作者）→ 直接提交默认分支，立即上架
     const repoInfo = await gh<{ permissions?: { push?: boolean } }>(token, "GET", `/repos/${owner}/${repo}`);
     if (repoInfo.permissions?.push) {
-        await commitFiles(token, `${owner}/${repo}`, branch, `上架：${dir}`, writes);
+        await commitFiles(token, `${owner}/${repo}`, branch, `Unggah: ${dir}`, writes);
         recordMyUpload({ path: dir, name: payload.name, ownerKey, uploadedAt: new Date().toISOString() });
         return { merged: true };
     }
@@ -390,7 +390,7 @@ export async function uploadViaToken(token: string, source: ResourceHubSource, p
             await new Promise(resolve => setTimeout(resolve, 1500));
         }
     }
-    if (!forkReady) throw new Error("fork 创建超时，请稍后重试");
+    if (!forkReady) throw new Error("Waktu pembuatan fork habis, coba lagi nanti");
 
     const baseRef = await gh<{ object: { sha: string } }>(token, "GET", `/repos/${forkOwner}/${forkRepo}/git/ref/heads/${fork.default_branch || branch}`);
     const submitBranch = `submit-${Date.now().toString(36)}`;
@@ -398,12 +398,14 @@ export async function uploadViaToken(token: string, source: ResourceHubSource, p
         ref: `refs/heads/${submitBranch}`,
         sha: baseRef.object.sha,
     });
-    await commitFiles(token, `${forkOwner}/${forkRepo}`, submitBranch, `投稿：${dir}`, writes);
+    await commitFiles(token, `${forkOwner}/${forkRepo}`, submitBranch, `Kontribusi: ${dir}`, writes);
     const pr = await gh<{ html_url: string }>(token, "POST", `/repos/${owner}/${repo}/pulls`, {
-        title: `投稿：${dir}`,
+        title: `Kontribusi: ${dir}`,
         head: `${me.login}:${submitBranch}`,
         base: branch,
-        body: `来自资源集市 App 的投稿。\n\n- 分类：${payload.folder}\n- 名称：${payload.name}\n- 投稿人：${payload.author || me.login}${payload.description.trim() ? `\n\n${payload.description.trim()}` : ""}`,
+        body: `Kontribusi dari Aplikasi Pasar Sumber.
+
+- Kategori: ${payload.folder} - Nama: ${payload.name} - Kontributor: ${payload.author || me.login}${payload.description.trim() ? `\n\n${payload.description.trim()}` : ""}`,
     });
     recordMyUpload({ path: dir, name: payload.name, ownerKey, uploadedAt: new Date().toISOString() });
     return { merged: false, prUrl: pr.html_url };
@@ -437,7 +439,7 @@ export async function editViaToken(token: string, source: ResourceHubSource, rec
     const title = payload.title.trim();
     const fields: Array<{ name: string; value: string }> = [
         { name: ".title", value: title && title !== dirName ? title : "" },
-        { name: "说明.txt", value: payload.description.trim() },
+        { name: "Keterangan.txt", value: payload.description.trim() },
         { name: ".author", value: payload.author.trim() },
     ];
     for (const field of fields) {
@@ -449,7 +451,7 @@ export async function editViaToken(token: string, source: ResourceHubSource, rec
     // 同名文件既删又写时（删掉旧图又传了同名新图）只保留写入：一棵树里同路径
     // 出现两次的行为没有保证，与其赌不如在这里定死。
     const writePaths = new Set(writes.map(item => item.path));
-    await commitFiles(token, repoPath, branch, `编辑：${record.path}`, writes, deletes.filter(path => !writePaths.has(path)));
+    await commitFiles(token, repoPath, branch, `Edit: ${record.path}`, writes, deletes.filter(path => !writePaths.has(path)));
 
     saveMyUploads(loadMyUploads().map(r => (r.path === record.path ? { ...r, name: title || r.name } : r)));
 }

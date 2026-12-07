@@ -27,7 +27,7 @@ export async function moderationApi(body: Record<string, unknown>): Promise<Reco
   });
   const data = await response.json().catch(() => ({})) as Record<string, unknown>;
   if (!response.ok || data.ok !== true) {
-    throw new Error(String(data.error ?? `内容管理接口失败（HTTP ${response.status}）`));
+    throw new Error(String(data.error ?? `Gagal memuat antarmuka manajemen konten (HTTP ${response.status}）`));
   }
   return data;
 }

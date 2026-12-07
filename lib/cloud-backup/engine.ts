@@ -234,7 +234,7 @@ export async function listCloudBackups(config: CloudBackupConfig): Promise<Cloud
   for (const m of manifests) {
     try {
       const manifest = await loadManifest(config, m.name);
-      if (!manifest) throw new Error("清单对象不存在");
+      if (!manifest) throw new Error("Objek daftar tidak ditemukan");
       items.push({
         name: m.name,
         createdAt: manifest.createdAt,
@@ -319,12 +319,12 @@ async function loadManifest(config: CloudBackupConfig, name: string): Promise<Cl
   try {
     const manifest = JSON.parse(await blob.text()) as Partial<CloudBackupManifest>;
     if (!validateManifest(manifest)) {
-      throw new Error("字段不完整或版本不受支持");
+      throw new Error("Field tidak lengkap atau versi tidak didukung");
     }
     return manifest;
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`云端备份清单 ${name} 已损坏：${detail}`);
+    throw new Error(`Daftar cadangan cloud ${name} Rusak: ${detail}`);
   }
 }
 
@@ -353,7 +353,7 @@ export type CloudBackupOptions = {
 let cloudOperationRunning: "backup" | "restore" | null = null;
 
 async function withCloudOperationLock<T>(kind: "backup" | "restore", task: () => Promise<T>): Promise<T> {
-  if (cloudOperationRunning) throw new Error("已有云端备份或恢复正在运行，请等待它完成。");
+  if (cloudOperationRunning) throw new Error("Cadangan atau pemulihan cloud sedang berjalan, mohon tunggu hingga selesai.");
   cloudOperationRunning = kind;
   try {
     const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
@@ -362,7 +362,7 @@ async function withCloudOperationLock<T>(kind: "backup" | "restore", task: () =>
       "ai-phone-cloud-backup-v1",
       { mode: "exclusive", ifAvailable: true },
       async (lock) => {
-        if (!lock) throw new Error("另一个页面正在进行云端备份或恢复，请稍后再试。");
+        if (!lock) throw new Error("Halaman lain sedang melakukan pencadangan atau pemulihan cloud, silakan coba lagi nanti.");
         return task();
       },
     );
@@ -435,10 +435,10 @@ async function runCloudBackupInternal(
     let moduleRecords = 0;
 
     for (let sourceIndex = 0; sourceIndex < dataModule.sources.length; sourceIndex += 1) {
-      const sourceLabel = dataModule.sources[sourceIndex].label ?? `数据源 ${sourceIndex + 1}`;
+      const sourceLabel = dataModule.sources[sourceIndex].label ?? `Sumber data ${sourceIndex + 1}`;
       const spanStart = 2 + (completedSources / totalSources) * 90;
       const span = 90 / totalSources;
-      onProgress({ percent: spanStart, detail: `读取 ${label} · ${sourceLabel}…` });
+      onProgress({ percent: spanStart, detail: `Membaca ${label} · ${sourceLabel}…` });
 
       const collector = createMediaCollector();
       const built = await buildSingleSourcePayload(dataModule, sourceIndex, { excludeMedia: options.excludeMedia }, collector);
@@ -451,14 +451,14 @@ async function runCloudBackupInternal(
 
       let parts = existing.get(`${dataModule.id}|${hash}`);
       if (!parts || parts.length === 0) {
-        onProgress({ percent: spanStart + span * 0.3, detail: `压缩 ${label} · ${sourceLabel}…` });
+        onProgress({ percent: spanStart + span * 0.3, detail: `Mengompres ${label} · ${sourceLabel}…` });
         const sourceBlob = new Blob([json], { type: "application/json" });
         json = null;
         const gz = await gzipBlob(sourceBlob);
         const slices = sliceBlob(gz, MAX_OBJECT_BYTES);
         parts = [];
         for (let k = 0; k < slices.length; k += 1) {
-          onProgress({ percent: spanStart + span * (0.4 + 0.5 * (k / slices.length)), detail: `上传 ${label} · ${sourceLabel} · 分片 ${k + 1}/${slices.length}` });
+          onProgress({ percent: spanStart + span * (0.4 + 0.5 * (k / slices.length)), detail: `Unggah ${label} · ${sourceLabel} · Pecahan ${k + 1}/${slices.length}` });
           const object = `modules/${dataModule.id}/${hash}.${k}.gz`;
           await putObject(config, object, slices[k], "application/gzip");
           parts.push(object);
@@ -479,8 +479,8 @@ async function runCloudBackupInternal(
             onProgress({
               percent: spanStart + span * 0.92,
               detail: chunkTotal > 1
-                ? `上传 ${label} 媒体 ${mediaIndex + 1}/${mediaRefs.length} · 分片 ${chunkIndex + 1}/${chunkTotal}`
-                : `上传 ${label} 媒体 ${mediaIndex + 1}/${mediaRefs.length}`,
+                ? `Unggah ${label} Media ${mediaIndex + 1}/${mediaRefs.length} · Pecahan ${chunkIndex + 1}/${chunkTotal}`
+                : `Unggah ${label} Media ${mediaIndex + 1}/${mediaRefs.length}`,
             });
           });
           existingMedia.set(ref, mediaParts);
@@ -530,7 +530,7 @@ async function runCloudBackupInternal(
 
   // 5. Write the manifest (commit point). Anomalous backups go to quarantine and
   //    never rotate out the healthy ones.
-  onProgress({ percent: 96, detail: "写入备份清单…" });
+  onProgress({ percent: 96, detail: "Menulis daftar cadangan…" });
   const createdAt = new Date().toISOString();
   const stamp = createdAt.replace(/[:.]/g, "-");
   const manifest: CloudBackupManifest = {
@@ -550,7 +550,7 @@ async function runCloudBackupInternal(
 
   // 6. Rotation + GC only when this backup is healthy.
   if (!anomaly) {
-    onProgress({ percent: 98, detail: "清理旧备份…" });
+    onProgress({ percent: 98, detail: "Membersihkan cadangan lama…" });
     // The manifest above is the commit point. Retention cleanup is best-effort:
     // a transient listing/delete failure must not report a completed backup as
     // failed or make the scheduler immediately repeat the whole upload.
@@ -558,7 +558,7 @@ async function runCloudBackupInternal(
       console.warn("[CloudBackup] rotation/GC failed after commit:", error);
     });
   }
-  onProgress({ percent: 100, detail: "完成" });
+  onProgress({ percent: 100, detail: "Menyelesaikan" });
 
   saveCloudBackupState({
     lastManifestName: manifestName,
@@ -687,9 +687,9 @@ async function restoreFromCloudManifestInternal(
     lastPercent = p.percent;
     rawOnProgress(p);
   };
-  onProgress({ percent: 1, detail: "读取备份清单…" });
+  onProgress({ percent: 1, detail: "Membaca daftar cadangan…" });
   const manifest = await loadManifest(config, manifestName);
-  if (!manifest) throw new Error("找不到该备份清单。");
+  if (!manifest) throw new Error("Daftar cadangan tidak ditemukan.");
   const selected = options.moduleIds && options.moduleIds.length > 0 ? new Set(options.moduleIds) : null;
   const total = { added: 0, skipped: 0, overwritten: 0, errors: [] as string[] };
 
@@ -749,13 +749,13 @@ async function restoreFromCloudManifestInternal(
     }
     mediaFetched += 1;
     const seq = mediaTotalCount > 0 ? `${mediaFetched}/${mediaTotalCount}` : `${mediaFetched}`;
-    onProgress({ percent: lastPercent, detail: `下载媒体文件 ${seq}…` });
+    onProgress({ percent: lastPercent, detail: `Mengunduh file media ${seq}…` });
     let lastByteTick = 0;
     const combined = await fetchMediaBlob(ref, (received, total) => {
       const now = Date.now();
       if (now - lastByteTick < 200) return;
       lastByteTick = now;
-      onProgress({ percent: lastPercent, detail: `下载媒体文件 ${seq} · ${formatMb(received)}${total ? `/${formatMb(total)}` : ""}` });
+      onProgress({ percent: lastPercent, detail: `Mengunduh file media ${seq} · ${formatMb(received)}${total ? `/${formatMb(total)}` : ""}` });
     });
     if (!combined) {
       invalidMedia.add(ref);
@@ -828,7 +828,7 @@ async function restoreFromCloudManifestInternal(
     for (const unit of units) {
       const paths = unit.parts;
       if (paths.length === 0) {
-        total.errors.push(`${unit.label}: 备份缺少对象`);
+        total.errors.push(`${unit.label} : Cadangan kekurangan objek`);
         restoreDoneBytes += unit.bytes;
         continue;
       }
@@ -837,7 +837,7 @@ async function restoreFromCloudManifestInternal(
       for (let i = 0; i < paths.length; i += 1) {
         const partBase = (i / paths.length) * unit.bytes * 0.7;
         const partSpan = (unit.bytes * 0.7) / paths.length;
-        onProgress({ percent: restorePercent(partBase), detail: `下载 ${unit.label} · 分片 ${i + 1}/${paths.length}` });
+        onProgress({ percent: restorePercent(partBase), detail: `Mengunduh ${unit.label} · Pecahan ${i + 1}/${paths.length}` });
         let lastByteTick = 0;
         const blob = await getObject(config, paths[i], (received, totalBytes) => {
           const now = Date.now();
@@ -846,27 +846,27 @@ async function restoreFromCloudManifestInternal(
           const fraction = totalBytes ? Math.min(1, received / totalBytes) : 0;
           onProgress({
             percent: restorePercent(partBase + partSpan * fraction),
-            detail: `下载 ${unit.label} · 分片 ${i + 1}/${paths.length} · ${formatMb(received)}${totalBytes ? `/${formatMb(totalBytes)}` : ""}`,
+            detail: `Mengunduh ${unit.label} · Pecahan ${i + 1}/${paths.length} · ${formatMb(received)}${totalBytes ? `/${formatMb(totalBytes)}` : ""}`,
           });
         });
         if (!blob) { missing = true; break; }
         blobs.push(blob);
       }
       if (missing) {
-        total.errors.push(`${unit.label}: 云端对象缺失`);
+        total.errors.push(`${unit.label} : Objek cloud hilang`);
         restoreDoneBytes += unit.bytes;
         continue;
       }
       let payload: ModulePayload;
       try {
-        onProgress({ percent: restorePercent(unit.bytes * 0.7), detail: `解压并校验 ${unit.label}…` });
+        onProgress({ percent: restorePercent(unit.bytes * 0.7), detail: `Mengekstrak dan memverifikasi ${unit.label}…` });
         const json = await gunzipBlob(new Blob(blobs));
-        if (await sha256TextHex(json) !== unit.hash) throw new Error("完整性校验失败");
+        if (await sha256TextHex(json) !== unit.hash) throw new Error("Verifikasi integritas gagal");
         const parsed = JSON.parse(json) as unknown;
-        if (!isRestorablePayload(parsed, mod.id)) throw new Error("数据结构不匹配");
+        if (!isRestorablePayload(parsed, mod.id)) throw new Error("Struktur data tidak cocok");
         payload = parsed;
       } catch {
-        total.errors.push(`${unit.label}: 解析或完整性校验失败`);
+        total.errors.push(`${unit.label} : Gagal mengurai atau verifikasi integritas`);
         restoreDoneBytes += unit.bytes;
         continue;
       }
@@ -875,12 +875,12 @@ async function restoreFromCloudManifestInternal(
         await prefetchUnitMedia(unit.mediaRefs, (done, count, doneBytes) => {
           onProgress({
             percent: restorePercent(unit.bytes * (0.7 + 0.12 * (done / count))),
-            detail: `下载 ${unit.label} 媒体（${done}/${count} · ${formatMb(doneBytes)}）`,
+            detail: `Mengunduh ${unit.label} Media ( ${done}/${count} · ${formatMb(doneBytes)}）`,
           });
         });
       }
       for (let sourceIndex = 0; sourceIndex < payload.sources.length; sourceIndex += 1) {
-        onProgress({ percent: restorePercent(unit.bytes * (0.82 + 0.18 * (sourceIndex / payload.sources.length))), detail: `写入 ${unit.label}…` });
+        onProgress({ percent: restorePercent(unit.bytes * (0.82 + 0.18 * (sourceIndex / payload.sources.length))), detail: `Menulis ${unit.label}…` });
         // 写入是恢复里最慢的阶段（逐条 IndexedDB 事务 + 按需拉媒体），云端 v2
         // 的 payload 恒只有 1 个 source——以前这里整个阶段进度都定在同一个值，
         // 用户看到的就是「进度条卡住不动」。现在按记录数推进（限流避免刷屏）。
@@ -892,7 +892,7 @@ async function restoreFromCloudManifestInternal(
           const fraction = totalRecords > 0 ? done / totalRecords : 1;
           onProgress({
             percent: restorePercent(unit.bytes * (0.82 + 0.18 * ((sourceIndex + fraction) / payload.sources.length))),
-            detail: `写入 ${unit.label}（${done}/${totalRecords}）…`,
+            detail: `Menulis ${unit.label}（${done}/${totalRecords}）…`,
           });
         };
         try {
@@ -903,15 +903,15 @@ async function restoreFromCloudManifestInternal(
           total.errors.push(...result.errors);
         } catch (error) {
           // 一个数据源写崩不该中断整场恢复（否则后面的模块全部丢失）。
-          total.errors.push(`${unit.label}: 写入失败：${error instanceof Error ? error.message : String(error)}`);
+          total.errors.push(`${unit.label} : Penulisan gagal: ${error instanceof Error ? error.message : String(error)}`);
         }
       }
       restoreDoneBytes += unit.bytes;
     }
   }
   if (invalidMedia.size > 0) {
-    total.errors.push(`${invalidMedia.size} 个媒体对象缺失或损坏，部分图片/文件可能丢失`);
+    total.errors.push(`${invalidMedia.size} objek media hilang atau rusak, beberapa gambar/file mungkin hilang`);
   }
-  onProgress({ percent: 100, detail: "完成" });
+  onProgress({ percent: 100, detail: "Menyelesaikan" });
   return total;
 }

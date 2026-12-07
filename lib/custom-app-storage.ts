@@ -210,10 +210,10 @@ export function getCustomAppInstallConflict(
 
 function formatInstallConflict(conflict: NonNullable<ReturnType<typeof getCustomAppInstallConflict>>): string {
   if (conflict.type === "name") {
-    return `已安装同名 APP「${conflict.app.name}」。想更新它请用「创作 → 本地测试」里的「换包」原地替换（数据保留），或先卸载旧应用、更换应用名称。`;
+    return `APP dengan nama yang sama sudah terinstal「 ${conflict.app.name} 」。Untuk memperbaruinya, gunakan "Ganti Paket" di "Kreasi → Pengujian Lokal" untuk menggantinya di tempat (data disimpan), atau copot pemasangan aplikasi lama terlebih dahulu dan ubah nama aplikasinya.`;
   }
   // 文案是说给"正在安装的玩家"听的：他改不了标签，能做的只有二选一。
-  return `主标签「${conflict.tag}」与已安装的 APP「${conflict.app.name}」冲突：同一主标签的 APP 只能安装一个。想用新的，请先卸载「${conflict.app.name}」再安装；两个都想保留，可联系新 APP 的作者更换主标签。`;
+  return `Label utama" ${conflict.tag} 」berkonflik dengan APP yang terinstal「 ${conflict.app.name} 」: APP dengan tab utama yang sama hanya dapat diinstal satu. Jika ingin menggunakan yang baru, harap copot pemasangan「 ${conflict.app.name} 」terlebih dahulu sebelum menginstal; jika ingin mempertahankan keduanya, hubungi pembuat APP baru untuk mengubah tab utama.`;
 }
 
 function normalizePermission(value: unknown): CustomAppPermission | null {
@@ -316,7 +316,7 @@ function normalizeChatDirective(value: unknown): CustomAppChatDirective | null {
   return {
     id: id || cleanId(label),
     label,
-    syntax: cleanText(record.syntax, 120) || `[${label}:内容]`,
+    syntax: cleanText(record.syntax, 120) || `[${label} :Konten]`,
     description: cleanText(record.description ?? record.desc, 500) || undefined,
     card: cleanRecord(record.card ?? record.layout),
     title: cleanText(record.title, 80) || undefined,
@@ -521,11 +521,11 @@ function normalizeNetworkPolicy(value: unknown): CustomAppNetworkPolicy | undefi
 
 export function normalizeCustomAppManifest(raw: unknown): CustomAppManifest {
   if (!raw || typeof raw !== "object") {
-    throw new Error("manifest.json 必须是 JSON 对象。");
+    throw new Error("manifest.json harus berupa objek JSON.");
   }
   const record = raw as Record<string, unknown>;
   const name = cleanText(record.name, 40);
-  if (!name) throw new Error("manifest.json 缺少 name。");
+  if (!name) throw new Error("manifest.json kehilangan name.");
   const id = normalizeCustomAppManifestId(record.id, name);
   const permissions = Array.isArray(record.permissions)
     ? record.permissions.map(normalizePermission).filter(Boolean) as CustomAppPermission[]
@@ -939,7 +939,7 @@ function loadCustomAppTimelineForApp(appId: string): CustomAppTimelineEntry[] {
       return {
         id: cleanText(record.id, 160) || `tl_${Date.now().toString(36)}`,
         appId: cleanId(record.appId) || id,
-        appName: cleanText(record.appName, 80) || "自定义 APP",
+        appName: cleanText(record.appName, 80) || "APP Kustom",
         characterId,
         summary,
         detail: cleanText(record.detail, 120) || undefined,
@@ -977,7 +977,7 @@ export function appendCustomAppTimelineEntry(
   const characterId = cleanText(input.characterId, 160);
   const summary = cleanText(input.summary, 2000);
   if (!appId || !characterId || !summary) {
-    throw new Error("memory.addTimeline 需要 appId、characterId 和 summary。");
+    throw new Error("memory.addTimeline membutuhkan appId, characterId, dan summary.");
   }
   const timestamp = new Date(input.createdAt || Date.now());
   const data = cleanRecord(input.data) ?? {};
@@ -986,7 +986,7 @@ export function appendCustomAppTimelineEntry(
   const entry: CustomAppTimelineEntry = {
     id: `custom_app_tl_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
     appId,
-    appName: cleanText(app.name, 80) || "自定义 APP",
+    appName: cleanText(app.name, 80) || "APP Kustom",
     characterId,
     summary,
     detail: cleanText(input.detail, 120) || undefined,
@@ -1020,7 +1020,7 @@ export function deleteCustomAppTimelineEntries(
   const characterId = cleanText(input.characterId, 160);
   const appEventId = getCustomAppTimelineEventId(input as Record<string, unknown>);
   if (!entryId && (!characterId || !appEventId)) {
-    throw new Error("memory.deleteTimeline 需要 entryId，或 characterId + appEventId。");
+    throw new Error("memory.deleteTimeline membutuhkan entryId, atau characterId + appEventId.");
   }
 
   const current = loadCustomAppTimelineForApp(id);
@@ -1064,13 +1064,13 @@ export async function loadCustomAppPackage(file: File): Promise<InstalledCustomA
   const JSZip = (await import("jszip")).default;
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const manifestFile = zip.file("manifest.json");
-  if (!manifestFile) throw new Error("应用包缺少 manifest.json。");
+  if (!manifestFile) throw new Error("Paket aplikasi kehilangan manifest.json.");
   const manifest = normalizeCustomAppManifest(JSON.parse(await manifestFile.async("text")));
   const entryPath = normalizeAssetPath(manifest.entry || "index.html");
   const entryFile = zip.file(entryPath);
-  if (!entryFile) throw new Error(`应用包缺少入口文件：${entryPath}`);
+  if (!entryFile) throw new Error(`Paket aplikasi kehilangan file entri: ${entryPath}`);
   const entryHtml = cleanText(await entryFile.async("text"), MAX_TEXT_LENGTH);
-  if (!entryHtml) throw new Error("入口文件为空。");
+  if (!entryHtml) throw new Error("File entri kosong.");
 
   const assets: Record<string, CustomAppAsset> = {};
   const iconPath = normalizeAssetPath(manifest.icon || "icon.png");
@@ -1112,7 +1112,7 @@ export async function loadCustomAppPackage(file: File): Promise<InstalledCustomA
 
 export async function loadSingleHtmlCustomApp(file: File): Promise<InstalledCustomApp> {
   const entryHtml = cleanText(await file.text(), MAX_TEXT_LENGTH);
-  const name = file.name.replace(/\.[^.]+$/, "") || "自定义 APP";
+  const name = file.name.replace(/\.[^.]+$/, "") || "APP Kustom";
   const id = generateCustomAppRuntimeId(name);
   const permissions: CustomAppPermission[] = [
     "app.data.read",
@@ -1165,7 +1165,7 @@ export function installCustomApp(app: InstalledCustomApp): InstalledCustomApp {
     ...app,
     id: cleanId(app.id) || generateCustomAppRuntimeId(app.name || app.manifest?.name),
   });
-  if (!normalized) throw new Error("应用包数据无效。");
+  if (!normalized) throw new Error("Data paket aplikasi tidak valid.");
   const apps = loadInstalledCustomApps();
   const conflict = getCustomAppInstallConflict(normalized, apps);
   if (conflict) throw new Error(formatInstallConflict(conflict));

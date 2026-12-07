@@ -72,19 +72,19 @@ export async function validateQaGithubConfig(config: QaGithubConfig, signal?: Ab
     try {
         const response = await ghFetch(config, `/repos/${config.owner}/${config.repo}`, signal);
         if (response.status === 404) {
-            return { ok: false, error: "仓库不存在，或是私有仓库但 PAT 无权限。检查 owner/repo 拼写，或填入有该仓库权限的 fine-grained PAT。" };
+            return { ok: false, error: "Repositori tidak ada, atau repositori privat dan PAT tidak memiliki izin. Periksa ejaan owner/repo, atau masukkan PAT berbutir halus dengan izin untuk repositori tersebut." };
         }
-        if (response.status === 401) return { ok: false, error: "PAT 无效或已过期。" };
+        if (response.status === 401) return { ok: false, error: "PAT tidak valid atau kedaluwarsa." };
         if (response.status === 403) {
             const remaining = response.headers.get("x-ratelimit-remaining");
-            if (remaining === "0") return { ok: false, error: "GitHub API 速率超限（未登录每小时 60 次）。填入 PAT 可提升到每小时 5000 次。" };
-            return { ok: false, error: "访问被拒绝（403）。" };
+            if (remaining === "0") return { ok: false, error: "Batas tingkat API GitHub terlampaui (60 kali per jam jika tidak masuk). Memasukkan PAT dapat meningkatkannya hingga 5000 kali per jam." };
+            return { ok: false, error: "Akses ditolak (403)." };
         }
-        if (!response.ok) return { ok: false, error: `GitHub 返回 ${response.status}` };
+        if (!response.ok) return { ok: false, error: `GitHub mengembalikan ${response.status}` };
         const data = (await response.json()) as { private?: boolean; default_branch?: string; full_name?: string };
         return { ok: true, private: data.private, defaultBranch: data.default_branch, fullName: data.full_name };
     } catch (error) {
-        return { ok: false, error: `连接失败：${error instanceof Error ? error.message : String(error)}（浏览器直连 GitHub，检查网络）` };
+        return { ok: false, error: `Koneksi gagal: ${error instanceof Error ? error.message : String(error)} (Browser terhubung langsung ke GitHub, periksa jaringan)` };
     }
 }
 
@@ -100,7 +100,7 @@ export type QaGithubTreeEntry = { path: string; type: "blob" | "tree"; size?: nu
 export async function getQaGithubTree(config: QaGithubConfig, signal?: AbortSignal): Promise<{ entries: QaGithubTreeEntry[]; truncated: boolean }> {
     const branch = await resolveBranch(config, signal);
     const response = await ghFetch(config, `/repos/${config.owner}/${config.repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`, signal);
-    if (!response.ok) throw new Error(`获取文件树失败：HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan pohon file: HTTP ${response.status}`);
     const data = (await response.json()) as { tree?: Array<{ path: string; type: string; size?: number }>; truncated?: boolean };
     const entries: QaGithubTreeEntry[] = (data.tree || [])
         .filter((e) => e.type === "blob" || e.type === "tree")
@@ -121,8 +121,8 @@ export async function readQaGithubFile(config: QaGithubConfig, path: string, sig
         `/repos/${config.owner}/${config.repo}/contents/${cleanPath.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(branch)}`,
         signal,
     );
-    if (response.status === 404) throw new Error(`文件不存在：${cleanPath}`);
-    if (!response.ok) throw new Error(`读取文件失败：HTTP ${response.status}`);
+    if (response.status === 404) throw new Error(`File tidak ada: ${cleanPath}`);
+    if (!response.ok) throw new Error(`Gagal membaca file: HTTP ${response.status}`);
     const text = await response.text();
     // 解析放在独立 try 里：目录报错要能穿透出去，不能被"非 JSON→当原文"的兜底吞掉
     let parsed: unknown = null;
@@ -135,9 +135,9 @@ export async function readQaGithubFile(config: QaGithubConfig, path: string, sig
     }
     if (isJson) {
         // contents API 对目录返回数组：保留明确报错，别把 JSON 数组当文件内容
-        if (Array.isArray(parsed)) throw new Error(`${cleanPath} 不是文件（可能是目录）`);
+        if (Array.isArray(parsed)) throw new Error(`${cleanPath} Bukan file (mungkin sebuah direktori)`);
         const data = parsed as { content?: string; encoding?: string; size?: number; type?: string };
-        if (data && typeof data === "object" && data.type === "dir") throw new Error(`${cleanPath} 不是文件（可能是目录）`);
+        if (data && typeof data === "object" && data.type === "dir") throw new Error(`${cleanPath} Bukan file (mungkin sebuah direktori)`);
         if (data && typeof data === "object" && data.type === "file" && data.encoding === "base64" && typeof data.content === "string") {
             const binary = atob(data.content.replace(/\n/g, ""));
             let decoded: string;
@@ -167,7 +167,7 @@ export async function listQaGithubCommits(
     const params = new URLSearchParams({ sha: branch, per_page: String(Math.min(30, Math.max(1, opts.limit ?? 10))) });
     if (opts.path) params.set("path", opts.path.replace(/^\/+/, ""));
     const response = await ghFetch(config, `/repos/${config.owner}/${config.repo}/commits?${params}`, signal);
-    if (!response.ok) throw new Error(`获取提交历史失败：HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan riwayat commit: HTTP ${response.status}`);
     const data = (await response.json()) as Array<{ sha: string; commit: { message: string; author?: { name?: string; date?: string } } }>;
     return data.map((c) => ({
         sha: c.sha,
@@ -186,8 +186,8 @@ export type QaGithubCommitDetail = {
 /** 单个提交的改动详情（含每个文件的 diff patch）。 */
 export async function getQaGithubCommit(config: QaGithubConfig, sha: string, signal?: AbortSignal): Promise<QaGithubCommitDetail> {
     const response = await ghFetch(config, `/repos/${config.owner}/${config.repo}/commits/${encodeURIComponent(sha)}`, signal);
-    if (response.status === 404) throw new Error(`提交不存在：${sha}`);
-    if (!response.ok) throw new Error(`获取提交详情失败：HTTP ${response.status}`);
+    if (response.status === 404) throw new Error(`Commit tidak ada: ${sha}`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan detail commit: HTTP ${response.status}`);
     const data = (await response.json()) as {
         sha: string;
         commit: { message: string };
@@ -213,7 +213,7 @@ export async function listQaGithubBranches(
 ): Promise<{ branches: Array<{ name: string; sha: string }>; defaultBranch: string }> {
     const validation = await validateQaGithubConfig(config, signal);
     const response = await ghFetch(config, `/repos/${config.owner}/${config.repo}/branches?per_page=100`, signal);
-    if (!response.ok) throw new Error(`获取分支列表失败：HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan daftar cabang: HTTP ${response.status}`);
     const data = (await response.json()) as Array<{ name: string; commit: { sha: string } }>;
     return {
         branches: data.map((b) => ({ name: b.name, sha: b.commit.sha })),
@@ -230,7 +230,7 @@ export async function listQaGithubPulls(
     signal?: AbortSignal,
 ): Promise<QaGithubPullSummary[]> {
     const response = await ghFetch(config, `/repos/${config.owner}/${config.repo}/pulls?state=${state}&per_page=20`, signal);
-    if (!response.ok) throw new Error(`获取 PR 列表失败：HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan daftar PR: HTTP ${response.status}`);
     const data = (await response.json()) as Array<{
         number: number; title: string; state: string; html_url?: string;
         head: { ref: string }; base: { ref: string };
@@ -253,8 +253,8 @@ export type QaGithubPullDetail = QaGithubPullSummary & {
 export async function getQaGithubPull(config: QaGithubConfig, number: number, signal?: AbortSignal): Promise<QaGithubPullDetail> {
     const base = `/repos/${config.owner}/${config.repo}/pulls/${number}`;
     const response = await ghFetch(config, base, signal);
-    if (response.status === 404) throw new Error(`PR #${number} 不存在。`);
-    if (!response.ok) throw new Error(`获取 PR 详情失败：HTTP ${response.status}`);
+    if (response.status === 404) throw new Error(`PR #${number} Tidak ada.`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan detail PR: HTTP ${response.status}`);
     const p = (await response.json()) as {
         number: number; title: string; state: string; body?: string; html_url?: string;
         mergeable?: boolean | null; merged?: boolean;
@@ -287,7 +287,7 @@ export async function listQaGithubIssues(
     signal?: AbortSignal,
 ): Promise<QaGithubIssueSummary[]> {
     const response = await ghFetch(config, `/repos/${config.owner}/${config.repo}/issues?state=${state}&per_page=20`, signal);
-    if (!response.ok) throw new Error(`获取 issue 列表失败：HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan daftar issue: HTTP ${response.status}`);
     const data = (await response.json()) as Array<{ number: number; title: string; state: string; html_url?: string; pull_request?: unknown }>;
     return data
         .filter((i) => !i.pull_request)
@@ -306,8 +306,8 @@ export type QaGithubIssueDetail = QaGithubIssueSummary & {
 export async function getQaGithubIssue(config: QaGithubConfig, number: number, signal?: AbortSignal): Promise<QaGithubIssueDetail> {
     const base = `/repos/${config.owner}/${config.repo}/issues/${number}`;
     const response = await ghFetch(config, base, signal);
-    if (response.status === 404) throw new Error(`Issue #${number} 不存在。`);
-    if (!response.ok) throw new Error(`获取 issue 详情失败：HTTP ${response.status}`);
+    if (response.status === 404) throw new Error(`Issue #${number} Tidak ada.`);
+    if (!response.ok) throw new Error(`Gagal mendapatkan detail issue: HTTP ${response.status}`);
     const issue = (await response.json()) as { number: number; title: string; state: string; body?: string; html_url?: string };
     let comments: QaGithubIssueDetail["comments"] = [];
     try {

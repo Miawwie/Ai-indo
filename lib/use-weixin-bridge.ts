@@ -156,7 +156,7 @@ export function useWeixinBridge() {
     // 启动 bot（可复用：首次 + 回前台恢复）
     const startBot = useCallback((bot: WeixinBotConfig) => {
         if (WEIXIN_BRIDGE_PAUSED) {
-            _statusMap.set(bot.id, { status: "stopped", message: "已暂停（为节省额度临时关闭，稍后恢复）" });
+            _statusMap.set(bot.id, { status: "stopped", message: "Dijeda (dimatikan sementara untuk menghemat kuota, akan dipulihkan nanti)" });
             broadcastStatus();
             return;
         }

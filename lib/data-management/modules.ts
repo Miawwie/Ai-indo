@@ -34,17 +34,17 @@ const KV_BACKUP_EXCLUDED_KEYS = [
 const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
   {
     id: "chat",
-    label: "聊天数据",
-    description: "会话、消息、联系人、聊天设置和待回复状态",
+    label: "Data obrolan",
+    description: "Sesi, pesan, kontak, pengaturan obrolan, dan status balasan tertunda",
     variant: "action",
     critical: true,
     sources: [
-      { type: "indexeddb", dbName: "AiPhoneChatDB", label: "聊天记录" },
-      { type: "indexeddb", dbName: "AiPhoneMediaCacheDB", label: "聊天与工具媒体缓存" },
-      { type: "indexeddb", dbName: "AiPhoneQaDB", label: "答疑助手会话" },
+      { type: "indexeddb", dbName: "AiPhoneChatDB", label: "Riwayat obrolan" },
+      { type: "indexeddb", dbName: "AiPhoneMediaCacheDB", label: "Cache media obrolan dan alat" },
+      { type: "indexeddb", dbName: "AiPhoneQaDB", label: "Sesi asisten tanya jawab" },
       {
         type: "kv",
-        label: "聊天设置与待处理状态",
+        label: "Pengaturan obrolan dan status tertunda",
         keys: [
           "ai_phone_chat_settings_v1",
           "ai_phone_followup_schedules_v1",
@@ -69,22 +69,22 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
       },
       {
         type: "localStorage",
-        label: "聊天迁移标记",
+        label: "Penanda migrasi obrolan",
         keys: ["ai_phone_idb_migrated_v1"],
       },
     ],
   },
   {
     id: "settings",
-    label: "设置与规则",
-    description: "API、语音、绑定、预设、世界书、正则和工具配置",
+    label: "Pengaturan & aturan",
+    description: "API, suara, pengikatan, prasetel, buku dunia, regex, dan konfigurasi alat",
     variant: "teal",
     critical: true,
     sources: [
-      { type: "indexeddb", dbName: "AiPhoneSettingsDB", label: "设置数据库" },
+      { type: "indexeddb", dbName: "AiPhoneSettingsDB", label: "Database pengaturan" },
       {
         type: "kv",
-        label: "设置与规则键值",
+        label: "Key-value pengaturan & aturan",
         keys: [
           "ai_phone_api_configs_v1",
           "ai_phone_voice_configs_v1",
@@ -112,21 +112,21 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
       },
       {
         type: "localStorage",
-        label: "设置迁移标记",
+        label: "Penanda migrasi pengaturan",
         keys: ["ai_phone_settings_idb_migrated_v1"],
       },
     ],
   },
   {
     id: "characters",
-    label: "角色卡与素材",
-    description: "角色卡，以及角色卡编辑器里使用的身份/背景素材",
+    label: "Kartu karakter & aset",
+    description: "Kartu karakter, serta aset identitas/latar belakang yang digunakan dalam editor kartu karakter",
     variant: "success",
     critical: true,
     sources: [
       {
         type: "kv",
-        label: "角色卡与角色素材",
+        label: "Kartu karakter & aset karakter",
         keys: [
           "ai_phone_characters_v1",
           "ai_phone_bg_items_v1",
@@ -137,16 +137,16 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
   },
   {
     id: "desktop",
-    label: "桌面与主题",
-    description: "桌面布局、小组件、主题、图标、自定义 CSS 和社交展示资料",
+    label: "Desktop & tema",
+    description: "Tata letak desktop, widget, tema, ikon, CSS kustom, dan profil pajangan sosial",
     variant: "success",
     critical: true,
     sources: [
-      { type: "indexeddb", dbName: "AiPhoneMascotDB", label: "桌宠聊天" },
-      { type: "indexeddb", dbName: "ai_phone_theme_db_v1", label: "主题素材库" },
+      { type: "indexeddb", dbName: "AiPhoneMascotDB", label: "Obrolan peliharaan desktop" },
+      { type: "indexeddb", dbName: "ai_phone_theme_db_v1", label: "Pustaka aset tema" },
       {
         type: "kv",
-        label: "桌面与主题配置",
+        label: "Konfigurasi desktop & tema",
         keys: [
           "ai_phone_icon_layout_v1",
           "ai_phone_icon_layout_v2",
@@ -174,15 +174,15 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
   },
   {
     id: "memory",
-    label: "记忆",
-    description: "长期记忆、核心记忆、事件计数与摘要时间戳",
+    label: "Memori",
+    description: "Memori jangka panjang, memori inti, hitungan peristiwa, dan cap waktu ringkasan",
     variant: "warning",
     critical: true,
     sources: [
-      { type: "indexeddb", dbName: "ai_phone_memory_db_v1", label: "记忆数据库" },
+      { type: "indexeddb", dbName: "ai_phone_memory_db_v1", label: "Database memori" },
       {
         type: "kv",
-        label: "记忆配置与计数",
+        label: "Konfigurasi & hitungan memori",
         keys: ["ai_phone_memory_config_v1"],
         prefixes: [
           "ai_phone_mem_evt_count_",
@@ -196,7 +196,7 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
       },
       {
         type: "localStorage",
-        label: "便签墙本地设置",
+        label: "Pengaturan lokal dinding catatan",
         keys: [
           "ai_phone_note_wall_timer_settings_v1",
           "ai_phone_note_wall_local_user_v1",
@@ -206,15 +206,15 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
   },
   {
     id: "social",
-    label: "社交内容",
-    description: "朋友圈、小红书、好友申请和社交互动状态",
+    label: "Konten sosial",
+    description: "Momen, Xiaohongshu, permintaan pertemanan, dan status interaksi sosial",
     variant: "action",
     sources: [
       // Moments posts & comments live in their own DB (per-record rows).
-      { type: "indexeddb", dbName: "AiPhoneMomentsDB", label: "朋友圈记录" },
+      { type: "indexeddb", dbName: "AiPhoneMomentsDB", label: "Catatan momen" },
       {
         type: "kv",
-        label: "社交状态与小红书",
+        label: "Status sosial & Xiaohongshu",
         keys: [
           "ai_phone_moments_ai_schedule_v1",
           "ai_phone_moments_pending_reactions_v1",
@@ -231,18 +231,18 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
   },
   {
     id: "apps",
-    label: "内容应用",
-    description: "日历、日记、购物、余额、阅读、音乐、经期记录与应用偏好",
+    label: "Aplikasi konten",
+    description: "Kalender, buku harian, belanja, saldo, bacaan, musik, catatan haid & preferensi aplikasi",
     variant: "teal",
     large: true,
     sources: [
-      { type: "indexeddb", dbName: "reading-db", label: "阅读书架与章节" },
-      { type: "indexeddb", dbName: "reading-raw-files", label: "阅读原始文件" },
-      { type: "indexeddb", dbName: "reading-appearance-assets", label: "阅读外观素材" },
-      { type: "indexeddb", dbName: "ai_phone_music_db_v1", label: "本地音乐" },
+      { type: "indexeddb", dbName: "reading-db", label: "Rak buku & bab bacaan" },
+      { type: "indexeddb", dbName: "reading-raw-files", label: "File mentah bacaan" },
+      { type: "indexeddb", dbName: "reading-appearance-assets", label: "Materi tampilan bacaan" },
+      { type: "indexeddb", dbName: "ai_phone_music_db_v1", label: "Musik Lokal" },
       {
         type: "kv",
-        label: "内容应用配置与缓存",
+        label: "Konfigurasi & cache aplikasi konten",
         keys: [
           "ai_phone_calendar_plans_v1",
           "ai_phone_calendar_config_v1",
@@ -301,13 +301,13 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
   },
   {
     id: "resource_hub",
-    label: "资源集市",
-    description: "摊主钥匙（自己发布资源的所有权凭证）、昵称头像与集市设置",
+    label: "Pasar Sumber Daya",
+    description: "Kunci pemilik stan (bukti kepemilikan sumber daya yang diterbitkan sendiri), nama panggilan, avatar, dan pengaturan pasar",
     variant: "teal",
     sources: [
       {
         type: "kv",
-        label: "摊主身份与集市设置",
+        label: "Identitas pemilik stan & pengaturan pasar",
         keys: [
           // 钥匙丢了就再也管不了自己发过的资源，必须跟着备份走
           "ai_phone_resource_hub_identity_v1",
@@ -324,21 +324,21 @@ const PRIMARY_DATA_MODULES: DataModuleDefinition[] = [
   },
   {
     id: "creative",
-    label: "创作与玩法",
-    description: "故事、漫卷、地图、住宅、黑市、查手机快照与世界构建素材",
+    label: "Kreativitas & gameplay",
+    description: "Cerita, gulungan komik, peta, tempat tinggal, pasar gelap, tangkapan layar periksa ponsel & materi pembangunan dunia",
     variant: "success",
     large: true,
     sources: [
-      { type: "indexeddb", dbName: "AiPhoneStoryDB", label: "故事" },
-      { type: "indexeddb", dbName: "AiPhoneVnDB", label: "漫卷" },
-      { type: "indexeddb", dbName: "AiPhoneMapDB", label: "地图冒险" },
-      { type: "indexeddb", dbName: "AiPhoneDwellingDB", label: "住宅" },
-      { type: "indexeddb", dbName: "AiPhoneCheckPhoneDB", label: "查手机快照" },
-      { type: "indexeddb", dbName: "world-builder-scenes", label: "世界构建场景" },
-      { type: "indexeddb", dbName: "world-builder-models", label: "世界构建模型" },
+      { type: "indexeddb", dbName: "AiPhoneStoryDB", label: "Cerita" },
+      { type: "indexeddb", dbName: "AiPhoneVnDB", label: "Gulungan" },
+      { type: "indexeddb", dbName: "AiPhoneMapDB", label: "Petualangan peta" },
+      { type: "indexeddb", dbName: "AiPhoneDwellingDB", label: "Tempat tinggal" },
+      { type: "indexeddb", dbName: "AiPhoneCheckPhoneDB", label: "Tangkapan layar periksa ponsel" },
+      { type: "indexeddb", dbName: "world-builder-scenes", label: "Skenario pembangunan dunia" },
+      { type: "indexeddb", dbName: "world-builder-models", label: "Model pembangunan dunia" },
       {
         type: "kv",
-        label: "创作玩法配置",
+        label: "Konfigurasi gameplay kreatif",
         keys: [
           "ai_phone_vn_scenes_v1",
           "ai_phone_vn_sprites_v1",
@@ -382,19 +382,19 @@ export const DATA_MODULES: DataModuleDefinition[] = [
   ...PRIMARY_DATA_MODULES,
   {
     id: "cache",
-    label: "缓存与未分类数据",
-    description: "浏览器遗留键、临时状态，以及尚未显式归类的键值数据",
+    label: "Cache & data tidak diklasifikasikan",
+    description: "Kunci peninggalan browser, status sementara, dan data key-value yang belum diklasifikasikan secara eksplisit",
     variant: "warning",
     large: true,
     sources: [
       {
         type: "kv",
-        label: "未分类键值数据",
+        label: "Data key-value tidak diklasifikasikan",
         includeAll: true,
         excludeKeys: [...ownedKvKeys, ...KV_BACKUP_EXCLUDED_KEYS],
         excludePrefixes: ownedKvPrefixes,
       },
-      { type: "localStorage", label: "浏览器遗留缓存", includeAll: true, excludeKeys: RESERVED_LOCAL_STORAGE_KEYS },
+      { type: "localStorage", label: "Cache peninggalan browser", includeAll: true, excludeKeys: RESERVED_LOCAL_STORAGE_KEYS },
     ],
   },
 ];

@@ -16,8 +16,8 @@ import {
 } from "./xiaohongshu-types";
 
 const XHS_STATE_KEY = "ai_phone_xiaohongshu_state_v1";
-const LEGACY_DEFAULT_NICKNAME = "我";
-const LEGACY_DEFAULT_GENDER = "未设置";
+const LEGACY_DEFAULT_NICKNAME = "SAYA";
+const LEGACY_DEFAULT_GENDER = "tidak disetel";
 
 registerKvMigration(XHS_STATE_KEY);
 
@@ -42,7 +42,7 @@ function hashString(value: string): string {
 }
 
 export function makeXiaohongshuNpcId(name: string): string {
-  const normalized = cleanText(name, 60) || "小红书用户";
+  const normalized = cleanText(name, 60) || "Pengguna Xiaohongshu";
   return `npc_${hashString(normalized)}`;
 }
 
@@ -267,9 +267,9 @@ export function normalizeXiaohongshuNote(raw: unknown): XiaohongshuNote | null {
     type: record.type === "video" ? "video" : "post",
     feedScope: record.feedScope === "nearby" || record.feed_scope === "nearby" ? "nearby" : "discover",
     source: record.source === "user" || record.source === "character" ? record.source : "npc",
-    authorId: cleanText(record.authorId ?? record.author_id, 120) || makeXiaohongshuNpcId(authorName || "小红书用户"),
-    authorName: authorName || "小红书用户",
-    title: title || body.slice(0, 18) || "未命名笔记",
+    authorId: cleanText(record.authorId ?? record.author_id, 120) || makeXiaohongshuNpcId(authorName || "Pengguna Xiaohongshu"),
+    authorName: authorName || "Pengguna Xiaohongshu",
+    title: title || body.slice(0, 18) || "Catatan Tanpa Judul",
     body,
     videoDescription: cleanMultiline(record.videoDescription ?? record.video_description, 500) || undefined,
     coverIcon: cleanText(record.coverIcon ?? record.cover_icon, 8) || "✦",
@@ -397,8 +397,8 @@ export function createUserXiaohongshuNote(input: XiaohongshuUserPostInput, profi
     type: "post",
     source: "user",
     authorId: "user",
-    authorName: profile.nickname || "我",
-    title: cleanText(input.title, 80) || cleanMultiline(input.body, 120).slice(0, 24) || "新的笔记",
+    authorName: profile.nickname || "SAYA",
+    title: cleanText(input.title, 80) || cleanMultiline(input.body, 120).slice(0, 24) || "Catatan Baru",
     body: cleanMultiline(input.body, 3000),
     coverIcon: (imageAssetIds && imageAssetIds.length > 0) || input.image?.assetId ? "▧" : "✎",
     tone: "ivory",
@@ -436,7 +436,7 @@ export function makeXiaohongshuComment(input: {
     noteId: input.noteId,
     authorType: input.authorType,
     authorId: input.authorId || (input.authorType === "npc" ? makeXiaohongshuNpcId(input.authorName) : input.authorType),
-    authorName: cleanText(input.authorName, 60) || "小红书用户",
+    authorName: cleanText(input.authorName, 60) || "Pengguna Xiaohongshu",
     text: cleanMultiline(input.text, 600),
     replyTo: cleanText(input.replyTo, 80) || undefined,
     replyToCommentId: cleanText(input.replyToCommentId, 180) || undefined,

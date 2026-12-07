@@ -5,14 +5,14 @@
  */
 
 const LUNAR_DAY_NAMES = [
-  "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
-  "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
-  "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
+  "1 Syawal", "2 Syawal", "3 Syawal", "4 Syawal", "5 Syawal", "6 Syawal", "7 Syawal", "8 Syawal", "9 Syawal", "10 Syawal",
+  "11", "12", "13", "14", "15", "16", "17", "18", "19", "20",
+  "21", "22", "23", "24", "25", "26", "27", "28", "29", "30",
 ] as const;
 
 const LUNAR_MONTH_NAMES = [
-  "正月", "二月", "三月", "四月", "五月", "六月",
-  "七月", "八月", "九月", "十月", "冬月", "腊月",
+  "Bulan 1", "Februari", "Berbaris", "April", "Mungkin", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "Bulan 11", "Bulan 12",
 ] as const;
 
 export type LunarInfo = {
@@ -65,8 +65,8 @@ export function getLunarInfo(date: Date): LunarInfo | null {
         const monthText = monthPart.replace("闰", "").replace("月", "");
         const monthIndex = resolveMonthIndex(monthText);
         const monthLabel = monthIndex >= 0
-          ? `${isLeap ? "闰" : ""}${LUNAR_MONTH_NAMES[monthIndex]}`
-          : `${isLeap ? "闰" : ""}${monthText}月`;
+          ? `${isLeap ? "Kabisat" : ""}${LUNAR_MONTH_NAMES[monthIndex]}`
+          : `${isLeap ? "Kabisat" : ""}${monthText} bulan`;
         const dayLabel = LUNAR_DAY_NAMES[dayNumber - 1];
         info = {
           monthLabel,
@@ -85,7 +85,7 @@ export function getLunarInfo(date: Date): LunarInfo | null {
   return info;
 }
 
-const CN_MONTH_TEXTS = ["正", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "冬", "腊"];
+const CN_MONTH_TEXTS = ["1", "satu", "dua", "tiga", "Empat", "lima", "enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "11", "12", "Musim Dingin", "Desember"];
 
 function resolveMonthIndex(text: string): number {
   const numeric = Number(text);

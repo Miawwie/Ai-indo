@@ -43,7 +43,7 @@ export type ShortcutCommandCreateResult = {
 async function parseApiResponse<T>(response: Response): Promise<T> {
   const data = await response.json().catch(() => ({})) as T & { ok?: boolean; error?: string };
   if (!response.ok || data.ok === false) {
-    throw new Error(data.error || `快捷指令服务请求失败（${response.status}）`);
+    throw new Error(data.error || `Permintaan layanan pintasan gagal ( ${response.status}）`);
   }
   return data;
 }

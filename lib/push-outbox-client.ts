@@ -115,7 +115,7 @@ export async function consumeServerOutbox(options?: { silent?: boolean; force?: 
                                 let text = stripHallucinatedTimestamps(entry.raw_text.trim());
                                 const regexes = Array.isArray(replyMeta?.regexes) ? replyMeta.regexes : [];
                                 if (regexes.length > 0) {
-                                    const macroEngine = new MacroEngine(replyMeta?.characterName ?? "", replyMeta?.userName ?? "用户");
+                                    const macroEngine = new MacroEngine(replyMeta?.characterName ?? "", replyMeta?.userName ?? "pengguna");
                                     const activeTags = getActiveAppTags(replyMeta?.appId ?? "chat", { appTags: replyMeta?.appTags });
                                     text = applyOutputRegex(text, regexes, { macroEngine, activeTags });
                                 }
@@ -157,7 +157,7 @@ export async function consumeServerOutbox(options?: { silent?: boolean; force?: 
                         try {
                             appendBridgeFeed({
                                 id: `shortcut_fail_${entry.id}`,
-                                type: "快捷动作",
+                                type: "Aksi cepat",
                                 payload: detail,
                                 rules: [],
                                 actions: [],
@@ -211,7 +211,7 @@ export async function consumeServerOutbox(options?: { silent?: boolean; force?: 
                     let text = stripHallucinatedTimestamps(entry.raw_text.trim());
                     const regexes = Array.isArray(meta.regexes) ? meta.regexes : [];
                     if (regexes.length > 0) {
-                        const macroEngine = new MacroEngine(meta.characterName ?? "", meta.userName ?? "用户");
+                        const macroEngine = new MacroEngine(meta.characterName ?? "", meta.userName ?? "pengguna");
                         const activeTags = getActiveAppTags(meta.appId ?? "chat", { appTags: meta.appTags, followUpCount: meta.followUpCount });
                         text = applyOutputRegex(text, regexes, { macroEngine, activeTags });
                     }

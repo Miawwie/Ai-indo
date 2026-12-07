@@ -97,10 +97,10 @@ export function buildShoppingShippingTimeline(
   const shippedOffset = Math.max(1, Math.floor(totalMinutes * 0.18));
   const deliveringOffset = Math.max(shippedOffset, Math.floor(totalMinutes * 0.55));
   const timeline = [
-    { status: "ordered" as const, label: "已下单", date: orderedAt },
-    { status: "shipped" as const, label: "已发货", date: addShoppingMinutes(orderedAt, Math.min(shippedOffset, totalMinutes)) },
-    { status: "delivering" as const, label: "配送中", date: addShoppingMinutes(orderedAt, Math.min(deliveringOffset, totalMinutes)) },
-    { status: "delivered" as const, label: "已到货", date: addShoppingMinutes(orderedAt, totalMinutes) },
+    { status: "ordered" as const, label: "Sudah Dipesan", date: orderedAt },
+    { status: "shipped" as const, label: "Sudah Dikirim", date: addShoppingMinutes(orderedAt, Math.min(shippedOffset, totalMinutes)) },
+    { status: "delivering" as const, label: "Dalam Pengiriman", date: addShoppingMinutes(orderedAt, Math.min(deliveringOffset, totalMinutes)) },
+    { status: "delivered" as const, label: "Tiba", date: addShoppingMinutes(orderedAt, totalMinutes) },
   ];
   return timeline.map(event => ({
     status: event.status,
@@ -116,8 +116,8 @@ export function createShoppingPaymentRequestId(): string {
 
 export function buildShoppingPaymentRequestItems(items: PaymentRequestOrderItem[]): ShoppingPaymentRequestItem[] {
   return items.map(item => ({
-    title: cleanPaymentSegment(item.title) || "商品",
-    detail: cleanPaymentSegment(item.detail || item.subtitle || item.title) || "商品详情",
+    title: cleanPaymentSegment(item.title) || "Produk",
+    detail: cleanPaymentSegment(item.detail || item.subtitle || item.title) || "Detail Produk",
     priceLabel: cleanPaymentSegment(item.priceLabel) || "¥0",
     quantityLabel: `x${parseShoppingQuantity(item.quantityLabel)}`,
   }));
@@ -126,8 +126,8 @@ export function buildShoppingPaymentRequestItems(items: PaymentRequestOrderItem[
 export function formatShoppingPaymentRequestItems(items: ShoppingPaymentRequestItem[]): string {
   return items
     .map(item => [
-      cleanPaymentSegment(item.title) || "商品",
-      cleanPaymentSegment(item.detail) || "商品详情",
+      cleanPaymentSegment(item.title) || "Produk",
+      cleanPaymentSegment(item.detail) || "Detail Produk",
       cleanPaymentSegment(item.priceLabel) || "¥0",
       cleanPaymentSegment(item.quantityLabel) || "x1",
     ].join("/"))
@@ -149,8 +149,8 @@ export function formatShoppingPaymentRequestHistory(input: {
   const amount = formatShoppingPaymentAmountForHistory(input.amount, input.amountLabel);
   const itemsText = input.items && input.items.length > 0
     ? formatShoppingPaymentRequestItems(input.items)
-    : cleanPaymentItemsText(input.itemsText) || "商品";
-  return `[代付请求:${amount}:${itemsText}]`;
+    : cleanPaymentItemsText(input.itemsText) || "Produk";
+  return `[Permintaan bayar orang lain: ${amount}:${itemsText}]`;
 }
 
 export function settleShoppingPaymentRequest(input: {
@@ -172,11 +172,11 @@ export function settleShoppingPaymentRequest(input: {
     if (input.accepted) {
       const paidOrder: ShoppingOrder = {
         ...order,
-        statusLabel: "待发货",
+        statusLabel: "Menunggu Pengiriman",
         paymentStatus: "paid_by_character",
         payerCharacterId: input.payerCharacterId || order.payerCharacterId,
         payerCharacterName: input.payerCharacterName || order.payerCharacterName,
-        paymentCardLabel: input.payerCharacterName ? `${input.payerCharacterName}代付` : "TA代付",
+        paymentCardLabel: input.payerCharacterName ? `${input.payerCharacterName} Bayar atas nama` : "Dibayarkan oleh TA",
         paidAt: now.toISOString(),
         characterPaidAt: now.toISOString(),
         shippingTimeline: buildShoppingShippingTimeline(order.id, now, state.settings),
@@ -187,7 +187,7 @@ export function settleShoppingPaymentRequest(input: {
 
     const declinedOrder: ShoppingOrder = {
       ...order,
-      statusLabel: "已拒绝代付",
+      statusLabel: "Pembayaran oleh orang lain ditolak",
       paymentStatus: "payment_declined",
       paymentDeclinedAt: now.toISOString(),
     };

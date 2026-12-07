@@ -14,11 +14,11 @@ export type ReadingAppearance = {
 };
 
 export const READING_FONT_OPTIONS: Array<{ id: ReadingFontFamilyId; label: string; cssValue: string }> = [
-    { id: "system", label: "系统阅读", cssValue: "var(--app-font-family)" },
-    { id: "song", label: "宋体", cssValue: "\"Songti SC\", \"STSong\", \"Noto Serif SC\", serif" },
-    { id: "serif", label: "衬线", cssValue: "\"Source Han Serif SC\", \"Noto Serif SC\", serif" },
-    { id: "sans", label: "黑体", cssValue: "\"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", sans-serif" },
-    { id: "custom", label: "自定义上传", cssValue: "var(--app-font-family)" },
+    { id: "system", label: "Bacaan Sistem", cssValue: "var(--app-font-family)" },
+    { id: "song", label: "Songti", cssValue: "\"Songti SC\", \"STSong\", \"Noto Serif SC\", serif" },
+    { id: "serif", label: "Serif", cssValue: "\"Source Han Serif SC\", \"Noto Serif SC\", serif" },
+    { id: "sans", label: "Sans-serif", cssValue: "\"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", sans-serif" },
+    { id: "custom", label: "Unggah Kustom", cssValue: "var(--app-font-family)" },
 ];
 
 const APPEARANCE_STORAGE_KEY = "ai_phone_reading_appearance_v1";

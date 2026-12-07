@@ -15,11 +15,11 @@ export type MixHook = "sessionStart" | "beforeSend" | "rawReply" | "afterReply" 
 
 /** 界面上就写这几个词，不玩调酒行话——创作者要一眼知道钩子在什么时候被叫起来 */
 export const MIX_HOOK_LABELS: Record<MixHook, string> = {
-    sessionStart: "开局时",
-    beforeSend: "发送前",
-    rawReply: "回复后·剥块前",
-    afterReply: "回复后",
-    sessionEnd: "退出时",
+    sessionStart: "Saat memulai",
+    beforeSend: "Sebelum mengirim",
+    rawReply: "Setelah balasan · Sebelum melepas blok",
+    afterReply: "Setelah balasan",
+    sessionEnd: "Saat keluar",
 };
 
 /** 机括自己的存储桶：一件机括 × 一个对局一份，退出再进来还在 */

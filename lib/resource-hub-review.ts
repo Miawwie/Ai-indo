@@ -31,7 +31,7 @@ export type ShareSubmissionFile = {
 
 function getReviewAuth(): { token: string; owner: string; repo: string } {
     const token = loadUploadConfig().githubToken.trim();
-    if (!token) throw new Error("请先在资源集市设置（标题栏 ⚙）里填入你的 GitHub Token");
+    if (!token) throw new Error("Harap masukkan GitHub Token Anda di pengaturan pasar sumber daya (bilah judul ⚙) terlebih dahulu");
     const source = loadResourceHubSource();
     return { token, owner: source.owner, repo: source.repo };
 }
@@ -49,7 +49,7 @@ async function gh<T>(token: string, method: string, url: string, body?: unknown)
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
         const message = (data as { message?: string })?.message || `GitHub API ${res.status}`;
-        throw new Error(res.status === 403 || res.status === 404 ? `没有权限或投稿不存在（${message}）` : message);
+        throw new Error(res.status === 403 || res.status === 404 ? `Tidak ada izin atau kiriman tidak ada ( ${message}）` : message);
     }
     return data as T;
 }
@@ -94,13 +94,13 @@ export async function fetchShareSubmissionFiles(prNumber: number): Promise<Share
                     entry.imageDataUrl = `data:image/${ext};base64,${blob.content.replace(/\s/g, "")}`;
                 } else {
                     const text = decodeBase64Utf8(blob.content);
-                    entry.textPreview = text.slice(0, TEXT_PREVIEW_MAX) + (text.length > TEXT_PREVIEW_MAX ? "\n…（已截断）" : "");
+                    entry.textPreview = text.slice(0, TEXT_PREVIEW_MAX) + (text.length > TEXT_PREVIEW_MAX ? "\n…(dipotong)" : "");
                 }
             } else {
-                entry.note = `文件较大（${Math.round(entry.size / 1024)}KB），请到 GitHub 查看`;
+                entry.note = `File cukup besar ( ${Math.round(entry.size / 1024)} KB), silakan lihat di GitHub`;
             }
         } catch {
-            entry.note = "内容预览失败";
+            entry.note = "Pratinjau konten gagal";
         }
         result.push(entry);
     }
@@ -150,7 +150,7 @@ export async function setAutoApprove(enabled: boolean): Promise<void> {
     const content = btoa(unescape(encodeURIComponent(body)));
     await gh(token, "PUT", `/repos/${owner}/${repo}/contents/${CONFIG_FILE}`, {
         // 带 [skip-index] 免得为一个开关白跑一次索引重建
-        message: `${enabled ? "开启" : "关闭"}自动审核 [skip-index]`,
+        message: `${enabled ? "Aktif" : "penutup"} Moderasi otomatis [skip-index]`,
         content,
         ...(sha ? { sha } : {}),
     });
@@ -194,7 +194,7 @@ export async function deleteShareEntry(entryPath: string): Promise<void> {
 
     const removeFile = async (path: string, sha: string) => {
         await gh(token, "DELETE", `/repos/${owner}/${repo}/contents/${encode(path)}`, {
-            message: `下架：${path}`,
+            message: `Ditarik dari penjualan: ${path}`,
             sha,
         });
     };
@@ -220,7 +220,7 @@ export async function rejectShareSubmission(prNumber: number, reason?: string): 
     const { token, owner, repo } = getReviewAuth();
     const trimmed = reason?.trim();
     if (trimmed) {
-        await gh(token, "POST", `/repos/${owner}/${repo}/issues/${prNumber}/comments`, { body: `审核未通过：${trimmed}` });
+        await gh(token, "POST", `/repos/${owner}/${repo}/issues/${prNumber}/comments`, { body: `Moderasi gagal: ${trimmed}` });
     }
     await gh(token, "PATCH", `/repos/${owner}/${repo}/pulls/${prNumber}`, { state: "closed" });
     await deletePrHeadBranch(prNumber);
@@ -228,7 +228,7 @@ export async function rejectShareSubmission(prNumber: number, reason?: string): 
 
 // ── 找回作品申请（特殊 PR：分支上只有证明材料，审核=改写 .owner，绝不合并）──
 
-export const SHARE_CLAIM_TITLE_PREFIX = "【找回申请】";
+export const SHARE_CLAIM_TITLE_PREFIX = "【Permohonan Pemulihan】";
 
 export type ShareClaimInfo = {
     entryPath: string;
@@ -245,7 +245,7 @@ export function parseShareClaim(submission: ShareSubmission): ShareClaimInfo | n
     // 资源标题里常有空格，必须取整行（\S+ 会在第一个空格截断，曾写错过路径）
     const entryPath = submission.body.match(/^资源路径[:：]\s*(.+?)\s*$/m)?.[1];
     const ownerHash = submission.body.match(/^新钥匙指纹[:：]\s*([0-9a-f]{64})/m)?.[1];
-    const nickname = submission.body.match(/^申请人[:：]\s*(.+)$/m)?.[1]?.trim() || "匿名";
+    const nickname = submission.body.match(/^申请人[:：]\s*(.+)$/m)?.[1]?.trim() || "Anonim";
     const claimId = submission.body.match(/^申请编号[:：]\s*(\S+)/m)?.[1];
     const vaultRepo = submission.body.match(/^证明仓库[:：]\s*([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/m)?.[1];
     return entryPath && ownerHash ? { entryPath, ownerHash, nickname, claimId, vaultRepo } : null;
@@ -260,7 +260,7 @@ export async function fetchClaimProofFiles(prNumber: number, claim: ShareClaimIn
     const { token } = getReviewAuth();
     const [vaultOwner, vaultRepo] = claim.vaultRepo.split("/");
     const encode = (p: string) => p.split("/").map(encodeURIComponent).join("/");
-    const dir = `找回申请/${claim.claimId}`;
+    const dir = `Permohonan pemulihan/ ${claim.claimId}`;
     const listing = await gh<Array<{ path: string; name: string; size: number; type: string }>>(
         token, "GET", `/repos/${vaultOwner}/${vaultRepo}/contents/${encode(dir)}`);
     const result: ShareSubmissionFile[] = [];
@@ -275,13 +275,13 @@ export async function fetchClaimProofFiles(prNumber: number, claim: ShareClaimIn
                     entry.imageDataUrl = `data:image/${ext};base64,${blob.content.replace(/\s/g, "")}`;
                 } else {
                     const text = decodeBase64Utf8(blob.content);
-                    entry.textPreview = text.slice(0, TEXT_PREVIEW_MAX) + (text.length > TEXT_PREVIEW_MAX ? "\n…（已截断）" : "");
+                    entry.textPreview = text.slice(0, TEXT_PREVIEW_MAX) + (text.length > TEXT_PREVIEW_MAX ? "\n…(dipotong)" : "");
                 }
             } else {
-                entry.note = `文件较大（${Math.round(item.size / 1024)}KB），请到保管库仓库查看`;
+                entry.note = `File cukup besar ( ${Math.round(item.size / 1024)} KB), silakan lihat di repositori brankas`;
             }
         } catch {
-            entry.note = "内容预览失败";
+            entry.note = "Pratinjau konten gagal";
         }
         result.push(entry);
     }
@@ -302,14 +302,14 @@ export async function approveShareClaim(prNumber: number, claim: ShareClaimInfo)
         sha = info.sha;
     } catch { /* 老资源可能没有 .owner，直接新建 */ }
     await gh(token, "PUT", `/repos/${owner}/${repo}/contents/${encode(ownerFile)}`, {
-        message: `找回作品：${claim.entryPath} 所有权重绑（申请 #${prNumber}）`,
+        message: `Karya yang dipulihkan: ${claim.entryPath} Semua bobot terikat (Permohonan # ${prNumber}）`,
         content: btoa(claim.ownerHash),
         ...(sha ? { sha } : {}),
     });
     // 留言只是善意通知，token 缺 Issues 权限时不能拖垮整个通过流程
     try {
         await gh(token, "POST", `/repos/${owner}/${repo}/issues/${prNumber}/comments`, {
-            body: "✅ 找回申请已通过，作品所有权已绑定到申请人的摊主钥匙。索引重建后（约 1 分钟）在原设备打开资源集市即可恢复管理权限。",
+            body: "✅ Permohonan pemulihan disetujui, kepemilikan karya telah ditautkan ke kunci pemilik stan pemohon. Setelah indeks dibangun ulang (sekitar 1 menit), buka pasar sumber daya di perangkat asal untuk memulihkan hak manajemen.",
         });
     } catch { /* 尽力而为 */ }
     await gh(token, "PATCH", `/repos/${owner}/${repo}/pulls/${prNumber}`, { state: "closed" });

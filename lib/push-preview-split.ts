@@ -15,23 +15,23 @@ function humanizeSegment(segment: string): string {
     const marker = segment.match(/^\[([^\][：:]{1,12})[：:]([\s\S]*?)\]$/);
     if (!marker) return segment;
     const kind = marker[1];
-    if (/表情包/.test(kind)) return "[表情包]";
-    if (/图片|照片|图片描述/.test(kind)) return `发了一张照片: ${marker[2].slice(0, 40)}`;
-    if (/语音/.test(kind)) return "[语音]";
-    if (/红包/.test(kind)) return "[红包]";
-    if (/转账/.test(kind)) return "[转账]";
-    if (/位置/.test(kind)) return "[位置]";
-    if (/拍一拍|拍了拍/.test(kind)) return "拍了拍你";
-    if (/语音通话/.test(kind)) return "发起了语音通话";
-    if (/视频通话/.test(kind)) return "发起了视频通话";
+    if (/表情包/.test(kind)) return "[Stiker]";
+    if (/图片|照片|图片描述/.test(kind)) return `Memposting foto: ${marker[2].slice(0, 40)}`;
+    if (/语音/.test(kind)) return "[Suara]";
+    if (/红包/.test(kind)) return "[Angpao]";
+    if (/转账/.test(kind)) return "[Transfer]";
+    if (/位置/.test(kind)) return "[Lokasi]";
+    if (/拍一拍|拍了拍/.test(kind)) return "Menepuk Anda";
+    if (/语音通话/.test(kind)) return "Memulai panggilan suara";
+    if (/视频通话/.test(kind)) return "Memulai panggilan video";
     return segment;
 }
 
 /** 拆出推送弹窗用的每条文案（已剥状态栏/内心/状态值，双空行分条）。 */
 export function splitResponseForPushPreview(rawText: string): string[] {
     let text = parseStateValues(rawText).cleanText;
-    text = stripBracketBlock(text, "状态栏");
-    text = stripBracketBlock(text, "内心");
+    text = stripBracketBlock(text, "Bilah Status");
+    text = stripBracketBlock(text, "Batin");
     text = text.replace(/\n{3,}/g, "\n\n").trim();
     return text
         .split(/\n\n+/)

@@ -22,7 +22,7 @@ export const MIX_CONNECTOR_MAX_RESPONSE_BYTES = 24 * 1024 * 1024;
 /** 每件机括每分钟最多调多少次 */
 export const MIX_CONNECTOR_RATE_PER_MINUTE = 30;
 /** 预设里密钥位置的占位文案：还留着它就说明用户没填密钥 */
-export const MIX_CONNECTOR_KEY_PLACEHOLDER = "你的密钥";
+export const MIX_CONNECTOR_KEY_PLACEHOLDER = "Kunci API Anda";
 
 // ── 预设 ──────────────────────────────────────────────
 
@@ -44,7 +44,7 @@ const MINIMAX_TTS_BODY = [
     "}",
 ].join("\n");
 
-const MINIMAX_NOTE = "MiniMax 语音合成（t2a_v2）。参数：text 必填，voice_id / speed / model 选填。响应 JSON 的 data.audio 是十六进制编码的 mp3，界面里解成字节再播（官方「朗读」机括就是这么做的）。";
+const MINIMAX_NOTE = "MiniMax TTS (t2a_v2). Parameter: text wajib, voice_id / speed / model opsional. data.audio pada respons JSON adalah mp3 berenkode hex, yang didekode menjadi byte di antarmuka lalu diputar (mekanisme \"Baca\" resmi bekerja seperti ini).";
 
 function minimaxPreset(id: string, label: string, base: string): MixConnectorPreset {
     return {
@@ -53,7 +53,7 @@ function minimaxPreset(id: string, label: string, base: string): MixConnectorPre
         note: MINIMAX_NOTE,
         build: () => ({
             name: "tts",
-            note: `${label}：把 Authorization 里的「你的密钥」换成 MiniMax API Key`,
+            note: `${label} : Ganti "Kunci Anda" di Authorization dengan MiniMax API Key`,
             url: `${base}/t2a_v2`,
             method: "POST",
             headers: {
@@ -67,8 +67,8 @@ function minimaxPreset(id: string, label: string, base: string): MixConnectorPre
 }
 
 export const MIX_CONNECTOR_PRESETS: MixConnectorPreset[] = [
-    minimaxPreset("minimax-cn", "MiniMax 语音（国内版）", "https://api.minimaxi.com/v1"),
-    minimaxPreset("minimax-global", "MiniMax 语音（海外版）", "https://api.minimax.io/v1"),
+    minimaxPreset("minimax-cn", "Suara MiniMax (Versi Domestik)", "https://api.minimaxi.com/v1"),
+    minimaxPreset("minimax-global", "Suara MiniMax (Versi Global)", "https://api.minimax.io/v1"),
 ];
 
 // ── 模板替换 ────────────────────────────────────────────
@@ -135,7 +135,7 @@ export function formatMixConnectorHeaders(headers: Record<string, string> | unde
 /** 沙盒递上来的参数：只认扁平对象、值只认字符串/数字/布尔，总量有上限 */
 export function normalizeMixConnectorParams(value: unknown): { params: MixConnectorParams } | { err: string } {
     if (value === undefined || value === null) return { params: {} };
-    if (!value || typeof value !== "object" || Array.isArray(value)) return { err: "参数必须是一个对象，如 { text: \"…\" }。" };
+    if (!value || typeof value !== "object" || Array.isArray(value)) return { err: "Parameter harus berupa objek, mis. { text: \"…\" }." };
     const out: MixConnectorParams = {};
     let chars = 0;
     for (const [rawKey, raw] of Object.entries(value as Record<string, unknown>)) {
@@ -144,8 +144,8 @@ export function normalizeMixConnectorParams(value: unknown): { params: MixConnec
         if (typeof raw === "string") { out[key] = raw; chars += raw.length; }
         else if (typeof raw === "number" && Number.isFinite(raw)) out[key] = raw;
         else if (typeof raw === "boolean") out[key] = raw;
-        else return { err: `参数 ${key} 只能是字符串、数字或布尔。` };
-        if (chars > MIX_CONNECTOR_MAX_PARAMS_CHARS) return { err: `参数总长超过 ${MIX_CONNECTOR_MAX_PARAMS_CHARS} 字。` };
+        else return { err: `Parameter ${key} Hanya boleh berupa string, angka, atau boolean.` };
+        if (chars > MIX_CONNECTOR_MAX_PARAMS_CHARS) return { err: `Total panjang parameter melebihi ${MIX_CONNECTOR_MAX_PARAMS_CHARS} kata.` };
     }
     return { params: out };
 }
@@ -174,21 +174,21 @@ function blobToDataUrl(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error("响应读取失败"));
+        reader.onerror = () => reject(new Error("Gagal membaca respons"));
         reader.readAsDataURL(blob);
     });
 }
 
 async function readResponse(response: Response, mode: MixConnectorResponse): Promise<unknown> {
     const length = Number(response.headers.get("content-length") || 0);
-    if (length > MIX_CONNECTOR_MAX_RESPONSE_BYTES) throw new Error("响应太大，超过 24MB。");
+    if (length > MIX_CONNECTOR_MAX_RESPONSE_BYTES) throw new Error("Respons terlalu besar, melebihi 24MB.");
     if (mode === "blob") {
         const blob = await response.blob();
-        if (blob.size > MIX_CONNECTOR_MAX_RESPONSE_BYTES) throw new Error("响应太大，超过 24MB。");
+        if (blob.size > MIX_CONNECTOR_MAX_RESPONSE_BYTES) throw new Error("Respons terlalu besar, melebihi 24MB.");
         return blobToDataUrl(blob);
     }
     const text = await response.text();
-    if (text.length > MIX_CONNECTOR_MAX_RESPONSE_BYTES) throw new Error("响应太大，超过 24MB。");
+    if (text.length > MIX_CONNECTOR_MAX_RESPONSE_BYTES) throw new Error("Respons terlalu besar, melebihi 24MB.");
     if (mode === "text") return text;
     try {
         return JSON.parse(text);
@@ -208,9 +208,9 @@ export async function runMixConnector(connector: MixConnector, params: MixConnec
         request = buildMixConnectorRequest(connector, params);
         new URL(request.url);
     } catch {
-        return { ok: false, error: "连接器地址不合法。" };
+        return { ok: false, error: "Alamat konektor tidak valid." };
     }
-    if (!/^https?:$/.test(new URL(request.url).protocol)) return { ok: false, error: "连接器地址必须是 http(s)。" };
+    if (!/^https?:$/.test(new URL(request.url).protocol)) return { ok: false, error: "Alamat konektor harus berupa http(s)." };
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), MIX_CONNECTOR_TIMEOUT_MS);
     try {
@@ -219,9 +219,9 @@ export async function runMixConnector(connector: MixConnector, params: MixConnec
         return { ok: true, status: response.status, data };
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        if (controller.signal.aborted) return { ok: false, error: "请求超时（60 秒）。" };
+        if (controller.signal.aborted) return { ok: false, error: "Waktu permintaan habis (60 detik)." };
         if (/failed to fetch|networkerror|load failed/i.test(message)) {
-            return { ok: false, error: "请求发不出去：网络不通，或接口不允许浏览器跨域访问（CORS）。" };
+            return { ok: false, error: "Gagal mengirim permintaan: Jaringan bermasalah, atau antarmuka tidak mengizinkan akses lintas-asal (CORS) dari browser." };
         }
         return { ok: false, error: message };
     } finally {

@@ -47,11 +47,11 @@ export async function generateEmbedding(
     };
 
     const embeddingModel = resolveEmbeddingModel(apiConfig);
-    if (!embeddingModel) return fail("该配置无可用向量模型（默认模型名不像向量模型，服务商也无内置映射）");
-    if (!apiConfig.apiKey) return fail("缺少 API Key");
+    if (!embeddingModel) return fail("Konfigurasi ini tidak memiliki model vektor yang tersedia (nama model default tidak menyerupai model vektor, dan penyedia tidak memiliki pemetaan bawaan)");
+    if (!apiConfig.apiKey) return fail("Kunci API tidak ada");
 
     const baseUrl = determineBaseUrl(apiConfig);
-    if (!baseUrl) return fail("缺少 Base URL");
+    if (!baseUrl) return fail("URL Basis Hilang");
 
     const url = baseUrl.endsWith("/embeddings")
         ? baseUrl
@@ -69,12 +69,12 @@ export async function generateEmbedding(
             }),
         });
         if (!res.ok) {
-            return fail(`API 错误 ${res.status}: ${await res.text()}`);
+            return fail(`Kesalahan API ${res.status}: ${await res.text()}`);
         }
         const data = await res.json();
         const embedding = data?.data?.[0]?.embedding;
         if (!Array.isArray(embedding) || embedding.length === 0) {
-            return fail("接口未返回向量数据");
+            return fail("Antarmuka tidak mengembalikan data vektor");
         }
         return embedding;
     } catch (err) {

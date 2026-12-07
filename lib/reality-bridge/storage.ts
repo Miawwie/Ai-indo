@@ -506,7 +506,7 @@ export async function appendBridgeOutbox(
       if (confirmed.some(item => item.id === full.id)) return full;
       queue = confirmed;
     }
-    throw new Error("现实桥发件箱写入后校验失败。");
+    throw new Error("Verifikasi gagal setelah menulis ke kotak keluar Jembatan Realitas.");
   });
 }
 

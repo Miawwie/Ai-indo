@@ -71,20 +71,20 @@ const RICH_PATTERNS: {
 }[] = [
     {
         // 3段格式：[红包:金额:个数:留言]
-        regex: new RegExp(`\\[红包${C}(\\d+(?:\\.\\d+)?)${C}(\\d+)${C}([^\\]]*)\\]`),
+        regex: new RegExp(`\\[Angpao ${C}(\\d+(?:\\.\\d+)?)${C}(\\d+)${C}([^\\]]*)\\]`),
         build: (m) => ({
             content: "",
             mediaType: "red_packet",
-            mediaData: { amount: parseFloat(m[1]), count: parseInt(m[2], 10), label: m[3] || "恭喜发财", status: "pending" },
+            mediaData: { amount: parseFloat(m[1]), count: parseInt(m[2], 10), label: m[3] || "Semoga sukses dan makmur", status: "pending" },
         }),
     },
     {
         // 2段格式（向后兼容）：[红包:金额:留言]
-        regex: new RegExp(`\\[红包${C}(\\d+(?:\\.\\d+)?)${C}([^\\]]*)\\]`),
+        regex: new RegExp(`\\[Angpao ${C}(\\d+(?:\\.\\d+)?)${C}([^\\]]*)\\]`),
         build: (m) => ({
             content: "",
             mediaType: "red_packet",
-            mediaData: { amount: parseFloat(m[1]), count: 1, label: m[2] || "恭喜发财", status: "pending" },
+            mediaData: { amount: parseFloat(m[1]), count: 1, label: m[2] || "Semoga sukses dan makmur", status: "pending" },
         }),
     },
     {
@@ -95,7 +95,7 @@ const RICH_PATTERNS: {
             mediaType: "transfer",
             mediaData: {
                 amount: parseFloat(m[1]),
-                label: m[2]?.trim() || "转账",
+                label: m[2]?.trim() || "transfer",
                 status: "pending" as const,
                 senderName: m[3]?.trim() || "",
                 recipientName: m[4]?.trim() || "",
@@ -112,7 +112,7 @@ const RICH_PATTERNS: {
                 amount: parseFloat(m[1]),
                 paymentRequestAmountLabel: m[1],
                 paymentRequestItemsText: m[2].trim(),
-                label: "代付请求",
+                label: "Permintaan pembayaran",
                 status: "pending" as const,
                 paymentRequestedAt: new Date().toISOString(),
             },
@@ -120,7 +120,7 @@ const RICH_PATTERNS: {
     },
     {
         // 群聊赠礼：[礼物:商品名:收礼人]，兼容旧格式：[礼物:商品名:送给收礼人]
-        regex: new RegExp(`\\[礼物${C}([^\\]：:]+)${C}(?:送给)?([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Hadiah ${C}([^\\]：:]+)${C} (?:Kirim ke)?([^\\]]+)\\]`),
         build: (m) => {
             const giftName = m[1].trim();
             return {
@@ -130,8 +130,8 @@ const RICH_PATTERNS: {
                     giftName,
                     label: giftName,
                     recipientName: m[2].trim(),
-                    giftMerchantLabel: "角色赠礼",
-                    giftPriceLabel: "心意礼物",
+                    giftMerchantLabel: "Hadiah karakter",
+                    giftPriceLabel: "hadiah yang bijaksana",
                     giftSentAt: new Date().toISOString(),
                 },
             };
@@ -139,7 +139,7 @@ const RICH_PATTERNS: {
     },
     {
         // 私聊赠礼：[礼物:商品名]
-        regex: new RegExp(`\\[礼物${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Hadiah ${C}([^\\]]+)\\]`),
         build: (m) => {
             const giftName = m[1].trim();
             return {
@@ -148,8 +148,8 @@ const RICH_PATTERNS: {
                 mediaData: {
                     giftName,
                     label: giftName,
-                    giftMerchantLabel: "角色赠礼",
-                    giftPriceLabel: "心意礼物",
+                    giftMerchantLabel: "Hadiah karakter",
+                    giftPriceLabel: "hadiah yang bijaksana",
                     giftSentAt: new Date().toISOString(),
                 },
             };
@@ -158,7 +158,7 @@ const RICH_PATTERNS: {
     {
         // 推荐联系人名片：[名片:角色名]。名字在渲染时按推荐人同世界实时解析，
         // 查无此人也放行成卡——点击后可现场生成该角色档案（幻觉转建档）。
-        regex: new RegExp(`\\[名片${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Kartu nama ${C}([^\\]]+)\\]`),
         build: (m) => ({
             content: "",
             mediaType: "contact_card" as const,
@@ -166,7 +166,7 @@ const RICH_PATTERNS: {
         }),
     },
     {
-        regex: new RegExp(`\\[照片${C}(使用参考图|不使用参考图)${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Foto ${C} (Gunakan gambar referensi|Jangan gunakan gambar referensi) ${C}([^\\]]+)\\]`),
         build: (m) => ({
             content: "",
             mediaType: "image",
@@ -174,7 +174,7 @@ const RICH_PATTERNS: {
         }),
     },
     {
-        regex: new RegExp(`\\[照片${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Foto ${C}([^\\]]+)\\]`),
         build: (m) => {
             const label = m[1].trim();
             return {
@@ -188,7 +188,7 @@ const RICH_PATTERNS: {
         },
     },
     {
-        regex: new RegExp(`\\[位置${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Lokasi ${C}([^\\]]+)\\]`),
         build: (m) => ({
             content: "",
             mediaType: "location",
@@ -204,7 +204,7 @@ const RICH_PATTERNS: {
         }),
     },
     {
-        regex: new RegExp(`\\[表情包${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Stiker ${C}([^\\]]+)\\]`),
         build: (m) => {
             const name = m[1].trim();
             return {
@@ -215,7 +215,7 @@ const RICH_PATTERNS: {
         },
     },
     {
-        regex: new RegExp(`\\[引用${C}([^\\]]+)\\](.+)`),
+        regex: new RegExp(`\\[Kutipan ${C}([^\\]]+)\\](.+)`),
         build: (m) => ({
             content: m[2].trim(),
             mediaType: "quote" as const,
@@ -224,7 +224,7 @@ const RICH_PATTERNS: {
     },
     {
         // [音乐:歌名-歌手] or [音乐:歌名]
-        regex: new RegExp(`\\[音乐${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Musik ${C}([^\\]]+)\\]`),
         build: (m) => {
             const raw = m[1].trim();
             const sep = raw.indexOf("-");
@@ -239,7 +239,7 @@ const RICH_PATTERNS: {
     },
     {
         // [音乐分享:歌名] — AI shares a song as a card
-        regex: new RegExp(`\\[音乐分享${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Berbagi musik ${C}([^\\]]+)\\]`),
         build: (m) => {
             const title = m[1].trim();
             return {
@@ -251,7 +251,7 @@ const RICH_PATTERNS: {
     },
     {
         // [语音条:文字内容] — voice message
-        regex: new RegExp(`\\[语音条${C}([^\\]]+)\\]`),
+        regex: new RegExp(`\\[Pesan suara ${C}([^\\]]+)\\]`),
         build: (m) => ({
             content: "",
             mediaType: "audio" as const,
@@ -384,9 +384,9 @@ function syntaxArgLabels(syntax: string | undefined): string[] {
     return parts.slice(1).map((item, index) => (
         item
             .replace(/[<>{}\[\]【】]/g, "")
-            .replace(/^(参数|内容)$/, `参数${index + 1}`)
+            .replace(/^(参数|内容)$/, `Parameter ${index + 1}`)
             .slice(0, 24)
-            || `参数${index + 1}`
+            || `Parameter ${index + 1}`
     ));
 }
 
@@ -409,7 +409,7 @@ function buildDirectiveCardTokenMap(ctx: DirectiveCardInterpolationContext): Map
     ctx.args.forEach((arg, index) => {
         const oneBased = String(index + 1);
         tokens.set(`arg${oneBased}`, arg);
-        tokens.set(`参数${oneBased}`, arg);
+        tokens.set(`Parameter ${oneBased}`, arg);
         tokens.set(oneBased, arg);
         const label = ctx.argLabels[index];
         if (label) tokens.set(label, arg);
@@ -458,17 +458,17 @@ function buildCustomAppDirectivePart(
         title,
         subtitle: "",
         body: "",
-        status: directive.status || "待确认",
+        status: directive.status || "Menunggu konfirmasi",
         accentColor: directive.accentColor || "",
         sections: args.length > 0 ? [{
             rows: args.map((arg, index) => ({
-                label: argLabels[index] || `参数${index + 1}`,
+                label: argLabels[index] || `Parameter ${index + 1}`,
                 value: arg,
             })),
         }] : [],
         actions: directive.actions && directive.actions.length > 0
             ? directive.actions
-            : [{ label: "查看", style: "default" }],
+            : [{ label: "Memeriksa", style: "default" }],
     };
     const customLayout = interpolateDirectiveCardLayout(directive.card, {
         args,
@@ -632,8 +632,8 @@ export function parseAIResponse(rawText: string, previousState: StateValue[]): P
     const actionCleaned = stripActionShells(parsedSV.cleanText);
 
     // 2. Extract display-only status panel, then inner monologue
-    const status = extractBracketBlock(actionCleaned, "状态栏");
-    const mono = extractBracketBlock(status.cleaned, "内心");
+    const status = extractBracketBlock(actionCleaned, "Bilah Status");
+    const mono = extractBracketBlock(status.cleaned, "Batin");
 
     // 2.1. Collapse residual blank lines left by tag extraction
     const postCleaned = mono.cleaned.replace(/\n{3,}/g, "\n\n").trim();

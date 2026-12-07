@@ -293,7 +293,7 @@ export function loadCustomStickers(characterId: string): StickerItem[] {
 /** Get sticker names for prompt injection. */
 export function getCustomStickerNames(characterId: string): string {
     const stickers = loadCustomStickers(characterId);
-    if (stickers.length === 0) return "无可用表情包，该功能不可用";
+    if (stickers.length === 0) return "Tidak ada stiker yang tersedia, fitur tidak tersedia";
     return stickers.map(s => s.name).join("，");
 }
 
@@ -301,7 +301,7 @@ export function getCustomStickerNames(characterId: string): string {
 export function getCustomStickerExample(characterId: string): string {
     const stickers = loadCustomStickers(characterId);
     if (stickers.length === 0) return "";
-    return `[表情包:${stickers[0].name}]`;
+    return `[Stiker: ${stickers[0].name}]`;
 }
 
 /** Find a custom sticker by name for a given character. */

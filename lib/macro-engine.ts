@@ -166,12 +166,12 @@ export class MacroEngine {
         if (body === "characterWeekday") return this.characterWeekday || "\x00TRIM\x00";
         if (body === "customStickers") return this.customStickerNames || "\x00TRIM\x00";
         if (body === "stickerExample") return this.customStickerExample || "\x00TRIM\x00";
-        if (body === "musicLocal") return this.musicLocal || "无";
-        if (body === "musicCloud") return this.musicCloud || "无";
+        if (body === "musicLocal") return this.musicLocal || "Tidak ada";
+        if (body === "musicCloud") return this.musicCloud || "Tidak ada";
         if (body === "musicOnlineHint") return this.musicOnlineHint;
-        if (body === "currentSchedule" || body === "当前日程") return this.currentSchedule || "无";
-        if (body === "vnScenes") return this.vnScenes || "暂无";
-        if (body === "vnSprites") return this.vnSprites || "暂无";
+        if (body === "currentSchedule" || body === "当前日程") return this.currentSchedule || "Tidak ada";
+        if (body === "vnScenes") return this.vnScenes || "Belum ada";
+        if (body === "vnSprites") return this.vnSprites || "Belum ada";
         if (body === "vnBeats") return this.vnBeats || "\x00TRIM\x00";
         if (body === "vnCurrentBeat") return this.vnCurrentBeat || "\x00TRIM\x00";
 
@@ -206,30 +206,30 @@ export class MacroEngine {
         if (body === "chapterTitle") return this.chapterTitle || "\x00TRIM\x00";
         if (body === "chapterContent") return this.chapterContent || "\x00TRIM\x00";
         if (body === "annotationHistory") return this.annotationHistory || "\x00TRIM\x00";
-        if (body === "noteWallContext") return this.noteWallContext || "暂无便签";
-        if (body === "diaryEntryContext") return this.diaryEntryContext || "暂无日记";
-        if (body === "xiaohongshuFeedContext") return this.xiaohongshuFeedContext || "暂无小红书笔记";
-        if (body === "xiaohongshuUserPostContext") return this.xiaohongshuUserPostContext || "暂无用户小红书笔记";
-        if (body === "xiaohongshuCommentContext") return this.xiaohongshuCommentContext || "暂无小红书评论上下文";
-        if (body === "xiaohongshuMentionContext") return this.xiaohongshuMentionContext || "暂无小红书@上下文";
+        if (body === "noteWallContext") return this.noteWallContext || "Belum ada catatan";
+        if (body === "diaryEntryContext") return this.diaryEntryContext || "Belum ada buku harian";
+        if (body === "xiaohongshuFeedContext") return this.xiaohongshuFeedContext || "Tidak ada catatan Xiaohongshu";
+        if (body === "xiaohongshuUserPostContext") return this.xiaohongshuUserPostContext || "Tidak ada catatan Xiaohongshu pengguna";
+        if (body === "xiaohongshuCommentContext") return this.xiaohongshuCommentContext || "Tidak ada konteks komentar Xiaohongshu";
+        if (body === "xiaohongshuMentionContext") return this.xiaohongshuMentionContext || "Tidak ada konteks @ Xiaohongshu";
         if (body === "interviewTheme") return this.interviewTheme || "\x00TRIM\x00";
-        if (body === "interviewHostName") return this.interviewHostName || "主持人";
+        if (body === "interviewHostName") return this.interviewHostName || "Pemandu Acara";
         if (body === "interviewGuests") return this.interviewGuests || this.charName || "\x00TRIM\x00";
         if (body === "interviewGuestCount") return this.interviewGuestCount || "1";
         if (body === "interviewCurrentGuest") return this.interviewCurrentGuest || this.charName || "\x00TRIM\x00";
-        if (body === "interviewOtherGuests") return this.interviewOtherGuests || "无";
+        if (body === "interviewOtherGuests") return this.interviewOtherGuests || "Tidak ada";
         if (body === "interviewQuestion") return this.interviewQuestion || "\x00TRIM\x00";
-        if (body === "interviewTranscript") return this.interviewTranscript || "（暂无采访实录）";
+        if (body === "interviewTranscript") return this.interviewTranscript || "(Belum ada catatan wawancara)";
         if (body === "interviewPhase") return this.interviewPhase || "\x00TRIM\x00";
         if (body === "interviewRound") return this.interviewRound || "1";
         if (body === "interviewUserAnswer") return this.interviewUserAnswer || "\x00TRIM\x00";
-        if (body === "interviewCharacterAnswerHistory") return this.interviewCharacterAnswerHistory || "（暂无）";
+        if (body === "interviewCharacterAnswerHistory") return this.interviewCharacterAnswerHistory || "(Belum ada)";
         if (body === "cocreateProjectContext") return this.cocreateProjectContext || "\x00TRIM\x00";
         if (body === "cocreateCurrentMode") return this.cocreateCurrentMode || "\x00TRIM\x00";
         if (body === "cocreateCurrentChapter") return this.cocreateCurrentChapter || "\x00TRIM\x00";
-        if (body === "cocreateChapterIndex") return this.cocreateChapterIndex || "暂无章节目录。";
-        if (body === "cocreateArchivedChapterContext") return this.cocreateArchivedChapterContext || "暂无已结束章节。";
-        if (body === "cocreateWriterNotebook") return this.cocreateWriterNotebook || "暂无笔记。";
+        if (body === "cocreateChapterIndex") return this.cocreateChapterIndex || "Belum ada daftar bab.";
+        if (body === "cocreateArchivedChapterContext") return this.cocreateArchivedChapterContext || "Belum ada bab yang telah selesai.";
+        if (body === "cocreateWriterNotebook") return this.cocreateWriterNotebook || "Belum ada catatan.";
 
         // realCharacterList — 用户创建的其他角色名单（不含当前角色），供朋友圈等场景做"真实角色"判定
         if (body === "realCharacterList") {
@@ -240,20 +240,20 @@ export class MacroEngine {
                 const names = loadCharacters()
                     .map(c => (c.name || "").trim())
                     .filter(n => n && n !== this.charName);
-                return names.length ? names.join("、") : "（无）";
+                return names.length ? names.join("、") : "(Tidak ada)";
             } catch {
-                return "（无）";
+                return "(Tidak ada)";
             }
         }
 
         // time — shortcut for current datetime like "2026年3月2日15:40"
         if (body === "time") {
             const now = new Date();
-            return `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            return `${now.getFullYear()} Tahun ${now.getMonth() + 1} bulan ${now.getDate()} hari ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
         }
 
         if (body === "weekday") {
-            const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+            const weekdays = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
             return weekdays[new Date().getDay()];
         }
 

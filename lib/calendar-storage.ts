@@ -216,7 +216,7 @@ export function formatCalendarScheduleForPrompt(
 ): string {
   const plan = loadCalendarWeekPlan(ownerType, ownerId, weekStart);
   if (!plan || plan.items.length === 0) {
-    return "本周暂无明确日程安排。";
+    return "Tidak ada jadwal yang jelas minggu ini.";
   }
 
   const grouped = new Map<string, CalendarScheduleItem[]>();
@@ -230,10 +230,10 @@ export function formatCalendarScheduleForPrompt(
     .map(date => {
       const items = sortScheduleItems(grouped.get(date) || []);
       if (items.length === 0) {
-        return `${date} ${getWeekdayLabel(date)}：暂无明确安排`;
+        return `${date} ${getWeekdayLabel(date)} : Belum ada jadwal yang jelas`;
       }
       const summary = items
-        .map(item => `${item.startTime}-${item.endTime} @${item.location || "未定"} ${item.title}`)
+        .map(item => `${item.startTime}-${item.endTime} @${item.location || "Belum ditentukan"} ${item.title}`)
         .join("；");
       return `${date} ${getWeekdayLabel(date)}：${summary}`;
     })
@@ -241,7 +241,7 @@ export function formatCalendarScheduleForPrompt(
 }
 
 export function formatCalendarScheduleItemForPrompt(item: Pick<CalendarScheduleItem, "startTime" | "endTime" | "location" | "title">): string {
-  return `${item.startTime}-${item.endTime} @${item.location || "未定"} ${item.title}`;
+  return `${item.startTime}-${item.endTime} @${item.location || "Belum ditentukan"} ${item.title}`;
 }
 
 export function getCurrentCalendarScheduleForPrompt(
@@ -253,7 +253,7 @@ export function getCurrentCalendarScheduleForPrompt(
   const weekStart = getWeekStartIso(now);
   const currentMinute = now.getHours() * 60 + now.getMinutes();
   const plan = loadCalendarWeekPlan(ownerType, ownerId, weekStart);
-  if (!plan) return "无";
+  if (!plan) return "Tidak ada";
 
   const activeItems = sortScheduleItems(plan.items).filter(item => {
     if (item.date !== date) return false;
@@ -263,7 +263,7 @@ export function getCurrentCalendarScheduleForPrompt(
     return start <= currentMinute && currentMinute < end;
   });
 
-  if (activeItems.length === 0) return "无";
+  if (activeItems.length === 0) return "Tidak ada";
   return activeItems.map(formatCalendarScheduleItemForPrompt).join("；");
 }
 
@@ -305,10 +305,10 @@ export function buildCalendarScheduleMarker(
   ownerId: string,
   weekStart: string,
 ): string {
-  const ownerLabel = ownerType === "user" ? "用户" : "角色";
+  const ownerLabel = ownerType === "user" ? "pengguna" : "Karakter";
   return [
-    `当前查看周起始日期：${weekStart}`,
-    `${ownerLabel}本周日程：`,
+    `Tanggal mulai minggu yang sedang dilihat: ${weekStart}`,
+    `${ownerLabel} Jadwal minggu ini:`,
     formatCalendarScheduleForPrompt(ownerType, ownerId, weekStart),
   ].join("\n");
 }
@@ -378,15 +378,15 @@ export function validateScheduleDraft(item: {
 }): string | null {
   const start = normalizeTime(item.startTime);
   const end = normalizeTime(item.endTime);
-  if (!item.date || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return "请选择日期";
-  if (!start || !end) return "请输入正确的时间格式";
-  if (start >= end) return "结束时间需要晚于开始时间";
-  if (!item.title.trim()) return "请输入事项";
+  if (!item.date || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return "Silakan pilih tanggal";
+  if (!start || !end) return "Masukkan format waktu yang benar";
+  if (start >= end) return "Waktu selesai harus lebih lambat dari waktu mulai";
+  if (!item.title.trim()) return "Silakan masukkan acara";
   return null;
 }
 
 export function getCalendarOwnerLabel(ownerType: CalendarOwnerType, ownerName: string): string {
-  return ownerType === "user" ? `${ownerName}的日程` : `${ownerName}的日程`;
+  return ownerType === "user" ? `${ownerName} jadwal` : `${ownerName} jadwal`;
 }
 
 export function getCalendarOwnerKey(ownerType: CalendarOwnerType, ownerId: string): string {

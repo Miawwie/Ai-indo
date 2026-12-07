@@ -96,9 +96,9 @@ export function validateMechanismPayload(payload: unknown): string | null {
     const record = payload as Record<string, unknown>;
     const script = typeof record.script === "string" ? record.script : "";
     const panel = typeof record.panelHtml === "string" ? record.panelHtml : "";
-    if (script.length > MAX_MECHANISM_SCRIPT) return "机括的逻辑代码太长了。";
-    if (panel.length > MAX_MECHANISM_PANEL) return "机括的界面代码太长了。";
-    if (!script.trim() && !panel.trim()) return "这件机括是空的：逻辑和界面至少要写一样。";
+    if (script.length > MAX_MECHANISM_SCRIPT) return "Kode logika mekanisme terlalu panjang.";
+    if (panel.length > MAX_MECHANISM_PANEL) return "Kode antarmuka mekanisme terlalu panjang.";
+    if (!script.trim() && !panel.trim()) return "Mekanisme ini kosong: logika dan antarmuka harus diisi setidaknya satu.";
     if (record.dock !== undefined && record.dock !== null && !MECHANISM_DOCKS.includes(String(record.dock))) {
         return "invalid_dock";
     }
@@ -140,7 +140,7 @@ export function normalizeRecipeParts(
         const base: RecipePartRef = builtin ? { id, kind, name, builtin: true } : { id, kind, name };
         parts.push(when ? { ...base, when } : base);
     }
-    if (!kindCount.has("character")) return { error: "配方缺角色卡，没法分享。" };
-    if (JSON.stringify(parts).length > options.maxPayload) return { error: "配方引用数据过大。" };
+    if (!kindCount.has("character")) return { error: "Resep kekurangan kartu karakter, tidak dapat dibagikan." };
+    if (JSON.stringify(parts).length > options.maxPayload) return { error: "Data referensi resep terlalu besar." };
     return { parts };
 }

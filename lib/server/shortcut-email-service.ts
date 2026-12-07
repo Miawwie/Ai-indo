@@ -93,9 +93,9 @@ export async function sendShortcutEmail(input: {
   idempotencyKey: string;
 }): Promise<{ id: string }> {
   const provider = getShortcutEmailProviderConfig();
-  if (!provider) throw new Error("邮件服务尚未配置。");
+  if (!provider) throw new Error("Layanan email belum dikonfigurasi.");
   const to = normalizeShortcutEmailAddress(input.to);
-  if (!isValidShortcutEmailAddress(to)) throw new Error("收件邮箱无效。");
+  if (!isValidShortcutEmailAddress(to)) throw new Error("Email penerima tidak valid.");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -114,21 +114,21 @@ export async function sendShortcutEmail(input: {
   });
   const data = await response.json().catch(() => ({})) as { id?: unknown; message?: unknown; error?: unknown };
   if (!response.ok || typeof data.id !== "string") {
-    throw new Error(String(data.message || data.error || response.statusText || "邮件发送失败。"));
+    throw new Error(String(data.message || data.error || response.statusText || "Pengiriman email gagal."));
   }
   return { id: data.id };
 }
 
 export async function beginShortcutEmailVerification(userId: string, rawRecipient: unknown): Promise<string> {
   const provider = getShortcutEmailProviderConfig();
-  if (!provider || !verificationSecret()) throw new Error("邮件服务尚未配置。");
+  if (!provider || !verificationSecret()) throw new Error("Layanan email belum dikonfigurasi.");
   const recipient = normalizeShortcutEmailAddress(rawRecipient);
-  if (!isValidShortcutEmailAddress(recipient)) throw new Error("请输入有效的邮箱地址。");
+  if (!isValidShortcutEmailAddress(recipient)) throw new Error("Masukkan alamat email yang valid.");
 
   const existing = await loadShortcutEmailRow(userId);
   const lastSentAt = Date.parse(existing?.verification_sent_at || "");
   if (Number.isFinite(lastSentAt) && Date.now() - lastSentAt < 60_000) {
-    throw new Error("验证码发送过于频繁，请一分钟后再试。");
+    throw new Error("Kode verifikasi dikirim terlalu sering, coba lagi dalam satu menit.");
   }
 
   const code = String(randomInt(100000, 1000000));
@@ -153,8 +153,8 @@ export async function beginShortcutEmailVerification(userId: string, rawRecipien
   try {
     await sendShortcutEmail({
       to: recipient,
-      subject: "小手机现实桥邮箱验证码",
-      text: `你的验证码是：${code}\n\n验证码 10 分钟内有效。不是你本人操作时请忽略。`,
+      subject: "Kode Verifikasi Email Jembatan Realitas Ponsel Kecil",
+      text: `Kode verifikasi Anda adalah: ${code} \n\nKode verifikasi berlaku selama 10 menit. Abaikan jika ini bukan operasi Anda.`,
       idempotencyKey: `shortcut-email-verify-${userId}-${now.getTime()}`,
     });
   } catch (err) {
@@ -172,14 +172,14 @@ export async function beginShortcutEmailVerification(userId: string, rawRecipien
 
 export async function confirmShortcutEmailVerification(userId: string, rawCode: unknown): Promise<string> {
   const code = String(rawCode ?? "").trim();
-  if (!/^\d{6}$/.test(code)) throw new Error("请输入六位验证码。");
+  if (!/^\d{6}$/.test(code)) throw new Error("Masukkan kode verifikasi 6 digit.");
   const row = await loadShortcutEmailRow(userId);
   const recipient = normalizeShortcutEmailAddress(row?.recipient);
   if (!row?.verification_hash || !row.verification_expires_at || !recipient) {
-    throw new Error("请先发送验证码。");
+    throw new Error("Kirim kode verifikasi terlebih dahulu.");
   }
-  if (Date.parse(row.verification_expires_at) <= Date.now()) throw new Error("验证码已过期，请重新发送。");
-  if (Number(row.verification_attempts) >= 5) throw new Error("验证码尝试次数过多，请重新发送。");
+  if (Date.parse(row.verification_expires_at) <= Date.now()) throw new Error("Kode verifikasi telah kedaluwarsa, kirim ulang.");
+  if (Number(row.verification_attempts) >= 5) throw new Error("Terlalu banyak percobaan kode verifikasi, kirim ulang.");
   const actual = Buffer.from(verificationHash(userId, recipient, code), "hex");
   const expected = Buffer.from(row.verification_hash, "hex");
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
@@ -190,7 +190,7 @@ export async function confirmShortcutEmailVerification(userId: string, rawCode: 
         body: JSON.stringify({ verification_attempts: Number(row.verification_attempts) + 1, updated_at: new Date().toISOString() }),
       },
     ).catch(() => undefined);
-    throw new Error("验证码不正确。");
+    throw new Error("Kode verifikasi salah.");
   }
 
   const now = new Date().toISOString();

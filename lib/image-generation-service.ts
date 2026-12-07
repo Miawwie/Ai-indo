@@ -89,7 +89,7 @@ function loadDataUrlImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("参考图解码失败"));
+    image.onerror = () => reject(new Error("Gagal mendekode gambar referensi"));
     image.src = dataUrl;
   });
 }
@@ -228,7 +228,7 @@ async function fetchImageUrlAsBase64(url: string, signal?: AbortSignal): Promise
   const res = await fetch(url, { signal });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`图片 URL 下载失败 ${res.status}: ${text.slice(0, 160)}`);
+    throw new Error(`Pengunduhan URL gambar gagal ${res.status}: ${text.slice(0, 160)}`);
   }
   const blob = await res.blob();
   const dataUrl = await blobToDataUrl(blob);
@@ -241,7 +241,7 @@ async function parseImageGenerationResponse(res: Response, signal?: AbortSignal)
   const contentType = (res.headers.get("content-type") || "").toLowerCase();
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`生图 API 错误 ${res.status}: ${text.slice(0, 600)}`);
+    throw new Error(`Kesalahan API gambar mentah ${res.status}: ${text.slice(0, 600)}`);
   }
 
   if (contentType.startsWith("image/")) {
@@ -256,7 +256,7 @@ async function parseImageGenerationResponse(res: Response, signal?: AbortSignal)
   throwIfAborted(signal);
   const extracted = extractFromObject(json);
   if (!extracted) {
-    throw new Error(`生图 API 返回中没有找到图片字段：${JSON.stringify(Object.keys(json || {})).slice(0, 200)}`);
+    throw new Error(`Bidang gambar tidak ditemukan dalam pengembalian API gambar mentah: ${JSON.stringify(Object.keys(json || {})).slice(0, 200)}`);
   }
 
   if (extracted.kind === "url") {
@@ -288,12 +288,12 @@ export async function fetchImageGenerationModels(settings: Pick<ImageGenerationS
       });
       const text = await res.text();
       if (!res.ok) {
-        throw new Error(`模型列表 API 错误 ${res.status}: ${text.slice(0, 400)}`);
+        throw new Error(`Kesalahan API daftar model ${res.status}: ${text.slice(0, 400)}`);
       }
       return extractModels(JSON.parse(text));
     } catch (error) {
       if (error instanceof TypeError) {
-        throw new Error("浏览器直连失败：该 API 可能未允许跨域请求。");
+        throw new Error("Koneksi langsung browser gagal: API ini mungkin tidak mengizinkan permintaan lintas domain (CORS).");
       }
       throw error;
     }
@@ -309,7 +309,7 @@ export async function fetchImageGenerationModels(settings: Pick<ImageGenerationS
   });
   const data = await res.json().catch(() => ({})) as { models?: string[]; error?: string };
   if (!res.ok || data.error) {
-    throw new Error(data.error || `模型列表请求失败 ${res.status}`);
+    throw new Error(data.error || `Permintaan daftar model gagal ${res.status}`);
   }
   return Array.isArray(data.models) ? data.models : [];
 }
@@ -338,7 +338,7 @@ async function generateImageDirect(params: {
 
   if (hasReference) {
     const converted = dataUrlToBlob(referenceImageDataUrl || "");
-    if (!converted) throw new Error("参考图格式无效");
+    if (!converted) throw new Error("Format gambar referensi tidak valid");
     const form = new FormData();
     form.set("model", settings.model);
     form.set("prompt", prompt);
@@ -366,10 +366,10 @@ async function generateImageDirect(params: {
     return await parseImageGenerationResponse(await fetch(url, { method: "POST", headers, body, signal: controller.signal }), signal);
   } catch (error) {
     if (controller.signal.aborted && !signal?.aborted) {
-      throw new Error(proxyBaseUrl ? "生图代理超时（360 秒未返回）" : "生图请求超时（360 秒未返回）");
+      throw new Error(proxyBaseUrl ? "Waktu habis pada proksi pembuatan gambar (tidak ada respons dalam 360 detik)" : "Waktu habis pada permintaan pembuatan gambar (tidak ada respons dalam 360 detik)");
     }
     if (error instanceof TypeError) {
-      throw new Error(proxyBaseUrl ? "生图代理连接失败" : "浏览器直连失败：该 API 可能未允许跨域请求。");
+      throw new Error(proxyBaseUrl ? "Koneksi ke proksi pembuatan gambar gagal" : "Koneksi langsung browser gagal: API ini mungkin tidak mengizinkan permintaan lintas domain (CORS).");
     }
     throw error;
   } finally {
@@ -400,7 +400,7 @@ async function generateImageViaServerOrProxy(params: {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (message.includes("生图代理连接失败")) {
-        throw new Error("生图代理连接失败:当前网络可能无法访问代理服务器(部分地区需开启代理),或稍后重试。");
+        throw new Error("Koneksi ke proksi pembuatan gambar gagal: Jaringan saat ini mungkin tidak dapat mengakses server proksi (beberapa wilayah perlu mengaktifkan proksi), atau coba lagi nanti.");
       }
       throw error;
     }
@@ -475,7 +475,7 @@ async function generateImageViaServer(params: {
         } catch (err) {
           clearTimeout(idleTimer);
           if (controller.signal.aborted && !signal?.aborted) {
-            throw new Error("生图请求失败（服务器连接中断,超过 25 秒没有响应）");
+            throw new Error("Permintaan pembuatan gambar gagal (koneksi server terputus, tidak ada respons selama lebih dari 25 detik)");
           }
           throw err;
         }
@@ -484,22 +484,22 @@ async function generateImageViaServer(params: {
       }
       const marker = "@@RESULT@@";
       const idx = text.lastIndexOf(marker);
-      if (idx < 0) throw new Error(`生图请求失败 ${res.status}（流式响应中断,未收到结果）`);
+      if (idx < 0) throw new Error(`Permintaan pembuatan gambar gagal ${res.status} (Respons streaming terputus, tidak ada hasil yang diterima)`);
       try {
         data = JSON.parse(text.slice(idx + marker.length)) as ServerImagePayload;
       } catch {
-        throw new Error("生图请求失败（流式结果解析出错）");
+        throw new Error("Permintaan pembuatan gambar gagal (kesalahan penguraian hasil streaming)");
       }
       throwIfAborted(signal);
       if (data.error || !data.b64) {
-        throw new Error(data.error || `生图请求失败 ${data.httpStatus ?? res.status}`);
+        throw new Error(data.error || `Permintaan pembuatan gambar gagal ${data.httpStatus ?? res.status}`);
       }
     } else {
       // 非流式回退(旧服务端等)
       data = await res.json().catch(() => ({})) as ServerImagePayload;
       throwIfAborted(signal);
       if (!res.ok || data.error || !data.b64) {
-        throw new Error(data.error || `生图请求失败 ${res.status}`);
+        throw new Error(data.error || `Permintaan pembuatan gambar gagal ${res.status}`);
       }
     }
     return { b64: data.b64, mimeType: data.mimeType, revisedPrompt: data.revisedPrompt };
@@ -561,7 +561,7 @@ async function generateNovelAiDirect(params: {
     const res = await fetch(url, { method: "POST", headers, body, signal: controller.signal });
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
-      throw new Error(`NovelAI 接口报错 ${res.status}: ${errText.slice(0, 200)}`);
+      throw new Error(`Kesalahan antarmuka NovelAI ${res.status}: ${errText.slice(0, 200)}`);
     }
 
     const arrayBuf = await res.arrayBuffer();
@@ -573,7 +573,7 @@ async function generateNovelAiDirect(params: {
       const zip = await JSZip.loadAsync(arrayBuf);
       const files = Object.keys(zip.files);
       const pngFile = files.find(f => f.endsWith(".png")) || files[0];
-      if (!pngFile) throw new Error("NovelAI 返回的压缩包内未找到图片");
+      if (!pngFile) throw new Error("Gambar tidak ditemukan di dalam arsip ZIP yang dikembalikan oleh NovelAI");
       const b64 = await zip.files[pngFile].async("base64");
       return { b64, mimeType: "image/png" };
     }
@@ -585,10 +585,10 @@ async function generateNovelAiDirect(params: {
     return { b64: btoa(binary), mimeType: res.headers.get("content-type") || "image/png" };
   } catch (error) {
     if (controller.signal.aborted && !signal?.aborted) {
-      throw new Error("NovelAI 直连请求超时（180 秒未返回）");
+      throw new Error("Waktu habis pada permintaan langsung NovelAI (tidak ada respons dalam 180 detik)");
     }
     if (error instanceof TypeError) {
-      throw new Error("NovelAI 浏览器直连失败：可能受到浏览器跨域 (CORS) 限制，请在生图设置中将请求方式切换为「服务端转发」。");
+      throw new Error("Koneksi langsung browser NovelAI gagal: Mungkin dibatasi oleh pembatasan lintas domain (CORS) browser, silakan ubah metode permintaan menjadi \"Penerusan Server\" di pengaturan pembuatan gambar.");
     }
     throw error;
   } finally {
@@ -657,7 +657,7 @@ async function generateNovelAiViaServer(params: {
         } catch (err) {
           clearTimeout(idleTimer);
           if (controller.signal.aborted && !signal?.aborted) {
-            throw new Error("NovelAI 请求失败（服务器连接中断，超过 25 秒没有响应）");
+            throw new Error("Permintaan NovelAI gagal (koneksi server terputus, tidak ada respons selama lebih dari 25 detik)");
           }
           throw err;
         }
@@ -666,21 +666,21 @@ async function generateNovelAiViaServer(params: {
       }
       const marker = "@@RESULT@@";
       const idx = text.lastIndexOf(marker);
-      if (idx < 0) throw new Error(`NovelAI 请求失败 ${res.status}（流式响应中断，未收到结果）`);
+      if (idx < 0) throw new Error(`Permintaan NovelAI gagal ${res.status} (Respons streaming terputus, tidak ada hasil yang diterima)`);
       try {
         data = JSON.parse(text.slice(idx + marker.length)) as ServerImagePayload;
       } catch {
-        throw new Error("NovelAI 请求失败（流式结果解析出错）");
+        throw new Error("Permintaan NovelAI gagal (kesalahan penguraian hasil streaming)");
       }
       throwIfAborted(signal);
       if (data.error || !data.b64) {
-        throw new Error(data.error || `NovelAI 请求失败 ${data.httpStatus ?? res.status}`);
+        throw new Error(data.error || `Permintaan NovelAI gagal ${data.httpStatus ?? res.status}`);
       }
     } else {
       data = await res.json().catch(() => ({})) as ServerImagePayload;
       throwIfAborted(signal);
       if (!res.ok || data.error || !data.b64) {
-        throw new Error(data.error || `NovelAI 请求失败 ${res.status}`);
+        throw new Error(data.error || `Permintaan NovelAI gagal ${res.status}`);
       }
     }
     return { b64: data.b64, mimeType: data.mimeType, revisedPrompt: data.revisedPrompt };
@@ -692,7 +692,7 @@ async function generateNovelAiViaServer(params: {
 
 export async function fetchNovelAiModels(apiKey: string): Promise<string[]> {
   const token = apiKey.trim();
-  if (!token) throw new Error("请先填写 NovelAI API Token。");
+  if (!token) throw new Error("Harap isi NovelAI API Token terlebih dahulu.");
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
@@ -705,20 +705,20 @@ export async function fetchNovelAiModels(apiKey: string): Promise<string[]> {
     if (!res.ok) {
       const detail = await res.text().catch(() => "");
       if (res.status === 401 || res.status === 403) {
-        throw new Error("NovelAI API Token 无效或已失效，请重新获取后再试。");
+        throw new Error("API Token NovelAI tidak valid atau telah kedaluwarsa, silakan ambil ulang dan coba lagi.");
       }
-      throw new Error(`NovelAI Token 验证失败 ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`);
+      throw new Error(`Verifikasi Token NovelAI gagal ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`);
     }
     return [...NOVELAI_COMMON_MODELS];
   } catch (error) {
     if (controller.signal.aborted) {
-      throw new Error("NovelAI Token 验证超时，请检查网络后重试。");
+      throw new Error("Waktu habis saat verifikasi Token NovelAI, periksa jaringan Anda dan coba lagi.");
     }
     if (error instanceof TypeError) {
-      throw new Error("无法连接 NovelAI，请检查网络后重试。");
+      throw new Error("Tidak dapat terhubung ke NovelAI, periksa jaringan Anda dan coba lagi.");
     }
     if (error instanceof Error) throw error;
-    throw new Error("NovelAI Token 验证失败，请检查网络后重试。");
+    throw new Error("Verifikasi Token NovelAI gagal, periksa jaringan Anda dan coba lagi.");
   } finally {
     clearTimeout(timeout);
   }

@@ -59,7 +59,7 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = TTS_
         return await fetch(url, { ...init, signal: controller.signal });
     } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") {
-            throw new Error(`语音合成超时（超过 ${Math.round(timeoutMs / 1000)} 秒无响应）`);
+            throw new Error(`Waktu habis sintesis suara (melebihi ${Math.round(timeoutMs / 1000)} detik tanpa respons)`);
         }
         throw e;
     } finally {
@@ -90,7 +90,7 @@ function normalizeMinimaxPitch(pitch: number | undefined): number {
 }
 
 async function synthesizeMinimax(text: string, config: VoiceApiConfig, emotion?: string): Promise<Blob | null> {
-    if (!config.apiKey) throw new Error("Minimax API Key 未配置");
+    if (!config.apiKey) throw new Error("Minimax API Key belum dikonfigurasi");
 
     const baseUrl = (config.baseUrl || "https://api.minimaxi.com/v1").replace(/\/$/, "");
     const voiceSetting: Record<string, unknown> = {
@@ -129,7 +129,7 @@ async function synthesizeMinimax(text: string, config: VoiceApiConfig, emotion?:
 
     if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err.base_resp?.status_msg || `Minimax API 请求失败 (${response.status})`);
+        throw new Error(err.base_resp?.status_msg || `Permintaan API Minimax gagal ( ${response.status})`);
     }
 
     const data = await response.json();
@@ -142,13 +142,13 @@ async function synthesizeMinimax(text: string, config: VoiceApiConfig, emotion?:
         return new Blob([bytes], { type: "audio/mpeg" });
     }
 
-    throw new Error(data.base_resp?.status_msg || "Minimax 未返回音频数据");
+    throw new Error(data.base_resp?.status_msg || "Minimax tidak mengembalikan data audio");
 }
 
 // ── OpenAI TTS ──────────────────────────────────────
 
 async function synthesizeOpenAI(text: string, config: VoiceApiConfig): Promise<Blob | null> {
-    if (!config.apiKey) throw new Error("OpenAI API Key 未配置");
+    if (!config.apiKey) throw new Error("OpenAI API Key belum dikonfigurasi");
 
     const baseUrl = config.baseUrl || "https://api.openai.com/v1";
     const response = await fetchWithTimeout(`${baseUrl.replace(/\/$/, "")}/audio/speech`, {
@@ -167,7 +167,7 @@ async function synthesizeOpenAI(text: string, config: VoiceApiConfig): Promise<B
 
     if (!response.ok) {
         const errText = await response.text().catch(() => "");
-        throw new Error(`OpenAI TTS 请求失败 (${response.status}): ${errText}`);
+        throw new Error(`Permintaan TTS OpenAI gagal ( ${response.status}): ${errText}`);
     }
 
     const blob = await response.blob();

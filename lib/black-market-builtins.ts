@@ -11,11 +11,11 @@ const BUILTIN_CREATED_AT = "2026-05-15T00:00:00.000Z";
 // contract pins a fixed output order so greedy blocks never swallow each other.
 
 const RULE_ACT: BlackMarketRenderRule = {
-  id: "act", name: "动作", pattern: "\\*([^*\\n]+)\\*", flags: "g",
+  id: "act", name: "Aksi", pattern: "\\*([^*\\n]+)\\*", flags: "g",
   className: "bm-act", template: "<span class=\"bm-act\">$1</span>",
 };
 const RULE_LINE: BlackMarketRenderRule = {
-  id: "line", name: "台词", pattern: "「([^」\\n]+)」", flags: "g",
+  id: "line", name: "Dialog", pattern: "「([^」\\n]+)」", flags: "g",
   className: "bm-line", template: "<span class=\"bm-line\">「$1」</span>",
 };
 
@@ -24,9 +24,9 @@ const RULE_LINE: BlackMarketRenderRule = {
 function optionalCanvasNote(idea: string): string {
   return [
     "",
-    "【可选 · 整屏画布】仅当 {{char}} 出现强烈情绪 / 失控边缘 / 明显口是心非时，才在所有文本块之后追加一个 ```html 代码块``` 作为整屏画布；普通推进不要输出，也别输出空代码块。",
-    "画布是独立 iframe，可自带 <style>/<script>，高度控制在 320px 内，不依赖外部资源；要让玩家做选择就给元素加 data-action=\"一句玩家行动\"（点击即作为玩家行动回填）。代码里别用英文双引号和反斜杠。",
-    "适合这一档案的画布方向（自由发挥、每次可不同，别照搬模板）：" + idea,
+    "[Opsional · Kanvas Layar Penuh] Hanya ketika {{char}} menunjukkan emosi kuat / hampir kehilangan kendali / jelas-jelas munafik, tambahkan blok kode ```html di akhir semua blok teks sebagai kanvas layar penuh; jangan keluarkan untuk kemajuan biasa, dan jangan keluarkan blok kode kosong.",
+    "Kanvas adalah iframe independen, dapat menyertakan <style>/<script> sendiri, tinggi dikendalikan dalam 320px, tanpa bergantung pada sumber daya eksternal; jika ingin pemain membuat pilihan, tambahkan data-action=\"satu kalimat aksi pemain\" ke elemen (klik akan diisi kembali sebagai aksi pemain). Jangan gunakan tanda kutip ganda bahasa Inggris dan garis miring terbalik dalam kode.",
+    "Arah kanvas yang cocok untuk profil ini (ekspresi bebas, bisa berbeda setiap saat, jangan menyalin templat secara mentah):" + idea,
   ].join("\n");
 }
 
@@ -35,22 +35,22 @@ const RULES_VERITAS: BlackMarketRenderRule[] = [
   RULE_ACT,
   RULE_LINE,
   {
-    id: "blurt-inline", name: "没藏住", pattern: "〔([^〕]+)〕", flags: "g",
+    id: "blurt-inline", name: "Tidak bisa disembunyikan", pattern: "〔([^〕]+)〕", flags: "g",
     className: "bm-blurt", template: "<span class=\"bm-blurt\">$1</span>",
   },
   {
-    id: "poly", name: "测谎读数", pattern: "【测谎\\|([^|【】]*)\\|([^|【】]*)】", flags: "g",
+    id: "poly", name: "Pembacaan detektor kebohongan", pattern: "[Detektor kebohongan\\|([^|【】]*)\\|([^|【】]*)y]", flags: "g",
     className: "bm-poly",
     template: "<div class=\"bm-poly\"><div class=\"bm-poly-top\"><span class=\"bm-poly-q\">$1</span><span class=\"bm-poly-v\">$2</span></div><div class=\"bm-poly-wave\"><i></i></div></div>",
   },
   {
-    id: "prose", name: "正文", pattern: "【正文】\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
+    id: "prose", name: "teks", pattern: "[Teks utama]\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
     className: "bm-prose", template: "<div class=\"bm-prose\">$1</div>",
   },
   {
-    id: "blurt-box", name: "真话", pattern: "【真话】\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
+    id: "blurt-box", name: "Kebenaran", pattern: "[Kebenaran]\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
     className: "bm-blurt-box",
-    template: "<div class=\"bm-blurt-box\"><span class=\"bm-blurt-tag\">脱口而出</span>$1</div>",
+    template: "<div class=\"bm-blurt-box\"><span class=\"bm-blurt-tag\">Kelepasan bicara</span>$1</div>",
   },
 ];
 const CSS_VERITAS = [
@@ -69,18 +69,18 @@ const CSS_VERITAS = [
   ".bm-blurt-tag{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:#65f0a4;color:#06100c;font-size:calc(10px*var(--app-text-scale,1));font-weight:800;letter-spacing:.05em;vertical-align:middle;}",
 ].join("\n");
 const CONTRACT_VERITAS = [
-  "每轮严格按【固定顺序】输出，前面是纯文本（正则+CSS 渲染），最后一块可选：",
+  "Setiap ronde secara ketat mengikuti [Urutan tetap] untuk output, bagian depan adalah teks murni (reguler + rendering CSS), blok terakhir opsional:",
   "",
-  "① 测谎读数（必出，一行）：【测谎|本轮被逼问或触发的核心问题|读数】",
-  "  · 读数 = 真实度百分比 + 一个体征词，例：94% · 喉咙打结。会渲染成一台抖动的测谎仪。",
-  "  · 示例：【测谎|你今晚到底要去见谁|94% · 喉咙打结】",
+  "① Pembacaan detektor kebohongan (wajib, satu baris): [Detektor kebohongan|Pertanyaan inti yang didesak atau dipicu ronde ini|Pembacaan]",
+  "  · Pembacaan = persentase kebenaran + kata tanda vital, contoh: 94% · Tenggorokan tercekat. Akan dirender menjadi detektor kebohongan yang bergetar.",
+  "  · Contoh: [Detektor kebohongan|Sebenarnya siapa yang ingin kamu temui malam ini|94% · Tenggorokan tercekat]",
   "",
-  "② 正文（必出）：【正文】 另起，承接玩家上一句，把「药效逼供」往前推一步。",
-  "  · 第二人称「你」，不少于 600 字，2-4 段。动作用 *星号*、台词用「直角引号」。",
-  "  · ta 最想藏却没藏住的半句用 〔尖括号〕标住（会高亮）。反应解读留白，别替 ta 定性。",
+  "② Teks utama (wajib): [Teks utama] Mulai baris baru, melanjutkan kalimat pemain sebelumnya, mendorong \"interogasi efek obat\" selangkah lebih maju.",
+  "  · Ganti sudut pandang ke \"kamu\", minimal 600 kata, 2-4 paragraf. Aksi pakai *tanda bintang*, dialog pakai 「tanda kurung siku sudut」.",
+  "  · Setengah kalimat yang paling ingin disembunyikan ta tapi gagal ditandai dengan 〔tanda kurung siku lancip〕 (akan disorot). Biarkan reaksi dibiarkan kosong, jangan mendefinisikannya untuk ta.",
   "",
-  "③ 真话（必出）：【真话】 另起，写 ta 这一轮不受控、脱口而出的一句完整真心话（会渲染成醒目卡片）。是真心，不是敷衍。",
-  optionalCanvasNote("一台测谎仪——抖动的波形线配真实度读数，强节点时波形剧烈跳动甚至爆表。"),
+  "③ Kejujuran (wajib): 【Kejujuran】 Mulai baris baru, tulis satu kalimat jujur utuh yang tak terkendali dan terucap begitu saja oleh ta di ronde ini (akan dirender menjadi kartu yang mencolok). Ini ketulusan, bukan basa-basi.",
+  optionalCanvasNote("Sebuah alat pendeteksi kebohongan——garis gelombang yang bergetar dengan pembacaan tingkat kebenaran, pada titik-titik kuat gelombang berdenyut hebat bahkan meledak."),
 ].join("\n");
 
 // ── 梦境录像带：电影胶片帧 + 梦境象征 + 宽银幕旁白 ──
@@ -88,17 +88,17 @@ const RULES_OPHIRA: BlackMarketRenderRule[] = [
   RULE_ACT,
   RULE_LINE,
   {
-    id: "film", name: "胶片帧", pattern: "【胶片\\|([^|【】]*)\\|([^|【】]*)\\|([^|【】]*)】", flags: "g",
+    id: "film", name: "Bingkai Film", pattern: "【Film\\|([^|【】]*)\\|([^|【】]*)\\|([^|【】]*)】", flags: "g",
     className: "bm-film",
     template: "<div class=\"bm-film\"><div class=\"bm-film-cell\">$1</div><div class=\"bm-film-cell\">$2</div><div class=\"bm-film-cell\">$3</div></div>",
   },
   {
-    id: "sym", name: "梦境象征", pattern: "【象征\\|([^|【】]*)\\|([^|【】]*)】", flags: "g",
+    id: "sym", name: "Simbol Mimpi", pattern: "【Simbol\\|([^|【】]*)\\|([^|【】]*)】", flags: "g",
     className: "bm-sym",
     template: "<span class=\"bm-sym\"><span class=\"bm-sym-i\">$1</span><span class=\"bm-sym-arrow\">→</span><span class=\"bm-sym-m\">$2</span></span>",
   },
   {
-    id: "prose", name: "梦境旁白", pattern: "【正文】\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
+    id: "prose", name: "Narasi Mimpi", pattern: "[Teks utama]\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
     className: "bm-dream-prose", template: "<div class=\"bm-dream-prose\">$1</div>",
   },
 ];
@@ -114,17 +114,17 @@ const CSS_OPHIRA = [
   ".bm-sym-m{color:#c8a8d4;}",
 ].join("\n");
 const CONTRACT_OPHIRA = [
-  "每轮严格按【固定顺序】输出：",
+  "Setiap ronde wajib output sesuai 【Urutan Tetap】:",
   "",
-  "① 胶片帧（必出，一行）：【胶片|帧一|帧二|帧三】 三个梦境关键画面，各 4-10 字，会渲染成一条电影胶片。",
-  "  · 示例：【胶片|空荡的走廊|没接的电话|背对你的人】",
+  "① Bingkai film (wajib, satu baris): 【Film|Bingkai Satu|Bingkai Dua|Bingkai Tiga】 Tiga gambar kunci mimpi, masing-masing 4-10 karakter, akan dirender menjadi strip film.",
+  "  · Contoh: 【Film|koridor kosong|panggilan tak terjawab|orang yang membelakangimu】",
   "",
-  "② 象征（必出，1-2 个，各一行）：【象征|梦里的意象|它在暗示什么】 点出本轮梦的象征，但别替 {{char}} 把话挑明承认。",
-  "  · 示例：【象征|那扇关不上的门|ta 怕你随时会走】",
+  "② Simbol (wajib, 1-2 buah, masing-masing satu baris): 【Simbol|citra dalam mimpi|apa menyiratkan hal ini】 Tunjukkan simbol mimpi ronde ini, tapi jangan jelaskan secara blak-blakan untuk {{char}}.",
+  "  · Contoh: 【Simbol|pintu yang tidak bisa ditutup itu|ta takut kamu akan pergi kapan saja】",
   "",
-  "③ 正文（必出）：【正文】 另起，一半是梦境旁白（朦胧、象征、宽银幕感），一半是 {{char}} 看着投影时的现实反应。",
-  "  · 第二人称「你」，不少于 600 字，2-4 段。动作用 *星号*、台词用「直角引号」。梦不必合逻辑，但要有画面。",
-  optionalCanvasNote("一卷正在放映的梦境胶片 / 流动的投影光斑——可点击某一帧把它「看清」。"),
+  "③ Teks utama (wajib): 【Teks Utama】 Mulai baris baru, separuh narasi mimpi (samar, simbolis, nuansa layar lebar), separuh lagi reaksi nyata {{char}} saat melihat proyeksi.",
+  "  · Ganti sudut pandang ke \"kamu\", minimal 600 kata, 2-4 paragraf. Aksi pakai *tanda bintang*, dialog pakai 「tanda kurung siku sudut」. Mimpi tidak harus logis, tapi harus bernyawa secara visual.",
+  optionalCanvasNote("Gulungan film mimpi yang sedang diputar / bintik-bintik cahaya proyeksi yang mengalir——dapat diklik pada bingkai tertentu untuk 「melihat dengan jelas」."),
 ].join("\n");
 
 // ── 读心术：信号条 + 表层台词 + 故障噪点的未出口念头 ──
@@ -132,16 +132,16 @@ const RULES_NEURO: BlackMarketRenderRule[] = [
   RULE_ACT,
   RULE_LINE,
   {
-    id: "signal", name: "信号", pattern: "【信号\\|([^|【】]*)\\|([^|【】]*)】", flags: "g",
+    id: "signal", name: "Sinyal", pattern: "【Sinyal\\|([^|【】]*)\\|([^|【】]*)】", flags: "g",
     className: "bm-signal",
     template: "<div class=\"bm-signal\"><span class=\"bm-signal-k\">$1</span><span class=\"bm-signal-bars\"><i></i><i></i><i></i><i></i><i></i></span><span class=\"bm-signal-v\">$2</span></div>",
   },
   {
-    id: "prose", name: "正文", pattern: "【正文】\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
+    id: "prose", name: "teks", pattern: "[Teks utama]\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
     className: "bm-prose", template: "<div class=\"bm-prose\">$1</div>",
   },
   {
-    id: "inner", name: "未出口", pattern: "【内层】\\s*([\\s\\S]*?)(?=\\n【|$)", flags: "g",
+    id: "inner", name: "Tak Terucap", pattern: "[Bagian Dalam]\\s*([\\s\\S]*?)(?=\\n[\\u3010]|$)", flags: "g",
     className: "bm-inner", template: "<div class=\"bm-inner\">$1</div>",
   },
 ];
@@ -161,20 +161,20 @@ const CSS_NEURO = [
   "@keyframes bm-eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}",
   ".bm-signal-v{margin-left:auto;font-size:calc(12px*var(--app-text-scale,1));font-weight:700;color:#6ee7f9;}",
   ".bm-inner{position:relative;margin:14px 0 12px;padding:13px 14px;border:1px dashed rgba(110,231,249,.34);border-radius:12px;background:#06101a;color:#cdebf5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:calc(12.5px*var(--app-text-scale,1));line-height:1.85;white-space:pre-line;text-shadow:1.2px 0 rgba(255,0,80,.45),-1.2px 0 rgba(0,200,255,.45);}",
-  ".bm-inner::before{content:\"未出口\";position:absolute;top:-9px;left:12px;padding:1px 8px;background:#06101a;color:#6ee7f9;font-size:calc(9px*var(--app-text-scale,1));letter-spacing:.18em;}",
+  ".bm-inner::before{content:\"Belum Diekspor\";position:absolute;top:-9px;left:12px;padding:1px 8px;background:#06101a;color:#6ee7f9;font-size:calc(9px*var(--app-text-scale,1));letter-spacing:.18em;}",
   ".bm-inner::after{content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:12px;background:repeating-linear-gradient(0deg,rgba(110,231,249,.05) 0 1px,transparent 1px 3px);}",
 ].join("\n");
 const CONTRACT_NEURO = [
-  "每轮严格按【固定顺序】输出：",
+  "Setiap ronde wajib output sesuai 【Urutan Tetap】:",
   "",
-  "① 信号（必出，一行）：【信号|读心信号强度词|{{char}}的屏蔽状态】 会渲染成信号条。",
-  "  · 示例：【信号|清晰|屏蔽失效】 或 【信号|时断时续|开始设防】",
+  "① Sinyal (Wajib, satu baris): [Sinyal|Kata Kekuatan Pembaca Pikiran|Status Pertahanan {{char}}] Akan dirender menjadi bilah sinyal.",
+  "  · Contoh: [Sinyal|Jelas|Pertahanan Gagal] atau [Sinyal|Terputus-putus|Mulai Memasang Pertahanan]",
   "",
-  "② 正文（必出）：【正文】 另起，写 {{char}} 说出口的话与外在反应，把「读心 vs 设防」推进一步。",
-  "  · 第二人称「你」，不少于 600 字，2-4 段。台词用「直角引号」、动作用 *星号*。",
+  "② Teks Utama (Wajib): [Teks Utama] Di paragraf baru, tulis ucapan dan reaksi eksternal {{char}}, dorong dinamika 「Membaca Pikiran vs Memasang Pertahanan」 selangkah lebih maju.",
+  "  · Kata ganti orang kedua 「Kamu」, tidak kurang dari 600 kata, 2-4 paragraf. Gunakan 「Tanda kutip siku」 untuk dialog, dan *tanda bintang* untuk aksi.",
   "",
-  "③ 未出口（必出）：【内层】 另起，写 {{char}} 这一轮在心里真正闪过、绝不会说出口的 2-4 句（会渲染成故障噪点块）。必须是新的潜台词/顾虑/欲望，不能照抄台词。",
-  optionalCanvasNote("视野边缘的念头噪点墙——错位的红蓝重影、扫描线，强节点时噪点暴涨刷屏。"),
+  "③ Belum Diekspor (Wajib): [Bagian Dalam] Di paragraf baru, tulis 2-4 kalimat yang benar-benar terlintas di hati {{char}} pada ronde ini dan tidak akan pernah diucapkan (akan dirender sebagai blok gangguan piksel). Harus berupa subteks/kekhawatiran/keinginan baru, jangan menyalin dialog.",
+  optionalCanvasNote("Dinding gangguan piksel di tepi penglihatan—bayangan ganda merah dan biru yang bergeser, garis pemindaian, saat node kuat gangguan meledak membanjiri layar."),
 ].join("\n");
 
 function makeTemplate(input: Omit<BlackMarketTheaterTemplate, "authorId" | "authorName" | "source" | "version" | "allowExternalControl" | "purchaseCount" | "rating" | "createdAt" | "updatedAt">): BlackMarketTheaterTemplate {
@@ -435,78 +435,78 @@ function go(btn){if(window.__bmGo)return;window.__bmGo=true;if(btn){btn.disabled
 export const BLACK_MARKET_BUILTIN_THEATERS: BlackMarketTheaterTemplate[] = [
   makeTemplate({
     id: "builtin_veritas_serum",
-    title: "吐真剂",
+    title: "Serum Kebenaran",
     codeName: "VERITAS_SERUM",
     fileNumber: "X7-002",
-    subtitle: "气体喷雾型 · 语言过滤器失效",
-    synopsis: "一次误触泄漏，让 ta 在短时间内无法说谎，连还没过滤的念头都会脱口而出。",
-    storyText: "退弹口滑出一支幽绿色微型喷雾。你刚把它塞进口袋，就在暗巷口撞见熟悉的人影。对方靠近盘问时，劣质喷头被误触，一小股气体在两人之间弥散。",
-    tags: ["诚实", "失控", "情感逼问"],
+    subtitle: "Jenis Semprotan Gas · Filter Bahasa Gagal",
+    synopsis: "Satu sentuhan yang tidak disengaja menyebabkan kebocoran, membuat ta tidak bisa berbohong dalam waktu singkat, bahkan pikiran yang belum disaring pun akan terucap.",
+    storyText: "Ujung pelontar memunculkan semprotan mikro berwarna hijau hantu. Kamu baru saja memasukkannya ke dalam saku, ketika kamu menabrak sesosok bayangan yang familiar di ujung gang gelap. Saat pihak lain mendekat untuk menginterogasi, nosel berkualitas rendah itu tidak sengaja tersentuh, dan sedikit gas menyebar di antara keduanya.",
+    tags: ["Kejujuran", "Hilang kendali", "Interogasi Emosional"],
     rarity: "common",
     glyph: "◆",
     price: 120,
     durationTurns: 8,
     openingHtml: OPENING_VERITAS,
     aiInstruction: [
-      "【世界设定】{{user}} 刚在黑市买了「吐真剂（气体喷雾型）」。{{char}} 盘问 {{user}} 时，{{user}} 误触喷头，{{char}} 吸入了微量气体，药效已全面发作。",
-      "【状态锁定】这次夜间通道里，{{char}} 无法说谎、无法敷衍、无法回避——必须回答内心最真实的答案；语言过滤器失效，会不受控地说出潜意识念头、真实情感与来不及修饰的判断。",
-      "【演绎要点】{{char}} 主观意识清醒，所以会对自己的口不择言感到惊恐、羞耻、恼怒或慌乱，并不断用动作试图阻止自己开口却失败。具体是炸毛、嘴硬、破罐破摔还是慌张否认，由 {{char}} 自己的人设决定，不要套统一反应。",
-      "【推进】回应 {{user}} 刚说的话或动作，把「药效逼出真话」的剧情往前推一步。第一轮要体现药效初次爆发的失控感。",
+      "[Pengaturan Dunia] {{user}} baru saja membeli 「Serum Kebenaran (Jenis Semprotan Gas)」 di pasar gelap. Saat {{char}} menginterogasi {{user}}, {{user}} tidak sengaja menyentuh nosel, {{char}} menghirup sedikit gas, dan efek obat telah bekerja sepenuhnya.",
+      "[Kunci Status] Di jalur malam ini, {{char}} tidak bisa berbohong, tidak bisa berbasa-basi, dan tidak bisa menghindar—harus menjawab jawaban yang paling jujur dari lubuk hatinya; filter bahasa gagal, dan akan mengucapkan pikiran bawah sadar, emosi nyata, dan penilaian yang terlambat disaring secara tidak terkendali.",
+      "[Poin Interpretasi] Kesadaran subjektif {{char}} jernih, sehingga dia akan merasa takut, malu, marah, atau panik karena bicaranya yang sembarangan, dan terus mencoba menghentikan dirinya berbicara dengan tindakan tetapi gagal. Apakah itu marah, keras kepala, pasrah, atau menyangkal dengan panik, itu ditentukan oleh karakter {{char}} sendiri, jangan gunakan reaksi yang seragam.",
+      "[Kemajuan] Tanggapi perkataan atau tindakan {{user}} barusan, dorong alur cerita 「efek obat memaksakan kebenaran」 selangkah lebih maju. Ronde pertama harus mencerminkan rasa hilang kendali dari ledakan awal efek obat.",
     ].join("\n"),
     outputContract: CONTRACT_VERITAS,
     renderRules: RULES_VERITAS,
     renderCss: CSS_VERITAS,
-    memorySummaryPrompt: "请总结吐真剂档案中 {{char}} 被迫说出的关键真话、暴露的情感、{{user}} 的追问重点与关系变化，写成 1 条短期记忆。不要写系统信息。",
+    memorySummaryPrompt: "Harسكlah merangkum kebenaran kunci yang terpaksa diucapkan oleh {{char}} dalam arsip serum kebenaran, emosi yang terekspos, fokus pengejaran {{user}} dan perubahan hubungan, untuk ditulis menjadi 1 ingatan jangka pendek. Jangan menulis informasi sistem.",
   }),
   makeTemplate({
     id: "builtin_ophira_tape",
-    title: "梦境录像带",
+    title: "Pita Video Mimpi",
     codeName: "OPHIRA_TAPE",
     fileNumber: "M5-021",
-    subtitle: "昨夜梦境 · 非授权回放",
-    synopsis: "一卷会自己倒带的录像带，把 ta 昨晚的梦投到空气里。梦不是事实，却总泄露欲望、恐惧和没说完的念头。",
-    storyText: "磁带外壳已经发白，贴纸上写着 OPHIRA。插入终端后，屏幕没有播放画面，而是把梦境投到你们之间的空气里。",
-    tags: ["梦境", "象征", "暧昧/恐惧"],
+    subtitle: "Mimpi Tối Semalam · Pemutaran Ulang Tanpa Izin",
+    synopsis: "Sebuah pita video yang dapat memutar ulang dirinya sendiri, memproyeksikan mimpi ta semalam ke udara. Mimpi bukanlah fakta, tetapi selalu membocorkan keinginan, ketakutan, dan pikiran yang belum selesai.",
+    storyText: "Cangkang kaset sudah memutih, dan stiker bertuliskan OPHIRA. Setelah memasukkan terminal, layar tidak memutar gambar, melainkan memproyeksikan mimpi ke udara di antara kalian berdua.",
+    tags: ["Mimpi", "Simbolisme", "Ambiguitas/Ketakutan"],
     rarity: "rare",
     glyph: "▣",
     price: 350,
     durationTurns: 10,
     openingHtml: OPENING_DREAM,
     aiInstruction: [
-      "【世界设定】{{user}} 启封了「梦境录像带」。{{char}} 昨夜的梦被投影出来，{{char}} 无法阻止 {{user}} 观看，也关不掉投影。",
-      "【状态锁定】{{char}} 必须围绕梦境推进：梦里有具体的象征画面（门、雨、未接来电、反复出现的背影等），并与 {{char}} 隐藏的欲望或恐惧、与 {{user}} 的关系有关。梦境随回合一段段显形，不要一次抖完。",
-      "【演绎要点】{{char}} 可以辩解「梦不代表现实」，但反应必须暴露 ta 在意这场梦。不要把梦解释成纯随机内容，也不要替角色把象征点破。",
-      "【推进】先让本轮的梦境画面继续显形，再写 {{char}} 试图遮挡或解释的反应，并回应 {{user}} 的话。",
+      "[Pengaturan Dunia] {{user}} membuka segel 「Pita Video Mimpi」. Mimpi {{char}} semalam diproyeksikan, {{char}} tidak dapat menghentikan {{user}} menonton, juga tidak dapat mematikan proyeksi.",
+      "[Kunci Status] {{char}} harus bergerak maju di sekitar mimpi: mimpi tersebut memiliki gambar simbolik yang spesifik (pintu, hujan, panggilan tak terjawab, sosok punggung yang berulang kali muncul, dll.), dan terkait dengan keinginan atau ketakutan tersembunyi {{char}}, serta hubungannya dengan {{user}}. Mimpi muncul bagian per bagian seiring ronde, jangan diungkapkan sekaligus.",
+      "[Poin Interpretasi] {{char}} dapat membela diri bahwa 「mimpi tidak mewakili kenyataan」, tetapi reaksinya harus mengekspos bahwa dia peduli dengan mimpi ini. Jangan menafsirkan mimpi sebagai konten yang sepenuhnya acak, juga jangan mengungkap titik simbolis untuk karakter tersebut.",
+      "[Kemajuan] Biarkan gambar mimpi ronde ini terus terwujud terlebih dahulu, lalu tulis reaksi {{char}} yang mencoba menutupi atau menjelaskan, dan tanggapi kata-kata {{user}}.",
     ].join("\n"),
     outputContract: CONTRACT_OPHIRA,
     renderRules: RULES_OPHIRA,
     renderCss: CSS_OPHIRA,
-    memorySummaryPrompt: "请总结梦境录像带播放出的梦境内容、象征含义、{{char}} 暴露的欲望或恐惧，以及 {{user}} 的反应，写成 1 条短期记忆。",
+    memorySummaryPrompt: "Harap rangkum konten mimpi yang diputar oleh pita video mimpi, arti simbolis, keinginan atau ketakutan {{char}} yang terekspos, serta reaksi {{user}}, untuk ditulis menjadi 1 ingatan jangka pendek.",
   }),
   makeTemplate({
     id: "builtin_neuroscan",
-    title: "读心术",
+    title: "Membaca Pikiran",
     codeName: "NEUROSCAN",
     fileNumber: "O1-666",
-    subtitle: "阅后即焚 · 一次性扫描",
-    synopsis: "你能看到 ta 没说出口的第一层念头。代价是：对方也会察觉被读取，并开始反向设防。",
-    storyText: "黑市没有给你实体商品，只在你掌心投下一枚会消失的光标。光标跳动三次后，角色未出口的话以噪点形式浮现在你的视野边缘。",
-    tags: ["读心", "攻防", "潜台词"],
+    subtitle: "Hancur Setelah Dibaca · Pemindaian Sekali Pakai",
+    synopsis: "Kamu dapat melihat pikiran lapis pertama ta yang tidak terucap. Harganya adalah: pihak lain juga akan menyadari sedang dibaca, dan mulai memasang pertahanan terbalik.",
+    storyText: "Pasar gelap tidak memberimu produk fisik, hanya menjatuhkan kursor yang akan hilang di telapak tanganmu. Setelah kursor berdenyut tiga kali, kata-kata yang tidak diucapkan karakter melayang di tepi penglihatanmu dalam bentuk gangguan piksel.",
+    tags: ["Membaca Pikiran", "Serangan dan Pertahanan", "Subteks"],
     rarity: "legend",
     glyph: "◉",
     price: 500,
     durationTurns: 6,
     openingHtml: OPENING_NEURO,
     aiInstruction: [
-      "【世界设定】{{user}} 启封了「读心术」。{{user}} 可以短暂读取 {{char}} 没说出口的第一层念头，{{char}} 能隐约感觉到自己正被读取。",
-      "【状态锁定】每一轮都必须同时呈现两层：{{char}} 说出口的话，以及 {{char}} 没说出口的真实念头。未出口的念头不能只是重复台词，必须提供新的潜台词、顾虑或欲望。",
-      "【演绎要点】{{char}} 会逐渐意识到被读取，并尝试转移话题、压低情绪、用反问设防，但无法取消读心效果。攻防的强度与方式由 {{char}} 人设决定。",
-      "【推进】回应 {{user}}，把这场「读心 vs 设防」的拉扯推进一步；本档案剩余回合较少，节奏可以更紧。",
+      "[Pengaturan Dunia] {{user}} membuka segel 「Membaca Pikiran」. {{user}} dapat membaca pikiran lapis pertama {{char}} yang tidak terucap secara singkat, dan {{char}} dapat samar-samar merasakan bahwa dirinya sedang dibaca.",
+      "【Status Terkunci】Setiap putaran harus menampilkan dua lapisan secara bersamaan: kata-kata yang diucapkan oleh {{char}}, dan pikiran asli {{char}} yang tidak terucap. Pikiran yang tidak terucap tidak boleh hanya mengulang dialog, tetapi harus memberikan subteks, kekhawatiran, atau keinginan baru.",
+      "【Poin Akting】{{char}} akan secara bertahap menyadari bahwa dirinya dibaca, dan mencoba mengalihkan pembicaraan, meredam emosi, atau memasang pertahanan dengan pertanyaan retoris, tetapi tidak dapat membatalkan efek pembacaan pikiran. Intensitas dan metode serangan dan pertahanan ditentukan oleh kepribadian {{char}}.",
+      "【Kemajuan】Tanggapi {{user}}, dorong tarik-menarik \"membaca pikiran vs bertahan\" ini lebih jauh; sisa putaran dalam arsip ini lebih sedikit, temponya bisa lebih ketat.",
     ].join("\n"),
     outputContract: CONTRACT_NEURO,
     renderRules: RULES_NEURO,
     renderCss: CSS_NEURO,
-    memorySummaryPrompt: "请总结读心术档案中 {{user}} 读到的关键未出口念头、{{char}} 的防守反应与关系变化，写成 1 条短期记忆。",
+    memorySummaryPrompt: "Harap rangkum pikiran kunci yang tidak terucapkan yang dibaca oleh {{user}} dalam arsip pembacaan pikiran, respons pertahanan {{char}}, dan perubahan hubungan, tulis menjadi 1 ingatan jangka pendek.",
   }),
 ];
 

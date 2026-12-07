@@ -51,39 +51,39 @@ async function runList(args: Record<string, unknown>): Promise<string> {
     const path = text(args.path) || "/";
     const data = await agentComputerRequest<{ entries: Array<{ name: string; dir: boolean }> }>(
         "list", WORKSHOP_WORKSPACE, { path });
-    if (!data.entries.length) return `${path} 是空目录。`;
-    return `${path} 下共 ${data.entries.length} 项：\n` + data.entries
+    if (!data.entries.length) return `${path} adalah direktori kosong.`;
+    return `${path} di bawah ${data.entries.length} item:\n` + data.entries
         .map(entry => `  ${entry.dir ? "📁" : "📄"} ${entry.name}`)
         .join("\n");
 }
 
 async function runRead(args: Record<string, unknown>): Promise<string> {
     const path = text(args.path);
-    if (!path) return "缺少 path。";
+    if (!path) return "Kurang path.";
     const maxChars = typeof args.maxChars === "number" ? args.maxChars : undefined;
     const data = await agentComputerRequest<{ content: string; truncated: boolean }>(
         "read", WORKSHOP_WORKSPACE, { path, ...(maxChars ? { maxChars } : {}) });
-    return `${path} 的内容：\n${data.content}${data.truncated ? "\n…（文件较长已截断，可用 maxChars 调整）" : ""}`;
+    return `${path} isi dari:\n ${data.content}${data.truncated ? "\n...(file terlalu panjang dan dipotong, gunakan maxChars untuk menyesuaikan)" : ""}`;
 }
 
 async function runWrite(args: Record<string, unknown>): Promise<string> {
     const path = text(args.path);
-    if (!path) return "缺少 path。";
+    if (!path) return "Kurang path.";
     const content = typeof args.content === "string" ? args.content : "";
     await agentComputerRequest("write", WORKSHOP_WORKSPACE, { path, content });
-    return `✓ 已写入 ${path}（${content.length} 字符）。`;
+    return `✓ Telah ditulis ${path}（${content.length} karakter).`;
 }
 
 async function runDelete(args: Record<string, unknown>): Promise<string> {
     const path = text(args.path);
-    if (!path) return "缺少 path。";
+    if (!path) return "Kurang path.";
     await agentComputerRequest("delete", WORKSHOP_WORKSPACE, { path });
-    return `✓ 已删除 ${path}。`;
+    return `✓ Telah dihapus ${path}。`;
 }
 
 async function runSend(args: Record<string, unknown>): Promise<string> {
     const path = text(args.path);
-    if (!path) return "缺少 path。";
+    if (!path) return "Kurang path.";
     const name = path.split("/").pop() || path;
     // lastIndexOf 无斜杠时返回 -1，slice(0,-1) 会把末位字符切掉——必须先判界
     const slashIndex = path.lastIndexOf("/");
@@ -91,34 +91,34 @@ async function runSend(args: Record<string, unknown>): Promise<string> {
     const data = await agentComputerRequest<{ entries: Array<{ name: string; dir: boolean }> }>(
         "list", WORKSHOP_WORKSPACE, { path: parent });
     const hit = data.entries.find(entry => entry.name === name && !entry.dir);
-    if (!hit) return `${path} 不存在或不是文件（先用 op=list 确认路径）。`;
+    if (!hit) return `${path} tidak ada atau bukan file (gunakan op=list terlebih dahulu untuk konfirmasi jalur).`;
     const marker = `\n[[qa-file:${JSON.stringify({ workspace: WORKSHOP_WORKSPACE, path, name })}]]`;
-    return `✓ 已把 ${name} 递给用户：对话里出现了文件卡，用户可预览和保存。${marker}`;
+    return `✓ Telah menyerahkan ${name} kepada pengguna: Kartu file muncul dalam percakapan, pengguna dapat pratinjau dan menyimpan. ${marker}`;
 }
 
 // ── 暴露给模型的统一工具 ──
 
 const computerFilesTool: QaComputerTool = {
-    name: "电脑文件",
+    name: "File komputer",
     nativeName: "computer_files",
     description:
-        "操作工作机（云端电脑）上的文件：op=list 列目录 / read 读文件 / write 写文件（整文件覆盖，父目录自动创建）/ delete 删除（递归，删了找不回）/ send 把文件递给用户（对话中出现可预览保存的文件卡，交付成果用它）。"
-        + "硬盘是持久的，适合保存脚本、中间结果、要交付的文件。",
+        "Mengoperasikan file di mesin kerja (komputer cloud): op=list untuk mencantumkan direktori / read untuk membaca file / write untuk menulis file (menimpa seluruh file, direktori induk dibuat otomatis) / delete untuk menghapus (rekursif, tidak dapat dipulihkan jika dihapus) / send untuk menyerahkan file kepada pengguna (kartu file yang dapat dipratinjau dan disimpan akan muncul dalam percakapan, gunakan untuk mengirimkan hasil)."
+        + "Hard disk bersifat permanen, cocok untuk menyimpan skrip, hasil antara, dan file yang akan dikirim.",
     schemaLines: [
-        "  参数：",
-        "    · op (必填) — list / read / write / delete / send",
-        "    · path — 文件或目录路径（list 缺省为 /）",
-        "    · content — 写入的完整内容（op=write 必填）",
-        "    · maxChars (可选) — 读取上限（op=read）",
-        '  调用：[执行动作:电脑文件({"op":"write","path":"/notes.md","content":"…"})]',
+        "  Parameter:",
+        "    · op (wajib) — list / read / write / delete / send",
+        "    · path — Jalur file atau direktori (list default ke /)",
+        "    · content — Isi lengkap yang akan ditulis (wajib untuk op=write)",
+        "    · maxChars (opsional) — Batas atas pembacaan (op=read)",
+        '  Memanggil: [Jalankan Aksi:File Komputer({"op":"write","path":"/notes.md","content":"…"})]',
     ],
     parameters: {
         type: "object",
         properties: {
-            op: { type: "string", enum: ["list", "read", "write", "delete", "send"], description: "操作类型" },
-            path: { type: "string", description: "文件或目录路径" },
-            content: { type: "string", description: "写入内容（op=write 必填）" },
-            maxChars: { type: "number", description: "读取上限（op=read）" },
+            op: { type: "string", enum: ["list", "read", "write", "delete", "send"], description: "Jenis operasi" },
+            path: { type: "string", description: "Jalur file atau direktori" },
+            content: { type: "string", description: "Isi tulisan (wajib untuk op=write)" },
+            maxChars: { type: "number", description: "Batas baca (op=read)" },
         },
         required: ["op"],
     },
@@ -129,51 +129,51 @@ const computerFilesTool: QaComputerTool = {
             case "write": return runWrite(args);
             case "delete": return runDelete(args);
             case "send": return runSend(args);
-            default: return "op 需为 list / read / write / delete / send 之一。";
+            default: return "op harus berupa salah satu dari list / read / write / delete / send.";
         }
     },
 };
 
 const computerExecTool: QaComputerTool = {
-    name: "电脑执行命令",
+    name: "Jalankan perintah komputer",
     nativeName: "computer_exec",
     // 描述按连接测试探到的模式动态措辞：容器 = 真 Linux；否则 = 内嵌工具集
     get description() {
         if (isContainerComputer()) {
-            return "在工作机上执行 shell 命令。工作机是真 Linux 容器：bash 完整、可 npm/pip 装软件、网络全功能（curl 不限方法）、"
-                + "硬盘挂载在 /workspace（持久保存）。适合跑脚本、装工具、生成文档等真实任务。";
+            return "Jalankan perintah shell di mesin kerja. Mesin kerja adalah kontainer Linux sungguhan: bash lengkap, dapat menginstal software via npm/pip, jaringan berfungsi penuh (curl tanpa batas metode),"
+                + "Hard disk dipasang di /workspace (penyimpanan permanen). Cocok untuk menjalankan skrip, menginstal alat, menghasilkan dokumen, dan tugas nyata lainnya.";
         }
-        return "在工作机上执行 shell 命令。内嵌 POSIX 工具集：ls/cat/grep/sed/awk/find/sort/wc/xargs、jq/sqlite3/yq、tar/gzip、curl（只读 GET/HEAD）等，"
-            + "支持管道/重定向/循环/函数。不是完整 Linux：没有 ps/top 等系统命令，装不了软件包（npm/pip 不可用），跑不了任意二进制。"
-            + "注意：基础模式的电脑没有 shell（会返回明确提示），此时改用「电脑文件」完成任务。";
+        return "Jalankan perintah shell di mesin kerja. Dilengkapi perangkat POSIX bawaan: ls/cat/grep/sed/awk/find/sort/wc/xargs, jq/sqlite3/yq, tar/gzip, curl (hanya baca GET/HEAD), dll.,"
+            + "Mendukung pipe/pengalihan/loop/fungsi. Bukan Linux lengkap: tidak ada perintah sistem seperti ps/top, tidak dapat menginstal paket (npm/pip tidak tersedia), tidak dapat menjalankan biner sembarang."
+            + "Catatan: Komputer mode dasar tidak memiliki shell (akan mengembalikan pemberitahuan yang jelas), gunakan \"File Komputer\" sebagai gantinya untuk menyelesaikan tugas.";
     },
     schemaLines: [
-        "  参数：",
-        "    · command (必填) — 要执行的命令",
-        '  调用：[执行动作:电脑执行命令({"command":"ls /"})]',
+        "  Parameter:",
+        "    · command (wajib) — Perintah yang akan dijalankan",
+        '  Memanggil: [Jalankan Aksi:Jalankan Perintah Komputer({"command":"ls /"})]',
     ],
     parameters: {
         type: "object",
         properties: {
-            command: { type: "string", description: "shell 命令" },
+            command: { type: "string", description: "Perintah shell" },
         },
         required: ["command"],
     },
     async run(args) {
         const command = text(args.command);
-        if (!command) return "缺少 command。";
+        if (!command) return "Kurang command.";
         try {
             const data = await agentComputerRequest<{ exitCode: number; stdout: string; stderr: string }>(
                 "exec", WORKSHOP_WORKSPACE, { command });
-            const parts = [`$ ${command}`, `退出码：${data.exitCode}`];
+            const parts = [`$ ${command}`, `Kode keluar: ${data.exitCode}`];
             if (data.stdout) parts.push(`stdout：\n${data.stdout}`);
             if (data.stderr) parts.push(`stderr：\n${data.stderr}`);
-            if (!data.stdout && !data.stderr) parts.push("（无输出）");
+            if (!data.stdout && !data.stderr) parts.push("(Tidak ada output)");
             return parts.join("\n");
         } catch (err) {
             const message = err instanceof Error ? err.message : String(err);
             if (/shell 不可用|execution backend/i.test(message)) {
-                return "这台工作机是基础模式（没有 shell），无法执行命令。请改用「电脑文件」完成任务，需要计算或转换时在对话里自行完成后写回文件。";
+                return "Mesin kerja ini berada dalam mode dasar (tidak ada shell) dan tidak dapat menjalankan perintah. Harap gunakan \"File Komputer\" untuk menyelesaikan tugas. Jika perlu menghitung atau mengonversi, lakukan sendiri dalam obcatan lalu tulis kembali ke file.";
             }
             throw err;
         }
@@ -188,7 +188,7 @@ function alias(name: string, nativeName: string, run: (args: Record<string, unkn
     return {
         name,
         nativeName,
-        description: `（隐藏别名）等价于 电脑文件 的对应操作`,
+        description: `(Alias tersembunyi) Setara dengan operasi terkait dari File Komputer`,
         schemaLines: [],
         parameters: { type: "object", properties: { path: { type: "string" }, content: { type: "string" }, maxChars: { type: "number" } } },
         run,
@@ -196,8 +196,8 @@ function alias(name: string, nativeName: string, run: (args: Record<string, unkn
 }
 
 export const QA_COMPUTER_ALIAS_TOOLS = [
-    alias("电脑列目录", "computer_list_dir", runList),
-    alias("电脑读文件", "computer_read_file", runRead),
-    alias("电脑写文件", "computer_write_file", runWrite),
-    alias("电脑删除文件", "computer_delete", runDelete),
+    alias("Daftar direktori komputer", "computer_list_dir", runList),
+    alias("Baca file komputer", "computer_read_file", runRead),
+    alias("Tulis file komputer", "computer_write_file", runWrite),
+    alias("Hapus file komputer", "computer_delete", runDelete),
 ];

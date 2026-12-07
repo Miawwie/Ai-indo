@@ -83,14 +83,14 @@ function upsertEvent(characterId: string, entry: NoteWallProjectionEntry): void 
 }
 
 function formatByline(authorName: string, isAnonymous: boolean): string {
-  if (isAnonymous) return "匿名";
-  return cleanEventText(authorName, 80) || "未署名";
+  if (isAnonymous) return "Anonim";
+  return cleanEventText(authorName, 80) || "Tanpa Tanda Tangan";
 }
 
 export function recordNoteWallNoteEvent(input: RecordNoteWallNoteEventInput): void {
   const timestamp = input.note.createdAt || new Date().toISOString();
   const time = formatChatTimestamp(timestamp);
-  const characterName = cleanEventText(input.characterName, 80) || "角色";
+  const characterName = cleanEventText(input.characterName, 80) || "Karakter";
   const byline = formatByline(input.note.authorName, input.note.isAnonymous);
   const title = cleanEventText(input.note.summary, 160);
   const body = cleanEventText(input.note.body || input.note.summary, 500);
@@ -99,14 +99,14 @@ export function recordNoteWallNoteEvent(input: RecordNoteWallNoteEventInput): vo
     id: `notewall_note_${input.note.id}`,
     noteId: input.note.id,
     timestamp,
-    content: `[便签墙 ${time}] ${characterName}在便签墙发布了一张便签，落款为${byline}，标题：“${title}”。正文：“${body}”`,
+    content: `[Dinding Catatan ${time}] ${characterName} menerbitkan sebuah catatan di Dinding Catatan, bertandatangan ${byline} , dengan judul: " ${title} ". Isi: " ${body}”`,
   });
 }
 
 export function recordNoteWallCommentEvent(input: RecordNoteWallCommentEventInput): void {
   const timestamp = input.comment.createdAt || new Date().toISOString();
   const time = formatChatTimestamp(timestamp);
-  const characterName = cleanEventText(input.characterName, 80) || "角色";
+  const characterName = cleanEventText(input.characterName, 80) || "Karakter";
   const byline = formatByline(input.comment.authorName, input.comment.isAnonymous);
   const body = cleanEventText(input.comment.body, 360);
 
@@ -115,7 +115,7 @@ export function recordNoteWallCommentEvent(input: RecordNoteWallCommentEventInpu
     noteId: input.comment.noteId,
     commentId: input.comment.id,
     timestamp,
-    content: `[便签墙 ${time}] ${characterName}在便签墙回复了一张便签，落款为${byline}，noteId：${input.comment.noteId}。评论：“${body}”`,
+    content: `[Dinding Catatan ${time}] ${characterName} membalas sebuah catatan di Dinding Catatan, bertandatangan ${byline}，noteId：${input.comment.noteId} . Komentar: " ${body}”`,
   });
 }
 

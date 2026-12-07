@@ -135,14 +135,14 @@ function validateGeneratedHtml(html: string, fileLabel: string): string | null {
     if (htmlClose !== -1) {
         const after = html.slice(htmlClose + "</html>".length).trim();
         if (after) {
-            problems.push(`</html> 之后还有 ${after.length.toLocaleString()} 字符内容——文档被提前收尾（分段接缝常见错误），这些内容会被浏览器当纯文本，代码不执行`);
+            problems.push(`Setelah </html> masih ada ${after.length.toLocaleString()} Konten karakter—dokumen diakhiri lebih awal (kesalahan sambungan segmen yang umum), konten ini akan diperlakukan sebagai teks biasa oleh browser, kode tidak akan dieksekusi`);
         }
     }
     // 配平检查基于"完整块剥离后是否还有孤立标签"：字符串里出现 </script> 时
     // 真实浏览器同样会提前终止脚本，标出来是正确行为
     const withoutBlocks = html.replace(SCRIPT_BLOCK_RE, "");
     if (/<script\b/i.test(withoutBlocks) || /<\/script>/i.test(withoutBlocks)) {
-        problems.push("存在未配对的 <script> 标签（多余的开/闭标签，或脚本字符串里出现了 </script>）");
+        problems.push("Ada tag <script> yang tidak berpasangan (tag buka/tutup berlebih, atau </script> muncul di dalam string skrip)");
     }
     // 内联脚本试编译：语法错误会让整块脚本被浏览器静默拒绝执行
     let match: RegExpExecArray | null;
@@ -161,29 +161,29 @@ function validateGeneratedHtml(html: string, fileLabel: string): string | null {
             new Function(code);
         } catch (error) {
             const line = html.slice(0, match.index).split("\n").length;
-            problems.push(`第 ${blockIndex} 个脚本块（约第 ${line} 行起）语法错误：${error instanceof Error ? error.message : String(error)}——整块脚本会被浏览器拒绝执行，所有交互失灵`);
+            problems.push(`Bab ${blockIndex} blok skrip (sekitar baris ${line} mulai) kesalahan sintaks: ${error instanceof Error ? error.message : String(error)} —seluruh blok skrip akan ditolak eksekusinya oleh browser, semua interaksi akan gagal`);
         }
     }
     if (problems.length === 0) return null;
-    return `${fileLabel} 发布体检未通过，已拒绝安装：\n${problems.map((p) => `· ${p}`).join("\n")}\n用「读取」核对对应位置原文，用「编辑」修复后重新发布。`;
+    return `${fileLabel} Pemeriksaan kesehatan publikasi gagal, pemasangan ditolak:\n ${problems.map((p) => `· ${p}`).join("\n")} \nGunakan "Baca" untuk memeriksa teks asli di posisi terkait, gunakan "Edit" untuk memperbaiki lalu publikasikan ulang.`;
 }
 
 const contentGuideTool: QaContentTool = {
-    name: "创作指南",
+    name: "Panduan Pembuatan",
     nativeName: "read_creation_guide",
     description:
-        "读取三类本机内容的官方制作说明（自定义APP / 小游戏 / 黑市剧场）。动手写内容前必读：包含运行时协议、可用 API、字段含义与限制。",
+        "Instruksi resmi pembuatan untuk tiga jenis konten lokal (Aplikasi Kustom / Gim Mini / Teater Pasar Gelap). Wajib dibaca sebelum mulai menulis konten: berisi protokol runtime, API yang tersedia, arti bidang, dan batasan.",
     schemaLines: [
-        "  参数：",
-        "    · type (必填) — app / game / theater",
-        "    · page (可选) — 指南较长时分页返回，默认第 1 页",
-        '  调用：[执行动作:创作指南({"type":"game"})]',
+        "  Parameter:",
+        "    · type (wajib) — app / game / theater",
+        "    · page (opsional) — dikembalikan dengan paginasi jika panduan terlalu panjang, default hal 1",
+        '  Panggil: [Jalankan Aksi:Panduan Kreatif({"type":"game"})]',
     ],
     parameters: {
         type: "object",
         properties: {
-            type: { type: "string", enum: ["app", "game", "theater"], description: "内容类型" },
-            page: { type: "number", description: "页码，默认 1" },
+            type: { type: "string", enum: ["app", "game", "theater"], description: "Jenis konten" },
+            page: { type: "number", description: "Nomor halaman, default 1" },
         },
         required: ["type"],
     },
@@ -194,12 +194,12 @@ const contentGuideTool: QaContentTool = {
             : type === "game" ? GAME_CREATOR_GUIDE_MD
             : type === "theater" ? THEATER_GUIDE_MD
             : null;
-        if (!guide) return "type 需为 app / game / theater 之一。";
+        if (!guide) return "type harus berupa salah satu dari app / game / theater.";
         const pageSize = getQaPageChars();
         const pages = Math.max(1, Math.ceil(guide.length / pageSize));
         const page = Math.min(pages, Math.max(1, typeof args.page === "number" ? Math.floor(args.page) : 1));
         const slice = guide.slice((page - 1) * pageSize, page * pageSize);
-        const head = `【${type} 创作指南 第 ${page}/${pages} 页】${pages > 1 ? `（还有内容，用 page 参数翻页）` : ""}`;
+        const head = `【${type} Panduan Kreatif Hal. ${page}/${pages} 】 ${pages > 1 ? `（Masih ada konten, gunakan parameter page untuk membalik halaman）` : ""}`;
         return `${head}\n${slice}`;
     },
 };
@@ -231,34 +231,34 @@ const SINGLE_HTML_APP_PERMISSIONS: CustomAppPermission[] = [
 ];
 
 const installAppTool: QaContentTool = {
-    name: "安装本机应用",
+    name: "Instal aplikasi lokal",
     nativeName: "install_local_app",
     parameters: {
         type: "object",
         properties: {
-            name: { type: "string", description: "应用名（显示在桌面）" },
-            html: { type: "string", description: "完整单文件 HTML（含内联 CSS/JS）" },
-            description: { type: "string", description: "一句话简介" },
-            permissions: { type: "array", items: { type: "string" }, description: "可选：覆盖默认权限集（如需要 chat.tools 等）。不填用单文件默认权限" },
+            name: { type: "string", description: "Nama aplikasi (ditampilkan di beranda)" },
+            html: { type: "string", description: "HTML file tunggal lengkap (berisi CSS/JS inline)" },
+            description: { type: "string", description: "Deskripsi singkat" },
+            permissions: { type: "array", items: { type: "string" }, description: "Opsional: Timpa set izin default (jika butuh chat.tools, dll). Kosongkan untuk izin default file tunggal" },
         },
         required: ["name", "html"],
     },
     description:
-        "把写好的单文件 HTML 自定义 APP 直接安装到用户的小手机桌面（等同用户手动导入单 HTML）。同名应用会原地更新（保留应用数据）。写之前先读「创作指南」type=app 了解宿主 API。",
+        "Langsung instal APP HTML file tunggal kustom ke beranda ponsel kecil pengguna (sama seperti impor manual HTML tunggal oleh pengguna). Aplikasi dengan nama yang sama akan diperbarui di tempat (data aplikasi disimpan). Baca \"Panduan Kreatif\" type=app terlebih dahulu untuk memahami API host.",
     schemaLines: [
-        "  参数：",
-        "    · name (必填) — 应用名（会显示在桌面）",
-        "    · html (必填) — 完整单文件 HTML（含内联 CSS/JS）",
-        "    · description (可选) — 一句话简介",
-        "    · permissions (可选) — 权限数组，覆盖默认权限集（如 chat.tools）；不填用单文件默认权限",
-        '  调用：[执行动作:安装本机应用({"name":"番茄钟","html":"<!doctype html>…"})]',
+        "  Parameter:",
+        "    · name (wajib) — Nama aplikasi (ditampilkan di beranda)",
+        "    · html (wajib) — HTML file tunggal lengkap (berisi CSS/JS inline)",
+        "    · description (opsional) — Deskripsi singkat",
+        "    · permissions (opsional) — Array izin, menimpa set izin default (seperti chat.tools); kosongkan untuk izin default file tunggal",
+        '  Panggil: [Jalankan Aksi:Instal aplikasi lokal({"name":"Pomodoro","html":"<!doctype html>…"})]',
     ],
     async run(args, context) {
         const name = text(args.name, 60);
         const html = typeof args.html === "string" ? args.html : "";
-        if (!name) return "缺少 name（应用名）。";
-        if (!html.trim()) return "缺少 html（完整单文件 HTML 内容）。";
-        const problem = validateGeneratedHtml(html, `应用「${name}」的 HTML`);
+        if (!name) return "Kurang name (nama aplikasi).";
+        if (!html.trim()) return "Kurang html (konten HTML file tunggal lengkap).";
+        const problem = validateGeneratedHtml(html, `Aplikasi " ${name} " HTML`);
         if (problem) return problem;
         const description = text(args.description, 200);
         // 可选自定义权限：透传字符串，读取时 normalizeInstalledApp 会过滤无效项
@@ -271,8 +271,8 @@ const installAppTool: QaContentTool = {
         const apps = loadInstalledCustomApps();
         const existing = apps.find((app) => app.name.trim().toLowerCase() === name.toLowerCase());
         if (existing) {
-            const denial = await denyIfOthersMarketApp(existing, "覆盖");
-            if (denial) return `${denial}\n想创建自己的应用请换一个名称。`;
+            const denial = await denyIfOthersMarketApp(existing, "Timpa");
+            if (denial) return `${denial} \nIngin membuat aplikasi sendiri, silakan gunakan nama lain.`;
             const updated: InstalledCustomApp = {
                 ...existing,
                 entryHtml: html,
@@ -285,8 +285,8 @@ const installAppTool: QaContentTool = {
             };
             await saveInstalledCustomAppsAsync([updated, ...apps.filter((app) => app.id !== existing.id)]);
             context?.onContentCreated?.({ type: "app", refId: existing.id, title: name });
-            const linkedNote = existing.marketItemId ? "该 APP 已上架，本地测试卡片会显示「有未发布改动」，用户点「发布」即可提交更新到市场。" : "";
-            return `✓ 已更新本机应用「${name}」（应用数据保留）。${linkedNote}请告诉用户：点输入框旁的预览按钮即可直接打开，或到桌面找「${name}」。`;
+            const linkedNote = existing.marketItemId ? "Aplikasi ini sudah dipublikasikan, kartu uji lokal akan menampilkan \"Ada perubahan belum dipublikasikan\", pengguna cukup ketuk \"Publikasikan\" untuk mengirimkan pembaruan ke pasar." : "";
+            return `✓ Aplikasi lokal diperbarui " ${name} " (data aplikasi disimpan). ${linkedNote} Beritahu pengguna: Ketuk tombol pratinjau di sebelah kolom input untuk langsung membukanya, atau cari di beranda " ${name}」。`;
         }
 
         const app: InstalledCustomApp = {
@@ -311,7 +311,7 @@ const installAppTool: QaContentTool = {
         // 请求桌面为新应用摆放图标（应用市场安装走同一落位逻辑）
         window.dispatchEvent(new CustomEvent(CUSTOM_APP_PLACE_DESKTOP_EVENT, { detail: { appId: app.id } }));
         context?.onContentCreated?.({ type: "app", refId: app.id, title: name });
-        return `✓ 已安装本机应用「${name}」。请告诉用户：点输入框旁的预览按钮即可直接打开测试；应用图标也已放到桌面，长按可卸载。`;
+        return `✓ Aplikasi lokal diinstal " ${name} ". Beritahu pengguna: Ketuk tombol pratinjau di sebelah kolom input untuk langsung membuka dan mengujinya; ikon aplikasi juga telah ditaruh di beranda, tekan lama untuk menghapus.`;
     },
 };
 
@@ -357,86 +357,86 @@ function stagePath(value: unknown): string {
 }
 
 function stagingSummary(): string {
-    if (appStaging().size === 0) return "（暂存区为空）";
+    if (appStaging().size === 0) return "（Area penahapan kosong）";
     return [...appStaging().entries()]
         .map(([path, f]) => `${path}(${(f.text ?? f.base64 ?? "").length})`)
         .join("、");
 }
 
 const stageAppFileTool: QaContentTool = {
-    name: "暂存应用文件",
+    name: "Tahan file aplikasi",
     nativeName: "stage_app_file",
     parameters: {
         type: "object",
         properties: {
-            path: { type: "string", description: "包内路径，如 manifest.json / index.html / presets.json / icon.png" },
-            content: { type: "string", description: "文件内容（文本；二进制文件传 base64 并置 base64=true）" },
-            append: { type: "boolean", description: "true=追加到该文件已暂存内容末尾（大 HTML 分多轮写入用）" },
-            base64: { type: "boolean", description: "true=content 是 base64 编码的二进制（如图标）" },
+            path: { type: "string", description: "Jalur dalam paket, misal manifest.json / index.html / presets.json / icon.png" },
+            content: { type: "string", description: "Konten file (teks; file biner kirim base64 dan set base64=true)" },
+            append: { type: "boolean", description: "true=tambahkan ke akhir konten file yang ditahan (HTML besar ditulis dalam beberapa putaran)" },
+            base64: { type: "boolean", description: "true=content adalah biner yang dienkode base64 (seperti ikon)" },
         },
         required: ["path", "content"],
     },
     description:
         "把应用包文件写入暂存区（不落盘）。大 HTML 超过单次输出上限时分多轮写：第一轮写骨架，后续轮 append=true 追加，绝不会被 max_tokens 截断。完整包需要 manifest.json（含 id/name/version/entry/permissions，可声明 chat.tools 等权限与 extensions.tools 工具）+ 入口 HTML；presets.json、图标等资源文件也可暂存。全部就绪后用「安装暂存应用」组包安装。",
     schemaLines: [
-        "  参数：",
-        "    · path (必填) — 包内路径（manifest.json / index.html / presets.json / icon.png…）",
-        "    · content (必填) — 文件内容；二进制传 base64 并置 base64=true",
-        "    · append (可选) — true=追加到已暂存内容末尾（大文件分轮写）",
-        '  调用：[执行动作:暂存应用文件({"path":"index.html","content":"<!doctype html>…","append":true})]',
+        "  Parameter:",
+        "    · path (wajib) — jalur dalam paket (manifest.json / index.html / presets.json / icon.png…)",
+        "    · content (wajib) — konten file; biner kirim base64 dan set base64=true",
+        "    · append (opsional) — true=tambahkan ke akhir konten yang ditahan (file besar ditulis bertahap)",
+        '  Panggil: [Jalankan Aksi:Tahan file aplikasi({"path":"index.html","content":"<!doctype html>…","append":true})]',
     ],
     async run(args) {
         const path = stagePath(args.path);
-        if (!path || path.includes("..") || path.length > 100) return "path 无效（相对包内路径，不允许 ..）。";
+        if (!path || path.includes("..") || path.length > 100) return "path tidak valid (jalur relatif dalam paket, .. tidak diizinkan).";
         const content = typeof args.content === "string" ? args.content : "";
-        if (!content) return "缺少 content。";
-        if (appStaging().size >= STAGE_MAX_FILES && !appStaging().has(path)) return `暂存文件数已达上限 ${STAGE_MAX_FILES}。`;
+        if (!content) return "Kurang content.";
+        if (appStaging().size >= STAGE_MAX_FILES && !appStaging().has(path)) return `Jumlah file yang di-staging telah mencapai batas ${STAGE_MAX_FILES}。`;
         const isBase64 = args.base64 === true;
         const existing = appStaging().get(path);
         let next: StagedAppFile;
         if (args.append === true && existing?.text != null && !isBase64) {
             next = { text: existing.text + content };
         } else if (args.append === true && existing?.base64 != null) {
-            return `${path} 是二进制暂存，不支持追加。`;
+            return `${path} Ini adalah penyimpanan biner sementara, penambahan (append) tidak didukung.`;
         } else {
             next = isBase64 ? { base64: content.replace(/\s+/g, "") } : { text: content };
         }
         const size = (next.text ?? next.base64 ?? "").length;
-        if (size > STAGE_MAX_FILE_CHARS) return `单文件暂存超限（${size} > ${STAGE_MAX_FILE_CHARS} 字符）。`;
+        if (size > STAGE_MAX_FILE_CHARS) return `Staging satu file melebihi batas ( ${size} > ${STAGE_MAX_FILE_CHARS} karakter).`;
         let total = size;
         for (const [k, f] of appStaging()) { if (k !== path) total += (f.text ?? f.base64 ?? "").length; }
-        if (total > STAGE_MAX_TOTAL_CHARS) return `暂存区总量超限（${total} > ${STAGE_MAX_TOTAL_CHARS} 字符）。`;
+        if (total > STAGE_MAX_TOTAL_CHARS) return `Total area staging melebihi batas ( ${total} > ${STAGE_MAX_TOTAL_CHARS} karakter).`;
         appStaging().set(path, next);
         persistAppStaging();
-        return `✓ 已暂存 ${path}（当前 ${size.toLocaleString()} 字符${args.append === true ? "，本次为追加" : ""}）。暂存区：${stagingSummary()}。继续追加或暂存其他文件；全部就绪后用「发布」type=app 组包安装。`;
+        return `✓ Berhasil di-staging ${path} (Saat ini ${size.toLocaleString()} karakter ${args.append === true ? ", kali ini penambahan" : ""} ). Area staging: ${stagingSummary()} Lanjutkan menambahkan atau menyimpan file lain; setelah semuanya siap, gunakan 'Publikasikan' type=app untuk mengemas dan menginstal.`;
     },
 };
 
 const installStagedAppTool: QaContentTool = {
-    name: "安装暂存应用",
+    name: "Instal Aplikasi Tersimpan",
     nativeName: "install_staged_app",
     parameters: {
         type: "object",
-        properties: { clear: { type: "boolean", description: "true=不安装，只清空暂存区（重来）" } },
+        properties: { clear: { type: "boolean", description: "true=tidak mengemas, hanya mengosongkan area penyimpanan sementara (mulai dari awal)" } },
     },
     description:
-        "把暂存区的文件组成应用包并安装到本机（等价上传 zip：manifest 声明的权限 / chat.tools / extensions.tools / presets 全部生效）。要求暂存区已有 manifest.json 与入口 HTML。同名/同 manifest id 应用会原地更新（保留应用数据与市场关联）。安装成功后暂存区自动清空。",
+        "Mengemas file di area penyimpanan menjadi paket aplikasi dan menginstalnya ke perangkat ini (setara dengan mengunggah zip: izin yang dideklarasikan manifest / chat.tools / extensions.tools / presets semuanya berlaku). Memerlukan manifest.json dan HTML entri di area penyimpanan. Aplikasi dengan nama/manifest id yang sama akan diperbarui di tempat (mempertahankan data aplikasi dan tautan toko). Setelah instalasi berhasil, area penyimpanan otomatis dikosongkan.",
     schemaLines: [
-        "  参数：",
-        "    · clear (可选) — true=不安装，只清空暂存区",
-        '  调用：[执行动作:安装暂存应用({})]',
+        "  Parameter:",
+        "    · clear (opsional) — true=tidak menginstal, hanya mengosongkan area penyimpanan sementara",
+        '  Panggilan: [Aksi: Instal Aplikasi Tersimpan ({})]',
     ],
     async run(args, context) {
         if (args.clear === true) {
             appStaging().clear();
             persistAppStaging();
-            return "✓ 暂存区已清空。";
+            return "✓ Area penyimpanan telah dikosongkan.";
         }
-        if (appStaging().size === 0) return "暂存区为空。先用「写入」type=app 写入 manifest.json 与入口 HTML（单文件应用只需 index.html）。";
-        if (!appStaging().has("manifest.json")) return `暂存区缺少 manifest.json。当前：${stagingSummary()}`;
+        if (appStaging().size === 0) return "Area penyimpanan kosong. Gunakan 'Tulis' type=app untuk menulis manifest.json dan HTML entri terlebih dahulu (aplikasi file tunggal hanya butuh index.html).";
+        if (!appStaging().has("manifest.json")) return `Area penyimpanan kekurangan manifest.json. Saat ini: ${stagingSummary()}`;
         for (const [path, staged] of appStaging()) {
             if (staged.text == null || !/\.html?$/i.test(path)) continue;
-            const problem = validateGeneratedHtml(staged.text, `暂存文件 ${path}`);
+            const problem = validateGeneratedHtml(staged.text, `File tersimpan ${path}`);
             if (problem) return problem;
         }
         try {
@@ -461,8 +461,8 @@ const installStagedAppTool: QaContentTool = {
                 (a) => a.manifest?.id === loaded.manifest?.id || a.name.trim().toLowerCase() === loaded.name.trim().toLowerCase(),
             );
             if (existing) {
-                const denial = await denyIfOthersMarketApp(existing, "覆盖安装");
-                if (denial) return `${denial}\n想发布自己的应用请改用不同的名称与 manifest id 后重新组包。`;
+                const denial = await denyIfOthersMarketApp(existing, "Instalasi timpa");
+                if (denial) return `${denial} Ingin mempublikasikan aplikasi sendiri? Harap ubah nama dan manifest id yang berbeda sebelum mengemas ulang.`;
             }
             let installed: InstalledCustomApp;
             if (existing) {
@@ -483,7 +483,7 @@ const installStagedAppTool: QaContentTool = {
             try {
                 const summary = await applyCustomAppRegistrationsAsync(installed);
                 const formatted = formatCustomAppRegistrationSummary(summary);
-                if (formatted) regNote = `已登记：${formatted}。`;
+                if (formatted) regNote = `Terdaftar: ${formatted}。`;
             } catch {
                 // 注册失败不阻塞安装
             }
@@ -491,10 +491,10 @@ const installStagedAppTool: QaContentTool = {
             persistAppStaging();
             context?.onContentCreated?.({ type: "app", refId: installed.id, title: installed.name });
             const toolCount = installed.manifest?.extensions?.tools?.length ?? 0;
-            const toolNote = toolCount > 0 ? `声明了 ${toolCount} 个聊天工具。` : "";
-            return `✓ 已${existing ? "更新" : "安装"}应用「${installed.name}」（完整应用包）。${toolNote}${regNote}请告诉用户：点输入框旁的预览按钮可直接打开，或到桌面找「${installed.name}」。`;
+            const toolNote = toolCount > 0 ? `Mendeklarasikan ${toolCount} alat obrolan.` : "";
+            return `✓ Sudah ${existing ? "memperbarui" : "Memasang"} Aplikasi " ${installed.name} (paket aplikasi lengkap). ${toolNote}${regNote} Beri tahu pengguna: ketuk tombol pratinjau di sebelah kolom input untuk langsung membukanya, atau cari di beranda ' ${installed.name}」。`;
         } catch (error) {
-            return `组包安装失败：${error instanceof Error ? error.message : String(error)}。暂存区已保留，可修正后重试（清空用 clear=true）。`;
+            return `Gagal mengemas dan menginstal: ${error instanceof Error ? error.message : String(error)} Area penyimpanan telah dipertahankan, dapat diperbaiki lalu dicoba lagi (kosongkan dengan clear=true).`;
         }
     },
 };
@@ -524,16 +524,16 @@ function normalizeRoleSlots(value: unknown): GameRoleSlot[] {
 }
 
 const installGameTool: QaContentTool = {
-    name: "安装本机游戏",
+    name: "Instal Game Lokal",
     nativeName: "install_local_game",
     parameters: {
         type: "object",
         properties: {
-            title: { type: "string", description: "游戏名" },
-            gameHtml: { type: "string", description: "游戏正体单文件 HTML" },
+            title: { type: "string", description: "Nama game" },
+            gameHtml: { type: "string", description: "HTML tunggal bodi game" },
             roleSlots: {
                 type: "array",
-                description: "角色槽位；不填则为无角色游戏",
+                description: "Slot karakter; kosongkan jika game tanpa karakter",
                 items: {
                     type: "object",
                     properties: {
@@ -542,44 +542,44 @@ const installGameTool: QaContentTool = {
                     },
                 },
             },
-            pickerHtml: { type: "string", description: "角色选择界面 HTML（启用 roleSlots 时必填）" },
+            pickerHtml: { type: "string", description: "HTML antarmuka pilihan karakter (wajib diisi saat roleSlots diaktifkan)" },
             subtitle: { type: "string" }, synopsis: { type: "string" }, playNote: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
-            fromDraft: { type: "boolean", description: "true=从同标题草稿读取全部内容安装（分段写完大游戏后用，不必重新传 gameHtml）" },
+            fromDraft: { type: "boolean", description: "true=baca semua konten dari draf dengan judul yang sama untuk diinstal (digunakan setelah menulis game besar secara bertahap, tidak perlu mengirim ulang gameHtml)" },
         },
         required: ["title"],
     },
     description:
-        "把写好的小游戏安装到 游戏大厅 → 创作工坊 → 本机测试（不发布市场）。同标题重复安装会更新同一条目。写之前先读「创作指南」type=game 了解游戏 HTML 与宿主的通信协议。",
+        "Instal game kecil yang telah dibuat ke Lobi Game → Bengkel Kreatif → Pengujian Lokal (tidak dipublikasikan ke toko). Instalasi berulang dengan judul yang sama akan memperbarui entri yang sama. Baca 'Panduan Kreatif' type=game terlebih dahulu untuk memahami protokol komunikasi antara HTML game dan host.",
     schemaLines: [
-        "  参数：",
-        "    · title (必填) — 游戏名",
-        "    · gameHtml (必填) — 游戏正体单文件 HTML",
-        "    · roleSlots (可选) — 角色槽位数组 [{id,label,description,required,min,max}]；不填则为无角色游戏",
-        "    · pickerHtml (启用 roleSlots 时必填) — 角色选择界面 HTML",
-        "    · subtitle / synopsis / playNote / tags (可选) — 陈列信息",
-        "    · fromDraft (可选) — true=从同标题草稿读取全部内容安装（大游戏先分段存草稿再用它）",
-        '  调用：[执行动作:安装本机游戏({"title":"五子棋","gameHtml":"<!doctype html>…"})] 或 [执行动作:安装本机游戏({"title":"五子棋","fromDraft":true})]',
+        "  Parameter:",
+        "    · title (wajib) — Nama game",
+        "    · gameHtml (wajib) — HTML tunggal bodi game",
+        "    · roleSlots (opsional) — Array slot karakter [{id,label,description,required,min,max}]; kosongkan jika game tanpa karakter",
+        "    · pickerHtml (wajib jika roleSlots diaktifkan) — HTML antarmuka pilihan karakter",
+        "    · subtitle / synopsis / playNote / tags (opsional) — Informasi tampilan",
+        "    · fromDraft (opsional) — true=baca semua konten dari draf berjudul sama untuk instalasi (game besar disimpan ke draf secara bertahap lalu gunakan ini)",
+        '  Panggilan: [Aksi: Instal Game Lokal ({"title":"Gomoku","gameHtml":"<!doctype html>…"})] atau [Aksi: Instal Game Lokal ({"title":"Gomoku","fromDraft":true})]',
     ],
     async run(args, context) {
         const title = text(args.title, 80);
-        if (!title) return "缺少 title（游戏名）。";
+        if (!title) return "Kurang title (nama game).";
         // fromDraft：从同标题草稿取内容（大游戏分段存草稿后安装，不必重新传大字段）
         let sourceDraft: GameTemplateDraft | null = null;
         if (args.fromDraft === true) {
             const found = loadGameDrafts().find((item) => norm(item.title) === norm(title));
-            if (!found) return `草稿箱里没有「${title}」。先用「写入」type=game 写入草稿（大游戏可分段追加），再发布。`;
+            if (!found) return `Tidak ada ' ${title} ' di kotak draf. Gunakan 'Tulis' type=game untuk menulis ke draf terlebih dahulu (game besar dapat ditambahkan secara bertahap), lalu publikasikan.`;
             sourceDraft = found.draft;
         }
         const gameHtml = sourceDraft ? sourceDraft.gameHtml : typeof args.gameHtml === "string" ? args.gameHtml : "";
         // fromDraft 时陈列字段与 tags 也取自草稿（否则 fromDraft 安装会丢掉草稿里的标签）
         const draftTags = sourceDraft ? sourceDraft.tagsText.split(/[\s,，]+/).filter(Boolean).slice(0, 8) : null;
-        if (!gameHtml.trim()) return "缺少 gameHtml（游戏单文件 HTML）。大游戏先用「写入」type=game field=gameHtml 分段写进草稿，再发布。";
-        const gameHtmlProblem = validateGeneratedHtml(gameHtml, `游戏「${title}」的 gameHtml`);
+        if (!gameHtml.trim()) return "Kurang gameHtml (HTML tunggal game). Untuk game besar, gunakan 'Tulis' type=game field=gameHtml untuk menulis ke draf secara bertahap, lalu publikasikan.";
+        const gameHtmlProblem = validateGeneratedHtml(gameHtml, `Game ' ${title} 」gameHtml`);
         if (gameHtmlProblem) return gameHtmlProblem;
         const roleSlots = sourceDraft ? parseGameRoleSlots(sourceDraft.roleSlotsText) : normalizeRoleSlots(args.roleSlots);
         const pickerHtml = sourceDraft ? sourceDraft.pickerHtml.trim() : typeof args.pickerHtml === "string" ? args.pickerHtml.trim() : "";
-        if (roleSlots.length > 0 && !pickerHtml) return "启用 roleSlots 时必须提供 pickerHtml（角色选择界面）。";
+        if (roleSlots.length > 0 && !pickerHtml) return "pickerHtml (Antarmuka Pemilihan Karakter) harus disediakan saat roleSlots diaktifkan.";
 
         const slug = stableSlug(title);
         const now = new Date().toISOString();
@@ -593,7 +593,7 @@ const installGameTool: QaContentTool = {
             coverImage: "",
             tags: draftTags ?? normalizeStringArray(args.tags, 8, 24),
             authorId: "qa_workshop",
-            authorName: "工坊",
+            authorName: "Bengkel",
             authorAvatar: "",
             source: "local",
             version: 1,
@@ -610,62 +610,62 @@ const installGameTool: QaContentTool = {
             updatedAt: now,
         };
         const result = upsertLocalTestGame(`qa_${slug}`, template);
-        if (!result.ok) return `安装失败：${result.error ?? "游戏包无效"}。检查 gameHtml 是否为完整 HTML。`;
+        if (!result.ok) return `Instalasi gagal: ${result.error ?? "Paket game tidak valid"} . Periksa apakah gameHtml adalah HTML yang lengkap.`;
         context?.onContentCreated?.({ type: "game", refId: result.installedGame?.localId ?? `localtest_game_qa_${slug}`, title });
-        return `✓ 已安装本机游戏「${title}」。请告诉用户：点输入框旁的预览按钮即可直接游玩；游戏也在 游戏大厅 → 创作工坊 → 本机测试；重复安装同名游戏会自动更新。`;
+        return `✓ Berhasil menginstal game lokal " ${title} ". Beritahu pengguna: klik tombol pratinjau di sebelah kotak input untuk langsung bermain; game juga ada di Lobi Game → Workshop → Tes Lokal; menginstal ulang game dengan nama yang sama akan memperbarui secara otomatis.`;
     },
 };
 
 // ── 上架本机剧场（黑市剧场 · 工作室 · 本机测试）──
 
 const installTheaterTool: QaContentTool = {
-    name: "上架本机剧场",
+    name: "Terbitkan Teater Lokal",
     nativeName: "install_local_theater",
     parameters: {
         type: "object",
         properties: {
-            title: { type: "string", description: "档案名" },
-            aiInstruction: { type: "string", description: "给 AI 的完整演出指令，支持 {{char}}/{{user}} 宏" },
-            openingHtml: { type: "string", description: "开场画面 HTML" },
+            title: { type: "string", description: "Nama Arsip" },
+            aiInstruction: { type: "string", description: "Perintah pertunjukan lengkap untuk AI, mendukung makro {{char}}/{{user}}" },
+            openingHtml: { type: "string", description: "HTML Layanan Pembukaan" },
             outputContract: { type: "string" },
             renderRules: { type: "array", items: { type: "object", properties: { pattern: { type: "string" }, flags: { type: "string" }, className: { type: "string" }, template: { type: "string" } } } },
             renderCss: { type: "string" }, memorySummaryPrompt: { type: "string" },
             subtitle: { type: "string" }, synopsis: { type: "string" }, storyText: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
             rarity: { type: "string", enum: ["common", "rare", "legend", "encrypted"] },
-            glyph: { type: "string" }, durationTurns: { type: "number", description: "回合数上限 1-30，默认 8" },
-            fromDraft: { type: "boolean", description: "true=从同标题草稿读取内容上架（分段写完超长开场后用，不必重新传大字段）" },
+            glyph: { type: "string" }, durationTurns: { type: "number", description: "Batas jumlah giliran 1-30, default 8" },
+            fromDraft: { type: "boolean", description: "true=Baca konten dari draf dengan judul yang sama untuk diterbitkan (digunakan setelah menulis pembukaan panjang secara bertahap, tidak perlu mengirim ulang field besar)" },
         },
         required: ["title"],
     },
     description:
-        "把写好的黑市剧场（夜间档案）上架到 黑市剧场 → 工作室 → 本机测试（不发布市场、不扣钱）。同标题重复上架会更新同一条目。写之前先读「创作指南」type=theater。",
+        "Terbitkan teater pasar gelap (arsip malam) yang telah ditulis ke Teater Pasar Gelap → Workshop → Tes Lokal (tidak menerbitkan ke pasar, tidak memotong uang). Penerbitan ulang dengan judul yang sama akan memperbarui entri yang sama. Baca \"Panduan Kreasi\" type=theater sebelum menulis.",
     schemaLines: [
-        "  参数：",
-        "    · title (必填) — 档案名",
-        "    · aiInstruction (必填) — 给 AI 的完整演出指令（支持 {{char}}/{{user}} 宏）",
-        "    · openingHtml (必填) — 开场画面 HTML",
-        "    · outputContract / renderRules / renderCss / memorySummaryPrompt (可选) — 输出与渲染控制",
-        "    · subtitle / synopsis / storyText / tags / rarity / glyph / durationTurns (可选) — 陈列与回合数",
-        "    · fromDraft (可选) — true=从同标题草稿读取内容上架（大字段先分段存草稿再用它）",
-        '  调用：[执行动作:上架本机剧场({"title":"雨夜档案","aiInstruction":"…","openingHtml":"<div>…</div>"})] 或 [执行动作:上架本机剧场({"title":"雨夜档案","fromDraft":true})]',
+        "  Parameter:",
+        "    · title (wajib) — Nama arsip",
+        "    · aiInstruction (wajib) — Perintah pertunjukan lengkap untuk AI (mendukung makro {{char}}/{{user}})",
+        "    · openingHtml (wajib) — HTML layar pembukaan",
+        "    · outputContract / renderRules / renderCss / memorySummaryPrompt (opsional) — Kontrol output dan rendering",
+        "    · subtitle / synopsis / storyText / tags / rarity / glyph / durationTurns (opsional) — Tampilan dan jumlah giliran",
+        "    · fromDraft (opsional) — true=Baca konten dari draf dengan judul yang sama untuk menerbitkan (simpan field besar ke draf secara bertahap terlebih dahulu lalu gunakan ini)",
+        '  Panggil: [Eksekusi Aksi: Terbitkan Teater Lokal({"title":"Arsip Malam Hujan","aiInstruction":"…","openingHtml":"<div>…</div>"})] atau [Eksekusi Aksi: Terbitkan Teater Lokal({"title":"Arsip Malam Hujan","fromDraft":true})]',
     ],
     async run(args, context) {
         const title = text(args.title, 80);
-        if (!title) return "缺少 title（档案名）。";
+        if (!title) return "Judul (nama arsip) tidak ada.";
         // fromDraft：从同标题草稿取内容（超长字段分段存草稿后上架）
         let theaterDraft: Record<string, unknown> | null = null;
         if (args.fromDraft === true) {
             const found = loadBmDrafts().find((item) => norm(item.title) === norm(title));
-            if (!found) return `剧场草稿箱里没有「${title}」。先用「写入」type=theater 写入草稿（大字段可分段追加），再发布。`;
+            if (!found) return `Tidak ada " ${title} " di kotak draf teater. Gunakan "Tulis" type=theater untuk menulis ke draf terlebih dahulu (field besar dapat ditambahkan secara bertahap), lalu publikasikan.`;
             theaterDraft = found.draft as unknown as Record<string, unknown>;
         }
         const pick = (key: string, arg: unknown): string =>
             typeof arg === "string" && arg.trim() ? arg.trim() : theaterDraft ? String(theaterDraft[key] ?? "").trim() : "";
         const aiInstruction = pick("aiInstruction", args.aiInstruction);
         const openingHtml = pick("openingHtml", args.openingHtml);
-        if (!aiInstruction) return "缺少 aiInstruction（演出指令）。";
-        if (!openingHtml) return "缺少 openingHtml（开场画面）。";
+        if (!aiInstruction) return "aiInstruction (perintah pertunjukan) tidak ada.";
+        if (!openingHtml) return "openingHtml (layar pembukaan) tidak ada.";
 
         const slug = stableSlug(title);
         const now = new Date().toISOString();
@@ -687,7 +687,7 @@ const installTheaterTool: QaContentTool = {
             glyph: text(args.glyph, 8) || "◆",
             price: 0,
             authorId: "qa_workshop",
-            authorName: "工坊",
+            authorName: "Bengkel",
             source: "local",
             version: 1,
             durationTurns,
@@ -710,9 +710,9 @@ const installTheaterTool: QaContentTool = {
             updatedAt: now,
         };
         const result = upsertLocalTestTheater(`qa_${slug}`, template);
-        if (!result.ok) return `上架失败：${result.error ?? "夜间档案无效"}。`;
+        if (!result.ok) return `Gagal menerbitkan: ${result.error ?? "Arsip malam tidak valid"}。`;
         context?.onContentCreated?.({ type: "theater", refId: result.ownedTheater?.localId ?? `localtest_theater_qa_${slug}`, title });
-        return `✓ 已上架本机剧场「${title}」。请告诉用户：点输入框旁的预览按钮即可直接试演；剧场也在 黑市剧场 → 工作室 → 本机测试；重复上架同名剧场会自动更新。`;
+        return `✓ Berhasil menerbitkan teater lokal " ${title} ". Beritahu pengguna: klik tombol pratinjau di sebelah kotak input untuk langsung mencoba pertunjukan; teater juga ada di Teater Pasar Gelap → Workshop → Tes Lokal; menerbitkan ulang teater dengan nama yang sama akan memperbarui secara otomatis.`;
     },
 };
 
@@ -759,7 +759,7 @@ function paginate(doc: string, pageArg: unknown, head: string): string {
     const pages = Math.max(1, Math.ceil(doc.length / pageSize));
     const page = Math.min(pages, Math.max(1, typeof pageArg === "number" ? Math.floor(pageArg) : 1));
     const slice = doc.slice((page - 1) * pageSize, page * pageSize);
-    return `【${head} 第 ${page}/${pages} 页】${pages > 1 ? "（还有内容，用 page 参数翻页）" : ""}\n${slice}`;
+    return `【${head} Bagian ${page}/${pages} 】 ${pages > 1 ? "（Masih ada konten, gunakan parameter page untuk membalik halaman）" : ""}\n${slice}`;
 }
 
 function section(label: string, value: string): string {
@@ -782,7 +782,7 @@ async function fetchMarketOwnershipData(): Promise<MarketOwnershipData> {
 async function denyIfOthersMarketApp(app: InstalledCustomApp, action: string): Promise<string | null> {
     // 资源集市导入的应用不依赖服务端判定，离线也照样拒绝
     if (app.resourceHubPath) {
-        return `「${app.name}」是从资源集市导入的他人作品，只能在本机使用，${action}仅限作者本人。`;
+        return `「${app.name} " adalah karya orang lain yang diimpor dari pasar sumber daya dan hanya dapat digunakan secara lokal, ${action} Hanya untuk penulis asli.`;
     }
     let data: MarketOwnershipData;
     try {
@@ -792,52 +792,52 @@ async function denyIfOthersMarketApp(app: InstalledCustomApp, action: string): P
         // 带市场标记的一律拒绝，宁可等联网确认；仅无标记应用放行——
         // 刚在本机写出的新应用不能因断网而无法继续迭代。
         if (!app.marketItemId) return null;  // 集市导入的已在函数开头拦下，这里只剩纯本地创作
-        return `「${app.name}」关联了应用市场条目，当前无法确认你是否为其作者（未登录或网络异常），为保护创作者版权，暂不能${action}。请联网并登录后重试；如果这是你自己发布的应用，届时即可正常操作。`;
+        return `「${app.name} " dikaitkan dengan entri pasar aplikasi, dan saat ini tidak dapat dikonfirmasi apakah Anda adalah penulisnya (belum masuk atau ada gangguan jaringan). Untuk melindungi hak cipta kreator, untuk sementara tidak dapat ${action} Silakan sambungkan ke internet dan masuk lalu coba lagi; jika ini adalah aplikasi yang Anda publikasikan sendiri, Anda dapat beroperasi secara normal saat itu.`;
     }
     if (classifyInstalledApp(app, data) === "others") {
-        return `「${app.name}」是从应用市场安装的他人作品，为保护创作者版权，${action}仅限作者本人。如需二次创作，请联系原作者或在市场中查看其授权说明。`;
+        return `「${app.name} " adalah karya orang lain yang diinstal dari pasar aplikasi. Untuk melindungi hak cipta kreator, ${action} Hanya untuk penulis asli. Jika Anda perlu membuat karya turunan, silakan hubungi penulis asli atau lihat instruksi lisensinya di pasar.`;
     }
     return null;
 }
 
 const readContentTool: QaContentTool = {
-    name: "读取本机内容",
+    name: "Baca konten lokal",
     nativeName: "read_local_content",
     parameters: {
         type: "object",
         properties: {
-            type: { type: "string", enum: ["app", "game", "theater"], description: "内容类型" },
-            name: { type: "string", description: "APP 名 / 游戏标题 / 剧场档案名（先用「清单」查有什么）" },
-            page: { type: "number", description: "内容较长时分页返回，默认第 1 页" },
+            type: { type: "string", enum: ["app", "game", "theater"], description: "Jenis konten" },
+            name: { type: "string", description: "Nama APP / Judul Game / Nama Arsip Teater (gunakan \"Daftar\" untuk memeriksa apa yang ada terlebih dahulu)" },
+            page: { type: "number", description: "Kembalikan halaman demi halaman saat konten panjang, default halaman 1" },
         },
         required: ["type", "name"],
     },
     description:
-        "读取一条本机内容的完整源码与字段：自定义 APP（含 HTML）、游戏（草稿箱优先，其次本机测试）、剧场（草稿箱优先，其次本机测试）。修改前先读，改完用对应的保存/安装工具写回。",
+        "Membaca kode sumber lengkap dan kolom dari konten lokal: Aplikasi kustom (termasuk HTML), Game (prioritas Kotak Draf, lalu Pengujian Lokal), Teater (prioritas Kotak Draf, lalu Pengujian Lokal). Baca sebelum mengubah, dan tulis kembali menggunakan alat simpan/instal yang sesuai setelah selesai.",
     schemaLines: [
-        "  参数：",
-        "    · type (必填) — app / game / theater",
-        "    · name (必填) — APP 名 / 游戏标题 / 剧场档案名",
-        "    · page (可选) — 内容较长时分页，默认第 1 页",
-        '  调用：[执行动作:读取本机内容({"type":"game","name":"五子棋"})]',
+        "  Parameter:",
+        "    · type (wajib) — app / game / theater",
+        "    · name (wajib) — Nama APP / Judul Game / Nama Arsip Teater",
+        "    · page (opsional) — Penomoran halaman jika konten panjang, default hal 1",
+        '  Panggil: [Jalankan Aksi:Baca Konten Lokal({"type":"game","name":"Gomoku"})]',
     ],
     async run(args) {
         const type = text(args.type, 20);
         const name = text(args.name, 80);
-        if (!name) return "缺少 name。先用「清单」看看本机有什么。";
+        if (!name) return "Kurang name. Gunakan \"Daftar\" untuk melihat apa yang ada di perangkat.";
 
         if (type === "app") {
             const app = loadInstalledCustomApps().find((item) => norm(item.name) === norm(name));
-            if (!app) return `没有找到名为「${name}」的自定义 APP。先用「清单」确认名称。`;
-            const denial = await denyIfOthersMarketApp(app, "读取源码");
+            if (!app) return `Tidak ditemukan APP kustom bernama " ${name} ". Gunakan "Daftar" untuk memastikan nama.`;
+            const denial = await denyIfOthersMarketApp(app, "Baca kode sumber");
             if (denial) return denial;
             const assets = Object.values(app.assets).map((a) => a.path);
             const doc = [
-                `名称：${app.name} · v${app.version}`,
-                `简介：${app.description || "（无）"}`,
-                `权限：${app.permissions.join("、") || "（无）"}`,
-                `市场关联：${app.marketItemId ? `已上架（条目 ${app.marketItemId}${app.hasUnpublishedChanges ? "，有未发布改动" : ""}）` : "未上架"}`,
-                `附带资源：${assets.length ? assets.join("、") : "（无，单文件应用）"}`,
+                `Nama: ${app.name} · v${app.version}`,
+                `Bio: ${app.description || "(Tidak ada)"}`,
+                `Izin: ${app.permissions.join("、") || "(Tidak ada)"}`,
+                `Tautan Pasar: ${app.marketItemId ? `Telah dirilis (entri ${app.marketItemId}${app.hasUnpublishedChanges ? ", ada perubahan yang belum dipublikasikan" : ""}）` : "Tidak di rak"}`,
+                `Sumber daya terlampir: ${assets.length ? assets.join("、") : "(Tidak ada, aplikasi file tunggal)"}`,
                 section("entryHtml", app.entryHtml),
             ].join("\n");
             return paginate(doc, args.page, `APP「${app.name}」`);
@@ -848,32 +848,32 @@ const readContentTool: QaContentTool = {
             if (draft) {
                 const d = draft.draft;
                 const doc = [
-                    `来源：草稿箱（标题「${draft.title}」）`,
-                    `发布关联：${draft.publishedTemplateId ? `已发布（条目 ${draft.publishedTemplateId}${draft.hasUnpublishedChanges ? "，有未发布改动" : ""}）` : "未发布"}`,
-                    `subtitle：${d.subtitle || "（无）"}`,
-                    `synopsis：${d.synopsis || "（无）"}`,
-                    `playNote：${d.playNote || "（无）"}`,
-                    `tags：${d.tagsText || "（无）"}`,
+                    `Sumber: Kotak draf (Judul " ${draft.title}」）`,
+                    `Tautan Rilis: ${draft.publishedTemplateId ? `Telah dirilis (entri ${draft.publishedTemplateId}${draft.hasUnpublishedChanges ? ", ada perubahan yang belum dipublikasikan" : ""}）` : "Belum dipublikasikan"}`,
+                    `subtitle：${d.subtitle || "(Tidak ada)"}`,
+                    `synopsis：${d.synopsis || "(Tidak ada)"}`,
+                    `playNote：${d.playNote || "(Tidak ada)"}`,
+                    `tags：${d.tagsText || "(Tidak ada)"}`,
                     `roleSlots：${d.roleSlotsText || "[]"}`,
                     section("gameHtml", d.gameHtml),
                     section("pickerHtml", d.pickerHtml),
                 ].join("\n");
-                return paginate(doc, args.page, `游戏草稿「${draft.title}」`);
+                return paginate(doc, args.page, `Draf game " ${draft.title}」`);
             }
             const installed = loadGameState().installedGames
                 .find((g) => isLocalTestGameId(g.localId) && norm(g.templateSnapshot.title) === norm(name));
-            if (!installed) return `草稿箱和本机测试里都没有找到「${name}」。先用「清单」确认名称。`;
+            if (!installed) return `Tidak ditemukan " ${name} " di Kotak Draf maupun Pengujian Lokal. Gunakan "Daftar" untuk memastikan nama.`;
             const t = installed.templateSnapshot;
             const doc = [
-                `来源：本机测试（localId ${installed.localId}）`,
-                `subtitle：${t.subtitle || "（无）"}`,
-                `synopsis：${t.synopsis || "（无）"}`,
-                `tags：${t.tags.join("、") || "（无）"}`,
+                `Sumber: Pengujian lokal (localId ${installed.localId}）`,
+                `subtitle：${t.subtitle || "(Tidak ada)"}`,
+                `synopsis：${t.synopsis || "(Tidak ada)"}`,
+                `tags：${t.tags.join("、") || "(Tidak ada)"}`,
                 `roleSlots：${JSON.stringify(t.roleSlots)}`,
                 section("gameHtml", t.gameHtml),
                 section("pickerHtml", t.pickerHtml),
             ].join("\n");
-            return paginate(doc, args.page, `本机测试游戏「${t.title}」`);
+            return paginate(doc, args.page, `Game pengujian lokal " ${t.title}」`);
         }
 
         if (type === "theater") {
@@ -881,12 +881,12 @@ const readContentTool: QaContentTool = {
             if (draft) {
                 const d = draft.draft;
                 const doc = [
-                    `来源：草稿箱（标题「${draft.title}」）`,
-                    `发布关联：${draft.sourceTemplateId ? `已发布（档案 ${draft.sourceTemplateId}${draft.hasUnpublishedChanges ? "，有未发布改动" : ""}）` : "未发布"}`,
-                    `subtitle：${text(d.subtitle, 300) || "（无）"}`,
-                    `synopsis：${text(d.synopsis, 1000) || "（无）"}`,
-                    `storyText：${text(d.storyText, 3000) || "（无）"}`,
-                    `tags：${text(d.tagsText, 200) || "（无）"}`,
+                    `Sumber: Kotak draf (Judul " ${draft.title}」）`,
+                    `Tautan Rilis: ${draft.sourceTemplateId ? `Telah dirilis (arsip ${draft.sourceTemplateId}${draft.hasUnpublishedChanges ? ", ada perubahan yang belum dipublikasikan" : ""}）` : "Belum dipublikasikan"}`,
+                    `subtitle：${text(d.subtitle, 300) || "(Tidak ada)"}`,
+                    `synopsis：${text(d.synopsis, 1000) || "(Tidak ada)"}`,
+                    `storyText：${text(d.storyText, 3000) || "(Tidak ada)"}`,
+                    `tags：${text(d.tagsText, 200) || "(Tidak ada)"}`,
                     section("aiInstruction", String(d.aiInstruction ?? "")),
                     section("openingHtml", String(d.openingHtml ?? "")),
                     section("outputContract", String(d.outputContract ?? "")),
@@ -894,16 +894,16 @@ const readContentTool: QaContentTool = {
                     section("renderCss", String(d.renderCss ?? "")),
                     section("memorySummaryPrompt", String(d.memorySummaryPrompt ?? "")),
                 ].join("\n");
-                return paginate(doc, args.page, `剧场草稿「${draft.title}」`);
+                return paginate(doc, args.page, `Draf teater " ${draft.title}」`);
             }
             const owned = loadBlackMarketState().ownedTheaters
                 .find((t) => isLocalTestTheaterId(t.localId) && norm(t.templateSnapshot.title) === norm(name));
-            if (!owned) return `草稿箱和本机测试里都没有找到「${name}」。先用「清单」确认名称。`;
+            if (!owned) return `Tidak ditemukan " ${name} " di Kotak Draf maupun Pengujian Lokal. Gunakan "Daftar" untuk memastikan nama.`;
             const t = owned.templateSnapshot;
             const doc = [
-                `来源：本机测试（localId ${owned.localId}）`,
-                `subtitle：${t.subtitle || "（无）"}`,
-                `synopsis：${t.synopsis || "（无）"}`,
+                `Sumber: Pengujian lokal (localId ${owned.localId}）`,
+                `subtitle：${t.subtitle || "(Tidak ada)"}`,
+                `synopsis：${t.synopsis || "(Tidak ada)"}`,
                 `durationTurns：${t.durationTurns}`,
                 section("aiInstruction", t.aiInstruction),
                 section("openingHtml", t.openingHtml),
@@ -912,55 +912,55 @@ const readContentTool: QaContentTool = {
                 section("renderCss", t.renderCss),
                 section("memorySummaryPrompt", t.memorySummaryPrompt),
             ].join("\n");
-            return paginate(doc, args.page, `本机测试剧场「${t.title}」`);
+            return paginate(doc, args.page, `Teater pengujian lokal " ${t.title}」`);
         }
 
-        return "type 需为 app / game / theater 之一。";
+        return "type harus berupa salah satu dari app / game / theater.";
     },
 };
 
 // ── 保存游戏草稿（改草稿箱；只传要改的字段，未传的沿用原值）──
 
 const saveGameDraftTool: QaContentTool = {
-    name: "保存游戏草稿",
+    name: "Simpan draf game",
     nativeName: "save_game_draft",
     parameters: {
         type: "object",
         properties: {
-            title: { type: "string", description: "草稿标题（匹配现有草稿则更新，否则新建）" },
-            gameHtml: { type: "string", description: "游戏正体单文件 HTML（新建时必填；整体覆盖）" },
-            gameHtmlAppend: { type: "string", description: "追加到草稿现有 gameHtml 末尾（大游戏分多轮写，绕开单次输出上限）" },
-            roleSlots: { type: "array", description: "角色槽位；传 [] 表示无角色游戏", items: { type: "object", properties: { id: { type: "string" }, label: { type: "string" }, description: { type: "string" }, required: { type: "boolean" }, min: { type: "number" }, max: { type: "number" } } } },
-            pickerHtml: { type: "string", description: "角色选择界面 HTML" },
+            title: { type: "string", description: "Judul draf (perbarui jika cocok dengan draf yang ada, atau buat baru jika belum)" },
+            gameHtml: { type: "string", description: "HTML file tunggal inti game (wajib saat membuat baru; timpa keseluruhan)" },
+            gameHtmlAppend: { type: "string", description: "Tambahkan ke akhir gameHtml draf yang ada (game besar ditulis dalam beberapa tahap untuk menghindari batas output tunggal)" },
+            roleSlots: { type: "array", description: "Slot karakter; kirim [] jika game tanpa karakter", items: { type: "object", properties: { id: { type: "string" }, label: { type: "string" }, description: { type: "string" }, required: { type: "boolean" }, min: { type: "number" }, max: { type: "number" } } } },
+            pickerHtml: { type: "string", description: "HTML antarmuka pilihan karakter" },
             subtitle: { type: "string" }, synopsis: { type: "string" }, playNote: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
         },
         required: ["title"],
     },
     description:
-        "把游戏写进 游戏大厅 → 创作工坊 → 草稿箱：同标题草稿会被更新（只覆盖传入的字段，保留发布关联，卡片会提示有未发布改动），没有则新建。改用户已有的草稿前先用「读取本机内容」看当前内容。",
+        "Tulis game ke Lobi Game → Bengkel Kreatif → Kotak Draf: Draf dengan judul yang sama akan diperbarui (hanya menimpa kolom yang dikirim, pertahankan tautan rilis, kartu akan menunjukkan ada perubahan yang belum dipublikasikan), jika tidak ada akan dibuat baru. Sebelum mengubah draf pengguna yang sudah ada, gunakan \"Baca Konten Lokal\" untuk melihat konten saat ini.",
     schemaLines: [
-        "  参数：",
-        "    · title (必填) — 草稿标题（匹配现有草稿则更新，否则新建）",
-        "    · gameHtml (新建时必填) — 游戏正体单文件 HTML（整体覆盖）",
-        "    · gameHtmlAppend (可选) — 追加到现有 gameHtml 末尾：大游戏第一轮用 gameHtml 写骨架，后续轮用它分段续写",
-        "    · roleSlots / pickerHtml / subtitle / synopsis / playNote / tags (可选) — 只传要改的字段",
-        '  调用：[执行动作:保存游戏草稿({"title":"五子棋","synopsis":"新简介"})]',
+        "  Parameter:",
+        "    · title (wajib) — Judul draf (perbarui jika cocok dengan draf yang ada, atau buat baru)",
+        "    · gameHtml (wajib saat membuat baru) — HTML file tunggal inti game (timpa keseluruhan)",
+        "    · gameHtmlAppend (opsional) — Tambahkan ke akhir gameHtml yang ada: game besar menggunakan gameHtml untuk kerangka pada tahap pertama, dan gunakan ini untuk kelanjutan bertahap di tahap berikutnya",
+        "    · roleSlots / pickerHtml / subtitle / synopsis / playNote / tags (opsional) — Hanya kirim kolom yang ingin diubah",
+        '  Panggil: [Jalankan Aksi:Simpan Draf Game({"title":"Gomoku","synopsis":"Sinopsis baru"})]',
     ],
     async run(args) {
         const title = text(args.title, 80);
-        if (!title) return "缺少 title（草稿标题）。";
+        if (!title) return "Kurang title (judul draf).";
         const drafts = loadGameDrafts();
         const existing = drafts.find((item) => norm(item.title) === norm(title));
         const appendHtml = typeof args.gameHtmlAppend === "string" ? args.gameHtmlAppend : "";
         let gameHtml = typeof args.gameHtml === "string" && args.gameHtml.trim() ? args.gameHtml : existing?.draft.gameHtml ?? "";
         if (appendHtml) gameHtml = (gameHtml || "") + appendHtml;
-        if (!gameHtml.trim()) return `草稿箱里没有「${title}」，新建草稿必须提供 gameHtml。`;
-        if (gameHtml.length > 2_000_000) return "gameHtml 超过 2MB 上限。";
+        if (!gameHtml.trim()) return `Tidak ada ' ${title} ", membuat draf baru harus menyertakan gameHtml.`;
+        if (gameHtml.length > 2_000_000) return "gameHtml melebihi batas 2MB.";
 
         const base: GameTemplateDraft = existing?.draft ?? {
             title, codeName: "QA", subtitle: "", synopsis: "", playNote: "", coverImage: "",
-            tagsText: "互动", authorName: "工坊", roleSlotsText: "[]", pickerHtml: "", gameHtml: "",
+            tagsText: "Interaksi", authorName: "Bengkel", roleSlotsText: "[]", pickerHtml: "", gameHtml: "",
             allowExternalControl: false,
         };
         const next: GameTemplateDraft = {
@@ -989,25 +989,25 @@ const saveGameDraftTool: QaContentTool = {
         };
         saveGameDrafts([record, ...drafts.filter((item) => item.id !== record.id)]);
         const linked = existing?.publishedTemplateId
-            ? "该草稿关联了已发布条目，卡片会显示「有未发布改动」，用户在草稿编辑器点「更新发布」即可同步到共享大厅。"
-            : "用户可在草稿编辑器里点「本机测试」试玩或「发布共享」上架。";
-        const appendNote = appendHtml ? `本次追加 ${appendHtml.length.toLocaleString()} 字符，gameHtml 当前共 ${gameHtml.length.toLocaleString()} 字符。写完后可用「安装本机游戏」fromDraft 上架试玩。` : "";
-        return `✓ 已${existing ? "更新" : "新建"}游戏草稿「${title}」（游戏大厅 → 创作工坊 → 草稿箱）。${appendNote}${linked}`;
+            ? "Draft ini terhubung ke entri yang dipublikasikan, kartu akan menampilkan \"Ada perubahan belum dipublikasikan\", pengguna dapat mengklik \"Perbarui Publikasi\" di editor draft untuk menyinkronkannya ke lobi bersama."
+            : "Pengguna dapat mengklik \"Uji Perangkat\" untuk mencoba atau \"Publikasikan Bersama\" untuk mencantumkannya di editor draft.";
+        const appendNote = appendHtml ? `Penambahan kali ini ${appendHtml.length.toLocaleString()} karakter, gameHtml saat ini total ${gameHtml.length.toLocaleString()} karakter. Setelah selesai, Anda dapat menggunakan "Instal Game Lokal" fromDraft untuk mencantumkan dan memainkannya.` : "";
+        return `✓ Sudah ${existing ? "memperbarui" : "Baru"} Draf game " ${title} " (Lobi Game → Lokakarya Kreasi → Kotak Draft). ${appendNote}${linked}`;
     },
 };
 
 // ── 保存剧场草稿（改草稿箱；只传要改的字段，未传的沿用原值）──
 
 const saveTheaterDraftTool: QaContentTool = {
-    name: "保存剧场草稿",
+    name: "Simpan Draft Teater",
     nativeName: "save_theater_draft",
     parameters: {
         type: "object",
         properties: {
-            title: { type: "string", description: "档案名（匹配现有草稿则更新，否则新建）" },
-            aiInstruction: { type: "string", description: "给 AI 的完整演出指令（新建时必填）" },
-            openingHtml: { type: "string", description: "开场画面 HTML（新建时必填；整体覆盖）" },
-            openingHtmlAppend: { type: "string", description: "追加到草稿现有 openingHtml 末尾（超长开场分多轮写）" },
+            title: { type: "string", description: "Nama arsip (perbarui jika cocok dengan draft yang ada, atau buat baru jika tidak)" },
+            aiInstruction: { type: "string", description: "Instruksi pertunjukan lengkap untuk AI (wajib saat membuat baru)" },
+            openingHtml: { type: "string", description: "HTML layar pembuka (wajib saat membuat baru; menimpa seluruhnya)" },
+            openingHtmlAppend: { type: "string", description: "Tambahkan ke akhir openingHtml draft yang ada (pembuka yang sangat panjang ditulis dalam beberapa ronde)" },
             outputContract: { type: "string" },
             renderRules: { type: "array", items: { type: "object", properties: { pattern: { type: "string" }, flags: { type: "string" }, className: { type: "string" }, template: { type: "string" } } } },
             renderCss: { type: "string" }, memorySummaryPrompt: { type: "string" },
@@ -1017,32 +1017,32 @@ const saveTheaterDraftTool: QaContentTool = {
         required: ["title"],
     },
     description:
-        "把剧场写进 黑市剧场 → 工作室 → 草稿箱：同名草稿会被更新（只覆盖传入的字段，保留发布关联，卡片会提示有未发布改动），没有则新建。改用户已有的草稿前先用「读取本机内容」看当前内容。",
+        "Tulis teater ke Pasar Gelap Teater → Studio → Kotak Draft: Draft dengan nama yang sama akan diperbarui (hanya menimpa bidang yang diteruskan, mempertahankan asosiasi publikasi, kartu akan meminta ada perubahan yang belum dipublikasikan), jika tidak ada maka buat baru. Sebelum mengubah draft pengguna yang sudah ada, gunakan \"Baca Konten Lokal\" untuk melihat konten saat ini.",
     schemaLines: [
-        "  参数：",
-        "    · title (必填) — 档案名（匹配现有草稿则更新，否则新建）",
-        "    · aiInstruction / openingHtml (新建时必填) — 演出指令 / 开场画面",
-        "    · openingHtmlAppend (可选) — 追加到现有 openingHtml 末尾（超长开场分多轮写）",
-        "    · outputContract / renderRules / renderCss / memorySummaryPrompt / subtitle / synopsis / storyText / tags (可选) — 只传要改的字段",
-        '  调用：[执行动作:保存剧场草稿({"title":"雨夜档案","synopsis":"新简介"})]',
+        "  Parameter:",
+        "    · title (wajib) — Nama arsip (perbarui jika cocok dengan draft yang ada, atau buat baru jika tidak)",
+        "    · aiInstruction / openingHtml (wajib saat membuat baru) — Instruksi pertunjukan / Layar pembuka",
+        "    · openingHtmlAppend (opsional) — Tambahkan ke akhir openingHtml yang ada (pembuka yang sangat panjang ditulis dalam beberapa ronde)",
+        "    · outputContract / renderRules / renderCss / memorySummaryPrompt / subtitle / synopsis / storyText / tags (opsional) — Hanya teruskan bidang yang ingin diubah",
+        '  Panggil: [Tindakan: Simpan Draft Teater({"title":"Arsip Malam Hujan","synopsis":"Sinopsis Baru"})]',
     ],
     async run(args) {
         const title = text(args.title, 80);
-        if (!title) return "缺少 title（档案名）。";
+        if (!title) return "Judul (nama arsip) tidak ada.";
         const drafts = loadBmDrafts();
         const existing = drafts.find((item) => norm(item.title) === norm(title));
         const base = existing?.draft ?? {
             title, codeName: "QA", subtitle: "", synopsis: "", storyText: "", tagsText: "",
-            price: "0", authorName: "工坊", openingHtml: "", allowExternalControl: false,
+            price: "0", authorName: "Bengkel", openingHtml: "", allowExternalControl: false,
             aiInstruction: "", outputContract: "", renderRulesText: "[]", renderCss: "", memorySummaryPrompt: "",
         };
         const aiInstruction = typeof args.aiInstruction === "string" && args.aiInstruction.trim() ? args.aiInstruction : String(base.aiInstruction ?? "");
         const openingAppend = typeof args.openingHtmlAppend === "string" ? args.openingHtmlAppend : "";
         let openingHtml = typeof args.openingHtml === "string" && args.openingHtml.trim() ? args.openingHtml : String(base.openingHtml ?? "");
         if (openingAppend) openingHtml = (openingHtml || "") + openingAppend;
-        if (openingHtml.length > 2_000_000) return "openingHtml 超过 2MB 上限。";
+        if (openingHtml.length > 2_000_000) return "openingHtml melebihi batas 2MB.";
         if (!aiInstruction.trim() || !openingHtml.trim()) {
-            return `草稿箱里没有「${title}」，新建草稿必须同时提供 aiInstruction 和 openingHtml。`;
+            return `Tidak ada ' ${title} ", draft baru harus menyediakan aiInstruction dan openingHtml secara bersamaan.`;
         }
         const next = {
             ...base,
@@ -1074,9 +1074,9 @@ const saveTheaterDraftTool: QaContentTool = {
         };
         saveBmDrafts([record, ...drafts.filter((item) => item.id !== record.id)]);
         const linked = existing?.sourceTemplateId
-            ? "该草稿关联了已发布档案，卡片会显示「有未发布改动」，用户在编辑器点「更新发布」即可同步到共享市场。"
-            : "用户可在编辑器里点「本机测试」试演或「发布共享」上架。";
-        return `✓ 已${existing ? "更新" : "新建"}剧场草稿「${title}」（黑市剧场 → 工作室 → 草稿箱）。${linked}`;
+            ? "Draft ini terhubung ke arsip yang dipublikasikan, kartu akan menampilkan \"Ada perubahan belum dipublikasikan\", pengguna dapat mengklik \"Perbarui Publikasi\" di editor untuk menyinkronkannya ke pasar bersama."
+            : "Pengguna dapat mengklik \"Uji Perangkat\" untuk mencoba atau \"Publikasikan Bersama\" untuk mencantumkannya di editor.";
+        return `✓ Sudah ${existing ? "memperbarui" : "Baru"} Draf teater " ${title} " (Teater Pasar Gelap → Studio → Kotak Draft). ${linked}`;
     },
 };
 
@@ -1094,27 +1094,27 @@ function keywordHits(fields: Array<[label: string, value: string]>, keyword: str
 }
 
 const listContentTool: QaContentTool = {
-    name: "本机内容清单",
+    name: "Daftar Konten Lokal",
     nativeName: "list_local_content",
     parameters: {
         type: "object",
         properties: {
-            keyword: { type: "string", description: "可选：按关键词过滤（匹配名称、简介、标签、源码等），不填列出全部" },
-            noop: { type: "string", description: "无需参数，忽略" },
+            keyword: { type: "string", description: "Opsional: Filter berdasarkan kata kunci (cocokkan nama, sinopsis, tag, kode sumber, dll.), kosongkan untuk mencantumkan semua" },
+            noop: { type: "string", description: "Tidak perlu parameter, abaikan" },
         },
     },
     description:
-        "列出当前本机的自定义 APP、游戏/剧场草稿箱、本机测试游戏与剧场，用于确认安装结果或决定读取/修改哪个。传 keyword 可按关键词检索：只列出名称/简介/标签/源码等字段包含该词的条目，并标注命中字段。",
+        "Mendaftarkan APP kustom lokal saat ini, kotak draft game/teater, game dan teater uji lokal, digunakan untuk mengonfirmasi hasil instalasi atau memutuskan mana yang akan dibaca/dimodifikasi. Teruskan keyword untuk mencari berdasarkan kata kunci: hanya cantumkan entri yang nama/sinopsis/tag/kode sumber dan bidang lainnya berisi kata tersebut, dan tandai bidang yang cocok.",
     schemaLines: [
-        "  参数：",
-        "    · keyword (可选) — 按关键词过滤，只列出命中的条目；不填列出全部",
-        '  调用：[执行动作:本机内容清单({})] 或 [执行动作:本机内容清单({"keyword":"五子棋"})]',
+        "  Parameter:",
+        "    · keyword (opsional) — Filter berdasarkan kata kunci, hanya cantumkan entri yang cocok; kosongkan untuk menampilkan semua",
+        '  Panggil: [Tindakan: Daftar Konten Lokal({})] atau [Tindakan: Daftar Konten Lokal({"keyword":"Gomoku"})]',
     ],
     async run(args) {
         const keyword = typeof args.keyword === "string" ? args.keyword.trim() : "";
         const draftMark = (linked: boolean, dirty?: boolean) =>
-            linked ? `（已发布${dirty ? "，有未发布改动" : ""}）` : "（未发布）";
-        const hitMark = (hits: string[] | null) => (hits ? ` ← 命中：${hits.join("、")}` : "");
+            linked ? `(Dipublikasikan ${dirty ? ", ada perubahan yang belum dipublikasikan" : ""}）` : "(Belum dipublikasikan)";
+        const hitMark = (hits: string[] | null) => (hits ? ` ← Cocok: ${hits.join("、")}` : "");
         const lines: string[] = [];
         let total = 0;
 
@@ -1122,21 +1122,21 @@ const listContentTool: QaContentTool = {
         const appHits = apps
             .map((a) => ({
                 item: `${a.name}${a.marketItemId ? draftMark(true, a.hasUnpublishedChanges) : ""}`,
-                hits: keywordHits([["名称", a.name], ["简介", a.description || ""], ["源码", a.entryHtml]], keyword),
+                hits: keywordHits([["nama", a.name], ["Bio", a.description || ""], ["Kode sumber", a.entryHtml]], keyword),
             }))
             .filter((r) => !r.hits || r.hits.length > 0);
         total += appHits.length;
-        lines.push(`自定义 APP（${keyword ? `命中 ${appHits.length}/${apps.length} 个` : `${apps.length} 个`}）：${appHits.length ? appHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "无"}`);
+        lines.push(`APP Kustom ( ${keyword ? `Cocok ${appHits.length}/${apps.length} 个` : `${apps.length} 个`}）：${appHits.length ? appHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "Tidak ada"}`);
 
         const gameDrafts = loadGameDrafts();
         const gameDraftHits = gameDrafts
             .map((d) => ({
                 item: `${d.title}${draftMark(Boolean(d.publishedTemplateId), d.hasUnpublishedChanges)}`,
-                hits: keywordHits([["标题", d.title], ["subtitle", d.draft.subtitle || ""], ["synopsis", d.draft.synopsis || ""], ["标签", d.draft.tagsText || ""], ["gameHtml", d.draft.gameHtml || ""], ["pickerHtml", d.draft.pickerHtml || ""]], keyword),
+                hits: keywordHits([["Judul", d.title], ["subtitle", d.draft.subtitle || ""], ["synopsis", d.draft.synopsis || ""], ["Label", d.draft.tagsText || ""], ["gameHtml", d.draft.gameHtml || ""], ["pickerHtml", d.draft.pickerHtml || ""]], keyword),
             }))
             .filter((r) => !r.hits || r.hits.length > 0);
         total += gameDraftHits.length;
-        lines.push(`游戏草稿箱（${keyword ? `命中 ${gameDraftHits.length}/${gameDrafts.length} 个` : `${gameDrafts.length} 个`}）：${gameDraftHits.length ? gameDraftHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "无"}`);
+        lines.push(`Kotak Draft Game ( ${keyword ? `Cocok ${gameDraftHits.length}/${gameDrafts.length} 个` : `${gameDrafts.length} 个`}）：${gameDraftHits.length ? gameDraftHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "Tidak ada"}`);
 
         const games = loadGameState().installedGames.filter((g) => isLocalTestGameId(g.localId));
         const gameHits = games
@@ -1144,22 +1144,22 @@ const listContentTool: QaContentTool = {
                 const t = g.templateSnapshot;
                 return {
                     item: t.title,
-                    hits: keywordHits([["标题", t.title], ["subtitle", t.subtitle || ""], ["synopsis", t.synopsis || ""], ["标签", (t.tags || []).join("、")], ["gameHtml", t.gameHtml || ""], ["pickerHtml", t.pickerHtml || ""]], keyword),
+                    hits: keywordHits([["Judul", t.title], ["subtitle", t.subtitle || ""], ["synopsis", t.synopsis || ""], ["Label", (t.tags || []).join("、")], ["gameHtml", t.gameHtml || ""], ["pickerHtml", t.pickerHtml || ""]], keyword),
                 };
             })
             .filter((r) => !r.hits || r.hits.length > 0);
         total += gameHits.length;
-        lines.push(`本机测试游戏（${keyword ? `命中 ${gameHits.length}/${games.length} 个` : `${games.length} 个`}）：${gameHits.length ? gameHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "无"}`);
+        lines.push(`Game Uji Lokal ( ${keyword ? `Cocok ${gameHits.length}/${games.length} 个` : `${games.length} 个`}）：${gameHits.length ? gameHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "Tidak ada"}`);
 
         const bmDrafts = loadBmDrafts();
         const bmDraftHits = bmDrafts
             .map((d) => ({
                 item: `${d.title}${draftMark(Boolean(d.sourceTemplateId), d.hasUnpublishedChanges)}`,
-                hits: keywordHits([["标题", d.title], ["subtitle", text(d.draft.subtitle, 300) || ""], ["synopsis", text(d.draft.synopsis, 1000) || ""], ["storyText", text(d.draft.storyText, 3000) || ""], ["标签", text(d.draft.tagsText, 200) || ""], ["aiInstruction", String(d.draft.aiInstruction ?? "")], ["openingHtml", String(d.draft.openingHtml ?? "")]], keyword),
+                hits: keywordHits([["Judul", d.title], ["subtitle", text(d.draft.subtitle, 300) || ""], ["synopsis", text(d.draft.synopsis, 1000) || ""], ["storyText", text(d.draft.storyText, 3000) || ""], ["Label", text(d.draft.tagsText, 200) || ""], ["aiInstruction", String(d.draft.aiInstruction ?? "")], ["openingHtml", String(d.draft.openingHtml ?? "")]], keyword),
             }))
             .filter((r) => !r.hits || r.hits.length > 0);
         total += bmDraftHits.length;
-        lines.push(`剧场草稿箱（${keyword ? `命中 ${bmDraftHits.length}/${bmDrafts.length} 个` : `${bmDrafts.length} 个`}）：${bmDraftHits.length ? bmDraftHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "无"}`);
+        lines.push(`Kotak Draft Teater ( ${keyword ? `Cocok ${bmDraftHits.length}/${bmDrafts.length} 个` : `${bmDrafts.length} 个`}）：${bmDraftHits.length ? bmDraftHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "Tidak ada"}`);
 
         const theaters = loadBlackMarketState().ownedTheaters.filter((t) => isLocalTestTheaterId(t.localId));
         const theaterHits = theaters
@@ -1167,17 +1167,17 @@ const listContentTool: QaContentTool = {
                 const tmpl = t.templateSnapshot;
                 return {
                     item: tmpl.title,
-                    hits: keywordHits([["标题", tmpl.title], ["subtitle", tmpl.subtitle || ""], ["synopsis", tmpl.synopsis || ""], ["storyText", tmpl.storyText || ""], ["标签", (tmpl.tags || []).join("、")], ["aiInstruction", tmpl.aiInstruction || ""], ["openingHtml", tmpl.openingHtml || ""]], keyword),
+                    hits: keywordHits([["Judul", tmpl.title], ["subtitle", tmpl.subtitle || ""], ["synopsis", tmpl.synopsis || ""], ["storyText", tmpl.storyText || ""], ["Label", (tmpl.tags || []).join("、")], ["aiInstruction", tmpl.aiInstruction || ""], ["openingHtml", tmpl.openingHtml || ""]], keyword),
                 };
             })
             .filter((r) => !r.hits || r.hits.length > 0);
         total += theaterHits.length;
-        lines.push(`本机测试剧场（${keyword ? `命中 ${theaterHits.length}/${theaters.length} 个` : `${theaters.length} 个`}）：${theaterHits.length ? theaterHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "无"}`);
+        lines.push(`Teater Uji Lokal ( ${keyword ? `Cocok ${theaterHits.length}/${theaters.length} 个` : `${theaters.length} 个`}）：${theaterHits.length ? theaterHits.map((r) => `${r.item}${hitMark(r.hits)}`).join("、") : "Tidak ada"}`);
 
         if (keyword) {
-            lines.unshift(`【关键词「${keyword}」命中 ${total} 条】`);
+            lines.unshift(`[Kata kunci " ${keyword} " cocok ${total} item]`);
         }
-        lines.push("用「读取」查看某条内容的完整源码；小改用「编辑」（find/replace），大改/新写用「写入」，写完「发布」。");
+        lines.push("Gunakan \"Baca\" untuk melihat kode sumber lengkap dari suatu konten; gunakan \"Edit\" (cari/ganti) untuk perubahan kecil, \"Tulis\" untuk perubahan besar/baru, lalu \"Publikasikan\" setelah selesai.");
         return lines.join("\n");
     },
 };
@@ -1185,57 +1185,57 @@ const listContentTool: QaContentTool = {
 // ── 导出文件（分享给别人）──
 
 const exportContentTool: QaContentTool = {
-    name: "导出文件",
+    name: "Ekspor file",
     nativeName: "export_local_content",
     parameters: {
         type: "object",
         properties: {
-            type: { type: "string", enum: ["app", "game", "theater"], description: "内容类型" },
-            name: { type: "string", description: "APP 名 / 游戏草稿标题 / 剧场草稿标题" },
+            type: { type: "string", enum: ["app", "game", "theater"], description: "Jenis konten" },
+            name: { type: "string", description: "Nama APP / Judul Draf Game / Judul Draf Teater" },
         },
         required: ["type", "name"],
     },
     description:
-        "把一条本机内容导出为文件下载（blob 下载，不刷新页面），用户可发给别人导入：APP 导出市场同款 zip 安装包（对方从应用市场上传导入）；游戏/剧场导出草稿 JSON（对方从草稿箱「从文件导入」）。游戏/剧场只支持草稿——本机测试内容先用对应的存草稿工具转成草稿再导出。",
+        "Ekspor konten lokal sebagai file untuk diunduh (unduhan blob, tanpa memuat ulang halaman), pengguna dapat mengirimkannya ke orang lain untuk diimpor: APP mengekspor file zip instalasi yang sama dengan pasar (pihak lain mengunggah dan mengimpor dari pasar aplikasi); game/teater mengekspor draf JSON (pihak lain mengimpor dari \"Impor dari file\" di kotak draf). Game/teater hanya mendukung draf—konten uji coba lokal harus dikonversi terlebih dahulu ke draf menggunakan alat simpan draf yang sesuai sebelum diekspor.",
     schemaLines: [
-        "  参数：",
-        "    · type (必填) — app / game / theater",
-        "    · name (必填) — APP 名 / 游戏草稿标题 / 剧场草稿标题",
-        '  调用：[执行动作:导出文件({"type":"app","name":"番茄钟"})]',
+        "  Parameter:",
+        "    · type (wajib) — app / game / theater",
+        "    · name (Wajib) — Nama APP / Judul Draf Game / Judul Draf Teater",
+        '  Panggil: [Tindakan Eksekusi:Ekspor File({"type":"app","name":"Pomodoro"})]',
     ],
     async run(args) {
         const type = text(args.type, 20);
         const name = text(args.name, 80);
-        if (!name) return "缺少 name。先用「清单」看看本机有什么。";
+        if (!name) return "Kurang name. Gunakan \"Daftar\" untuk melihat apa yang ada di perangkat.";
         try {
             if (type === "app") {
                 const app = loadInstalledCustomApps().find((item) => norm(item.name) === norm(name));
-                if (!app) return `没找到名为「${name}」的本机 APP。用「清单」核对名称。`;
-                const denial = await denyIfOthersMarketApp(app, "导出安装包");
+                if (!app) return `Tidak ditemukan APP lokal bernama " ${name} ". Gunakan "Daftar" untuk memeriksa nama.`;
+                const denial = await denyIfOthersMarketApp(app, "Ekspor Paket Instalasi");
                 if (denial) return denial;
                 const file = await createCustomAppPackageFile(app);
                 await downloadFile(file, file.name);
-                return `已导出「${app.name}」安装包（${file.name}）。对方在 应用市场 → 发布 → 上传安装包 即可导入。`;
+                return `Diekspor " ${app.name} " paket instalasi ( ${file.name} ). Pihak lain dapat mengimpornya di Toko Aplikasi → Publikasikan → Unggah Paket Instalasi.`;
             }
             if (type === "game") {
                 const draft = loadGameDrafts().find((item) => norm(item.title) === norm(name));
-                if (!draft) return `游戏草稿箱里没有「${name}」。如果它在本机测试里，先用「编辑」改一处（会自动转成草稿）再导出。`;
+                if (!draft) return `Tidak ada " ${name} " di kotak draf game. Jika itu ada di pengujian lokal, gunakan "Edit" untuk mengubah satu bagian (akan otomatis dikonversi menjadi draf) lalu ekspor.`;
                 const payload = { type: "ai-phone-game-draft", version: 1, title: draft.title, draft: draft.draft };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-                await downloadFile(blob, `${draft.title.trim() || "游戏草稿"}.json`);
-                return `已导出游戏草稿「${draft.title}」。对方在 游戏大厅 → 创作工坊 → 创建页 →「上传 HTML / 草稿」选择该文件即可导入。`;
+                await downloadFile(blob, `${draft.title.trim() || "Draf game"}.json`);
+                return `Draf game " ${draft.title} " berhasil diekspor. Pihak lain dapat mengimpornya di Lobi Game → Workshop Kreasi → Halaman Buat → "Unggah HTML / Draf" dan pilih file tersebut.`;
             }
             if (type === "theater") {
                 const draft = loadBmDrafts().find((item) => norm(item.title) === norm(name));
-                if (!draft) return `剧场草稿箱里没有「${name}」。如果它在本机测试里，先用「编辑」改一处（会自动转成草稿）再导出。`;
+                if (!draft) return `Tidak ada " ${name} " di kotak draf game. Jika itu ada di pengujian lokal, gunakan "Edit" untuk mengubah satu bagian (akan otomatis dikonversi menjadi draf) lalu ekspor.`;
                 const payload = { type: "ai-phone-theater-draft", version: 1, title: draft.title, draft: draft.draft };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-                await downloadFile(blob, `${draft.title.trim() || "剧场草稿"}.json`);
-                return `已导出剧场草稿「${draft.title}」。对方在 黑市 → 工作室 → 创建发布 →「导入草稿文件」选择该文件即可导入。`;
+                await downloadFile(blob, `${draft.title.trim() || "Draf drama"}.json`);
+                return `Draf teater " ${draft.title} " berhasil diekspor. Pihak lain dapat mengimpornya di Pasar Gelap → Studio → Buat dan Publikasikan → "Impor File Draf" dan pilih file tersebut.`;
             }
-            return "type 需为 app / game / theater 之一。";
+            return "type harus berupa salah satu dari app / game / theater.";
         } catch (error) {
-            return `导出失败：${error instanceof Error ? error.message : String(error)}`;
+            return `Gagal mengekspor: ${error instanceof Error ? error.message : String(error)}`;
         }
     },
 };
@@ -1275,20 +1275,20 @@ const THEATER_FIELD_MAP: Record<string, string> = {
 
 const EMPTY_GAME_DRAFT: Omit<GameTemplateDraft, "title"> = {
     codeName: "QA", subtitle: "", synopsis: "", playNote: "", coverImage: "",
-    tagsText: "互动", authorName: "工坊", roleSlotsText: "[]", pickerHtml: "", gameHtml: "",
+    tagsText: "Interaksi", authorName: "Bengkel", roleSlotsText: "[]", pickerHtml: "", gameHtml: "",
     allowExternalControl: false,
 };
 
 const EMPTY_THEATER_DRAFT: Record<string, unknown> = {
     codeName: "QA", subtitle: "", synopsis: "", storyText: "", tagsText: "",
-    price: "0", authorName: "工坊", openingHtml: "", allowExternalControl: false,
+    price: "0", authorName: "Bengkel", openingHtml: "", allowExternalControl: false,
     aiInstruction: "", outputContract: "", renderRulesText: "[]", renderCss: "", memorySummaryPrompt: "",
 };
 
 function applyReplace(baseText: string, find: string, replace: string, all: boolean): { next: string; count: number } | { error: string } {
     const count = baseText.split(find).length - 1;
-    if (count === 0) return { error: "找不到 find 片段。先用「读取」核对原文（空格与换行须完全一致）。" };
-    if (count > 1 && !all) return { error: `find 片段匹配了 ${count} 处。加长片段使其唯一，或加 all:true 替换全部。` };
+    if (count === 0) return { error: "Fragmen find tidak ditemukan. Gunakan \"Baca\" untuk memeriksa teks asli terlebih dahulu (spasi dan baris baru harus sama persis)." };
+    if (count > 1 && !all) return { error: `Fragmen find cocok dengan ${count} tempat. Perpanjang fragmen agar unik, atau tambahkan all:true untuk mengganti semua.` };
     return { next: all ? baseText.split(find).join(replace) : baseText.replace(find, replace), count: all ? count : 1 };
 }
 
@@ -1298,7 +1298,7 @@ function findOrMaterializeGameDraft(name: string): { record: GameHallDraft; mate
     if (existing) return { record: existing, materialized: false };
     const installed = loadGameState().installedGames
         .find((g) => isLocalTestGameId(g.localId) && norm(g.templateSnapshot.title) === norm(name));
-    if (!installed) return { error: `草稿箱和本机测试里都没有「${name}」。先用「清单」确认名称。` };
+    if (!installed) return { error: `Tidak ditemukan "" di kotak draf maupun pengujian lokal. ${name} " di Kotak Draf maupun Pengujian Lokal. Gunakan "Daftar" untuk memastikan nama.` };
     const t = installed.templateSnapshot;
     const now = new Date().toISOString();
     return {
@@ -1309,7 +1309,7 @@ function findOrMaterializeGameDraft(name: string): { record: GameHallDraft; mate
             draft: {
                 title: t.title, codeName: t.codeName || "QA", subtitle: t.subtitle, synopsis: t.synopsis,
                 playNote: t.playNote, coverImage: t.coverImage || "", tagsText: t.tags.join(" "),
-                authorName: t.authorName || "工坊", roleSlotsText: JSON.stringify(t.roleSlots),
+                authorName: t.authorName || "Bengkel", roleSlotsText: JSON.stringify(t.roleSlots),
                 pickerHtml: t.pickerHtml, gameHtml: t.gameHtml, allowExternalControl: t.allowExternalControl,
             },
             createdAt: now,
@@ -1324,7 +1324,7 @@ function findOrMaterializeTheaterDraft(name: string): { record: BmStudioDraftRec
     if (existing) return { record: existing, materialized: false };
     const owned = loadBlackMarketState().ownedTheaters
         .find((t) => isLocalTestTheaterId(t.localId) && norm(t.templateSnapshot.title) === norm(name));
-    if (!owned) return { error: `草稿箱和本机测试里都没有「${name}」。先用「清单」确认名称。` };
+    if (!owned) return { error: `Tidak ditemukan "" di kotak draf maupun pengujian lokal. ${name} " di Kotak Draf maupun Pengujian Lokal. Gunakan "Daftar" untuk memastikan nama.` };
     const t = owned.templateSnapshot;
     const now = new Date().toISOString();
     return {
@@ -1334,7 +1334,7 @@ function findOrMaterializeTheaterDraft(name: string): { record: BmStudioDraftRec
             title: t.title,
             draft: {
                 title: t.title, codeName: t.codeName || "QA", subtitle: t.subtitle, synopsis: t.synopsis,
-                storyText: t.storyText, tagsText: t.tags.join(","), price: "0", authorName: t.authorName || "工坊",
+                storyText: t.storyText, tagsText: t.tags.join(","), price: "0", authorName: t.authorName || "Bengkel",
                 openingHtml: t.openingHtml, allowExternalControl: t.allowExternalControl,
                 aiInstruction: t.aiInstruction, outputContract: t.outputContract,
                 renderRulesText: JSON.stringify(t.renderRules), renderCss: t.renderCss,
@@ -1374,48 +1374,48 @@ export async function workbenchWriteLocal(args: Record<string, unknown>): Promis
     const name = text(args.name, 80);
     const content = typeof args.content === "string" ? args.content : "";
     const append = args.append === true;
-    if (!name) return "写入 game/theater 需要 name（草稿标题）。";
-    if (!content) return "缺少 content。";
+    if (!name) return "Menulis game/theater memerlukan name (judul draf).";
+    if (!content) return "Kurang content.";
 
     if (type === "game") {
         const key = text(args.field, 40) || "gameHtml";
         const mapped = GAME_FIELD_MAP[key];
-        if (!mapped) return `game 没有字段「${key}」。可用：${Object.keys(GAME_FIELD_MAP).join("、")}。`;
+        if (!mapped) return `game tidak memiliki field " ${key} ". Tersedia: ${Object.keys(GAME_FIELD_MAP).join("、")}。`;
         if (key === "roleSlots") {
-            try { if (!Array.isArray(JSON.parse(content))) throw new Error(); } catch { return "roleSlots 需为 JSON 数组文本，如 [{\"id\":\"hero\",\"label\":\"主角\"}]。"; }
+            try { if (!Array.isArray(JSON.parse(content))) throw new Error(); } catch { return "roleSlots harus berupa teks array JSON, mis. [{\"id\":\"hero\",\"label\":\"Pahlawan\"}]."; }
         }
         const drafts = loadGameDrafts();
         const existing = drafts.find((item) => norm(item.title) === norm(name));
         const base: GameTemplateDraft = existing?.draft ?? { title: name, ...EMPTY_GAME_DRAFT };
         const prev = String(base[mapped] ?? "");
         const next = append ? prev + content : content;
-        if (next.length > WB_FIELD_CHAR_LIMIT) return `${key} 超过 ${WB_FIELD_CHAR_LIMIT.toLocaleString()} 字符上限。`;
+        if (next.length > WB_FIELD_CHAR_LIMIT) return `${key} Melebihi ${WB_FIELD_CHAR_LIMIT.toLocaleString()} batas karakter.`;
         const now = new Date().toISOString();
         const record: GameHallDraft = existing ?? { id: `qa_draft_${stableSlug(name)}`, title: name, draft: base, createdAt: now, updatedAt: now };
         saveGameDraftRecord(record, { ...base, title: name, [mapped]: next });
-        return `✓ 已写入游戏草稿「${name}」的 ${key}（当前 ${next.length.toLocaleString()} 字符${append ? "，本次为追加" : ""}）。继续写其他字段或分段追加；全部写完后用「发布」type=game 装进本机测试。`;
+        return `✓ Berhasil menulis ke draf game " ${name} " di bagian ${key} (Saat ini ${next.length.toLocaleString()} karakter ${append ? ", kali ini penambahan" : ""} ). Lanjutkan menulis field lain atau tambahkan secara bertahap; setelah selesai, gunakan "Publikasikan" type=game untuk menguji di perangkat ini.`;
     }
 
     if (type === "theater") {
         const key = text(args.field, 40) || "openingHtml";
         const mapped = THEATER_FIELD_MAP[key];
-        if (!mapped) return `theater 没有字段「${key}」。可用：${Object.keys(THEATER_FIELD_MAP).join("、")}。`;
+        if (!mapped) return `theater tidak memiliki field " ${key} ". Tersedia: ${Object.keys(THEATER_FIELD_MAP).join("、")}。`;
         if (key === "renderRules") {
-            try { if (!Array.isArray(JSON.parse(content))) throw new Error(); } catch { return "renderRules 需为 JSON 数组文本。"; }
+            try { if (!Array.isArray(JSON.parse(content))) throw new Error(); } catch { return "renderRules harus berupa teks array JSON."; }
         }
         const drafts = loadBmDrafts();
         const existing = drafts.find((item) => norm(item.title) === norm(name));
         const base: Record<string, unknown> = existing?.draft ?? { title: name, ...EMPTY_THEATER_DRAFT };
         const prev = String(base[mapped] ?? "");
         const next = append ? prev + content : content;
-        if (next.length > WB_FIELD_CHAR_LIMIT) return `${key} 超过 ${WB_FIELD_CHAR_LIMIT.toLocaleString()} 字符上限。`;
+        if (next.length > WB_FIELD_CHAR_LIMIT) return `${key} Melebihi ${WB_FIELD_CHAR_LIMIT.toLocaleString()} batas karakter.`;
         const now = new Date().toISOString();
         const record: BmStudioDraftRecord = existing ?? { id: `qa_draft_${stableSlug(name)}`, title: name, draft: base, createdAt: now, updatedAt: now };
         saveBmDraftRecord(record, { ...base, title: name, [mapped]: next });
-        return `✓ 已写入剧场草稿「${name}」的 ${key}（当前 ${next.length.toLocaleString()} 字符${append ? "，本次为追加" : ""}）。继续写其他字段或分段追加；全部写完后用「发布」type=theater 上架本机测试。`;
+        return `✓ Berhasil menulis ke draf theater " ${name} " di bagian ${key} (Saat ini ${next.length.toLocaleString()} karakter ${append ? ", kali ini penambahan" : ""} ). Lanjutkan menulis field lain atau tambahkan secara bertahap; setelah selesai, gunakan "Publikasikan" type=theater untuk menguji di perangkat ini.`;
     }
 
-    return "type 需为 game / theater（app 走包内 path 写入，repo 走仓库路径写入）。";
+    return "type harus berupa game / theater (app ditulis melalui path dalam paket, repo ditulis melalui path repositori).";
 }
 
 /** 统一「编辑」的本机半边：find/replace 改草稿字段 / 应用暂存文件 / 已装 APP */
@@ -1425,27 +1425,27 @@ export async function workbenchEditLocal(args: Record<string, unknown>, context?
     const find = typeof args.find === "string" ? args.find : "";
     const replace = typeof args.replace === "string" ? args.replace : "";
     const all = args.all === true;
-    if (!find) return "缺少 find（要被替换的原文片段）。";
+    if (!find) return "Kurang find (potongan teks asli yang akan diganti).";
 
     if (type === "app") {
         const path = stagePath(args.path);
         if (path && appStaging().has(path)) {
             const staged = appStaging().get(path)!;
-            if (staged.text == null) return `${path} 是二进制暂存，不支持编辑。`;
+            if (staged.text == null) return `${path} Adalah penyimpanan sementara biner, tidak mendukung pengeditan.`;
             const result = applyReplace(staged.text, find, replace, all);
-            if ("error" in result) return `暂存文件 ${path}：${result.error}`;
+            if ("error" in result) return `File tersimpan ${path}：${result.error}`;
             appStaging().set(path, { text: result.next });
             persistAppStaging();
-            return `✓ 已替换暂存文件 ${path} 的 ${result.count} 处（现 ${result.next.length.toLocaleString()} 字符）。就绪后「发布」type=app 组包安装。`;
+            return `✓ Berhasil mengganti file sementara ${path} dari ${result.count} di (sekarang ${result.next.length.toLocaleString()} karakter). Setelah siap, "Publikasikan" type=app untuk merakit dan menginstal.`;
         }
-        if (!name) return "编辑 app 需要 name（已装应用名）或 path（暂存文件路径）。";
+        if (!name) return "Mengedit app memerlukan name (nama aplikasi terinstal) atau path (jalur file sementara).";
         const apps = loadInstalledCustomApps();
         const app = apps.find((item) => norm(item.name) === norm(name));
-        if (!app) return `没找到已安装应用「${name}」${path ? `，暂存区也没有 ${path}` : ""}。先用「清单」确认。`;
-        const denial = await denyIfOthersMarketApp(app, "修改");
+        if (!app) return `Aplikasi terinstal tidak ditemukan " ${name}」${path ? `, dan area penampungan juga kosong ${path}` : ""} . Gunakan "Daftar" untuk mengonfirmasi terlebih dahulu.`;
+        const denial = await denyIfOthersMarketApp(app, "Ubah");
         if (denial) return denial;
         const result = applyReplace(app.entryHtml, find, replace, all);
-        if ("error" in result) return `应用「${app.name}」：${result.error}`;
+        if ("error" in result) return `Aplikasi " ${app.name}」：${result.error}`;
         const updated: InstalledCustomApp = {
             ...app,
             entryHtml: result.next,
@@ -1454,40 +1454,40 @@ export async function workbenchEditLocal(args: Record<string, unknown>, context?
         };
         await saveInstalledCustomAppsAsync([updated, ...apps.filter((item) => item.id !== app.id)]);
         context?.onContentCreated?.({ type: "app", refId: app.id, title: app.name });
-        return `✓ 已修改应用「${app.name}」（替换 ${result.count} 处，立即生效）。请告诉用户可直接打开测试。`;
+        return `✓ Aplikasi " ${app.name} " telah dimodifikasi (mengganti ${result.count} tempat, segera berlaku). Beri tahu pengguna bahwa mereka dapat langsung membuka dan mengujinya.`;
     }
 
     if (type === "game") {
-        if (!name) return "缺少 name（游戏标题）。";
+        if (!name) return "Kurang name (judul game).";
         const key = text(args.field, 40) || "gameHtml";
         const mapped = GAME_FIELD_MAP[key];
-        if (!mapped) return `game 没有字段「${key}」。可用：${Object.keys(GAME_FIELD_MAP).join("、")}。`;
+        if (!mapped) return `game tidak memiliki field " ${key} ". Tersedia: ${Object.keys(GAME_FIELD_MAP).join("、")}。`;
         const found = findOrMaterializeGameDraft(name);
         if ("error" in found) return found.error;
         const base = found.record.draft;
         const result = applyReplace(String(base[mapped] ?? ""), find, replace, all);
-        if ("error" in result) return `游戏「${name}」的 ${key}：${result.error}`;
+        if ("error" in result) return `Game ' ${name} " di bagian ${key}：${result.error}`;
         saveGameDraftRecord(found.record, { ...base, [mapped]: result.next });
-        const note = found.materialized ? "（该游戏原本只在本机测试，已自动转为草稿）" : "";
-        return `✓ 已替换游戏草稿「${name}」${key} 的 ${result.count} 处${note}。改完用「发布」type=game 重新安装生效。`;
+        const note = found.materialized ? "(Game ini awalnya hanya diuji secara lokal, telah otomatis diubah menjadi draf)" : "";
+        return `✓ Draf game " ${name}」${key} dari ${result.count} tempat ${note} . Setelah selesai, gunakan "Publikasikan" type=game untuk menginstal ulang agar berlaku.`;
     }
 
     if (type === "theater") {
-        if (!name) return "缺少 name（剧场档案名）。";
+        if (!name) return "Kurang name (nama arsip teater).";
         const key = text(args.field, 40) || "openingHtml";
         const mapped = THEATER_FIELD_MAP[key];
-        if (!mapped) return `theater 没有字段「${key}」。可用：${Object.keys(THEATER_FIELD_MAP).join("、")}。`;
+        if (!mapped) return `theater tidak memiliki field " ${key} ". Tersedia: ${Object.keys(THEATER_FIELD_MAP).join("、")}。`;
         const found = findOrMaterializeTheaterDraft(name);
         if ("error" in found) return found.error;
         const base = found.record.draft;
         const result = applyReplace(String(base[mapped] ?? ""), find, replace, all);
-        if ("error" in result) return `剧场「${name}」的 ${key}：${result.error}`;
+        if ("error" in result) return `Teater " ${name} " di bagian ${key}：${result.error}`;
         saveBmDraftRecord(found.record, { ...base, [mapped]: result.next });
-        const note = found.materialized ? "（该剧场原本只在本机测试，已自动转为草稿）" : "";
-        return `✓ 已替换剧场草稿「${name}」${key} 的 ${result.count} 处${note}。改完用「发布」type=theater 重新上架生效。`;
+        const note = found.materialized ? "(Teater ini awalnya hanya diuji secara lokal, telah otomatis diubah menjadi draf)" : "";
+        return `✓ Draf teater " ${name}」${key} dari ${result.count} tempat ${note} . Setelah selesai, gunakan "Publikasikan" type=theater untuk mendaftarkan ulang agar berlaku.`;
     }
 
-    return "type 需为 app / game / theater（repo 编辑由仓库路由处理）。";
+    return "type harus berupa app / game / theater (pengeditan repo ditangani oleh rute repositori).";
 }
 
 /** 统一「发布」的本机半边：暂存组包 / 单文件安装 / 草稿安装上架 */
@@ -1503,7 +1503,7 @@ export async function workbenchPublishLocal(args: Record<string, unknown>, conte
         const htmlEntries = [...appStaging().entries()].filter(([p, f]) => p.endsWith(".html") && f.text != null);
         const html = appStaging().get("index.html")?.text ?? (htmlEntries.length === 1 ? htmlEntries[0][1].text : undefined);
         if (html != null) {
-            if (!name) return "单文件应用发布需要 name（应用名）。";
+            if (!name) return "Publikasi aplikasi file tunggal memerlukan name (nama aplikasi).";
             const result = await findTool("install_local_app").run(
                 { name, html, description: args.description, permissions: args.permissions },
                 context,
@@ -1514,31 +1514,31 @@ export async function workbenchPublishLocal(args: Record<string, unknown>, conte
             }
             return result;
         }
-        return `应用暂存区没有可发布的内容（当前：${stagingSummary()}）。先用「写入」type=app 写 index.html（单文件）或 manifest.json + 入口 HTML（完整包）。`;
+        return `Tidak ada konten yang dapat dipublikasikan di area penampungan aplikasi (saat ini: ${stagingSummary()} ). Gunakan "Tulis" type=app terlebih dahulu untuk menulis index.html (file tunggal) atau manifest.json + HTML entri (paket lengkap).`;
     }
     if (type === "game") {
-        if (!name) return "缺少 name（草稿标题）。";
+        if (!name) return "Kurang name (judul draf).";
         return findTool("install_local_game").run({ title: name, fromDraft: true }, context);
     }
     if (type === "theater") {
-        if (!name) return "缺少 name（草稿标题）。";
+        if (!name) return "Kurang name (judul draf).";
         return findTool("install_local_theater").run({ title: name, fromDraft: true }, context);
     }
-    return "type 需为 app / game / theater（repo 由仓库路由处理）。";
+    return "type harus berupa app / game / theater (repo ditangani oleh rute repositori).";
 }
 
 /** 应用暂存区状态（统一「清单」附加显示用） */
 export function getAppStagingNote(): string {
-    return `应用暂存区：${stagingSummary()}`;
+    return `Area penampungan aplikasi: ${stagingSummary()}`;
 }
 
 /** 读取应用暂存区文件（分页）：分段写大文件时核实进度/续写衔接用 */
 export function readStagedAppFile(pathArg: unknown, pageArg: unknown, startArg?: unknown, endArg?: unknown): string {
     const path = stagePath(pathArg);
-    if (!path) return "缺少 path。";
+    if (!path) return "Kurang path.";
     const staged = appStaging().get(path);
-    if (!staged) return `应用暂存区里没有 ${path}。当前：${stagingSummary()}`;
-    if (staged.base64 != null) return `${path} 是二进制暂存（base64 ${staged.base64.length.toLocaleString()} 字符），不支持读取内容。`;
+    if (!staged) return `Tidak ada di area penampungan aplikasi ${path} . Saat ini: ${stagingSummary()}`;
+    if (staged.base64 != null) return `${path} adalah penampungan biner (karakter ${staged.base64.length.toLocaleString()} base64), pembacaan konten tidak didukung.`;
     const content = staged.text ?? "";
     const start = typeof startArg === "number" && Number.isFinite(startArg) ? Math.max(1, Math.floor(startArg)) : null;
     const end = typeof endArg === "number" && Number.isFinite(endArg) ? Math.floor(endArg) : null;
@@ -1547,11 +1547,11 @@ export function readStagedAppFile(pathArg: unknown, pageArg: unknown, startArg?:
         const from = start ?? 1;
         const to = Math.min(lines.length, end ?? lines.length);
         const numbered = lines.slice(from - 1, to).map((line, i) => `${from + i}\t${line}`).join("\n");
-        const body = `暂存文件 ${path}（共 ${lines.length} 行，显示 ${from}-${to}）：\n${numbered}`;
+        const body = `File tersimpan ${path} (Total ${lines.length} baris, menampilkan ${from}-${to}）：\n${numbered}`;
         const limit = getQaPageChars();
-        return body.length > limit ? `${body.slice(0, limit)}\n…（已截断，缩小行范围继续读）` : body;
+        return body.length > limit ? `${body.slice(0, limit)} \n… (dipotong, perkecil rentang baris untuk melanjutkan membaca)` : body;
     }
-    return paginate(content, pageArg, `暂存文件 ${path}`);
+    return paginate(content, pageArg, `File tersimpan ${path}`);
 }
 
 // ── 共同建设：把用户 fork 里的改动贡献回官方仓库 ──
@@ -1573,32 +1573,32 @@ function contribForkToken(forkRepo: string): string | undefined {
 }
 
 const contribCompareTool: QaContentTool = {
-    name: "对比官方版本",
+    name: "Bandingkan dengan versi resmi",
     nativeName: "compare_with_official",
     parameters: {
         type: "object",
         properties: {
-            fork: { type: "string", description: "可选：用户 fork 的仓库（owner/repo 或完整 GitHub 地址）。首次告知后会记住，之后可不填" },
-            branch: { type: "string", description: "可选：fork 上改动所在的分支，缺省用 fork 的默认分支" },
+            fork: { type: "string", description: "Opsional: Repositori fork pengguna (owner/repo atau alamat GitHub lengkap). Akan diingat setelah pemberitahuan pertama, dapat dikosongkan setelahnya" },
+            branch: { type: "string", description: "Opsional: Cabang tempat perubahan berada di fork, secara default menggunakan cabang utama fork" },
         },
     },
     description:
-        "对比用户自部署 fork 与官方仓库的差异，列出改动过的文件（标注哪些在贡献白名单内）。"
-        + "首次使用需要用户提供自己 fork 的 GitHub 地址。这是「贡献改动给官方」流程的第一步。",
+        "Membandingkan perbedaan antara fork yang di-deploy sendiri oleh pengguna dan repositori resmi, mencantumkan file yang telah diubah (menandai mana yang termasuk dalam whitelist kontribusi)."
+        + "Pengguna perlu memberikan alamat GitHub fork mereka sendiri untuk penggunaan pertama. Ini adalah langkah pertama dari proses \"berkontribusi pada versi resmi\".",
     schemaLines: [
-        "  参数：",
-        "    · fork (可选) — 用户 fork 的仓库地址（首次提供后记住）",
-        "    · branch (可选) — 改动所在分支，缺省用 fork 默认分支",
-        '  调用：[执行动作:对比官方版本({"fork":"某人/ai-virtual-phone"})] 或 [执行动作:对比官方版本({})]',
+        "  Parameter:",
+        "    · fork (opsional) — Alamat repositori fork pengguna (diingat setelah diberikan untuk pertama kalinya)",
+        "    · branch (opsional) — Cabang tempat perubahan berada, secara default menggunakan cabang utama fork",
+        '  Panggil: [Jalankan tindakan: Bandingkan dengan versi resmi({"fork":"seseorang/ai-virtual-phone"})] atau [Jalankan tindakan: Bandingkan dengan versi resmi({})]',
     ],
     async run(args) {
         const provided = typeof args.fork === "string" ? normalizeForkRepo(args.fork) : null;
         if (typeof args.fork === "string" && String(args.fork).trim() && !provided) {
-            return "fork 地址格式不对，应是 owner/repo 或完整 GitHub 链接。";
+            return "Format alamat fork salah, seharusnya owner/repo atau tautan GitHub lengkap.";
         }
         const forkRepo = provided || loadContribFork();
         if (!forkRepo) {
-            return "还不知道用户的 fork 地址。请向用户询问其 GitHub fork 仓库地址（形如 owner/ai-virtual-phone），拿到后再次调用本动作并带上 fork 参数。若用户用的是官方站（没有自部署），请说明贡献代码需要自部署版本。fork 是私有仓库的话，需先在工坊「连接仓库」里连接它（token 能读该仓库即可）。";
+            return "Alamat fork pengguna belum diketahui. Tanyakan kepada pengguna alamat repositori fork GitHub mereka (seperti owner/ai-virtual-phone), setelah mendapatkannya, panggil tindakan ini lagi dengan parameter fork. Jika pengguna menggunakan situs resmi (tidak di-deploy sendiri), jelaskan bahwa kontribusi kode memerlukan versi yang di-deploy sendiri. Jika fork adalah repositori privat, Anda harus menghubungkannya terlebih dahulu di \"Hubungkan Repositori\" di workshop (token harus dapat membaca repositori tersebut).";
         }
         if (provided) saveContribFork(provided);
         const branch = typeof args.branch === "string" ? args.branch.trim() : "";
@@ -1607,110 +1607,110 @@ const contribCompareTool: QaContentTool = {
         const allowed = result.files.filter(file => file.inAllowlist && file.status !== "removed");
         const skipped = result.files.filter(file => !file.inAllowlist || file.status === "removed");
         const lines: string[] = [];
-        lines.push(`fork：${forkRepo}（分支 ${result.forkBranch}）领先官方 ${result.aheadBy} 个提交、落后 ${result.behindBy} 个提交。`);
-        if (result.behindBy > 50) lines.push("⚠️ fork 落后官方较多：整文件提交可能带入对官方新改动的回退，提交前请只挑与用户目标相关的改动，必要时基于官方当前版本重新拼合。");
-        if (result.behindBy > 0) lines.push("提示：GitHub 对比接口有几分钟缓存——如果刚执行过「同步官方更新」且已成功，这里的落后数可能是旧值，稍等几分钟再对比一次即可，不影响正常贡献流程。");
-        lines.push(`可贡献的改动文件（${allowed.length} 个）：`);
+        lines.push(`fork：${forkRepo} (Cabang ${result.forkBranch} ) mendahului versi resmi ${result.aheadBy} commit, tertinggal ${result.behindBy} commit.`);
+        if (result.behindBy > 50) lines.push("⚠️ fork jauh tertinggal dari resmi: commit seluruh file dapat membatalkan perubahan baru resmi. Sebelum commit, pilih hanya perubahan yang relevan dengan tujuan pengguna, dan gabungkan ulang berdasarkan versi resmi saat ini jika perlu.");
+        if (result.behindBy > 0) lines.push("Tip: Antarmuka perbandingan GitHub memiliki cache beberapa menit — jika Anda baru saja menjalankan \"Sinkronkan Pembaruan Resmi\" dan berhasil, jumlah keterbelakangan di sini mungkin merupakan nilai lama. Tunggu beberapa menit dan bandingkan lagi, ini tidak memengaruhi proses kontribusi normal.");
+        lines.push(`File perubahan yang dapat dikontribusikan ( ${allowed.length} item):`);
         for (const file of allowed) lines.push(`  · ${file.path}（${file.status}，+${file.additions}/-${file.deletions}）`);
-        if (allowed.length === 0) lines.push("  （没有落在贡献白名单内的改动）");
-        if (skipped.length > 0) lines.push(`白名单外/已删除的改动 ${skipped.length} 个（不可经此通道贡献）：${skipped.slice(0, 8).map(file => file.path).join("、")}${skipped.length > 8 ? " 等" : ""}`);
-        lines.push("下一步：和用户确认要贡献哪个改动，用「读取贡献差异」查看具体内容。");
+        if (allowed.length === 0) lines.push("  (Perubahan yang tidak termasuk dalam whitelist kontribusi)");
+        if (skipped.length > 0) lines.push(`Di luar whitelist / Perubahan yang dihapus ${skipped.length} (tidak dapat dikontribusikan melalui saluran ini): ${skipped.slice(0, 8).map(file => file.path).join("、")}${skipped.length > 8 ? " dll." : ""}`);
+        lines.push("Langkah selanjutnya: Konfirmasikan dengan pengguna perubahan mana yang akan dikontribusikan, gunakan \"Baca Perbedaan Kontribusi\" untuk melihat konten spesifik.");
         return lines.join("\n");
     },
 };
 
 const contribDiffTool: QaContentTool = {
-    name: "读取贡献差异",
+    name: "Baca Perbedaan Kontribusi",
     nativeName: "read_contrib_diff",
     parameters: {
         type: "object",
         properties: {
-            path: { type: "string", description: "要查看差异的文件路径（来自「对比官方版本」的结果）" },
+            path: { type: "string", description: "Jalur file untuk melihat perbedaan (hasil dari \"Bandingkan Versi Resmi\")" },
         },
         required: ["path"],
     },
-    description: "查看某个改动文件的逐行差异（相对官方与 fork 的共同基准），用于确认用户想贡献的具体是哪部分改动。",
+    description: "Lihat perbedaan baris demi baris dari file perubahan (relatif terhadap dasar umum resmi dan fork), digunakan untuk mengonfirmasi bagian mana dari perubahan yang ingin dikontribusikan pengguna.",
     schemaLines: [
-        "  参数：",
-        "    · path — 文件路径",
-        '  调用：[执行动作:读取贡献差异({"path":"lib/xxx.ts"})]',
+        "  Parameter:",
+        "    · path — Jalur file",
+        '  Panggil: [Jalankan Aksi:Baca Perbedaan Kontribusi({"path":"lib/xxx.ts"})]',
     ],
     async run(args) {
         const path = String(args.path ?? "").trim();
-        if (!path) return "缺少 path。";
-        if (!_contribCompareCache) return "请先执行「对比官方版本」。";
+        if (!path) return "Kurang path.";
+        if (!_contribCompareCache) return "Harap jalankan \"Bandingkan Versi Resmi\" terlebih dahulu.";
         const file = _contribCompareCache.files.find(item => item.path === path);
-        if (!file) return `对比结果里没有 ${path}，先重新「对比官方版本」确认文件清单。`;
+        if (!file) return `Tidak ada dalam hasil perbandingan ${path} , silakan "Bandingkan Versi Resmi" lagi untuk mengonfirmasi daftar file.`;
         if (!file.patch) {
-            return `${path} 的差异过大，GitHub 未返回逐行对比（+${file.additions}/-${file.deletions}）。可用「读取本机内容」思路处理：把 fork 版本作为整文件贡献，但务必先向用户确认该文件不含无关私改。`;
+            return `${path} perbedaannya terlalu besar, GitHub tidak mengembalikan perbandingan baris demi baris (+ ${file.additions}/-${file.deletions} ). Anda dapat mengatasinya dengan ide "Baca Konten Lokal": kontribusikan versi fork sebagai seluruh file, tetapi pastikan untuk mengonfirmasi dengan pengguna bahwa file tersebut tidak berisi modifikasi pribadi yang tidak relevan.`;
         }
         const MAX = 6000;
-        const patch = file.patch.length > MAX ? `${file.patch.slice(0, MAX)}\n……（差异过长已截断，共 ${file.patch.length} 字符）` : file.patch;
+        const patch = file.patch.length > MAX ? `${file.patch.slice(0, MAX)} \n... (perbedaan terlalu panjang dan dipotong, total ${file.patch.length} karakter)` : file.patch;
         return `${path}（${file.status}，+${file.additions}/-${file.deletions}）：\n${patch}`;
     },
 };
 
 const contribSubmitTool: QaContentTool = {
-    name: "提交共同建设贡献",
+    name: "Kirimkan Kontribusi Pembangunan Bersama",
     nativeName: "submit_contribution",
     parameters: {
         type: "object",
         properties: {
-            title: { type: "string", description: "改动标题（说清改了什么，4~80 字）" },
-            summary: { type: "string", description: "改动说明：做了什么、为什么、怎么验证的" },
-            paths: { type: "array", items: { type: "string" }, description: "整文件贡献：直接取 fork 里这些文件的当前内容提交（文件内容必须全部与本次贡献相关）" },
+            title: { type: "string", description: "Judul perubahan (jelaskan apa yang diubah, 4~80 karakter)" },
+            summary: { type: "string", description: "Deskripsi perubahan: apa yang dilakukan, mengapa, bagaimana cara memverifikasinya" },
+            paths: { type: "array", items: { type: "string" }, description: "Kontribusi seluruh file: ambil langsung konten saat ini dari file-file ini di fork untuk dikirimkan (konten file harus sepenuhnya relevan dengan kontribusi ini)" },
             files: {
                 type: "array",
                 items: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } } },
-                description: "拼合贡献：当 fork 文件混有无关私改时，以官方当前版本为底、只并入相关改动后的完整文件内容",
+                description: "Gabungkan kontribusi: ketika file fork bercampur dengan modifikasi pribadi yang tidak relevan, gunakan versi resmi saat ini sebagai dasar dan gabungkan hanya konten file lengkap setelah perubahan yang relevan",
             },
-            contributor: { type: "string", description: "贡献者署名（问用户想用什么名字）" },
-            githubUser: { type: "string", description: "可选：用户的 GitHub 用户名（用于 Co-authored-by 正式署名）" },
-            confirm: { type: "boolean", description: "必须先向用户展示提交预览并获得明确同意后，才允许带 confirm:true 提交" },
+            contributor: { type: "string", description: "Nama kontributor (tanyakan nama yang ingin digunakan pengguna)" },
+            githubUser: { type: "string", description: "Opsional: Nama pengguna GitHub pengguna (digunakan untuk penandatanganan resmi Co-authored-by)" },
+            confirm: { type: "boolean", description: "Anda harus menampilkan pratinjau pengiriman kepada pengguna dan mendapatkan persetujuan yang jelas sebelum diizinkan untuk mengirimkan dengan confirm:true" },
         },
         required: ["title", "summary"],
     },
     description:
-        "把选定的改动作为 PR 提交到官方仓库（community 标签，管理员审核后合并）。"
-        + "硬性流程：第一次调用不带 confirm（返回预览），把预览展示给用户、用户明确同意后，再带 confirm:true 提交。"
-        + "paths 和 files 二选一：文件干净用 paths；文件混有用户私改时，先读官方版本与差异，拼出只含相关改动的完整文件走 files。",
+        "Kirimkan perubahan yang dipilih sebagai PR ke repositori resmi (label community, digabungkan setelah ditinjau oleh administrator)."
+        + "Proses wajib: Panggilan pertama tanpa confirm (mengembalikan pratinjau), tunjukkan pratinjau kepada pengguna dan dapatkan persetujuan yang jelas dari pengguna, lalu kirimkan dengan confirm:true."
+        + "paths dan files pilih salah satu: gunakan paths jika file bersih; ketika file bercampur dengan modifikasi pribadi pengguna, baca versi dan perbedaan resmi terlebih dahulu, lalu susun konten file lengkap yang hanya berisi perubahan yang relevan melalui files.",
     schemaLines: [
-        "  参数：",
-        "    · title / summary — 标题与说明（必填）",
-        "    · paths 或 files — 整文件 或 拼合后的文件内容",
-        "    · contributor / githubUser — 署名",
-        "    · confirm — 用户明确同意后才能为 true",
-        '  调用：[执行动作:提交共同建设贡献({"title":"…","summary":"…","paths":["lib/x.ts"],"confirm":true})]',
+        "  Parameter:",
+        "    · title / summary — Judul dan deskripsi (wajib diisi)",
+        "    · paths atau files — Seluruh file atau konten file yang digabungkan",
+        "    · contributor / githubUser — Tanda tangan",
+        "    · confirm — Hanya boleh bernilai true setelah pengguna memberikan persetujuan yang jelas",
+        '  Panggil: [Jalankan Aksi:Kirimkan Kontribusi Pembangunan Bersama({"title":"…","summary":"…","paths":["lib/x.ts"],"confirm":true})]',
     ],
     async run(args) {
-        if (!_contribCompareCache) return "请先执行「对比官方版本」。";
+        if (!_contribCompareCache) return "Harap jalankan \"Bandingkan Versi Resmi\" terlebih dahulu.";
         const title = String(args.title ?? "").trim();
         const summary = String(args.summary ?? "").trim();
-        if (title.length < 4 || !summary) return "title（≥4 字）和 summary 都是必填。";
+        if (title.length < 4 || !summary) return "title (≥4 karakter) dan summary keduanya wajib diisi.";
         const paths = Array.isArray(args.paths) ? args.paths.map(String).filter(Boolean) : [];
         const provided = Array.isArray(args.files)
             ? (args.files as Array<{ path?: unknown; content?: unknown }>)
                 .map(file => ({ path: String(file?.path ?? "").trim(), content: String(file?.content ?? "") }))
                 .filter(file => file.path && file.content)
             : [];
-        if (paths.length === 0 && provided.length === 0) return "paths 和 files 至少提供一个。";
+        if (paths.length === 0 && provided.length === 0) return "Harap sediakan setidaknya satu antara paths dan files.";
 
         const files: Array<{ path: string; content: string }> = [...provided];
         for (const path of paths) {
             const known = _contribCompareCache.files.find(item => item.path === path && item.inAllowlist && item.status !== "removed");
-            if (!known) return `「${path}」不在可贡献清单里（先「对比官方版本」确认）。`;
+            if (!known) return `「${path} " tidak ada dalam daftar yang dapat dikontribusikan (konfirmasikan terlebih dahulu dengan "Bandingkan Versi Resmi").`;
             files.push({ path, content: await fetchForkFileText(_contribCompareCache.forkRepo, _contribCompareCache.forkBranch, path, contribForkToken(_contribCompareCache.forkRepo)) });
         }
 
         if (args.confirm !== true) {
             const lines = [
-                "【提交预览 —— 未提交，需用户确认】",
-                `标题：${title}`,
-                `说明：${summary}`,
-                `署名：${String(args.contributor ?? "").trim() || "匿名"}${args.githubUser ? `（GitHub: ${args.githubUser}）` : ""}`,
-                `将提交 ${files.length} 个文件到官方仓库（${UPSTREAM_REPO}）：`,
-                ...files.map(file => `  · ${file.path}（${file.content.split("\n").length} 行）`),
-                "请把以上内容展示给用户；用户明确同意后，再次调用本动作并带 confirm:true。",
+                "[Pratinjau Pengiriman —— Belum dikirim, perlu konfirmasi pengguna]",
+                `Judul: ${title}`,
+                `Keterangan: ${summary}`,
+                `Ditandatangani: dakwaan ${String(args.contributor ?? "").trim() || "Anonim"}${args.githubUser ? `（GitHub: ${args.githubUser}）` : ""}`,
+                `Akan mengirimkan ${files.length} file ke repositori resmi ( ${UPSTREAM_REPO}）：`,
+                ...files.map(file => `  · ${file.path}（${file.content.split("\n").length} baris)`),
+                "Harap tampilkan konten di atas kepada pengguna; setelah pengguna menyetujui secara eksplisit, panggil tindakan ini lagi dengan confirm:true.",
             ];
             return lines.join("\n");
         }
@@ -1724,7 +1724,7 @@ const contribSubmitTool: QaContentTool = {
             githubUser: String(args.githubUser ?? "").trim(),
             files,
         });
-        return `已提交！PR #${result.prNumber}：${result.prUrl}\n官方审核通过后，这个贡献会出现在资源集市「共同建设」的贡献墙上。`;
+        return `Berhasil dikirim! PR # ${result.prNumber}：${result.prUrl} \nSetelah disetujui secara resmi, kontribusi ini akan muncul di dinding kontribusi "Pembangunan Bersama" di pasar sumber daya.`;
     },
 };
 

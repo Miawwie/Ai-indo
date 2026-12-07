@@ -203,13 +203,13 @@ function cleanId(value: unknown, fallbackPrefix = "id"): string {
 
 function collectionName(value: unknown): string {
   const text = cleanText(value, 80).replace(/[^\w.-]+/g, "_");
-  if (!text) throw new Error("collection 不能为空。");
+  if (!text) throw new Error("koleksi tidak boleh kosong.");
   return text;
 }
 
 function recordId(value: unknown): string {
   const text = cleanText(value, 120);
-  if (!text) throw new Error("id 不能为空。");
+  if (!text) throw new Error("ID tidak boleh kosong.");
   return text;
 }
 
@@ -251,7 +251,7 @@ function dataUrlToBlob(dataUrl: string): Blob {
   const match = /^data:([^;,]+)?(?:;charset=[^;,]+)?;base64,(.*)$/i.exec(dataUrl);
   if (!match) {
     const plain = /^data:([^;,]+)?,(.*)$/i.exec(dataUrl);
-    if (!plain) throw new Error("无效的 dataUrl。");
+    if (!plain) throw new Error("DataUrl tidak valid.");
     return new Blob([decodeURIComponent(plain[2])], { type: plain[1] || "application/octet-stream" });
   }
   const mimeType = match[1] || "application/octet-stream";
@@ -345,7 +345,7 @@ function resolveCalendarOwner(record: Record<string, unknown>): { ownerType: Cal
   const ownerId = ownerType === "character"
     ? cleanText(record.ownerId ?? record.characterId, 160)
     : cleanText(record.ownerId ?? record.userId, 160) || resolveUserIdentity()?.id || "default_user";
-  if (!ownerId) throw new Error("calendar 缺少 ownerId 或 characterId。");
+  if (!ownerId) throw new Error("Kalender kekurangan ownerId atau characterId.");
   return { ownerType, ownerId };
 }
 
@@ -362,9 +362,9 @@ function normalizeCalendarItem(record: Record<string, unknown>, index = 0): Omit
   const startTime = normalizeTime(cleanText(record.startTime ?? record.start, 20)) ?? "";
   const endTime = normalizeTime(cleanText(record.endTime ?? record.end, 20)) ?? "";
   const title = cleanText(record.title ?? record.name, 120);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("calendar item date 必须是 YYYY-MM-DD。");
-  if (!startTime || !endTime) throw new Error("calendar item 需要 startTime/endTime。");
-  if (!title) throw new Error("calendar item 需要 title。");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Tanggal item kalender harus berformat YYYY-MM-DD.");
+  if (!startTime || !endTime) throw new Error("Item kalender memerlukan startTime/endTime.");
+  if (!title) throw new Error("Item kalender memerlukan title.");
   return {
     id: cleanText(record.id, 120) || `calendar_item_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 8)}`,
     date,
@@ -642,12 +642,12 @@ function serializeUserProfile(identity: NonNullable<ReturnType<typeof resolveUse
 
 function formatUserPersona(identity: NonNullable<ReturnType<typeof resolveUserIdentity>>): string {
   return [
-    identity.name ? `姓名：${identity.name}` : "",
-    identity.gender ? `性别：${identity.gender}` : "",
-    identity.age ? `年龄：${identity.age}` : "",
-    identity.occupation ? `职业：${identity.occupation}` : "",
-    identity.bio ? `简介：${identity.bio}` : "",
-    identity.customSettings ? `补充设定：${identity.customSettings}` : "",
+    identity.name ? `Nama: ${identity.name}` : "",
+    identity.gender ? `Jenis Kelamin: ${identity.gender}` : "",
+    identity.age ? `Usia: ${identity.age}` : "",
+    identity.occupation ? `Pekerjaan: ${identity.occupation}` : "",
+    identity.bio ? `Bio: ${identity.bio}` : "",
+    identity.customSettings ? `Pengaturan tambahan: ${identity.customSettings}` : "",
   ].filter(Boolean).join("\n");
 }
 
@@ -685,7 +685,7 @@ function requireHostActionPermission(app: InstalledCustomApp, actionType: string
   const permissions = HOST_ACTION_PERMISSIONS[actionType];
   if (!permissions?.length) return;
   if (permissions.some(permission => hasPermission(app, permission))) return;
-  throw new Error(`应用未声明权限：${permissions.join(" 或 ")}`);
+  throw new Error(`Aplikasi belum menyatakan izin: ${permissions.join(" atau ")}`);
 }
 
 function numberAmount(value: unknown): number {
@@ -775,7 +775,7 @@ function sanitizeNetworkHeaders(value: unknown): Record<string, string> {
     const lowerName = name.toLowerCase();
     if (!name || !/^[!#$%&'*+\-.^_`|~0-9a-z]+$/i.test(name)) continue;
     if (FORBIDDEN_NETWORK_HEADERS.has(lowerName) || lowerName.startsWith("sec-") || lowerName.startsWith("proxy-")) {
-      throw new Error(`network.fetch 不允许设置请求头：${name}`);
+      throw new Error(`network.fetch tidak mengizinkan pengaturan header permintaan: ${name}`);
     }
     if (rawValue === undefined || rawValue === null) continue;
     result[name] = cleanText(rawValue, 2000);
@@ -787,7 +787,7 @@ function normalizeNetworkBody(value: unknown): string | undefined {
   if (value === undefined || value === null) return undefined;
   const body = typeof value === "string" ? value : JSON.stringify(value);
   if (body.length > NETWORK_BODY_LIMIT) {
-    throw new Error(`network.fetch 请求体不能超过 ${NETWORK_BODY_LIMIT} 字符。`);
+    throw new Error(`Isi permintaan network.fetch tidak boleh melebihi ${NETWORK_BODY_LIMIT} karakter.`);
   }
   return body;
 }
@@ -809,12 +809,12 @@ async function withOptionalCustomAppTimeout<T>(
   try {
     const result = await task(controller.signal);
     if (controller.signal.aborted) {
-      throw new Error(`${label} 超时（超过 ${Math.ceil(timeoutMs / 1000)} 秒）`);
+      throw new Error(`${label} Waktu habis (lebih dari ${Math.ceil(timeoutMs / 1000)} detik)`);
     }
     return result;
   } catch (err) {
     if (controller.signal.aborted) {
-      throw new Error(`${label} 超时（超过 ${Math.ceil(timeoutMs / 1000)} 秒）`);
+      throw new Error(`${label} Waktu habis (lebih dari ${Math.ceil(timeoutMs / 1000)} detik)`);
     }
     throw err;
   } finally {
@@ -1020,15 +1020,15 @@ export function readCustomAppVoiceProfiles(app: InstalledCustomApp, record: Reco
 
 export async function synthesizeCustomAppSpeech(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const text = cleanText(record.text ?? record.input, 5000);
-  if (!text) throw new Error("voice.tts 需要 text。");
+  if (!text) throw new Error("voice.tts memerlukan text.");
   const config = resolveCustomAppVoiceConfig(app, record);
-  if (!config) throw new Error("未找到可用语音配置。");
-  if (config.enableTTS === false) throw new Error("当前语音配置未启用 TTS。");
+  if (!config) throw new Error("Konfigurasi suara yang tersedia tidak ditemukan.");
+  if (config.enableTTS === false) throw new Error("Konfigurasi suara saat ini tidak mengaktifkan TTS.");
   const overrideVoice = cleanText(record.voiceId ?? record.voice, 160);
   const voiceConfig = overrideVoice ? { ...config, defaultVoice: overrideVoice } : config;
   const emotion = cleanText(record.emotion, 30) || undefined;
   const blob = await synthesizeSpeech(text, voiceConfig, { emotion });
-  if (!blob) throw new Error("语音合成未返回音频。");
+  if (!blob) throw new Error("Sintesis suara tidak mengembalikan audio.");
   return {
     ok: true,
     configId: config.id,
@@ -1042,7 +1042,7 @@ export async function synthesizeCustomAppSpeech(app: InstalledCustomApp, record:
 
 export function recognizeCustomAppSpeech(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const config = resolveCustomAppVoiceConfig(app, record);
-  if (config && config.enableSTT === false) throw new Error("当前语音配置未启用 STT。");
+  if (config && config.enableSTT === false) throw new Error("Konfigurasi suara saat ini tidak mengaktifkan STT.");
   const lang = cleanText(record.lang ?? record.language, 20) || "zh-CN";
   const timeoutMs = Math.max(1000, Math.min(60_000, Number(record.timeoutMs ?? 15_000) || 15_000));
   return new Promise((resolve, reject) => {
@@ -1068,7 +1068,7 @@ export function recognizeCustomAppSpeech(app: InstalledCustomApp, record: Record
       onNoSpeech: () => finish({ ok: false, text: "", reason: "no-speech" }),
     }, lang);
     if (!session.isSupported) {
-      finish({}, new Error("浏览器不支持语音识别。"));
+      finish({}, new Error("Peramban tidak mendukung pengenalan suara."));
       return;
     }
     session.start();
@@ -1090,11 +1090,11 @@ export function recordCustomAppSpeech(record: Record<string, unknown>): Promise<
   const maxMs = Math.max(1000, Math.min(60_000, Number(record.maxMs ?? 20_000) || 20_000));
   return new Promise((resolve, reject) => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      reject(new Error("当前环境不支持录音。"));
+      reject(new Error("Lingkungan saat ini tidak mendukung perekaman."));
       return;
     }
     if (activeCustomAppRecorder) {
-      reject(new Error("已有录音在进行中。"));
+      reject(new Error("Perekaman lain sedang berlangsung."));
       return;
     }
     let settled = false;
@@ -1122,25 +1122,25 @@ export function recordCustomAppSpeech(record: Record<string, unknown>): Promise<
                       : new MediaRecorder(got);
       const chunks: Blob[] = [];
       recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
-      recorder.onerror = () => fail(new Error("录音失败。"));
+      recorder.onerror = () => fail(new Error("Perekaman gagal."));
       recorder.onstop = () => {
         if (settled) return;
         settled = true;
         cleanup();
         const blob = new Blob(chunks, { type: recorder?.mimeType || "audio/webm" });
-        if (!blob.size) { reject(new Error("没有录到声音。")); return; }
+        if (!blob.size) { reject(new Error("Tidak ada suara yang terekam.")); return; }
         blobToDataUrl(blob).then(dataUrl => resolve({
           ok: true,
           dataUrl,
           mimeType: blob.type,
           size: blob.size,
           ms: Date.now() - startedAt,
-        })).catch(() => reject(new Error("录音编码失败。")));
+        })).catch(() => reject(new Error("Pengodean rekaman gagal.")));
       };
       activeCustomAppRecorder = { stop: () => { try { recorder?.stop(); } catch { /* ignore */ } } };
       recorder.start();
       timer = window.setTimeout(() => { try { recorder?.stop(); } catch { /* ignore */ } }, maxMs);
-    }).catch(() => fail(new Error("麦克风权限被拒绝或不可用。")));
+    }).catch(() => fail(new Error("Izin mikrofon ditolak atau tidak tersedia.")));
   });
 }
 
@@ -1152,13 +1152,13 @@ export function stopCustomAppRecording(): Record<string, unknown> {
 
 export async function cloneCustomAppVoice(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const config = resolveCustomAppVoiceConfig(app, record);
-  if (!config) throw new Error("未找到可用语音配置。");
-  if (config.provider !== "Minimax") throw new Error("voice.clone 当前仅支持 Minimax 语音配置。");
-  if (!config.apiKey) throw new Error("Minimax API Key 未配置。");
+  if (!config) throw new Error("Konfigurasi suara yang tersedia tidak ditemukan.");
+  if (config.provider !== "Minimax") throw new Error("voice.clone saat ini hanya mendukung konfigurasi suara Minimax.");
+  if (!config.apiKey) throw new Error("Minimax API Key belum dikonfigurasi.");
   const voiceId = cleanText(record.voiceId, 64);
-  if (!voiceId || !/^[A-Za-z0-9_-]{4,64}$/.test(voiceId)) throw new Error("voice.clone 需要合法 voiceId。");
+  if (!voiceId || !/^[A-Za-z0-9_-]{4,64}$/.test(voiceId)) throw new Error("voice.clone memerlukan voiceId yang sah.");
   const dataUrl = cleanText(record.audioDataUrl ?? record.dataUrl, 25_000_000);
-  if (!dataUrl) throw new Error("voice.clone 需要 audioDataUrl。");
+  if (!dataUrl) throw new Error("voice.clone memerlukan audioDataUrl.");
   const blob = dataUrlToBlob(dataUrl);
   const form = new FormData();
   form.set("apiKey", config.apiKey);
@@ -1168,7 +1168,7 @@ export async function cloneCustomAppVoice(app: InstalledCustomApp, record: Recor
   const response = await fetch("/api/voice/minimax-clone", { method: "POST", body: form });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data?.ok === false) {
-    throw new Error(cleanText(data?.message ?? data?.error, 500) || `voice.clone 失败 (${response.status})`);
+    throw new Error(cleanText(data?.message ?? data?.error, 500) || `voice.clone gagal ( ${response.status})`);
   }
   const clonedVoice = {
     id: voiceId,
@@ -1209,7 +1209,7 @@ export function writeCustomAppCalendar(record: Record<string, unknown>): Record<
   const weekStart = normalizeWeekStart(record);
   if (operation === "delete") {
     const itemId = cleanText(record.itemId ?? record.id, 120);
-    if (!itemId) throw new Error("calendar.delete 需要 itemId。");
+    if (!itemId) throw new Error("calendar.delete memerlukan itemId.");
     return { ok: true, plan: deleteCalendarScheduleItem(ownerType, ownerId, weekStart, itemId) };
   }
   if (operation === "replace") {
@@ -1242,7 +1242,7 @@ export function writeCustomAppWorld(app: InstalledCustomApp, record: Record<stri
   const books = loadWorldBooks();
   if (operation === "delete") {
     const id = cleanText(record.id ?? record.worldBookId, 160);
-    if (!id) throw new Error("world.delete 需要 id。");
+    if (!id) throw new Error("world.delete memerlukan id.");
     const next = books.filter(book => book.id !== id);
     saveWorldBooks(next);
     window.dispatchEvent(new CustomEvent("settings-worldbooks-updated"));
@@ -1250,7 +1250,7 @@ export function writeCustomAppWorld(app: InstalledCustomApp, record: Record<stri
   }
   const id = cleanText(record.id ?? record.worldBookId, 160);
   const existing = id ? books.find(book => book.id === id || book.name === id) : null;
-  const book = existing ? { ...existing } : createWorldBook(cleanText(record.name, 120) || `${app.name} 世界书`);
+  const book = existing ? { ...existing } : createWorldBook(cleanText(record.name, 120) || `${app.name} Lorebook`);
   book.name = cleanText(record.name, 120) || book.name;
   book.description = cleanText(record.description, 1000) || book.description;
   if (Array.isArray(record.entries)) {
@@ -1260,7 +1260,7 @@ export function writeCustomAppWorld(app: InstalledCustomApp, record: Record<stri
     book.entries = [...book.entries.filter(item => item.uid !== entry.uid), entry];
   } else if (operation === "deleteEntry") {
     const uid = cleanText(record.uid ?? record.entryId, 120);
-    if (!uid) throw new Error("world.deleteEntry 需要 uid。");
+    if (!uid) throw new Error("world.deleteEntry memerlukan uid.");
     book.entries = book.entries.filter(entry => entry.uid !== uid);
   }
   book.updatedAt = Date.now();
@@ -1272,12 +1272,12 @@ export function writeCustomAppWorld(app: InstalledCustomApp, record: Record<stri
 
 export function activateCustomAppWorld(app: InstalledCustomApp, record: Record<string, unknown>): CustomAppWorldActivation {
   const ids = uniqueStrings(cleanStringArray(record.worldBookIds ?? record.worldBookId ?? record.ids, 160, 30));
-  if (ids.length === 0) throw new Error("world.activate 需要 worldBookIds。");
+  if (ids.length === 0) throw new Error("world.activate memerlukan worldBookIds.");
   const books = loadWorldBooks();
   const validIds = ids
     .map(id => books.find(book => book.id === id || book.name === id)?.id)
     .filter(Boolean) as string[];
-  if (validIds.length === 0) throw new Error("world.activate 未找到可用世界书。");
+  if (validIds.length === 0) throw new Error("world.activate Buku Dunia yang tersedia tidak ditemukan.");
   const ttlMs = Math.max(0, Math.min(1000 * 60 * 60 * 24, Number(record.ttlMs ?? 1000 * 60 * 30) || 0));
   const activation: CustomAppWorldActivation = {
     id: cleanText(record.activationId ?? record.id, 120) || `world_activation_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
@@ -1295,7 +1295,7 @@ export function activateCustomAppWorld(app: InstalledCustomApp, record: Record<s
 
 export async function saveCustomAppMedia(record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const dataUrl = cleanText(record.dataUrl, 25_000_000);
-  if (!dataUrl) throw new Error("media.save 需要 dataUrl。");
+  if (!dataUrl) throw new Error("media.save memerlukan dataUrl.");
   const blob = dataUrlToBlob(dataUrl);
   const type = cleanText(record.type, 80) || "custom_app_media";
   const assetId = await saveThemeAssetFromBlob(blob, type as ThemeAssetType, cleanText(record.id, 160) || undefined);
@@ -1310,7 +1310,7 @@ export async function saveCustomAppMedia(record: Record<string, unknown>): Promi
 
 export async function runCustomAppAiChat(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const config = resolveCustomAppApiConfig(app, record);
-  if (!config) throw new Error("未找到可用 API 配置。");
+  if (!config) throw new Error("Konfigurasi API yang tersedia tidak ditemukan.");
   const rawMessages = Array.isArray(record.messages) ? record.messages : [];
   const messages = rawMessages.length > 0
     ? rawMessages.map(item => {
@@ -1323,7 +1323,7 @@ export async function runCustomAppAiChat(app: InstalledCustomApp, record: Record
     }).filter(item => item.content.trim())
     : [
       String(record.system ?? "").trim() ? { role: "system", content: String(record.system ?? "") } : null,
-      { role: "user", content: String(record.prompt ?? record.input ?? record.content ?? "").trim() || "请继续。" },
+      { role: "user", content: String(record.prompt ?? record.input ?? record.content ?? "").trim() || "Silakan lanjutkan." },
     ].filter(Boolean) as { role: string; content: string }[];
   const timeoutMs = optionalCustomAppTimeoutMs(record.timeoutMs);
   // 优先流式：长生成在 iOS Safari 上非流式约 60 秒无数据就会断开（见 simple-llm-stream.ts）
@@ -1340,25 +1340,25 @@ export async function runCustomAppAiChat(app: InstalledCustomApp, record: Record
 
 export async function runCustomAppAiEmbed(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const text = cleanUnboundedText(record.text ?? record.input);
-  if (!text) throw new Error("ai.embed 需要 text。");
+  if (!text) throw new Error("ai.embed memerlukan text.");
   const config = cleanText(record.apiConfigId ?? record.configId, 160)
     ? resolveCustomAppApiConfig(app, record)
     : resolveAuxiliaryApiConfig("embeddingApiConfigId") ?? resolveCustomAppApiConfig(app, record);
-  if (!config) throw new Error("未找到可用 embedding API 配置。");
+  if (!config) throw new Error("Konfigurasi embedding API yang tersedia tidak ditemukan.");
   const embedding = await generateEmbedding(text, config);
-  if (!embedding) throw new Error("当前 API 配置不支持 embedding 或请求失败。");
+  if (!embedding) throw new Error("Konfigurasi API saat ini tidak mendukung embedding atau permintaan gagal.");
   return { embedding, dimensions: embedding.length, provider: config.provider };
 }
 
 export async function runCustomAppAiClassify(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const text = cleanUnboundedText(record.text ?? record.input);
   const labels = cleanStringArray(record.labels ?? record.categories, 80, 50);
-  if (!text || labels.length === 0) throw new Error("ai.classify 需要 text 和 labels。");
+  if (!text || labels.length === 0) throw new Error("ai.classify memerlukan text dan labels.");
   const result = await runCustomAppAiChat(app, {
     ...record,
     temperature: typeof record.temperature === "number" ? record.temperature : 0,
     messages: [
-      { role: "system", content: `你是分类器。只能从以下标签中选择一个并输出标签原文：${labels.join(" / ")}` },
+      { role: "system", content: `Anda adalah pengklasifikasi. Hanya pilih satu dari label berikut dan keluarkan teks label asli: ${labels.join(" / ")}` },
       { role: "user", content: text },
     ],
   });
@@ -1369,14 +1369,14 @@ export async function runCustomAppAiClassify(app: InstalledCustomApp, record: Re
 
 export async function generateCustomAppImage(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const description = cleanText(record.prompt ?? record.description, 4000);
-  if (!description) throw new Error("ai.generateImage 需要 prompt。");
+  if (!description) throw new Error("ai.generateImage memerlukan prompt.");
   const characterId = cleanText(record.characterId, 160) || undefined;
   const useReferenceImage = record.useReferenceImage === true;
   const timeoutMs = optionalCustomAppTimeoutMs(record.timeoutMs);
   const result = await withOptionalCustomAppTimeout(timeoutMs, "ai.generateImage", signal => (
     generateImageFromConfiguredApi({ description, characterId, useReferenceImage, signal })
   ));
-  if (!result) throw new Error("生图功能未配置或未启用，请先在小手机设置里配置生图 API。");
+  if (!result) throw new Error("Fitur pembuatan gambar belum dikonfigurasi atau diaktifkan, harap konfigurasikan API gambar di pengaturan ponsel terlebih dahulu.");
   return {
     ok: true,
     dataUrl: result.dataUrl,
@@ -1389,7 +1389,7 @@ export async function generateCustomAppImage(app: InstalledCustomApp, record: Re
 
 export function readCustomAppCharacterState(record: Record<string, unknown>): Record<string, unknown> {
   const characterId = cleanText(record.characterId ?? record.id, 160);
-  if (!characterId) throw new Error("characters.state.read 需要 characterId。");
+  if (!characterId) throw new Error("characters.state.read memerlukan characterId.");
   const character = loadCharacters().find(item => item.id === characterId) ?? null;
   return {
     characterId,
@@ -1405,7 +1405,7 @@ export function readCustomAppCharacterState(record: Record<string, unknown>): Re
 
 export function writeCustomAppCharacterState(app: InstalledCustomApp, record: Record<string, unknown>): Record<string, unknown> {
   const characterId = cleanText(record.characterId ?? record.id, 160);
-  if (!characterId) throw new Error("characters.state.write 需要 characterId。");
+  if (!characterId) throw new Error("characters.state.write memerlukan characterId.");
   const values = Array.isArray(record.stateValues)
     ? record.stateValues
     : Object.entries(asRecord(record.state ?? record.values)).map(([name, value]) => ({ name, value }));
@@ -1416,12 +1416,12 @@ export function writeCustomAppCharacterState(app: InstalledCustomApp, record: Re
       value: Math.max(0, Math.min(100, Number(entry.value) || 0)),
     };
   }).filter(item => item.name);
-  if (stateValues.length === 0) throw new Error("characters.state.write 需要 stateValues。");
+  if (stateValues.length === 0) throw new Error("characters.state.write memerlukan stateValues.");
   const session = ensureCharacterSession(characterId);
   const message = pushChatMessage({
     sessionId: session.id,
     role: "system",
-    content: cleanText(record.content, 500) || `[${app.name}] 更新角色状态`,
+    content: cleanText(record.content, 500) || `[${app.name} ] Memperbarui status karakter`,
     stateValues,
   });
   window.dispatchEvent(new CustomEvent("chat-messages-updated", { detail: { sessionId: session.id } }));
@@ -1461,7 +1461,7 @@ export function readCustomAppCharacterRelations(record: Record<string, unknown>)
 export function suggestCustomAppMemory(app: InstalledCustomApp, record: Record<string, unknown>): CustomAppSuggestion {
   const characterId = cleanText(record.characterId, 160);
   const content = cleanText(record.content ?? record.text ?? record.suggestion, 3000);
-  if (!characterId || !content) throw new Error("memory.suggest 需要 characterId 和 content。");
+  if (!characterId || !content) throw new Error("memory.suggest memerlukan characterId dan content.");
   return appendSuggestion(app, {
     kind: "memory",
     characterId,
@@ -1476,17 +1476,17 @@ export function suggestCustomAppMemory(app: InstalledCustomApp, record: Record<s
 
 export async function fetchCustomAppNetwork(app: InstalledCustomApp, record: Record<string, unknown>): Promise<Record<string, unknown>> {
   const rawUrl = cleanText(record.url ?? record.href, 2000);
-  if (!rawUrl) throw new Error("network.fetch 缺少 url。");
+  if (!rawUrl) throw new Error("network.fetch kehilangan url.");
   const url = new URL(rawUrl);
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new Error("network.fetch 只允许 http/https URL。");
+    throw new Error("network.fetch hanya mengizinkan URL http/https.");
   }
   if (isBlockedNetworkHost(url.hostname)) {
-    throw new Error("network.fetch 不允许访问本机或内网地址。");
+    throw new Error("network.fetch tidak mengizinkan akses ke alamat lokal atau intranet.");
   }
   const allowedDomains = app.manifest.network?.allowedDomains ?? [];
   if (!allowedDomains.length || !isAllowedNetworkUrl(url, allowedDomains)) {
-    throw new Error(`network.fetch 未在 manifest.network.allowedDomains 声明域名：${url.hostname}`);
+    throw new Error(`network.fetch Domain tidak dideklarasikan di manifest.network.allowedDomains: ${url.hostname}`);
   }
 
   for (const [key, value] of Object.entries(asRecord(record.query ?? record.params))) {
@@ -1495,7 +1495,7 @@ export async function fetchCustomAppNetwork(app: InstalledCustomApp, record: Rec
 
   const method = cleanText(record.method, 12).toUpperCase() || "GET";
   if (!NETWORK_FETCH_METHODS.has(method)) {
-    throw new Error(`network.fetch 不支持请求方法：${method}`);
+    throw new Error(`network.fetch Metode permintaan tidak didukung: ${method}`);
   }
   const headers = sanitizeNetworkHeaders(record.headers);
   const rawBody = record.body ?? record.data;
@@ -1523,7 +1523,7 @@ export async function fetchCustomAppNetwork(app: InstalledCustomApp, record: Rec
         return await serializeNetworkResponse(response);
       } catch (err) {
         throw new Error(
-          `network.fetch 直连失败，可能是目标接口未开放 CORS 或被浏览器拦截。确实需要服务端代理时请传 proxy: true。原始错误：${err instanceof Error ? err.message : String(err)}`,
+          `network.fetch Koneksi langsung gagal, mungkin antarmuka target tidak membuka CORS atau diblokir oleh browser. Jika Anda benar-benar memerlukan proksi server, teruskan proxy: true. Kesalahan asli: ${err instanceof Error ? err.message : String(err)}`,
         );
       }
     });
@@ -1555,7 +1555,7 @@ function normalizeHostActions(value: unknown, fieldName: string, required: true)
 function normalizeHostActions(value: unknown, fieldName: string, required?: false): CustomAppHostAction | CustomAppHostAction[] | undefined;
 function normalizeHostActions(value: unknown, fieldName: string, required = false): CustomAppHostAction | CustomAppHostAction[] | undefined {
   if (value === undefined || value === null) {
-    if (required) throw new Error(`tasks.schedule 缺少 ${fieldName}.type。`);
+    if (required) throw new Error(`tasks.schedule Kurang ${fieldName}.type。`);
     return undefined;
   }
   const action = Array.isArray(value)
@@ -1565,8 +1565,8 @@ function normalizeHostActions(value: unknown, fieldName: string, required = fals
     ? action.length === 0 || action.some(item => !item.type)
     : !action.type;
   if (isEmpty) {
-    if (required) throw new Error(`tasks.schedule 缺少 ${fieldName}.type。`);
-    throw new Error(`tasks.schedule 的 ${fieldName} 缺少 type。`);
+    if (required) throw new Error(`tasks.schedule Kurang ${fieldName}.type。`);
+    throw new Error(`tasks.schedule dari ${fieldName} Kurang type.`);
   }
   return action as CustomAppHostAction | CustomAppHostAction[];
 }
@@ -1652,7 +1652,7 @@ export function sendCustomAppCard(app: InstalledCustomApp, record: Record<string
   summary: string;
 } {
   const characterId = cleanText(record.characterId, 160);
-  if (!characterId) throw new Error("chat.sendCard 缺少 characterId。");
+  if (!characterId) throw new Error("chat.sendCard Kurang characterId.");
   const session = ensureCharacterSession(characterId);
   const mediaData = normalizeCustomAppCardData(app, record);
   const summary = cleanText(mediaData.appCardSummary ?? record.summary ?? record.body ?? record.title, 2000);
@@ -1709,9 +1709,9 @@ export function updateCustomAppCard(app: InstalledCustomApp, record: Record<stri
   messageId: string;
 } {
   const message = findChatMessageByRecord(record);
-  if (!message) throw new Error("chat.updateCard 找不到要更新的卡片。");
+  if (!message) throw new Error("chat.updateCard Kartu yang akan diperbarui tidak ditemukan.");
   if (message.mediaType !== "app_card" || message.mediaData?.appId !== app.id) {
-    throw new Error("chat.updateCard 只能更新本 APP 的聊天卡片。");
+    throw new Error("chat.updateCard Hanya dapat memperbarui kartu obrolan APP ini.");
   }
 
   const cardPatch = asRecord(record.card ?? record.layout);
@@ -1766,7 +1766,7 @@ export function updateCustomAppCard(app: InstalledCustomApp, record: Record<stri
   const patch: Partial<Pick<ChatMessage, "content" | "mediaData">> = { mediaData: nextMediaData };
   if (historyText) patch.content = historyText;
   const updated = updateChatMessage(message.id, patch);
-  if (!updated) throw new Error("chat.updateCard 更新失败。");
+  if (!updated) throw new Error("chat.updateCard Pembaruan gagal.");
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("chat-messages-updated", {
       detail: { sessionId: message.sessionId, messageId: message.id },
@@ -1781,7 +1781,7 @@ export function sendCustomAppTextMessage(app: InstalledCustomApp, record: Record
 } {
   const characterId = cleanText(record.characterId, 160);
   const content = cleanUnboundedText(record.content ?? record.text ?? record.message);
-  if (!characterId || !content) throw new Error("chat.sendMessage 需要 characterId 和 content。");
+  if (!characterId || !content) throw new Error("chat.sendMessage memerlukan characterId dan content.");
   const session = ensureCharacterSession(characterId);
   const message = pushChatMessage({
     sessionId: session.id,
@@ -1803,7 +1803,7 @@ export function writeCustomAppHistoryMessage(app: InstalledCustomApp, record: Re
 } {
   const characterId = cleanText(record.characterId, 160);
   const content = cleanUnboundedText(record.content ?? record.historyText ?? record.text ?? record.message ?? record.summary);
-  if (!characterId || !content) throw new Error("chat.history 需要 characterId 和 content。");
+  if (!characterId || !content) throw new Error("chat.history memerlukan characterId dan content.");
   const session = ensureCharacterSession(characterId);
   const role = normalizeHistoryRole(record.role);
   const message = pushChatMessage({
@@ -1834,7 +1834,7 @@ export function readCustomAppChatHistory(record: Record<string, unknown>): {
   messages: Record<string, unknown>[];
 } {
   const session = findReadableSession(record);
-  if (!session) throw new Error("chat.readHistory 找不到会话。");
+  if (!session) throw new Error("chat.readHistory Sesi tidak ditemukan.");
   const limit = Math.max(1, Math.min(200, Number(record.limit ?? 50) || 50));
   const before = cleanText(record.before, 80);
   let messages = loadChatMessages(session.id);
@@ -1858,7 +1858,7 @@ export async function requestCustomAppReply(app: InstalledCustomApp, record: Rec
   handled: boolean;
 }> {
   const characterId = cleanText(record.characterId, 160);
-  if (!characterId) throw new Error("chat.requestReply 缺少 characterId。");
+  if (!characterId) throw new Error("chat.requestReply Kurang characterId.");
   const session = ensureCharacterSession(characterId);
   const context = cleanUnboundedText(record.context ?? record.summary);
   if (context) {
@@ -1900,17 +1900,17 @@ export async function generateCustomAppText(app: InstalledCustomApp, record: Rec
   messages: Record<string, unknown>[];
 }> {
   const characterId = cleanText(record.characterId, 160);
-  if (!characterId) throw new Error("ai.generate 缺少 characterId。");
+  if (!characterId) throw new Error("ai.generate Kurang characterId.");
   const enableTools = record.tools === true || record.enableTools === true;
   if (enableTools && !hasPermission(app, "chat.tools")) {
-    throw new Error("应用未声明权限：chat.tools");
+    throw new Error("Aplikasi belum mendeklarasikan izin: chat.tools");
   }
   const toolsAllowed = hasPermission(app, "chat.tools");
   const session = ensureCharacterSession(characterId);
   const profile = resolvePromptProfile(app, record);
   const instruction = [
-    cleanUnboundedText(record.instruction ?? record.context) || "请根据当前 APP 任务生成回复。",
-    record.input && typeof record.input === "object" ? `\n\n输入：${JSON.stringify(record.input, null, 2)}` : "",
+    cleanUnboundedText(record.instruction ?? record.context) || "Silakan hasilkan balasan berdasarkan tugas APP saat ini.",
+    record.input && typeof record.input === "object" ? `\n\nKetik: ${JSON.stringify(record.input, null, 2)}` : "",
   ].join("").trim();
   const taskMessage: ChatMessage = {
     id: `custom-app-task-${Date.now()}`,
@@ -2028,7 +2028,7 @@ export async function generateCustomAppGroupText(app: InstalledCustomApp, record
   messages: Record<string, unknown>[];
 }> {
   if (record.tools === true || record.enableTools === true) {
-    throw new Error("ai.generate 多角色模式暂不支持工具调用。");
+    throw new Error("ai.generate mode multi-perkara tidak mendukung pemanggilan alat saat ini.");
   }
   const sessionId = cleanText(record.sessionId ?? record.groupSessionId, 160);
   const groupSession = sessionId
@@ -2043,7 +2043,7 @@ export async function generateCustomAppGroupText(app: InstalledCustomApp, record
     const characterIds = uniqueStrings(cleanStringArray(record.characterIds ?? record.participantIds, 160, 30));
     const chars = loadCharacters();
     const validIds = characterIds.filter(id => chars.some(char => char.id === id));
-    if (validIds.length === 0) throw new Error("ai.generate 多角色模式需要有效的 characterIds 或群聊 sessionId。");
+    if (validIds.length === 0) throw new Error("ai.generate mode multi-perkara memerlukan characterIds atau sessionId grup chat yang valid.");
     session = {
       id: `custom_app_group_${app.id}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
       contactId: `group_custom_app_${app.id}`,
@@ -2058,8 +2058,8 @@ export async function generateCustomAppGroupText(app: InstalledCustomApp, record
   }
   const profile = resolvePromptProfile(app, record);
   const instruction = [
-    cleanUnboundedText(record.instruction ?? record.context) || "请根据当前 APP 任务生成回复。",
-    record.input && typeof record.input === "object" ? `\n\n输入：${JSON.stringify(record.input, null, 2)}` : "",
+    cleanUnboundedText(record.instruction ?? record.context) || "Silakan hasilkan balasan berdasarkan tugas APP saat ini.",
+    record.input && typeof record.input === "object" ? `\n\nKetik: ${JSON.stringify(record.input, null, 2)}` : "",
   ].join("").trim();
   const taskMessage: ChatMessage = {
     id: `custom-app-task-${Date.now()}`,
@@ -2107,7 +2107,7 @@ export async function readCustomAppCoreMemory(record: Record<string, unknown>): 
   entries: Record<string, unknown>[];
 }> {
   const characterId = cleanText(record.characterId, 160);
-  if (!characterId) throw new Error("memory.readCore 缺少 characterId。");
+  if (!characterId) throw new Error("memory.readCore kekurangan characterId.");
   const entries = await retrieveCoreMemoriesForPrompt(characterId, loadMemoryConfig());
   return {
     text: formatCoreMemories(entries),
@@ -2120,7 +2120,7 @@ export async function readCustomAppLongTermMemory(record: Record<string, unknown
   entries: Record<string, unknown>[];
 }> {
   const characterId = cleanText(record.characterId, 160);
-  if (!characterId) throw new Error("memory.readLongTerm 缺少 characterId。");
+  if (!characterId) throw new Error("memory.readLongTerm kekurangan characterId.");
   const query = cleanText(record.query ?? record.context, 2000);
   const limit = Math.max(1, Math.min(200, Number(record.limit ?? 50) || 50));
   const entries = query
@@ -2140,7 +2140,7 @@ export function readCustomAppShortTermMemory(app: InstalledCustomApp, record: Re
   items: Record<string, unknown>[];
 } {
   const characterId = cleanText(record.characterId, 160);
-  if (!characterId) throw new Error("memory.readShortTerm 缺少 characterId。");
+  if (!characterId) throw new Error("memory.readShortTerm kekurangan characterId.");
   const limit = Math.max(1, Math.min(200, Number(record.limit ?? 50) || 50));
   const session = findReadableSession(record);
   const history = session ? loadChatMessages(session.id).slice(-limit) : [];
@@ -2164,7 +2164,7 @@ export async function searchCustomAppMemory(record: Record<string, unknown>): Pr
 }> {
   const characterId = cleanText(record.characterId, 160);
   const query = cleanText(record.query, 300);
-  if (!characterId || !query) throw new Error("memory.search 需要 characterId 和 query。");
+  if (!characterId || !query) throw new Error("memory.search memerlukan characterId dan query.");
   const [core, longTerm] = await Promise.all([
     loadMemoryEntriesByType(characterId, "core"),
     loadMemoryEntriesByType(characterId, "long_term"),
@@ -2181,7 +2181,7 @@ export async function searchCustomAppMemory(record: Record<string, unknown>): Pr
 export async function addCustomAppMemory(app: InstalledCustomApp, record: Record<string, unknown>): Promise<boolean> {
   const characterId = cleanText(record.characterId, 160);
   const content = cleanText(record.content, 3000);
-  if (!characterId || !content) throw new Error("memory.add 需要 characterId 和 content。");
+  if (!characterId || !content) throw new Error("memory.add memerlukan characterId dan content.");
   const now = new Date().toISOString();
   const importance = Math.max(0, Math.min(1, Number(record.importance ?? 0.6) || 0.6));
   await saveMemoryEntry({
@@ -2206,7 +2206,7 @@ export async function addCustomAppMemory(app: InstalledCustomApp, record: Record
 export function addCustomAppTimelineEvent(app: InstalledCustomApp, record: Record<string, unknown>): Record<string, unknown> {
   const characterId = cleanText(record.characterId, 160);
   const summary = cleanText(record.summary ?? record.content ?? record.text, 2000);
-  if (!characterId || !summary) throw new Error("memory.addTimeline 需要 characterId 和 summary。");
+  if (!characterId || !summary) throw new Error("memory.addTimeline memerlukan characterId dan summary.");
   const data = asRecord(record.data);
   const appEventId = cleanText(record.appEventId ?? record.eventId ?? record.relatedEventId ?? record.orderId ?? data.appEventId ?? data.eventId ?? data.relatedEventId ?? data.orderId, 160);
   if (appEventId) data.appEventId = appEventId;
@@ -2228,7 +2228,7 @@ export function deleteCustomAppTimelineEvent(app: InstalledCustomApp, record: Re
 
 export function setCustomAppChatContactState(record: Record<string, unknown>): { sessionId: string; isBlacklisted?: boolean; isMuted?: boolean } {
   const characterId = cleanText(record.characterId, 160);
-  if (!characterId) throw new Error("chat.setContactState 缺少 characterId。");
+  if (!characterId) throw new Error("chat.setContactState kekurangan characterId.");
   const session = ensureCharacterSession(characterId);
   const sessions = loadChatSessions();
   const next = sessions.map(item => item.id === session.id ? {
@@ -2253,7 +2253,7 @@ export function getWalletSnapshot(): Record<string, unknown> {
     totalBalanceLabel: formatWalletAmount(getWalletTotalBalance(state)),
     defaultAccountId: state.defaultCardId || WALLET_BALANCE_ACCOUNT_ID,
     accounts: [
-      { id: WALLET_BALANCE_ACCOUNT_ID, type: "balance", title: "余额", balance: state.balance, balanceLabel: formatWalletAmount(state.balance) },
+      { id: WALLET_BALANCE_ACCOUNT_ID, type: "balance", title: "Saldo", balance: state.balance, balanceLabel: formatWalletAmount(state.balance) },
       ...state.cards.map(card => ({
         id: card.id,
         type: "card",
@@ -2273,7 +2273,7 @@ export function payCustomAppWallet(app: InstalledCustomApp, record: Record<strin
     accountId: cleanText(record.accountId ?? record.cardId, 120) || WALLET_BALANCE_ACCOUNT_ID,
     amount,
     title: cleanText(record.title, 120) || app.name,
-    detail: cleanText(record.detail ?? record.description, 400) || `来自「${app.name}」的付款`,
+    detail: cleanText(record.detail ?? record.description, 400) || `Alat APP kustom dari " ${app.name} Pembayaran untuk »`,
     category: cleanText(record.category, 80) || app.name,
     relatedOrderId: cleanText(record.relatedOrderId ?? record.orderId, 120) || undefined,
   });
@@ -2306,11 +2306,11 @@ export async function sendCustomAppBridgeOutbox(
   record: Record<string, unknown>,
 ): Promise<{ ok: true; id: string; type: string }> {
   const type = cleanText(record.type, 60);
-  if (!type) throw new Error("bridge.send 缺少 type（信号名）。");
+  if (!type) throw new Error("bridge.send kekurangan type (nama sinyal).");
   const rawPayload = record.payload ?? record.text ?? record.data ?? "";
   const payload = typeof rawPayload === "string" ? rawPayload : JSON.stringify(rawPayload);
   const { config, ready } = bridgeConnection();
-  if (!ready) throw new Error("现实桥云端存储未配置，无法回传。请先在现实桥 APP 里完成配置。");
+  if (!ready) throw new Error("Penyimpanan awan Jembatan Realitas belum dikonfigurasi, tidak dapat mengembalikan data. Harap selesaikan konfigurasi di aplikasi Jembatan Realitas terlebih dahulu.");
   const entry = await appendBridgeOutbox(config, {
     type,
     payload: payload.replace(/\u0000/g, "").slice(0, 2000),
@@ -2322,7 +2322,7 @@ export async function sendCustomAppBridgeOutbox(
 /** APP 读取现实桥手机状态快照（bridge-state/<key>.json，由快捷指令自动化覆盖写入） */
 export async function readCustomAppBridgeState(record: Record<string, unknown>): Promise<unknown> {
   const { config, ready } = bridgeConnection();
-  if (!ready) throw new Error("现实桥云端存储未配置，无法读取。请先在现实桥 APP 里完成配置。");
+  if (!ready) throw new Error("Penyimpanan awan Jembatan Realitas belum dikonfigurasi, tidak dapat membaca data. Harap selesaikan konfigurasi di aplikasi Jembatan Realitas terlebih dahulu.");
   const key = sanitizeBridgeDataKey(cleanText(record.key, 40));
   if (key) {
     const snapshot = await readBridgeStateSnapshot(config, key);
@@ -2392,7 +2392,7 @@ export async function executeCustomAppHostAction(
     case "bridge.send":
       return sendCustomAppBridgeOutbox(payload);
     default:
-      throw new Error(`未知后台动作：${actionType}`);
+      throw new Error(`Tindakan latar belakang tidak dikenal: ${actionType}`);
   }
 }
 
@@ -2429,7 +2429,7 @@ export async function runDueCustomAppTasks(onNotice?: HostNotice): Promise<numbe
       : item);
     saveTasks(tasks);
     try {
-      if (!app) throw new Error("应用已卸载。");
+      if (!app) throw new Error("Aplikasi telah dicopot pemasangannya.");
       for (const action of taskActionList(task.action)) {
         await executeCustomAppHostAction(app, action, onNotice);
       }
@@ -2451,7 +2451,7 @@ export async function runDueCustomAppTasks(onNotice?: HostNotice): Promise<numbe
           }
         } catch (callbackErr) {
           const callbackMessage = callbackErr instanceof Error ? callbackErr.message : String(callbackErr);
-          message = `${message}；失败回调也失败：${callbackMessage}`;
+          message = `${message} ; callback gagal juga gagal: ${callbackMessage}`;
         }
       }
       tasks = loadCustomAppTasks().map(item => item.id === task.id && item.appId === task.appId

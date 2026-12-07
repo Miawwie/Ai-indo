@@ -105,7 +105,7 @@ class ChatPluginRuntime {
         await Promise.allSettled([hydrateKvDb(), hydrateChatStorage()]);
 
         if (isChatPluginSafeMode()) {
-            recordChatPluginLog({ pluginId: "*", where: "runtime", message: "安全模式：已跳过全部插件加载", level: "info" });
+            recordChatPluginLog({ pluginId: "*", where: "runtime", message: "Mode aman: Semua pemuatan plugin telah dilewati", level: "info" });
             this.finishStart();
             return;
         }
@@ -118,9 +118,9 @@ class ChatPluginRuntime {
             kvRemove(BOOT_GUARD_KEY);
             recordChatPluginLog({
                 pluginId: "*", where: "runtime", level: "error",
-                message: "检测到连续多次启动中断，疑似插件导致崩溃，已自动进入安全模式。可在插件管理页退出安全模式。",
+                message: "Terdeteksi beberapa gangguan peluncuran berturut-turut, diduga disebabkan oleh plugin yang mengalami crash, dan telah secara otomatis masuk ke mode aman. Anda dapat keluar dari mode aman di halaman manajemen plugin.",
             });
-            emitDom(CHAT_PLUGIN_TOAST_EVENT, { text: "插件疑似导致崩溃，已进入安全模式" });
+            emitDom(CHAT_PLUGIN_TOAST_EVENT, { text: "Plugin diduga menyebabkan crash, telah memasuki mode aman" });
             this.finishStart();
             return;
         }
@@ -190,11 +190,11 @@ class ChatPluginRuntime {
         if (this.active.has(pluginId)) return;
         const { module, error } = await loadChatPluginModule(installed.code);
         if (!module) {
-            recordChatPluginLog({ pluginId, where: "setup", message: error ?? "加载失败", level: "error" });
+            recordChatPluginLog({ pluginId, where: "setup", message: error ?? "Gagal memuat", level: "error" });
             return;
         }
         if (module.manifest.id !== pluginId) {
-            recordChatPluginLog({ pluginId, where: "setup", message: `源码内 manifest.id（${module.manifest.id}）与安装记录不一致，已拒绝加载`, level: "error" });
+            recordChatPluginLog({ pluginId, where: "setup", message: `Manifest.id di dalam kode sumber ( ${module.manifest.id} ) tidak konsisten dengan catatan instalasi, pemuatan ditolak`, level: "error" });
             return;
         }
         const activePlugin: ActivePlugin = {
@@ -376,7 +376,7 @@ class ChatPluginRuntime {
                     const configs = loadApiConfigs();
                     const defaultId = loadBindingConfig().globalDefaults.apiConfigId;
                     const config = (defaultId ? configs.find(c => c.id === defaultId) : undefined) ?? configs[0];
-                    if (!config) throw new Error("尚未配置任何 LLM API，请先到 设置 → API 设置 添加");
+                    if (!config) throw new Error("Belum mengonfigurasi LLM API apa pun, silakan buka Pengaturan → Pengaturan API untuk menambahkan");
                     const messages: { role: string; content: string }[] = [];
                     if (system?.trim()) messages.push({ role: "system", content: system });
                     messages.push({ role: "user", content: prompt });
@@ -428,7 +428,7 @@ class ChatPluginRuntime {
                     const key = kind.trim();
                     const existing = this.messageKinds.get(key);
                     if (existing && existing.pluginId !== pluginId) {
-                        recordChatPluginLog({ pluginId, where: `messageKind:${key}`, message: `消息类型 "${key}" 已被插件 ${existing.pluginId} 注册，本次注册被忽略`, level: "error" });
+                        recordChatPluginLog({ pluginId, where: `messageKind:${key}`, message: `Tipe pesan " ${key} " telah didaftarkan oleh plugin ${existing.pluginId} , pendaftaran kali ini diabaikan`, level: "error" });
                         return () => { /* 未注册成功，无需清理 */ };
                     }
                     this.messageKinds.set(key, { pluginId, renderer });

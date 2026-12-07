@@ -24,19 +24,19 @@ export type MixCardFieldSpec<K extends MixCardFieldKey> = {
 
 /** 「角色资料」段的框，按装配顺序 */
 export const MIX_CARD_PROFILE_FIELDS: MixCardFieldSpec<MixCardProfileKey>[] = [
-    { key: "baseInfo", label: "基础信息" },
-    { key: "personality", label: "性格" },
-    { key: "appearance", label: "外貌" },
-    { key: "background", label: "背景" },
+    { key: "baseInfo", label: "Informasi Dasar" },
+    { key: "personality", label: "karakter" },
+    { key: "appearance", label: "Penampilan" },
+    { key: "background", label: "Latar Belakang" },
 ];
 
 /** 「世界与剧情」段的框，按装配顺序 */
 export const MIX_CARD_WORLD_FIELDS: MixCardFieldSpec<MixCardWorldKey>[] = [
-    { key: "worldview", label: "世界观" },
-    { key: "cognition", label: "对{{user}}的初始认知", aliases: ["初始认知", "对user的初始认知"] },
-    { key: "relations", label: "关系与身份" },
-    { key: "plot", label: "当前剧情" },
-    { key: "extra", label: "附加设定" },
+    { key: "worldview", label: "Pandangan Dunia" },
+    { key: "cognition", label: "Pemahaman awal tentang {{user}}", aliases: ["Kognisi Awal", "Pemahaman awal tentang user"] },
+    { key: "relations", label: "Hubungan & Identitas" },
+    { key: "plot", label: "Alur Cerita Saat Ini" },
+    { key: "extra", label: "Pengaturan Tambahan" },
 ];
 
 export const MIX_CARD_FIELD_KEYS: MixCardFieldKey[] = [
@@ -49,7 +49,7 @@ export const MIX_CARD_PROFILE_FALLBACK: MixCardProfileKey = "background";
 export const MIX_CARD_WORLD_FALLBACK: MixCardWorldKey = "extra";
 
 /** 角色名的 ## 标题：一框式正文里若写了这一节，装配时不重复补 */
-export const MIX_CARD_NAME_LABEL = "角色名";
+export const MIX_CARD_NAME_LABEL = "Nama Karakter";
 
 export function isMixCardFreeform(card: Pick<MixCharacterCard, "profileMode">): boolean {
     return card.profileMode === "freeform";

@@ -303,19 +303,19 @@ openings＝字符串数组，每个元素是一条完整开场白，至少两条
 examples＝数组 [{"role":"user"|"char","text":"…"}]，至少 2 轮（4 条），3~5 轮更好；canvas＝开场画布完整 HTML 字符串；cover＝封面图地址（https URL 或 dataURL，可用图床上传取得）。
 质量要求：开场白写满 2~3 条、每条四五百字起步且用正文标记书写（「」对白、*…*心声、【】场景行、~…~强调），示例对话写满 3~5 轮；画布按上方规格完整制作，不要缩水成一张简单信息卡交差。
 图片细则：画布里禁止编造图片外链；经图床上传得到的真实 URL 可以用，没有图床就留可替换占位框。`,
-    persona: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；userName＝你的名字；content＝人设正文。`,
+    persona: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；userName＝Nama Anda；content＝Teks persona.`,
     preface: `—— 工具字段对照 ——
 name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝序言正文（提示词第一段，两三句为宜，建议保留优先级声明）；
 sectionTitles＝选填对象，覆写各分段标题让全篇措辞贴合序言基调，键为 base/character/persona/world/flavor/glass/ticket/encore/examples/checklist（对应默认标题 扮演总纲/角色资料/用户资料/世界与剧情/文风/正文输出要求/状态栏/小剧场/示例对话/输出格式检查），只写要改的键，提示词里的交叉引用会跟着换。`,
-    base: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝扮演总纲正文。`,
-    flavor: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝文风正文。`,
-    glass: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝正文输出要求。`,
-    strength: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝最高优先级要求（一到两条）。`,
+    base: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；content＝Teks garis besar peran.`,
+    flavor: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；content＝Teks gaya penulisan.`,
+    glass: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；content＝Persyaratan output teks.`,
+    strength: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；content＝Persyaratan prioritas tertinggi (satu hingga dua).`,
     ticket: `—— 工具字段对照 ——
 name＝材料名；hook＝一句话介绍；tags＝字符串数组；contract＝输出契约；renderHtml＝渲染代码完整 HTML；
 previewRaw＝预览示例数据：壳内原文本身，只有契约定义的内容，不带 [状态栏] 标记、不带正文；
@@ -323,19 +323,19 @@ vars＝要跨轮记住的变量，数组 [{"name":"好感度","initial":"50"}]�
 historyFeed＝历史回传（选填）："latest"（默认）只把最近一轮的状态栏原文回传给模型——状态接续与格式示范都够用，长局不费 token；"all" 全部轮次回传，仅当契约需要引用往期状态栏内容时才用；"none" 完全不回传，纯展示型状态栏最省 token。
 列表封面由渲染效果自动生成（渲染代码 + 预览示例数据），不收 cover。
 图片细则：渲染代码里禁止编造图片外链；经图床上传得到的真实 URL 可以用。`,
-    garnish: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；css＝完整 CSS。`,
+    garnish: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；css＝CSS lengkap.`,
     encore: `—— 工具字段对照 ——
 name＝材料名；hook＝一句话介绍；tags＝字符串数组；contract＝输出契约（纯静态小品不传）；
 renderHtml＝渲染代码完整 HTML；previewRaw＝壳内原文本身，不带 [小剧场] 标记、不带正文（纯静态不传）；
 historyFeed＝历史回传（选填）："latest"（默认）只把最近一轮的小剧场原文回传给模型——格式示范够用，长局不费 token；"all" 全部轮次回传，仅当契约需要衔接往期小剧场剧情时才用；"none" 完全不回传，每出独立、不需要接续时最省 token。
 列表封面由渲染效果自动生成，不收 cover。
 图片细则：渲染代码里禁止编造图片外链；经图床上传得到的真实 URL 可以用。`,
-    checklist: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝输出格式检查正文（系统提示词最后一节的收尾核对清单，槽里没装就没有这一段，官方出厂件可选；每轮必须出现的东西逐条列出，含机括要求的输出块）。`,
-    filter: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；
-rules＝数组 [{"find":"正则本体（不带斜杠定界符）","replace":"替换文本（删除传空串）","mode":"display"|"context"}]。`,
+    checklist: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；content＝Teks pemeriksaan format output (daftar periksa penutup di bagian terakhir prompt sistem, jika slot kosong maka bagian ini tidak ada, opsional untuk item bawaan resmi; hal-hal yang harus muncul setiap ronde dicantumkan satu per satu, termasuk blok output yang diminta mekanisme).`,
+    filter: `—— Panduan Field Alat ——
+name＝Nama bahan；hook＝Pengantar singkat；tags＝Array string；
+rules＝Array [{"find":"Badak regex (tanpa pembatas garis miring)","replace":"Teks pengganti (kosongkan untuk menghapus)","mode":"display"|"context"}]。`,
     mechanism: `—— 工具字段对照 ——
 name＝材料名；hook＝一句话介绍；tags＝字符串数组；script＝钩子逻辑纯 JS（可不传）；
 panelHtml＝常驻界面完整 HTML（可不传）；script 与 panelHtml 至少传一个；

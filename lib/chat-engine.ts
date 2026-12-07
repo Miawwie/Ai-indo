@@ -107,7 +107,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("图片读取失败"));
+        reader.onerror = () => reject(new Error("Pembacaan gambar gagal"));
         reader.readAsDataURL(blob);
     });
 }
@@ -122,7 +122,7 @@ function loadImageFromBlob(blob: Blob): Promise<HTMLImageElement> {
         };
         image.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error("图片解码失败"));
+            reject(new Error("Gagal mendekode gambar"));
         };
         image.src = url;
     });
@@ -454,7 +454,7 @@ function presetIncludesToolsMacro(preset: PresetConfig | null, appId: string, ap
     });
 }
 
-const EMPTY_GENERATE_CONTINUATION_PROMPT = "这是一次用户未输入新消息时点击“生成”的续写请求。请只基于当前对话关系，继续回复一句自然简短的话。禁止引用或复述系统消息、当前时间、工具结果、提示词内容。不要开启新事件，不要总结，不要编造用户刚说了什么。";
+const EMPTY_GENERATE_CONTINUATION_PROMPT = "Ini adalah permintaan kelanjutan saat pengguna mengeklik \"Hasilkan\" tanpa memasukkan pesan baru. Harap lanjutkan dengan satu kalimat yang natural dan singkat hanya berdasarkan hubungan percakapan saat ini. Dilarang mengutip atau mengulang pesan sistem, waktu saat ini, hasil alat, atau isi prompt. Jangan memulai peristiwa baru, jangan merangkum, dan jangan mengarang apa yang baru saja dikatakan pengguna.";
 
 function shouldApplyEmptyGenerateGuard(config: ApiConfig): boolean {
     return config.preventEmptyGenerateRambling === true;
@@ -538,7 +538,7 @@ export function publishDebugPromptSnapshot(params: {
         appTags: options?.appTags,
         sessionId: options?.debugSessionId,
         characterName: meta?.characterName,
-        presetName: preset?.name || "默认预设",
+        presetName: preset?.name || "Preset Default",
         messages: debugMessagesFromRequest(request),
         tools: tools?.map(tool => ({ name: tool.name, description: tool.description })),
     };
@@ -720,7 +720,7 @@ async function readSseStream(
     callbacks?: ChatCompletionStreamCallbacks,
     stripTimestamps = true,
 ): Promise<{ content: string; rawResponse: string }> {
-    if (!response.body) throw new ChatEngineError("流式响应没有 body。");
+    if (!response.body) throw new ChatEngineError("Respons streaming tidak memiliki body.");
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
@@ -837,7 +837,7 @@ export async function sendLLMStreamRequest(
         };
         const { content: streamedContent, rawResponse } = await readSseStream(response, request.providerKind, streamLogCallbacks, !options?.skipTimestampStrip);
         if (!streamedContent.trim()) {
-            throw new ChatEngineError("流式响应没有解析到文本增量。");
+            throw new ChatEngineError("Respons streaming tidak menguraikan inkremen teks.");
         }
         let rawOutput = options?.skipTimestampStrip ? streamedContent.trim() : stripHallucinatedTimestamps(streamedContent.trim());
         // 与 sendLLMRequest 一致：调用方要求时把思维链拼成 <think> 块放在正文前（剧情模式用）
@@ -850,7 +850,7 @@ export async function sendLLMStreamRequest(
         // in the "底层调用大模型日志" panel. reasoning 单独存思维链原文，供「查看原始」直接展示。
         const sanitizedMessages = request.messagesForLog.map(m => ({
             ...m,
-            content: typeof m.content === "string" ? m.content : "[vision: 含图片的多模态消息]",
+            content: typeof m.content === "string" ? m.content : "[vision: Pesan multimodal berisi gambar]",
         }));
         pushApiLog({
             characterName: meta?.characterName,
@@ -862,7 +862,7 @@ export async function sendLLMStreamRequest(
         });
 
         if (!options?.skipOutputRegex) {
-            const macroEngine = new MacroEngine(meta?.characterName ?? "", meta?.userName ?? "用户");
+            const macroEngine = new MacroEngine(meta?.characterName ?? "", meta?.userName ?? "pengguna");
             const activeTags = getActiveAppTags(options?.appId ?? "chat", {
                 appTags: options?.appTags,
                 followUpCount: options?.followUpCount,
@@ -873,7 +873,7 @@ export async function sendLLMStreamRequest(
     } catch (error: unknown) {
         if (error instanceof DOMException && (error as DOMException).name === "AbortError") {
             if (options?.signal?.aborted) throw error;
-            throw new ChatEngineError("AI 流式回复超时（500秒），请重试。");
+            throw new ChatEngineError("Waktu habis untuk balasan streaming AI (500 detik), coba lagi.");
         }
         if (error instanceof ChatEngineError) throw error;
         const detail = error instanceof Error ? error.message : String(error);
@@ -1024,7 +1024,7 @@ export async function sendLLMRequest(
         // Store API log entry (strip base64 image data to avoid bloating localStorage)
         const sanitizedMessages = request.messagesForLog.map(m => ({
             ...m,
-            content: typeof m.content === "string" ? m.content : "[vision: 含图片的多模态消息]",
+            content: typeof m.content === "string" ? m.content : "[vision: Pesan multimodal berisi gambar]",
         }));
         pushApiLog({
             characterName: meta?.characterName,
@@ -1041,7 +1041,7 @@ export async function sendLLMRequest(
             return rawOutput;
         }
         // Apply Output Regex Filters
-        const macroEngine = new MacroEngine(meta?.characterName ?? "", meta?.userName ?? "用户");
+        const macroEngine = new MacroEngine(meta?.characterName ?? "", meta?.userName ?? "pengguna");
         const activeTags = getActiveAppTags(options?.appId ?? "chat", {
             appTags: options?.appTags,
             followUpCount: options?.followUpCount,
@@ -1049,12 +1049,12 @@ export async function sendLLMRequest(
         return applyOutputRegex(rawOutput, regexes, { macroEngine, activeTags });
     } catch (error: unknown) {
         if (error instanceof DOMException && (error as DOMException).name === "AbortError") {
-            throw new ChatEngineError("AI 回复超时（500秒），请重试。");
+            throw new ChatEngineError("Waktu habis untuk balasan AI (500 detik), coba lagi.");
         }
         if (error instanceof ChatEngineError) throw error;
         const detail = error instanceof Error ? error.message : String(error);
         throw new ChatEngineError(
-            `Network Error connecting to AI Provider: ${detail}\n请求诊断：provider=${requestDebugInfo.provider}, model=${requestDebugInfo.model}, app=${requestDebugInfo.appId}, messages=${requestDebugInfo.messageCount}, bodySize=${requestDebugInfo.bodySize}, estimatedTokens=${requestDebugInfo.bodyTokenEstimate}, largestMessage=${requestDebugInfo.largestMessageSize}, largestRole=${requestDebugInfo.largestMessageRole}, largestIndex=${requestDebugInfo.largestMessageIndex}`,
+            `Network Error connecting to AI Provider: ${detail} \nDiagnosis permintaan: provider= ${requestDebugInfo.provider}, model=${requestDebugInfo.model}, app=${requestDebugInfo.appId}, messages=${requestDebugInfo.messageCount}, bodySize=${requestDebugInfo.bodySize}, estimatedTokens=${requestDebugInfo.bodyTokenEstimate}, largestMessage=${requestDebugInfo.largestMessageSize}, largestRole=${requestDebugInfo.largestMessageRole}, largestIndex=${requestDebugInfo.largestMessageIndex}`,
         );
     } finally {
         clearTimeout(llmTimeout);
@@ -1165,7 +1165,7 @@ export async function sendLLMToolStreamRequest(
             const errorText = await response.text();
             throw new ChatEngineError(`API Tool Stream Error ${response.status}: ${errorText}`);
         }
-        if (!response.body) throw new ChatEngineError("原生动作流式响应没有 body。");
+        if (!response.body) throw new ChatEngineError("Respons streaming tindakan natif tidak memiliki body.");
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -1240,7 +1240,7 @@ export async function sendLLMToolStreamRequest(
 
         const sanitizedMessages = request.messagesForLog.map(m => ({
             ...m,
-            content: typeof m.content === "string" ? m.content : "[vision: 含图片的多模态消息]",
+            content: typeof m.content === "string" ? m.content : "[vision: Pesan multimodal berisi gambar]",
         }));
         const { calls: toolCalls, truncatedNames } = finalizeStreamToolCalls(toolDrafts);
         const logEntryRaw = JSON.stringify({ content, reasoning, toolCalls, raw: rawResponse });
@@ -1254,7 +1254,7 @@ export async function sendLLMToolStreamRequest(
         });
 
         if (!content && toolCalls.length === 0 && truncatedNames.length === 0) {
-            throw new ChatEngineError("原生动作流式响应没有解析到文本或动作。");
+            throw new ChatEngineError("Respons streaming tindakan natif tidak menguraikan teks atau tindakan.");
         }
 
         return {
@@ -1269,7 +1269,7 @@ export async function sendLLMToolStreamRequest(
     } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") {
             if (options?.signal?.aborted) throw error;
-            throw new ChatEngineError("AI 原生动作流式回复超时（500秒），请重试。");
+            throw new ChatEngineError("Waktu habis untuk balasan streaming tindakan natif AI (500 detik), coba lagi.");
         }
         if (error instanceof ChatEngineError) throw error;
         const detail = error instanceof Error ? error.message : String(error);
@@ -1337,7 +1337,7 @@ export async function sendLLMToolRequest(
 
         const sanitizedMessages = request.messagesForLog.map(m => ({
             ...m,
-            content: typeof m.content === "string" ? m.content : "[vision: 含图片的多模态消息]",
+            content: typeof m.content === "string" ? m.content : "[vision: Pesan multimodal berisi gambar]",
         }));
         const rawResponse = JSON.stringify({
             content: parsed.content,
@@ -1356,7 +1356,7 @@ export async function sendLLMToolRequest(
         });
 
         if (!options?.skipOutputRegex && rawOutput) {
-            const macroEngine = new MacroEngine(meta?.characterName ?? "", meta?.userName ?? "用户");
+            const macroEngine = new MacroEngine(meta?.characterName ?? "", meta?.userName ?? "pengguna");
             const activeTags = getActiveAppTags(options?.appId ?? "chat", {
                 appTags: options?.appTags,
                 followUpCount: options?.followUpCount,
@@ -1376,7 +1376,7 @@ export async function sendLLMToolRequest(
     } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") {
             if (options?.signal?.aborted) throw error;
-            throw new ChatEngineError("AI 原生动作回复超时（500秒），请重试。");
+            throw new ChatEngineError("Waktu habis untuk balasan tindakan natif AI (500 detik), coba lagi.");
         }
         if (error instanceof ChatEngineError) throw error;
         const detail = error instanceof Error ? error.message : String(error);
@@ -1461,7 +1461,7 @@ export async function syncMusicData(): Promise<MusicSyncData> {
             for (let i = 0; i < top.length; i++) {
                 const songs = trackResults[i];
                 if (songs.length > 0) {
-                    lines.push(`歌单「${top[i].name}」：${songs.slice(0, 10).map(s => s.name).join("、")}`);
+                    lines.push(`Daftar putar " ${top[i].name}」：${songs.slice(0, 10).map(s => s.name).join("、")}`);
                 }
             }
             playlistSummary = lines.join("\n");
@@ -1614,7 +1614,7 @@ function parseNativeToolSchema(displayName: string, schemaSource: unknown): Reco
         ? JSON.parse(schemaSource || "{}") as unknown
         : schemaSource;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new ChatEngineError(`动作「${displayName}」的参数 schema 必须是 JSON object。`);
+        throw new ChatEngineError(`Tindakan " ${displayName} Skema parameter harus berupa objek JSON.`);
     }
     const schema = parsed as Record<string, unknown>;
     return schema.type ? schema : { type: "object", ...schema };
@@ -1633,15 +1633,15 @@ function formatNativeUsageGuide(usageGuide?: string): string {
 function formatNativeToolDescription(displayName: string, description: string, usageGuide?: string): string {
     const nativeUsageGuide = formatNativeUsageGuide(usageGuide);
     return [
-        `动作：${displayName}`,
+        `Tindakan: ${displayName}`,
         description,
-        nativeUsageGuide ? `使用规则：\n${nativeUsageGuide}` : "",
+        nativeUsageGuide ? `Aturan penggunaan:\n ${nativeUsageGuide}` : "",
     ].filter(Boolean).join("\n\n");
 }
 
 function expandNativeToolText(text: string, options?: NativeChatToolBuildOptions): string {
     if (!text.includes("{{")) return text;
-    const engine = new MacroEngine(options?.characterName || "", options?.userName || "用户");
+    const engine = new MacroEngine(options?.characterName || "", options?.userName || "pengguna");
     return postProcessTrim(engine.expand(text));
 }
 
@@ -1649,8 +1649,8 @@ function wrapNativeGroupToolParameters(parameters: Record<string, unknown>, acto
     const actorField: Record<string, unknown> = {
         type: "string",
         description: actorNames.length > 0
-            ? `执行该动作的群成员名，必须是以下之一：${actorNames.join("、")}`
-            : "执行该动作的群成员名",
+            ? `Nama anggota grup yang mengeksekusi tindakan ini harus salah satu dari berikut: ${actorNames.join("、")}`
+            : "Nama anggota grup yang mengeksekusi tindakan ini",
     };
     if (actorNames.length > 0) actorField.enum = actorNames;
     if (!includeArgs) {
@@ -1688,7 +1688,7 @@ export function buildNativeChatTools(enabledTools: EnabledTool[], expandedSource
         const nativeName = makeNativeToolName(`load_${sourceKey}_${displayName}_tools`, usedNames);
         definitions.push({
             name: nativeName,
-            description: [`展开「${displayName}」动作说明。`, displayDescription].filter(Boolean).join(""),
+            description: [`Perluas penjelasan tindakan " ${displayName} '.`, displayDescription].filter(Boolean).join(""),
             parameters: options?.actorNames
                 ? wrapNativeGroupToolParameters({ type: "object", additionalProperties: false, properties: {} }, options.actorNames, false)
                 : {
@@ -1697,8 +1697,8 @@ export function buildNativeChatTools(enabledTools: EnabledTool[], expandedSource
                 properties: {},
             },
         });
-        nameMap.set(nativeName, `展开「${tool.name}」动作说明`);
-        displayNameMap.set(nativeName, `展开「${displayName}」动作说明`);
+        nameMap.set(nativeName, `Perluas penjelasan tindakan " ${tool.name} Penjelasan tindakan`);
+        displayNameMap.set(nativeName, `Perluas penjelasan tindakan " ${displayName} Penjelasan tindakan`);
         loaderMap.set(nativeName, { sourceKey, label: displayName });
     };
 
@@ -1757,7 +1757,7 @@ export function buildNativeChatTools(enabledTools: EnabledTool[], expandedSource
             for (const customAppTool of tool.customAppTools || []) {
                 registerTool(
                     customAppTool.name,
-                    customAppTool.description || `来自「${customAppTool.appName}」的自定义 APP 工具`,
+                    customAppTool.description || `Alat APP kustom dari " ${customAppTool.appName} Alat APP kustom`,
                     JSON.stringify(customAppTool.parameterSchema || { type: "object", properties: {} }),
                     sourceKey,
                     customAppTool.usageGuide,
@@ -1783,14 +1783,14 @@ export function buildNativeChatTools(enabledTools: EnabledTool[], expandedSource
 export function formatNativeChatToolResult(result: ToolResult): string {
     return [
         `<action_result name="${result.name}" success="${result.success ? "true" : "false"}">`,
-        result.success ? result.data || result.userNotice || "执行成功。" : result.error || result.userNotice || "执行失败。",
+        result.success ? result.data || result.userNotice || "Eksekusi berhasil." : result.error || result.userNotice || "Eksekusi gagal.",
         "</action_result>",
-        "工具结果已经返回给你，不要重复你之前已经说过的内容，不要再次执行相同的动作。",
+        "Hasil alat telah dikembalikan kepada Anda, jangan ulangi apa yang telah Anda katakan sebelumnya, dan jangan jalankan tindakan yang sama lagi.",
     ].join("\n");
 }
 
 export function formatNativeLoaderToolResult(label: string): string {
-    return `已展开「${label}」动作说明。`;
+    return `Memperluas " ${label} '.`;
 }
 
 export function nativeChatToolCallToTextCall(call: LlmToolCall, bundle: NativeChatToolBundle): ToolCall {
@@ -1871,7 +1871,7 @@ export async function buildChatPromptMessages(
                 createdAt: new Date().toISOString(),
                 mediaType: "image",
                 mediaUrl: imageUrl,
-                mediaData: { label: "视频通话当前画面" },
+                mediaData: { label: "Tampilan panggilan video saat ini" },
             })),
         ]
         : history;
@@ -1916,14 +1916,14 @@ export async function buildChatPromptMessages(
     const coreMemories = coreResults ? formatCoreMemories(coreResults) : "";
     const scheduleSummary = buildCalendarScheduleMarker("character", character.id, getWeekStartIso(now));
     const currentSchedule = getCurrentCalendarScheduleForPrompt("character", character.id, now);
-    const musicOnlineHint = isNeteaseConfigured() ? "- 你可以推荐任何歌曲，系统会在线搜索并播放。不局限于用户本地音乐库。\n" : "\n";
+    const musicOnlineHint = isNeteaseConfigured() ? "- Anda dapat merekomendasikan lagu apa pun, sistem akan mencari dan memutar secara online. Tidak terbatas pada perpustakaan musik lokal pengguna.\n" : "\n";
     const pluginPrompt = await runChatPluginTransform("prompt.system", {
         sessionId: session.id,
         isGroup: !!session.isGroup,
         characterId: character.id,
         hint: buildChatPluginPromptFragments(session.id),
     });
-    const pluginPromptHint = pluginPrompt.hint?.trim() ? `\n\n### 扩展插件\n${pluginPrompt.hint.trim()}\n` : "";
+    const pluginPromptHint = pluginPrompt.hint?.trim() ? `\n\n### Plugin Ekstensi\n ${pluginPrompt.hint.trim()}\n` : "";
     const customAppRichMediaDirectives = formatCustomAppChatDirectivesForPrompt() + buildScreenEffectPromptHint() + pluginPromptHint;
     const toolsPrompt = toolsEnabled && !usesNativeActions ? formatToolsForPrompt(enabledTools) : "";
     const chatBilingualInstruction = !session.isGroup
@@ -1985,12 +1985,12 @@ export async function buildChatPromptMessages(
     if (promptProfile?.output === "plain_text") {
         llmMessages.push({
             role: "system",
-            content: "本次自定义 APP AI 任务只输出纯文本结果。不要输出聊天富媒体指令、状态面板、内心想法、XML 包裹或 Markdown 代码块。",
+            content: "Tugas AI APP kustom ini hanya menghasilkan keluaran teks murni. Jangan keluarkan perintah kaya media obrolan, panel status, isi pikiran, pembungkus XML, atau blok kode Markdown.",
         });
     } else if (promptProfile?.output === "json") {
         llmMessages.push({
             role: "system",
-            content: "本次自定义 APP AI 任务只输出严格 JSON。不要输出 Markdown 代码块、解释文字或聊天富媒体指令。",
+            content: "Tugas AI APP kustom ini hanya menghasilkan JSON ketat. Jangan keluarkan blok kode Markdown, teks penjelasan, atau perintah kaya media obrolan.",
         });
     }
     appendEmptyGenerateGuardMessage(llmMessages, config, historyForPrompt);
@@ -2116,7 +2116,7 @@ export async function generateOfflineChatCompletion(
             { role: "assistant", content: rawOutput },
             {
                 role: "user",
-                content: `刚才的回复里没有输出 <${summaryTag}> 摘要。请只针对上面这段对话的关键事件补一段第三人称摘要，严格按以下格式输出，不要输出任何其他内容：\n<${summaryTag}>一句话摘要</${summaryTag}>`,
+                content: `Tidak ada ringkasan < ${summaryTag} > yang dikeluarkan pada balasan sebelumnya. Harap buat ringkasan sudut pandang ketiga untuk peristiwa penting dari percakapan di atas, ikuti format ini secara ketat, dan jangan keluarkan konten lainnya:\n< ${summaryTag} >Ringkasan satu kalimat</ ${summaryTag}>`,
             },
         ];
         throwIfAborted(options?.signal);
@@ -2137,7 +2137,7 @@ export async function generateOfflineChatCompletion(
             thinkingTag,
         } : {}),
         model: config.defaultModel,
-        presetName: preset?.name || "默认预设",
+        presetName: preset?.name || "Preset Default",
         reasoning: reasoning || undefined,
     };
 }
@@ -2166,7 +2166,7 @@ async function generateNativeChatCompletion(
     );
     const nativeToolBuildOptions = {
         characterName: character.name,
-        userName: userIdentity?.name ?? "用户",
+        userName: userIdentity?.name ?? "pengguna",
     };
     let nativeBundle = buildNativeChatTools(enabledTools, expandedSourceIds, nativeToolBuildOptions);
     const requestMessages: LlmRequestMessage[] = toLlmRequestMessages(llmMessages);
@@ -2223,7 +2223,7 @@ async function generateNativeChatCompletion(
                 );
             }
         } catch (err) {
-            const errMsg = `⚠️ 回复生成失败: ${err instanceof Error ? err.message : String(err)}`;
+            const errMsg = `⚠️ Gagal menghasilkan balasan: ${err instanceof Error ? err.message : String(err)}`;
             if (parts.length > 0) {
                 throwIfAborted(options?.signal);
                 callbacks?.onToolNotice?.(errMsg);
@@ -2280,11 +2280,11 @@ async function generateNativeChatCompletion(
         const realNativeCalls = result.toolCalls.filter(call => !nativeBundle.loaderMap.has(call.name));
         const textCalls = realNativeCalls.map((call) => nativeChatToolCallToTextCall(call, nativeBundle));
         const displayedActionNames = [
-            ...loaderCalls.map(item => `展开「${item.loader.label}」动作说明`),
+            ...loaderCalls.map(item => `Perluas penjelasan tindakan " ${item.loader.label} Penjelasan tindakan`),
             ...realNativeCalls.map(call => nativeBundle.displayNameMap.get(call.name) || nativeBundle.nameMap.get(call.name) || call.name),
         ];
         const actorName = character.name;
-        callbacks?.onToolNotice?.(`${actorName}正在${displayedActionNames.join("、")}...`);
+        callbacks?.onToolNotice?.(`${actorName} Sedang ${displayedActionNames.join("、")}...`);
 
         let realResults: Awaited<ReturnType<typeof executeToolCalls>> = [];
         try {
@@ -2342,7 +2342,7 @@ async function generateNativeChatCompletion(
             throwIfAborted(options?.signal);
         } catch (err) {
             throwIfAborted(options?.signal);
-            const errMsg = `⚠️ 动作执行失败: ${err instanceof Error ? err.message : String(err)}`;
+            const errMsg = `⚠️ Gagal mengeksekusi aksi: ${err instanceof Error ? err.message : String(err)}`;
             callbacks?.onToolNotice?.(errMsg);
             parts.push({ text: "", toolNotice: errMsg });
             break;
@@ -2380,8 +2380,8 @@ async function generateNativeChatCompletion(
             const realResult = realResults[realResultIndex] || {
                 name: nativeBundle.nameMap.get(nativeCall.name) || nativeCall.name,
                 success: false,
-                error: "动作结果缺失。",
-                userNotice: `✗ ${nativeBundle.nameMap.get(nativeCall.name) || nativeCall.name}: 动作结果缺失。`,
+                error: "Hasil aksi hilang.",
+                userNotice: `✗ ${nativeBundle.nameMap.get(nativeCall.name) || nativeCall.name} : Hasil aksi hilang.`,
             };
             realResultIndex += 1;
             const sourceKey = nativeBundle.realToolSourceMap.get(nativeCall.name);
@@ -2404,7 +2404,7 @@ async function generateNativeChatCompletion(
         }
 
         const notices = outcomes.map(item => (
-            item.result.userNotice || (item.result.success ? `✓ ${item.result.name} 执行成功` : `✗ ${item.result.name}: ${item.result.error}`)
+            item.result.userNotice || (item.result.success ? `✓ ${item.result.name} Berhasil dieksekusi` : `✗ ${item.result.name}: ${item.result.error}`)
         )).filter(Boolean).join("；");
         throwIfAborted(options?.signal);
         if (notices) callbacks?.onToolNotice?.(notices);
@@ -2454,7 +2454,7 @@ async function generateNativeChatCompletion(
                                 requestMessages.push({
                                     role: "user",
                                     content: [
-                                        { type: "text", text: "系统记录：这是你刚才生成的图片。" },
+                                        { type: "text", text: "Catatan sistem: Ini adalah gambar yang baru saja Anda hasilkan." },
                                         { type: "image_url", image_url: { url: dataUrl, detail: "low" } },
                                     ],
                                 });
@@ -2665,7 +2665,7 @@ async function generateChatCompletionCore(
                 });
             }
         } catch (err) {
-            const errMsg = `⚠️ 回复生成失败: ${err instanceof Error ? err.message : String(err)}`;
+            const errMsg = `⚠️ Gagal menghasilkan balasan: ${err instanceof Error ? err.message : String(err)}`;
             if (parts.length > 0) {
                 throwIfAborted(options?.signal);
                 callbacks?.onToolNotice?.(errMsg);
@@ -2736,19 +2736,19 @@ async function generateChatCompletionCore(
             for (const fetch of toolFetches) {
                 throwIfAborted(options?.signal);
                 const actorName = fetch.actor || character.name;
-                const toolNotice = `${actorName}正在获取「${fetch.name}」指令...`;
+                const toolNotice = `${actorName} Sedang mengambil instruksi " ${fetch.name} "...`;
                 callbacks?.onToolNotice?.(toolNotice);
 
                 const tool = findEnabledToolForSchema(fetch.name, options?.appId ?? "chat", {
                     characterName: character.name,
-                    userName: userIdentity?.name ?? "用户",
+                    userName: userIdentity?.name ?? "pengguna",
                 });
                 const schemaContent = tool
                     ? formatToolSchema(tool, {
                         characterName: character.name,
-                        userName: userIdentity?.name ?? "用户",
+                        userName: userIdentity?.name ?? "pengguna",
                     })
-                    : `以下是你获取指令的返回结果：\n动作类别「${fetch.name}」未找到，请检查名称。`;
+                    : `Berikut adalah hasil pengembalian untuk instruksi yang Anda ambil:\nKategori aksi " ${fetch.name} " tidak ditemukan, harap periksa namanya.`;
 
                 // Persist to history + inject into messages
                 throwIfAborted(options?.signal);
@@ -2765,7 +2765,7 @@ async function generateChatCompletionCore(
         // Handle [执行动作:xxx({...})] — execute calls
         if (toolCalls.length > 0) {
             const actorName = toolCalls[0]?.actor || character.name;
-            const toolNotice = `${actorName}正在${toolCalls.map(t => t.name).join("、")}...`;
+            const toolNotice = `${actorName} Sedang ${toolCalls.map(t => t.name).join("、")}...`;
             callbacks?.onToolNotice?.(toolNotice);
 
             let results: Awaited<ReturnType<typeof executeToolCalls>>;
@@ -2808,11 +2808,11 @@ async function generateChatCompletionCore(
                     } : undefined,
                 });
                 throwIfAborted(options?.signal);
-                const resultNotices = results.map(r => r.userNotice || (r.success ? `✓ ${r.name} 执行成功` : `✗ ${r.name}: ${r.error}`)).join("；");
+                const resultNotices = results.map(r => r.userNotice || (r.success ? `✓ ${r.name} Berhasil dieksekusi` : `✗ ${r.name}: ${r.error}`)).join("；");
                 callbacks?.onToolNotice?.(resultNotices);
             } catch (err) {
                 throwIfAborted(options?.signal);
-                const errMsg = `⚠️ 动作执行失败: ${err instanceof Error ? err.message : String(err)}`;
+                const errMsg = `⚠️ Gagal mengeksekusi aksi: ${err instanceof Error ? err.message : String(err)}`;
                 callbacks?.onToolNotice?.(errMsg);
                 parts.push({ text: "", toolNotice: errMsg });
                 break;
@@ -2845,7 +2845,7 @@ async function generateChatCompletionCore(
                                     insertions.push({
                                         role: "user",
                                         content: [
-                                            { type: "text", text: "系统记录：这是你刚才生成的图片。" },
+                                            { type: "text", text: "Catatan sistem: Ini adalah gambar yang baru saja Anda hasilkan." },
                                             { type: "image_url", image_url: { url: dataUrl, detail: "low" } },
                                         ],
                                     });
@@ -2904,7 +2904,7 @@ async function generateChatCompletionCore(
                     if (bailoutRef.shortcutHandles.length > 0) bailoutRef.shortcutCompleted = true;
                 } catch (err) {
                     throwIfAborted(options?.signal);
-                    const errMsg = `⚠️ 回复生成失败: ${err instanceof Error ? err.message : String(err)}`;
+                    const errMsg = `⚠️ Gagal menghasilkan balasan: ${err instanceof Error ? err.message : String(err)}`;
                     callbacks?.onToolNotice?.(errMsg);
                     parts.push({ text: "", toolNotice: errMsg });
                 }
@@ -2961,7 +2961,7 @@ export async function previewPromptPayload(
                     id: `_marker_${currentRound}_${Date.now()}`,
                     sessionId: session.id,
                     role: "user",
-                    content: `[对方没有回复你的消息，距上次回复已过约${silenceSec}秒]`,
+                    content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${silenceSec} detik telah berlalu sejak balasan terakhir]`,
                     status: "sent",
                     createdAt: msg.createdAt,
                 });
@@ -2974,7 +2974,7 @@ export async function previewPromptPayload(
             id: `_silence_${nowMs}`,
             sessionId: session.id,
             role: "system",
-            content: `[对方没有回复你的消息，距上次回复已过约${finalSilenceSec}秒]`,
+            content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${finalSilenceSec} detik telah berlalu sejak balasan terakhir]`,
             status: "sent",
             createdAt: new Date().toISOString(),
         });
@@ -2990,7 +2990,7 @@ export async function previewPromptPayload(
         messages: apiMessages,
         characterName: character.name,
         model: config.defaultModel,
-        presetName: preset?.name ?? "(无预设)",
+        presetName: preset?.name ?? "(Tanpa prasetel)",
     };
 }
 
@@ -3023,7 +3023,7 @@ export async function previewPromptRequestSnapshot(
                     id: `_marker_${currentRound}_${Date.now()}`,
                     sessionId: session.id,
                     role: "user",
-                    content: `[对方没有回复你的消息，距上次回复已过约${silenceSec}秒]`,
+                    content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${silenceSec} detik telah berlalu sejak balasan terakhir]`,
                     status: "sent",
                     createdAt: msg.createdAt,
                 });
@@ -3036,7 +3036,7 @@ export async function previewPromptRequestSnapshot(
             id: `_silence_${nowMs}`,
             sessionId: session.id,
             role: "system",
-            content: `[对方没有回复你的消息，距上次回复已过约${finalSilenceSec}秒]`,
+            content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${finalSilenceSec} detik telah berlalu sejak balasan terakhir]`,
             status: "sent",
             createdAt: new Date().toISOString(),
         });
@@ -3056,7 +3056,7 @@ export async function previewPromptRequestSnapshot(
         );
         const nativeBundle = buildNativeChatTools(enabledTools, expandedSourceIds, {
             characterName: character.name,
-            userName: userIdentity?.name ?? "用户",
+            userName: userIdentity?.name ?? "pengguna",
         });
         const request = buildProviderRequest(config, preset, requestMessages, { tools: nativeBundle.definitions });
         return publishDebugPromptSnapshot({

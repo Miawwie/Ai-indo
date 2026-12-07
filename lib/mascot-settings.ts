@@ -2,7 +2,7 @@ import { kvGet, kvSet, registerKvMigration } from "./kv-db";
 import { MASCOT_PERSONA } from "./mascot-prompts";
 
 export const MASCOT_SETTINGS_KEY = "ai_phone_mascot_settings_v1";
-export const DEFAULT_MASCOT_DISPLAY_NAME = "AI助手";
+export const DEFAULT_MASCOT_DISPLAY_NAME = "asisten AI";
 export const DEFAULT_MASCOT_AVATAR = "/mascot.png";
 
 export type MascotSettings = {

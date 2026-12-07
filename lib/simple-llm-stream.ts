@@ -108,9 +108,9 @@ async function simpleLLMStreamCall(
             source: "background",
             model: config.defaultModel,
             messages: messages.map(m => ({ role: m.role, content: m.content })),
-            rawResponse: `[请求失败] ${message}`,
+            rawResponse: `[Permintaan Gagal] ${message}`,
         });
-        return { content: null, error: `请求失败: ${message}` };
+        return { content: null, error: `Permintaan gagal: ${message}` };
     }
 
     if (!started) return null;
@@ -152,6 +152,6 @@ export async function simpleLLMCallPreferStream(
 ): Promise<SimpleLLMCallResult> {
     const streamed = await simpleLLMStreamCall(config, messages, options);
     if (streamed) return streamed;
-    if (options?.signal?.aborted) return { content: null, error: "请求失败: 已中止" };
+    if (options?.signal?.aborted) return { content: null, error: "Permintaan gagal: Dibatalkan" };
     return simpleLLMCall(config, messages, options);
 }

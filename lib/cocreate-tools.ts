@@ -38,11 +38,11 @@ export type CoCreateToolResult = {
 const MAX_TOOL_RESULT_LENGTH = 12000;
 
 export const COCREATE_TOOL_DEFINITIONS = [
-  { name: "查看", label: "查看", category: "read",  description: "读取章节、角色、关系档案、笔记本；带 keyword 时检索。" },
-  { name: "追加", label: "追加", category: "write", description: "在正文 / 笔记本 / 关系档案末尾追加文本。" },
-  { name: "编辑", label: "编辑", category: "write", description: "精准替换或整体覆写；path 不存在时按 new 创建。" },
-  { name: "删除", label: "删除", category: "write", description: "删除整章 / 整个角色；或清空笔记本 / 关系档案。" },
-  { name: "切换", label: "切换", category: "write", description: "把指定章节设为当前编辑章节。" },
+  { name: "Memeriksa", label: "Memeriksa", category: "read",  description: "Membaca bab, karakter, arsip hubungan, buku catatan; ambil saat ada keyword." },
+  { name: "Tambahkan", label: "Tambahkan", category: "write", description: "Menambahkan teks di akhir teks utama / buku catatan / arsip hubungan." },
+  { name: "sunting", label: "sunting", category: "write", description: "Ganti presisi atau timpa total; buat baru jika path tidak ada." },
+  { name: "Hapus", label: "Hapus", category: "write", description: "Hapus seluruh bab / karakter; atau kosongkan buku catatan / arsip hubungan." },
+  { name: "Ganti", label: "Ganti", category: "write", description: "Atur bab yang ditentukan sebagai bab yang sedang diedit." },
 ] as const;
 
 export type CoCreateToolDefinition = (typeof COCREATE_TOOL_DEFINITIONS)[number];
@@ -63,11 +63,11 @@ export function getEnabledCoCreateTools(disabledToolNames: string[] = []): CoCre
 }
 
 export const NATIVE_TOOL_TO_COCREATE_NAME: Record<string, string> = {
-  view: "查看",
-  append: "追加",
-  edit: "编辑",
-  remove: "删除",
-  switch: "切换",
+  view: "Memeriksa",
+  append: "Tambahkan",
+  edit: "sunting",
+  remove: "Hapus",
+  switch: "Ganti",
 };
 
 const COCREATE_NAME_TO_NATIVE_TOOL: Record<string, string> = Object.fromEntries(
@@ -80,8 +80,8 @@ export function getCoCreateNativeToolDefinitions(
 ): LlmToolDefinition[] {
   const variant = options?.variant ?? "write";
   const allowedForVariant = variant === "read"
-    ? new Set(["查看"])
-    : new Set(["查看", "追加", "编辑", "删除", "切换"]);
+    ? new Set(["Memeriksa"])
+    : new Set(["Memeriksa", "Tambahkan", "sunting", "Hapus", "Ganti"]);
 
   return getEnabledCoCreateTools(disabledToolNames)
     .filter((tool) => allowedForVariant.has(tool.name))
@@ -90,15 +90,15 @@ export function getCoCreateNativeToolDefinitions(
       if (tool.name === "查看") {
         return {
           name,
-          description: "读取章节、角色、人物关系或作品笔记；提供 keyword 时在目标范围检索。",
+          description: "Membaca bab, karakter, hubungan antar tokoh, atau catatan karya; cari dalam target saat keyword disediakan.",
           parameters: {
             type: "object",
             additionalProperties: false,
             required: ["path"],
             properties: {
-              path: { type: "string", description: "目标路径，如 章节、章节/01、章节/01/正文、角色、角色/李斯特、人物关系、笔记本。" },
-              keyword: { type: "string", description: "可选检索关键词。" },
-              limit: { type: "number", description: "可选命中数量，1-20。" },
+              path: { type: "string", description: "Path target, mis. 章节, 章节/01, 章节/01/正文, 角色, 角色/李斯特, 人物关系, 笔记本." },
+              keyword: { type: "string", description: "Kata kunci pencarian opsional." },
+              limit: { type: "number", description: "Jumlah hasil opsional, 1-20." },
             },
           },
         };
@@ -106,14 +106,14 @@ export function getCoCreateNativeToolDefinitions(
       if (tool.name === "追加") {
         return {
           name,
-          description: "把新内容追加到章节正文、人物关系或作品笔记末尾。",
+          description: "Menambahkan konten baru ke akhir teks utama bab, hubungan antar tokoh, atau catatan karya.",
           parameters: {
             type: "object",
             additionalProperties: false,
             required: ["path", "content"],
             properties: {
-              path: { type: "string", description: "目标路径，如 章节/01/正文、人物关系、笔记本。" },
-              content: { type: "string", description: "要追加的新内容。" },
+              path: { type: "string", description: "Path target, mis. 章节/01/正文, 人物关系, 笔记本." },
+              content: { type: "string", description: "Konten baru yang akan ditambahkan." },
             },
           },
         };
@@ -121,15 +121,15 @@ export function getCoCreateNativeToolDefinitions(
       if (tool.name === "编辑") {
         return {
           name,
-          description: "精准替换或整体覆写章节、角色、人物关系或作品笔记。path 不存在时可创建新章节或新角色。",
+          description: "Mengganti secara presisi atau menimpa total bab, karakter, hubungan antar tokoh, atau catatan karya. Dapat membuat bab/karakter baru jika path tidak ada.",
           parameters: {
             type: "object",
             additionalProperties: false,
             required: ["path", "new"],
             properties: {
-              path: { type: "string", description: "目标路径，如 章节/01、章节/01/标题、章节/01/正文、角色/李斯特、人物关系、笔记本。" },
-              old: { type: "string", description: "可选旧文本；提供时必须在目标中唯一命中，用于局部替换。" },
-              new: { type: "string", description: "新文本；未提供 old 时整体覆写或创建。" },
+              path: { type: "string", description: "Path target, mis. 章节/01, 章节/01/标题, 章节/01/正文, 角色/李斯特, 人物关系, 笔记本." },
+              old: { type: "string", description: "Teks lama opsional; jika disediakan harus unik dalam target, digunakan untuk penggantian parsial." },
+              new: { type: "string", description: "Teks baru; timpa total atau buat baru jika old tidak disediakan." },
             },
           },
         };
@@ -137,26 +137,26 @@ export function getCoCreateNativeToolDefinitions(
       if (tool.name === "切换") {
         return {
           name,
-          description: "把指定章节设为当前编辑章节。仅章节路径有效。",
+          description: "Atur bab yang ditentukan sebagai bab yang sedang diedit. Hanya path bab yang valid.",
           parameters: {
             type: "object",
             additionalProperties: false,
             required: ["path"],
             properties: {
-              path: { type: "string", description: "目标章节路径，如 章节/03。" },
+              path: { type: "string", description: "Path bab target, mis. 章节/03." },
             },
           },
         };
       }
       return {
         name,
-        description: "删除章节或角色；也可清空人物关系或作品笔记。",
+        description: "Hapus bab atau karakter; juga dapat mengosongkan hubungan antar tokoh atau catatan karya.",
         parameters: {
           type: "object",
           additionalProperties: false,
           required: ["path"],
           properties: {
-            path: { type: "string", description: "目标路径，如 章节/01、角色/李斯特、人物关系、笔记本。" },
+            path: { type: "string", description: "Path target, mis. 章节/01, 角色/李斯特, 人物关系, 笔记本." },
           },
         },
       };
@@ -281,13 +281,13 @@ type ResolvedPath =
   | { kind: "notebook" }
   | { kind: "invalid"; raw: string; reason: string };
 
-const CHAPTER_ROOT = new Set(["章节", "chapters", "chapter"]);
-const CAST_ROOT = new Set(["角色", "cast"]);
-const RELATIONSHIP_ROOT = new Set(["人物关系", "关系", "人物关系档案", "relationship", "relationships", "dossier"]);
-const NOTEBOOK_ROOT = new Set(["笔记本", "notebook", "writerNotebook", "笔记"]);
-const BODY_SEG = new Set(["正文", "body", "content"]);
-const TITLE_SEG = new Set(["标题", "title"]);
-const TITLE_EN_SEG = new Set(["英文标题", "titleEn", "englishTitle", "标题英文"]);
+const CHAPTER_ROOT = new Set(["Bab", "chapters", "chapter"]);
+const CAST_ROOT = new Set(["Karakter", "cast"]);
+const RELATIONSHIP_ROOT = new Set(["Hubungan", "Hubungan", "Profil Hubungan Karakter", "relationship", "relationships", "dossier"]);
+const NOTEBOOK_ROOT = new Set(["Buku Catatan", "notebook", "writerNotebook", "Catatan"]);
+const BODY_SEG = new Set(["teks", "body", "content"]);
+const TITLE_SEG = new Set(["Judul", "title"]);
+const TITLE_EN_SEG = new Set(["Judul Inggris", "titleEn", "englishTitle", "Judul Inggris"]);
 
 function splitPath(raw: string): string[] {
   return String(raw || "")
@@ -312,11 +312,11 @@ function findCastByName(session: CoCreateSession, name: string): CoCreateCastMem
 
 function resolvePath(session: CoCreateSession, raw: string): ResolvedPath {
   const segments = splitPath(raw);
-  if (segments.length === 0) return { kind: "invalid", raw, reason: "path 不能为空。" };
+  if (segments.length === 0) return { kind: "invalid", raw, reason: "Path tidak boleh kosong." };
   const head = segments[0];
 
-  if (RELATIONSHIP_ROOT.has(head)) return segments.length === 1 ? { kind: "relationship" } : { kind: "invalid", raw, reason: "人物关系是单文档，不能有子路径。" };
-  if (NOTEBOOK_ROOT.has(head)) return segments.length === 1 ? { kind: "notebook" } : { kind: "invalid", raw, reason: "笔记本是单文档，不能有子路径。" };
+  if (RELATIONSHIP_ROOT.has(head)) return segments.length === 1 ? { kind: "relationship" } : { kind: "invalid", raw, reason: "Hubungan adalah dokumen tunggal, tidak boleh memiliki sub-path." };
+  if (NOTEBOOK_ROOT.has(head)) return segments.length === 1 ? { kind: "notebook" } : { kind: "invalid", raw, reason: "Buku catatan adalah dokumen tunggal, tidak boleh memiliki sub-path." };
 
   if (CHAPTER_ROOT.has(head)) {
     if (segments.length === 1) return { kind: "chapter-index" };
@@ -328,7 +328,7 @@ function resolvePath(session: CoCreateSession, raw: string): ResolvedPath {
     if (BODY_SEG.has(sub)) return { kind: "chapter-body", chapter, raw, num };
     if (TITLE_SEG.has(sub)) return { kind: "chapter-title", chapter, raw, num };
     if (TITLE_EN_SEG.has(sub)) return { kind: "chapter-title-en", chapter, raw, num };
-    return { kind: "invalid", raw, reason: `章节子路径只支持 正文 / 标题 / 英文标题，得到「${sub}」。` };
+    return { kind: "invalid", raw, reason: `Sub-path bab hanya mendukung 正文 / 标题 / 英文标题, mendapatkan " ${sub}」。` };
   }
 
   if (CAST_ROOT.has(head)) {
@@ -338,21 +338,21 @@ function resolvePath(session: CoCreateSession, raw: string): ResolvedPath {
     return { kind: "cast", member, raw, name };
   }
 
-  return { kind: "invalid", raw, reason: `未知的根目录「${head}」。可用根目录：章节 / 角色 / 人物关系 / 笔记本。` };
+  return { kind: "invalid", raw, reason: `Direktori akar tidak dikenal " ${head} ". Direktori akar yang tersedia: 章节 / 角色 / 人物关系 / 笔记本.` };
 }
 
 function describePath(resolved: ResolvedPath): string {
   switch (resolved.kind) {
-    case "chapter-index": return "章节目录";
-    case "chapter": return `第 ${resolved.num} 章`;
-    case "chapter-body": return `第 ${resolved.num} 章正文`;
-    case "chapter-title": return `第 ${resolved.num} 章标题`;
-    case "chapter-title-en": return `第 ${resolved.num} 章英文标题`;
-    case "cast-index": return "角色目录";
-    case "cast": return `角色「${resolved.name}」`;
-    case "relationship": return "人物关系档案";
-    case "notebook": return "作品笔记本";
-    case "invalid": return resolved.raw || "(空 path)";
+    case "chapter-index": return "Daftar Bab";
+    case "chapter": return `Bab ${resolved.num} 章`;
+    case "chapter-body": return `Bab ${resolved.num} Isi Bab`;
+    case "chapter-title": return `Bab ${resolved.num} Judul Bab`;
+    case "chapter-title-en": return `Bab ${resolved.num} Judul Inggris Bab`;
+    case "cast-index": return "Katalog Karakter";
+    case "cast": return `Karakter " ${resolved.name}」`;
+    case "relationship": return "Profil Hubungan Karakter";
+    case "notebook": return "Buku Catatan Karya";
+    case "invalid": return resolved.raw || "(path kosong)";
   }
 }
 
@@ -363,39 +363,39 @@ function describePath(resolved: ResolvedPath): string {
 function formatCastDoc(member: CoCreateCastMember, options?: { revealSecret?: boolean }): string {
   const reveal = options?.revealSecret ?? !member.secretHidden;
   const lines = [
-    `档案ID：${member.id}`,
-    `姓名：${member.name}`,
-    `英文代号：${member.nameEn}`,
-    `身份：${member.role}`,
-    `位置/背景：${member.major}`,
-    `人物标签：${member.label}`,
-    `颜色：${member.color}`,
-    "公开设定：",
-    member.desc || "(暂无)",
+    `ID Arsip: ${member.id}`,
+    `Nama: ${member.name}`,
+    `Nama Kode Inggris: ${member.nameEn}`,
+    `Identitas: ${member.role}`,
+    `Lokasi/Latar Belakang: ${member.major}`,
+    `Tag Tokoh: ${member.label}`,
+    `warna: ${member.color}`,
+    "Pengaturan Publik:",
+    member.desc || "(Belum ada)",
   ];
   if (member.secret) {
     lines.push("");
     if (reveal) {
-      lines.push("暗线设定：", member.secret);
-      lines.push("暗线隐藏：否");
+      lines.push("Pengaturan Tersembunyi:", member.secret);
+      lines.push("Tersembunyi: Tidak");
     } else {
-      lines.push("暗线设定：(隐藏，不展示)");
-      lines.push("暗线隐藏：是");
+      lines.push("Pengaturan Tersembunyi: (Disembunyikan, tidak ditampilkan)");
+      lines.push("Tersembunyi: Ya");
     }
   }
   return lines.join("\n");
 }
 
 function formatCastListItem(member: CoCreateCastMember, index: number): string {
-  const visible = member.secret && !member.secretHidden ? `\n已揭示暗线：${member.secret}` : "";
-  const hidden = member.secret && member.secretHidden ? "\n暗线：存在但当前隐藏。" : "";
+  const visible = member.secret && !member.secretHidden ? `\nPengaturan Tersembunyi yang Terungkap: ${member.secret}` : "";
+  const hidden = member.secret && member.secretHidden ? "\nTersembunyi: Ada tetapi saat ini disembunyikan." : "";
   return [
     `${index + 1}. ${member.name} / ${member.nameEn}`,
-    `档案ID：${member.id}`,
-    `身份：${member.role}`,
-    `位置/背景：${member.major}`,
-    `人物标签：${member.label}`,
-    `公开设定：${member.desc}${visible}${hidden}`,
+    `ID Arsip: ${member.id}`,
+    `Identitas: ${member.role}`,
+    `Lokasi/Latar Belakang: ${member.major}`,
+    `Tag Tokoh: ${member.label}`,
+    `Pengaturan Publik: ${member.desc}${visible}${hidden}`,
   ].join("\n");
 }
 
@@ -417,11 +417,11 @@ function parseCastDoc(text: string, existing?: CoCreateCastMember): CoCreateCast
   const fallbackName = existing?.name ?? "";
   const name = inlineName || fallbackName;
   const nameEn = get(/(?:^|\n)英文代号\s*[:：]\s*([^\n]+)/) || existing?.nameEn || createAutoCastCode(name, existing);
-  const role = get(/(?:^|\n)身份\s*[:：]\s*([^\n]+)/) || existing?.role || "未设定身份";
+  const role = get(/(?:^|\n)身份\s*[:：]\s*([^\n]+)/) || existing?.role || "Identitas belum diatur";
   const major = get(/(?:^|\n)位置\/背景\s*[:：]\s*([^\n]+)/) || existing?.major || "—";
-  const label = get(/(?:^|\n)人物标签\s*[:：]\s*([^\n]+)/) || existing?.label || "未命名标签";
+  const label = get(/(?:^|\n)人物标签\s*[:：]\s*([^\n]+)/) || existing?.label || "Label tanpa judul";
   const color = normalizeCastColor(get(/(?:^|\n)颜色\s*[:：]\s*([^\n]+)/), existing?.color ?? "#d4c5a0");
-  const desc = block(/(?:^|\n)公开设定\s*[:：]/) || existing?.desc || "暂无公开设定。";
+  const desc = block(/(?:^|\n)公开设定\s*[:：]/) || existing?.desc || "Belum ada pengaturan publik.";
   const secretRaw = block(/(?:^|\n)暗线设定\s*[:：]/);
   const secret = secretRaw && !/^\(?隐藏/.test(secretRaw) ? secretRaw : existing?.secret ?? null;
   const hiddenRaw = get(/(?:^|\n)暗线隐藏\s*[:：]\s*([^\n]+)/).toLocaleLowerCase();
@@ -453,23 +453,23 @@ function getChapterBody(chapter: CoCreateChapter): string {
 }
 
 function formatChapterIndexLine(chapter: CoCreateChapter): string {
-  const summary = chapter.summary ? ` 摘要：${chapter.summary}` : "";
+  const summary = chapter.summary ? ` Ringkasan: ${chapter.summary}` : "";
   const state = chapter.archivedAt ? "archived" : "draft";
-  return `${chapter.num}. ${chapter.title} / ${chapter.titleEn} [${state}] ${chapter.words}字${summary}`;
+  return `${chapter.num}. ${chapter.title} / ${chapter.titleEn} [${state}] ${chapter.words} kata ${summary}`;
 }
 
 function formatChapterDoc(chapter: CoCreateChapter): string {
   const body = getChapterBody(chapter);
   return [
-    `标题：${chapter.title}`,
-    `英文标题：${chapter.titleEn}`,
-    `状态：${chapter.archivedAt ? "archived" : "draft"}`,
-    `字数：${chapter.words}`,
-    chapter.summary ? `摘要：${chapter.summary}` : "摘要：(暂无)",
+    `Judul: ${chapter.title}`,
+    `Judul Inggris: ${chapter.titleEn}`,
+    `Status: ${chapter.archivedAt ? "archived" : "draft"}`,
+    `Jumlah Kata: ${chapter.words}`,
+    chapter.summary ? `Ringkasan: ${chapter.summary}` : "Ringkasan: (Belum ada)",
     "",
     "---",
     "",
-    body || "(本章还没有正文)",
+    body || "(Bab ini belum memiliki teks utama)",
   ].join("\n");
 }
 
@@ -584,16 +584,16 @@ type HandlerCtx = {
 type HandlerOutput = { session: CoCreateSession; result: CoCreateToolResult };
 
 function fail(name: string, message: string): CoCreateToolResult {
-  return { name, success: false, error: message, notice: `${name}失败：${message}` };
+  return { name, success: false, error: message, notice: `${name} Gagal: ${message}` };
 }
 
 function handle查看(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOutput {
-  const path = stringArg(args, ["path", "目标", "位置"], 200);
-  if (!path) return { session: ctx.session, result: fail("查看", "缺少 path。") };
+  const path = stringArg(args, ["path", "Target", "Lokasi"], 200);
+  if (!path) return { session: ctx.session, result: fail("Memeriksa", "Kurang path.") };
   const resolved = resolvePath(ctx.session, path);
-  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("查看", resolved.reason) };
+  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("Memeriksa", resolved.reason) };
 
-  const keyword = optionalStringArg(args, ["keyword", "query", "关键词"], 80);
+  const keyword = optionalStringArg(args, ["keyword", "query", "Kata Kunci"], 80);
   if (keyword) return runSearch(ctx, resolved, keyword, args);
 
   switch (resolved.kind) {
@@ -612,85 +612,85 @@ function handle查看(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOu
 function readChapterIndex(ctx: HandlerCtx, resolved: Extract<ResolvedPath, { kind: "chapter-index" }>): HandlerOutput {
   void resolved;
   const data = ctx.session.chapters.length === 0
-    ? "当前还没有章节。"
+    ? "Belum ada bab saat ini."
     : ctx.session.chapters.map(formatChapterIndexLine).join("\n");
-  const summary = `查看了章节目录，共 ${ctx.session.chapters.length} 章。`;
+  const summary = `Melihat katalog bab, total ${ctx.session.chapters.length} telah diperbarui.`;
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "index", summary, data, ctx.createdTurn, 2)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "index", summary, data, ctx.createdTurn, 2)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 function readChapter(ctx: HandlerCtx, resolved: Extract<ResolvedPath, { kind: "chapter" }>): HandlerOutput {
-  if (!resolved.chapter) return { session: ctx.session, result: fail("查看", `第 ${resolved.num} 章不存在。`) };
+  if (!resolved.chapter) return { session: ctx.session, result: fail("Memeriksa", `Bab ${resolved.num} Bab tidak ada.`) };
   const data = formatChapterDoc(resolved.chapter);
-  const summary = `查看了第 ${resolved.chapter.num} 章《${resolved.chapter.title}》，约 ${countTextWords(getChapterBody(resolved.chapter))} 字。`;
+  const summary = `Melihat ${resolved.chapter.num} Bab " ${resolved.chapter.title} ", sekitar ${countTextWords(getChapterBody(resolved.chapter))} kata.`;
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "fulltext", summary, data, ctx.createdTurn, 1, resolved.chapter.id)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "fulltext", summary, data, ctx.createdTurn, 1, resolved.chapter.id)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 function readChapterBody(ctx: HandlerCtx, resolved: Extract<ResolvedPath, { kind: "chapter-body" }>): HandlerOutput {
-  if (!resolved.chapter) return { session: ctx.session, result: fail("查看", `第 ${resolved.num} 章不存在。`) };
-  const data = getChapterBody(resolved.chapter) || "(本章还没有正文)";
-  const summary = `查看了第 ${resolved.chapter.num} 章正文。`;
+  if (!resolved.chapter) return { session: ctx.session, result: fail("Memeriksa", `Bab ${resolved.num} Bab tidak ada.`) };
+  const data = getChapterBody(resolved.chapter) || "(Bab ini belum memiliki teks utama)";
+  const summary = `Melihat ${resolved.chapter.num} Teks utama bab.`;
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "fulltext", summary, data, ctx.createdTurn, 1, resolved.chapter.id)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "fulltext", summary, data, ctx.createdTurn, 1, resolved.chapter.id)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 function readChapterTitle(ctx: HandlerCtx, resolved: Extract<ResolvedPath, { kind: "chapter-title" | "chapter-title-en" }>, lang: "zh" | "en"): HandlerOutput {
-  if (!resolved.chapter) return { session: ctx.session, result: fail("查看", `第 ${resolved.num} 章不存在。`) };
+  if (!resolved.chapter) return { session: ctx.session, result: fail("Memeriksa", `Bab ${resolved.num} Bab tidak ada.`) };
   const data = lang === "zh" ? resolved.chapter.title : resolved.chapter.titleEn;
-  const summary = `查看了第 ${resolved.chapter.num} 章${lang === "zh" ? "标题" : "英文标题"}。`;
+  const summary = `Melihat ${resolved.chapter.num} 章${lang === "zh" ? "Judul" : "Judul Inggris"}。`;
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "fulltext", summary, data, ctx.createdTurn, 1, resolved.chapter.id)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "fulltext", summary, data, ctx.createdTurn, 1, resolved.chapter.id)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 function readCastIndex(ctx: HandlerCtx): HandlerOutput {
   if (ctx.session.cast.length === 0) {
     return {
-      session: pushArtifact(ctx.session, makeArtifact("查看", "cast", "查看角色目录，目前为空。", "当前没有角色档案。", ctx.createdTurn, 3)),
-      result: { name: "查看", success: true, data: "当前没有角色档案。", notice: "查看了角色目录，目前为空。" },
+      session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "cast", "Melihat katalog karakter, saat ini kosong.", "Saat ini tidak ada arsip karakter.", ctx.createdTurn, 3)),
+      result: { name: "Memeriksa", success: true, data: "Saat ini tidak ada arsip karakter.", notice: "Melihat katalog karakter, saat ini kosong." },
     };
   }
   const data = ctx.session.cast.map(formatCastListItem).join("\n\n");
-  const summary = `查看了全部角色档案，共 ${ctx.session.cast.length} 个。`;
+  const summary = `Melihat semua profil karakter, total ${ctx.session.cast.length} karakter.`;
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "cast", summary, data, ctx.createdTurn, 3)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "cast", summary, data, ctx.createdTurn, 3)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 function readCast(ctx: HandlerCtx, resolved: Extract<ResolvedPath, { kind: "cast" }>): HandlerOutput {
-  if (!resolved.member) return { session: ctx.session, result: fail("查看", `角色「${resolved.name}」不存在。`) };
+  if (!resolved.member) return { session: ctx.session, result: fail("Memeriksa", `Karakter " ${resolved.name} 」tidak ada.`) };
   const data = formatCastDoc(resolved.member);
-  const summary = `查看了角色档案「${resolved.member.name}」。`;
+  const summary = `Melihat profil karakter「 ${resolved.member.name}」。`;
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "cast", summary, data, ctx.createdTurn, 3)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "cast", summary, data, ctx.createdTurn, 3)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 function readRelationship(ctx: HandlerCtx): HandlerOutput {
-  const data = ctx.session.relationshipDossier?.trim() || "当前还没有人物关系档案。";
-  const summary = ctx.session.relationshipDossier?.trim() ? "查看了人物关系档案。" : "查看人物关系档案，目前为空。";
+  const data = ctx.session.relationshipDossier?.trim() || "Belum ada profil hubungan karakter saat ini.";
+  const summary = ctx.session.relationshipDossier?.trim() ? "Melihat profil hubungan karakter." : "Melihat profil hubungan karakter, saat ini kosong.";
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "dossier", summary, data, ctx.createdTurn, 3)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "dossier", summary, data, ctx.createdTurn, 3)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 function readNotebook(ctx: HandlerCtx): HandlerOutput {
-  const data = ctx.session.writerNotebook?.trim() || "当前作品笔记本为空。";
-  const summary = ctx.session.writerNotebook?.trim() ? "查看了作品笔记本。" : "查看作品笔记本，目前为空。";
+  const data = ctx.session.writerNotebook?.trim() || "Buku catatan karya saat ini kosong.";
+  const summary = ctx.session.writerNotebook?.trim() ? "Melihat buku catatan karya." : "Melihat buku catatan karya, saat ini kosong.";
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "notebook", summary, data, ctx.createdTurn, 3)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "notebook", summary, data, ctx.createdTurn, 3)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
@@ -725,75 +725,75 @@ function runSearch(ctx: HandlerCtx, resolved: ResolvedPath, keyword: string, arg
       const parts = resolved.kind === "chapter-body"
         ? [getChapterBody(chapter)]
         : [chapter.title, chapter.titleEn, chapter.summary || "", getChapterBody(chapter)];
-      pushHits(`第 ${chapter.num} 章《${chapter.title}》`, parts.filter(Boolean).join("\n\n"));
+      pushHits(`Bab ${chapter.num} Bab " ${chapter.title}》`, parts.filter(Boolean).join("\n\n"));
     }
   } else if (resolved.kind === "notebook") {
-    pushHits("笔记本", ctx.session.writerNotebook?.trim() || "");
+    pushHits("Buku Catatan", ctx.session.writerNotebook?.trim() || "");
   } else if (resolved.kind === "relationship") {
-    pushHits("人物关系", ctx.session.relationshipDossier?.trim() || "");
+    pushHits("Hubungan", ctx.session.relationshipDossier?.trim() || "");
   } else if (resolved.kind === "cast-index" || resolved.kind === "cast") {
     const members = resolved.kind === "cast-index" ? ctx.session.cast : resolved.member ? [resolved.member] : [];
     for (const member of members) {
       if (hits.length >= limit) break;
-      pushHits(`角色「${member.name}」`, formatCastDoc(member, { revealSecret: false }));
+      pushHits(`Karakter " ${member.name}」`, formatCastDoc(member, { revealSecret: false }));
     }
   } else {
-    return { session: ctx.session, result: fail("查看", `路径「${describePath(resolved)}」不支持检索。`) };
+    return { session: ctx.session, result: fail("Memeriksa", `Path「 ${describePath(resolved)} 」tidak mendukung pencarian.`) };
   }
 
-  const data = hits.length > 0 ? hits.join("\n\n") : `没有检索到关键词「${keyword}」。`;
-  const summary = `在「${describePath(resolved)}」检索「${keyword}」，命中 ${hits.length} 条。`;
+  const data = hits.length > 0 ? hits.join("\n\n") : `Tidak ada kata kunci yang ditemukan「 ${keyword}」。`;
+  const summary = `Di dalam「 ${describePath(resolved)} 」mencari「 ${keyword} 」，cocok ${hits.length} item.`;
   return {
-    session: pushArtifact(ctx.session, makeArtifact("查看", "search", summary, data, ctx.createdTurn, 3)),
-    result: { name: "查看", success: true, data, notice: summary },
+    session: pushArtifact(ctx.session, makeArtifact("Memeriksa", "search", summary, data, ctx.createdTurn, 3)),
+    result: { name: "Memeriksa", success: true, data, notice: summary },
   };
 }
 
 // ── 追加 ─────────────────────────────────────────────────────────────────────
 
 function handle追加(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOutput {
-  const path = stringArg(args, ["path", "目标", "位置"], 200);
-  if (!path) return { session: ctx.session, result: fail("追加", "缺少 path。") };
-  const content = stringArg(args, ["content", "text", "正文", "内容"], 12000);
-  if (!content) return { session: ctx.session, result: fail("追加", "缺少 content。") };
+  const path = stringArg(args, ["path", "Target", "Lokasi"], 200);
+  if (!path) return { session: ctx.session, result: fail("Tambahkan", "Kurang path.") };
+  const content = stringArg(args, ["content", "text", "teks", "Konten"], 12000);
+  if (!content) return { session: ctx.session, result: fail("Tambahkan", "Kurang content.") };
   const resolved = resolvePath(ctx.session, path);
-  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("追加", resolved.reason) };
+  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("Tambahkan", resolved.reason) };
 
   if (resolved.kind === "chapter-body") {
-    if (!resolved.chapter) return { session: ctx.session, result: fail("追加", `第 ${resolved.num} 章不存在。`) };
+    if (!resolved.chapter) return { session: ctx.session, result: fail("Tambahkan", `Bab ${resolved.num} Bab tidak ada.`) };
     const current = getChapterBody(resolved.chapter);
     const next = current ? `${current}\n\n${content}` : content;
-    return applyChapterContentChange(ctx, resolved.chapter, next, `追加：第 ${resolved.chapter.num} 章新增约 ${countTextWords(content)} 字正文。`, content);
+    return applyChapterContentChange(ctx, resolved.chapter, next, `Tambahan: Bab ${resolved.chapter.num} menambahkan sekitar ${countTextWords(content)} kata teks utama.`, content);
   }
   if (resolved.kind === "notebook") {
     const current = ctx.session.writerNotebook?.trim() || "";
     const next = current ? `${current}\n\n${content}` : content;
-    return applyNotebookChange(ctx, next, `追加：作品笔记本新增约 ${countTextWords(content)} 字。`, content);
+    return applyNotebookChange(ctx, next, `Tambahan: buku catatan karya bertambah sekitar ${countTextWords(content)} kata.`, content);
   }
   if (resolved.kind === "relationship") {
     const current = ctx.session.relationshipDossier?.trim() || "";
     const next = current ? `${current}\n\n${content}` : content;
-    return applyDossierChange(ctx, next, `追加：人物关系档案新增约 ${countTextWords(content)} 字。`, content);
+    return applyDossierChange(ctx, next, `Tambahan: profil hubungan karakter bertambah sekitar ${countTextWords(content)} kata.`, content);
   }
-  return { session: ctx.session, result: fail("追加", `「${describePath(resolved)}」不支持追加；只能追加到 章节/<编号>/正文、笔记本 或 人物关系。`) };
+  return { session: ctx.session, result: fail("Tambahkan", `「${describePath(resolved)} 」tidak mendukung penambahan; hanya dapat ditambahkan ke Bab/<Nomor>/Teks Utama, Buku Catatan, atau Hubungan Karakter.`) };
 }
 
 // ── 编辑 ─────────────────────────────────────────────────────────────────────
 
 function handle编辑(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOutput {
-  const path = stringArg(args, ["path", "目标", "位置"], 200);
-  if (!path) return { session: ctx.session, result: fail("编辑", "缺少 path。") };
+  const path = stringArg(args, ["path", "Target", "Lokasi"], 200);
+  if (!path) return { session: ctx.session, result: fail("sunting", "Kurang path.") };
   const resolved = resolvePath(ctx.session, path);
-  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("编辑", resolved.reason) };
+  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("sunting", resolved.reason) };
 
-  const newValue = stringArg(args, ["new", "newText", "content", "value", "新文", "新内容"], 30000);
-  const oldValue = optionalStringArg(args, ["old", "oldText", "findText", "原文"], 6000);
+  const newValue = stringArg(args, ["new", "newText", "content", "value", "Cerita baru", "Konten baru"], 30000);
+  const oldValue = optionalStringArg(args, ["old", "oldText", "findText", "asli"], 6000);
   const explicitTitle = cleanInline(args["title"] ?? args["标题"], 80) || undefined;
 
   switch (resolved.kind) {
     case "chapter-index":
     case "cast-index":
-      return { session: ctx.session, result: fail("编辑", `「${describePath(resolved)}」是目录，不能直接编辑。`) };
+      return { session: ctx.session, result: fail("sunting", `「${describePath(resolved)} 」adalah direktori dan tidak dapat diedit secara langsung.`) };
     case "chapter":
       return editChapterDoc(ctx, resolved, oldValue, newValue, explicitTitle);
     case "chapter-body":
@@ -813,7 +813,7 @@ function handle编辑(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOu
 
 function surgicalReplace(source: string, oldText: string, newText: string): { ok: true; next: string } | { ok: false; reason: string } {
   const found = findUnique(source, oldText);
-  if (!found.ok) return { ok: false, reason: `old 在目标中命中 ${found.count} 次，必须唯一命中。` };
+  if (!found.ok) return { ok: false, reason: `old cocok dalam target ${found.count} kali, harus cocok secara unik.` };
   const next = `${source.slice(0, found.index)}${newText}${source.slice(found.index + oldText.length)}`;
   return { ok: true, next };
 }
@@ -854,16 +854,16 @@ function editChapterDoc(
   explicitTitle?: string,
 ): HandlerOutput {
   if (!resolved.chapter) {
-    if (!newValue) return { session: ctx.session, result: fail("编辑", "创建新章节时 new 不能为空。") };
+    if (!newValue) return { session: ctx.session, result: fail("sunting", "Saat membuat bab baru, new tidak boleh kosong.") };
     const num = resolved.num || normalizeChapterNum(String(ctx.session.chapters.length + 1));
-    if (findChapterByNum(ctx.session, num)) return { session: ctx.session, result: fail("编辑", `第 ${num} 章已存在。`) };
+    if (findChapterByNum(ctx.session, num)) return { session: ctx.session, result: fail("sunting", `Bab ${num} Bab sudah ada.`) };
     const doc = parseChapterDocInput(newValue);
     const content = doc.body;
-    if (!content) return { session: ctx.session, result: fail("编辑", "创建新章节时正文不能为空（标题请用 title 参数或 章节/<编号>/标题）。") };
+    if (!content) return { session: ctx.session, result: fail("sunting", "Saat membuat bab baru, teks utama tidak boleh kosong (untuk judul gunakan parameter title atau Bab/<Nomor>/Judul).") };
     const chapter: CoCreateChapter = {
       id: createId("chapter"),
       num,
-      title: explicitTitle || doc.title || "未命名章节",
+      title: explicitTitle || doc.title || "Bab tanpa judul",
       titleEn: doc.titleEn || `CHAPTER ${num}`,
       ...(doc.summary ? { summary: doc.summary } : {}),
       words: countTextWords(content),
@@ -871,18 +871,18 @@ function editChapterDoc(
       createdAt: nowIso(),
       updatedAt: nowIso(),
     };
-    const summary = `新建第 ${num} 章，约 ${chapter.words} 字。`;
-    return commitMutation(ctx, "编辑", summary,
+    const summary = `Membuat Bab ${num} , sekitar ${chapter.words} kata.`;
+    return commitMutation(ctx, "sunting", summary,
       { type: "create_chapter", chapter },
       {
         immediateApply: (session) => ({ ...session, chapters: [...session.chapters, chapter], activeChapterId: session.activeChapterId || chapter.id }),
-        previewBefore: "(新章节)",
+        previewBefore: "(Bab baru)",
         previewAfter: makePreview(formatChapterDoc(chapter), 600),
         artifactType: "mutation",
       });
   }
 
-  return { session: ctx.session, result: fail("编辑", "编辑整章请改用 章节/<编号>/正文 或 章节/<编号>/标题；查看整章请用 查看。") };
+  return { session: ctx.session, result: fail("sunting", "Untuk mengedit seluruh bab, gunakan Bab/<Nomor>/Teks Utama atau Bab/<Nomor>/Judul; untuk melihat seluruh bab, gunakan Lihat.") };
 }
 
 function editChapterBody(
@@ -891,7 +891,7 @@ function editChapterBody(
   oldValue: string | undefined,
   newValue: string,
 ): HandlerOutput {
-  if (!resolved.chapter) return { session: ctx.session, result: fail("编辑", `第 ${resolved.num} 章不存在。`) };
+  if (!resolved.chapter) return { session: ctx.session, result: fail("sunting", `Bab ${resolved.num} Bab tidak ada.`) };
   const current = getChapterBody(resolved.chapter);
   let nextContent: string;
   let summary: string;
@@ -900,19 +900,19 @@ function editChapterBody(
 
   if (oldValue == null || oldValue === "") {
     nextContent = newValue.trim();
-    summary = `覆写：第 ${resolved.chapter.num} 章正文，约 ${countTextWords(nextContent)} 字。`;
-    previewBefore = makePreview(current || "(空)");
+    summary = `Menimpa: Bab ${resolved.chapter.num} teks utama, sekitar ${countTextWords(nextContent)} kata.`;
+    previewBefore = makePreview(current || "(batal)");
     previewAfter = makePreview(nextContent);
   } else {
-    if (!current) return { session: ctx.session, result: fail("编辑", `第 ${resolved.num} 章还没有正文，无法精准替换。`) };
+    if (!current) return { session: ctx.session, result: fail("sunting", `Bab ${resolved.num} Bab belum memiliki teks utama, tidak dapat mengganti secara akurat.`) };
     const replaced = surgicalReplace(current, oldValue, newValue);
-    if (!replaced.ok) return { session: ctx.session, result: fail("编辑", replaced.reason) };
+    if (!replaced.ok) return { session: ctx.session, result: fail("sunting", replaced.reason) };
     nextContent = replaced.next.trim();
     summary = newValue === ""
-      ? `删除：第 ${resolved.chapter.num} 章一处文本，约 ${countTextWords(oldValue)} 字。`
-      : `编辑：第 ${resolved.chapter.num} 章一处文本。`;
+      ? `Menghapus: Bab ${resolved.chapter.num} Bab teks, sekitar ${countTextWords(oldValue)} kata.`
+      : `Edit: Bagian ${resolved.chapter.num} Bab teks.`;
     previewBefore = makePreview(oldValue);
-    previewAfter = newValue ? makePreview(newValue) : "(删除)";
+    previewAfter = newValue ? makePreview(newValue) : "(Hapus)";
   }
   return applyChapterContentChange(ctx, resolved.chapter, nextContent, summary, previewAfter, previewBefore);
 }
@@ -946,9 +946,9 @@ function applyChapterContentChange(
 
 function ctxToolName(ctx: HandlerCtx, summary: string): string {
   void ctx;
-  if (summary.startsWith("追加")) return "追加";
-  if (summary.startsWith("删除")) return "删除";
-  return "编辑";
+  if (summary.startsWith("追加")) return "Tambahkan";
+  if (summary.startsWith("删除")) return "Hapus";
+  return "sunting";
 }
 
 function editChapterTitle(
@@ -958,26 +958,26 @@ function editChapterTitle(
   oldValue: string | undefined,
   newValue: string,
 ): HandlerOutput {
-  if (!resolved.chapter) return { session: ctx.session, result: fail("编辑", `第 ${resolved.num} 章不存在。`) };
+  if (!resolved.chapter) return { session: ctx.session, result: fail("sunting", `Bab ${resolved.num} Bab tidak ada.`) };
   const current = lang === "zh" ? resolved.chapter.title : resolved.chapter.titleEn;
   let nextValue: string;
   if (oldValue == null || oldValue === "") {
     nextValue = newValue.trim();
   } else {
     const replaced = surgicalReplace(current, oldValue, newValue);
-    if (!replaced.ok) return { session: ctx.session, result: fail("编辑", replaced.reason) };
+    if (!replaced.ok) return { session: ctx.session, result: fail("sunting", replaced.reason) };
     nextValue = replaced.next.trim();
   }
-  if (!nextValue) return { session: ctx.session, result: fail("编辑", "标题不能为空。") };
-  const summary = `编辑：第 ${resolved.chapter.num} 章${lang === "zh" ? "标题" : "英文标题"} 改为「${nextValue}」。`;
+  if (!nextValue) return { session: ctx.session, result: fail("sunting", "Judul tidak boleh kosong.") };
+  const summary = `Edit: Bagian ${resolved.chapter.num} 章${lang === "zh" ? "Judul" : "Judul Inggris"} Ubah menjadi " ${nextValue}」。`;
   const operation: CoCreatePendingMutationOperation = lang === "zh"
     ? { type: "set_chapter", chapterId: resolved.chapter.id, nextTitle: nextValue }
     : { type: "set_chapter", chapterId: resolved.chapter.id, nextTitleEn: nextValue };
   const chapter = resolved.chapter;
-  return commitMutation(ctx, "编辑", summary, operation, {
+  return commitMutation(ctx, "sunting", summary, operation, {
     chapter,
     immediateApply: (session) => {
-      const revision = createChapterRevision(chapter, "编辑", summary, lang === "zh" ? { afterTitle: nextValue } : { afterTitleEn: nextValue });
+      const revision = createChapterRevision(chapter, "sunting", summary, lang === "zh" ? { afterTitle: nextValue } : { afterTitleEn: nextValue });
       return updateChapterInSession(session, chapter.id, (item) => ({
         ...item,
         title: lang === "zh" ? nextValue : item.title,
@@ -1005,16 +1005,16 @@ function editCast(
     } else {
       const currentDoc = formatCastDoc(resolved.member, { revealSecret: true });
       const replaced = surgicalReplace(currentDoc, oldValue, newValue);
-      if (!replaced.ok) return { session: ctx.session, result: fail("编辑", replaced.reason) };
+      if (!replaced.ok) return { session: ctx.session, result: fail("sunting", replaced.reason) };
       nextDoc = replaced.next;
     }
     const nextMember = parseCastDoc(nextDoc, resolved.member);
-    if (!nextMember.name) return { session: ctx.session, result: fail("编辑", "更新后角色姓名为空。") };
+    if (!nextMember.name) return { session: ctx.session, result: fail("sunting", "Nama karakter kosong setelah pembaruan.") };
     if (nextMember.name !== resolved.member.name && ctx.session.cast.some((item) => item.id !== resolved.member!.id && item.name === nextMember.name)) {
-      return { session: ctx.session, result: fail("编辑", `已存在同名角色「${nextMember.name}」。`) };
+      return { session: ctx.session, result: fail("sunting", `Karakter dengan nama yang sama sudah ada " ${nextMember.name}」。`) };
     }
-    const summary = `编辑：角色「${resolved.member.name}」档案。`;
-    return commitMutation(ctx, "编辑", summary,
+    const summary = `Edit: Karakter " ${resolved.member.name} " arsip.`;
+    return commitMutation(ctx, "sunting", summary,
       { type: "set_cast", memberId: resolved.member.id, nextMember },
       {
         immediateApply: (session) => ({
@@ -1028,31 +1028,31 @@ function editCast(
   }
 
   // Member doesn't exist → create
-  if (!newValue.trim()) return { session: ctx.session, result: fail("编辑", "新建角色档案时 new 不能为空。") };
+  if (!newValue.trim()) return { session: ctx.session, result: fail("sunting", "Saat membuat arsip karakter baru, new tidak boleh kosong.") };
   const seed: CoCreateCastMember = {
     id: createId("cocreate_cast"),
     name: resolved.name,
     nameEn: createAutoCastCode(resolved.name),
-    role: "未设定身份",
+    role: "Identitas belum diatur",
     color: "#d4c5a0",
     major: "—",
-    label: "未命名标签",
-    desc: "暂无公开设定。",
+    label: "Label tanpa judul",
+    desc: "Belum ada pengaturan publik.",
     secret: null,
     secretHidden: false,
     tags: [],
   };
   const member = parseCastDoc(newValue, seed);
-  if (!member.name) return { session: ctx.session, result: fail("编辑", "角色姓名为空。") };
+  if (!member.name) return { session: ctx.session, result: fail("sunting", "Nama karakter kosong.") };
   if (ctx.session.cast.some((item) => item.name === member.name)) {
-    return { session: ctx.session, result: fail("编辑", `已存在同名角色「${member.name}」。`) };
+    return { session: ctx.session, result: fail("sunting", `Karakter dengan nama yang sama sudah ada " ${member.name}」。`) };
   }
-  const summary = `新建：角色档案「${member.name}」。`;
-  return commitMutation(ctx, "编辑", summary,
+  const summary = `Buat Baru: Arsip karakter " ${member.name}」。`;
+  return commitMutation(ctx, "sunting", summary,
     { type: "create_cast", member },
     {
       immediateApply: (session) => ({ ...session, cast: [...session.cast, member] }),
-      previewBefore: "(新角色)",
+      previewBefore: "(Karakter Baru)",
       previewAfter: makePreview(formatCastDoc(member, { revealSecret: true }), 600),
       artifactType: "mutation",
     });
@@ -1064,12 +1064,12 @@ function editRelationship(ctx: HandlerCtx, oldValue: string | undefined, newValu
   if (oldValue == null || oldValue === "") {
     next = newValue.trim();
   } else {
-    if (!current) return { session: ctx.session, result: fail("编辑", "人物关系档案为空。") };
+    if (!current) return { session: ctx.session, result: fail("sunting", "Arsip hubungan karakter kosong.") };
     const replaced = surgicalReplace(current, oldValue, newValue);
-    if (!replaced.ok) return { session: ctx.session, result: fail("编辑", replaced.reason) };
+    if (!replaced.ok) return { session: ctx.session, result: fail("sunting", replaced.reason) };
     next = replaced.next.trim();
   }
-  const summary = `编辑：人物关系档案，约 ${countTextWords(next)} 字。`;
+  const summary = `Edit: Arsip hubungan karakter, sekitar ${countTextWords(next)} kata.`;
   return applyDossierChange(ctx, next, summary, next, current);
 }
 
@@ -1079,12 +1079,12 @@ function editNotebook(ctx: HandlerCtx, oldValue: string | undefined, newValue: s
   if (oldValue == null || oldValue === "") {
     next = newValue.trim();
   } else {
-    if (!current) return { session: ctx.session, result: fail("编辑", "作品笔记本为空。") };
+    if (!current) return { session: ctx.session, result: fail("sunting", "Catatan karya kosong.") };
     const replaced = surgicalReplace(current, oldValue, newValue);
-    if (!replaced.ok) return { session: ctx.session, result: fail("编辑", replaced.reason) };
+    if (!replaced.ok) return { session: ctx.session, result: fail("sunting", replaced.reason) };
     next = replaced.next.trim();
   }
-  const summary = `编辑：作品笔记本，约 ${countTextWords(next)} 字。`;
+  const summary = `Edit: Catatan karya, sekitar ${countTextWords(next)} kata.`;
   return applyNotebookChange(ctx, next, summary, next, current);
 }
 
@@ -1099,7 +1099,7 @@ function applyDossierChange(
     { type: "set_dossier", content: next },
     {
       immediateApply: (session) => ({ ...session, relationshipDossier: next }),
-      previewBefore: before ?? makePreview(ctx.session.relationshipDossier || "(空)"),
+      previewBefore: before ?? makePreview(ctx.session.relationshipDossier || "(batal)"),
       previewAfter: makePreview(preview ?? next),
       artifactType: "dossier",
     });
@@ -1116,7 +1116,7 @@ function applyNotebookChange(
     { type: "set_notebook", content: next },
     {
       immediateApply: (session) => ({ ...session, writerNotebook: next }),
-      previewBefore: before ?? makePreview(ctx.session.writerNotebook || "(空)"),
+      previewBefore: before ?? makePreview(ctx.session.writerNotebook || "(batal)"),
       previewAfter: makePreview(preview ?? next),
       artifactType: "notebook",
     });
@@ -1125,20 +1125,20 @@ function applyNotebookChange(
 // ── 删除 ─────────────────────────────────────────────────────────────────────
 
 function handle删除(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOutput {
-  const path = stringArg(args, ["path", "目标", "位置"], 200);
-  if (!path) return { session: ctx.session, result: fail("删除", "缺少 path。") };
+  const path = stringArg(args, ["path", "Target", "Lokasi"], 200);
+  if (!path) return { session: ctx.session, result: fail("Hapus", "Kurang path.") };
   const resolved = resolvePath(ctx.session, path);
-  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("删除", resolved.reason) };
+  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("Hapus", resolved.reason) };
 
   switch (resolved.kind) {
     case "chapter-index":
     case "cast-index":
-      return { session: ctx.session, result: fail("删除", `不能删除「${describePath(resolved)}」整个目录。`) };
+      return { session: ctx.session, result: fail("Hapus", `Tidak dapat menghapus " ${describePath(resolved)} " seluruh direktori.`) };
     case "chapter": {
-      if (!resolved.chapter) return { session: ctx.session, result: fail("删除", `第 ${resolved.num} 章不存在。`) };
+      if (!resolved.chapter) return { session: ctx.session, result: fail("Hapus", `Bab ${resolved.num} Bab tidak ada.`) };
       const chapter = resolved.chapter;
-      const summary = `删除：第 ${chapter.num} 章《${chapter.title}》。`;
-      return commitMutation(ctx, "删除", summary,
+      const summary = `Menghapus: Bab ${chapter.num} Bab " ${chapter.title}》。`;
+      return commitMutation(ctx, "Hapus", summary,
         { type: "delete_chapter", chapterId: chapter.id },
         {
           chapter,
@@ -1155,59 +1155,59 @@ function handle删除(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOu
             };
           },
           previewBefore: makePreview(formatChapterDoc(chapter), 600),
-          previewAfter: "(删除)",
+          previewAfter: "(Hapus)",
           artifactType: "mutation",
         });
     }
     case "chapter-body":
-      if (!resolved.chapter) return { session: ctx.session, result: fail("删除", `第 ${resolved.num} 章不存在。`) };
-      return applyChapterContentChange(ctx, resolved.chapter, "", `清空：第 ${resolved.chapter.num} 章正文。`, "(已清空)");
+      if (!resolved.chapter) return { session: ctx.session, result: fail("Hapus", `Bab ${resolved.num} Bab tidak ada.`) };
+      return applyChapterContentChange(ctx, resolved.chapter, "", `Kosongkan: Bagian ${resolved.chapter.num} Teks utama bab.`, "(Dikosongkan)");
     case "chapter-title":
     case "chapter-title-en":
-      return { session: ctx.session, result: fail("删除", "标题不能为空，请使用「编辑」改写标题。") };
+      return { session: ctx.session, result: fail("Hapus", "Judul tidak boleh kosong, gunakan \"Edit\" untuk menulis ulang judul.") };
     case "cast": {
-      if (!resolved.member) return { session: ctx.session, result: fail("删除", `角色「${resolved.name}」不存在。`) };
+      if (!resolved.member) return { session: ctx.session, result: fail("Hapus", `Karakter " ${resolved.name} 」tidak ada.`) };
       const member = resolved.member;
-      const summary = `删除：角色档案「${member.name}」。`;
-      return commitMutation(ctx, "删除", summary,
+      const summary = `Hapus: Arsip karakter " ${member.name}」。`;
+      return commitMutation(ctx, "Hapus", summary,
         { type: "delete_cast", memberId: member.id },
         {
           immediateApply: (session) => ({ ...session, cast: session.cast.filter((item) => item.id !== member.id) }),
           previewBefore: makePreview(formatCastDoc(member, { revealSecret: true }), 600),
-          previewAfter: "(删除)",
+          previewAfter: "(Hapus)",
           artifactType: "mutation",
         });
     }
     case "relationship":
-      return applyDossierChange(ctx, "", "清空：人物关系档案。", "(已清空)");
+      return applyDossierChange(ctx, "", "Kosongkan: Arsip hubungan karakter.", "(Dikosongkan)");
     case "notebook":
-      return applyNotebookChange(ctx, "", "清空：作品笔记本。", "(已清空)");
+      return applyNotebookChange(ctx, "", "Kosongkan: Catatan karya.", "(Dikosongkan)");
   }
 }
 
 function handle切换(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOutput {
-  const path = stringArg(args, ["path", "目标", "位置"], 200);
-  if (!path) return { session: ctx.session, result: fail("切换", "缺少 path。") };
+  const path = stringArg(args, ["path", "Target", "Lokasi"], 200);
+  if (!path) return { session: ctx.session, result: fail("Ganti", "Kurang path.") };
   const resolved = resolvePath(ctx.session, path);
-  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("切换", resolved.reason) };
+  if (resolved.kind === "invalid") return { session: ctx.session, result: fail("Ganti", resolved.reason) };
   if (resolved.kind !== "chapter"
     && resolved.kind !== "chapter-body"
     && resolved.kind !== "chapter-title"
     && resolved.kind !== "chapter-title-en") {
-    return { session: ctx.session, result: fail("切换", `只能切换章节路径，不能切换到「${describePath(resolved)}」。`) };
+    return { session: ctx.session, result: fail("Ganti", `Hanya dapat beralih jalur bab, tidak dapat beralih ke " ${describePath(resolved)}」。`) };
   }
   if (!resolved.chapter) {
-    return { session: ctx.session, result: fail("切换", `第 ${resolved.num} 章不存在。`) };
+    return { session: ctx.session, result: fail("Ganti", `Bab ${resolved.num} Bab tidak ada.`) };
   }
   const chapter = resolved.chapter;
   if (ctx.session.activeChapterId === chapter.id) {
     return {
       session: ctx.session,
       result: {
-        name: "切换",
+        name: "Ganti",
         success: true,
-        data: `已是当前章节：第 ${chapter.num} 章《${chapter.title}》。`,
-        notice: `已是当前章节：第 ${chapter.num} 章。`,
+        data: `Sudah menjadi bab saat ini: Bagian ${chapter.num} Bab " ${chapter.title}》。`,
+        notice: `Sudah menjadi bab saat ini: Bagian ${chapter.num} telah diperbarui.`,
       },
     };
   }
@@ -1215,10 +1215,10 @@ function handle切换(ctx: HandlerCtx, args: Record<string, unknown>): HandlerOu
   return {
     session: nextSession,
     result: {
-      name: "切换",
+      name: "Ganti",
       success: true,
-      data: `当前编辑章节已切换到第 ${chapter.num} 章《${chapter.title}》。`,
-      notice: `切换到第 ${chapter.num} 章《${chapter.title}》。`,
+      data: `Bab yang sedang diedit telah dialihkan ke Bagian ${chapter.num} Bab " ${chapter.title}》。`,
+      notice: `Beralih ke Bagian ${chapter.num} Bab " ${chapter.title}》。`,
     },
   };
 }
@@ -1261,7 +1261,7 @@ function commitMutation(
     result: {
       name: toolName,
       success: true,
-      data: `${summary} 用户确认后才会应用。`,
+      data: `${summary} Hanya akan diterapkan setelah dikonfirmasi pengguna.`,
       notice: summary,
       artifact,
       pendingMutation: mutation,
@@ -1287,11 +1287,11 @@ export function executeCoCreateToolCalls(
   for (const call of toolCalls) {
     const verb = canonicalToolName(call.name);
     if (!VERB_SET.has(verb)) {
-      results.push({ name: call.name, success: false, error: `未知动作「${call.name}」，只支持：查看 / 追加 / 编辑 / 删除 / 切换。`, notice: `动作执行失败：${call.name} 不存在。` });
+      results.push({ name: call.name, success: false, error: `Aksi tidak dikenal " ${call.name} ", hanya mendukung: Lihat / Tambah / Edit / Ganti / Beralih.`, notice: `Eksekusi aksi gagal: ${call.name} Tidak ada.` });
       continue;
     }
     if (!isCoCreateToolEnabled(verb, disabledToolNames)) {
-      results.push({ name: verb, success: false, error: "该动作已在设置中关闭。", notice: `动作执行失败：${verb} 已关闭。` });
+      results.push({ name: verb, success: false, error: "Aksi tersebut telah dimatikan di pengaturan.", notice: `Eksekusi aksi gagal: ${verb} Dinonaktifkan.` });
       continue;
     }
     const ctx: HandlerCtx = { session: working, createdTurn, autoAccept };
@@ -1303,7 +1303,7 @@ export function executeCoCreateToolCalls(
       case "删除": output = handle删除(ctx, call.args); break;
       case "切换": output = handle切换(ctx, call.args); break;
       default:
-        output = { session: working, result: fail(verb, "未实现的动作。") };
+        output = { session: working, result: fail(verb, "Aksi belum diimplementasikan.") };
     }
     working = output.session;
     results.push(output.result);
@@ -1317,14 +1317,14 @@ export function executeCoCreateToolCalls(
       "</action_result>",
     ].join("\n")),
     "</cocreate_action_results>",
-    "继续。判断下一步：",
-    "- 如果还需要再调一个动作（来完成用户原本的请求），只能再写一句极简过渡（≤30 字，如「我去看一下原文」），然后直接调用；也可以不写过渡直接调用。",
-    "- 如果不再需要动作，再写完整的用户回应（正文创作 / 讨论反馈）。",
-    "禁止：在中间轮（仍要调用动作时）写长段解释、复述刚才做过什么、汇报已完成、列计划。",
-    "禁止：复述本次的 XML 标签或动作结果原文。",
+    "Lanjutkan. Tentukan langkah berikutnya:",
+    "न",
+    "- Jika aksi tidak lagi diperlukan, tulis respons pengguna yang lengkap (pembuatan konten / umpan balik diskusi).",
+    "Dilarang: Pada putaran tengah (saat masih harus memanggil aksi), menulis penjelasan panjang, mengulang apa yang baru saja dilakukan, melaporkan penyelesaian, atau membuat daftar rencana.",
+    "Dilarang: Mengulang tag XML atau teks asli hasil aksi kali ini.",
     autoAccept
-      ? "禁止：再次输出和这一轮完全相同的动作指令，除非还需要补查或确实是不同参数。"
-      : "当前为「每个确认」模式：写动作不会立即生效，需要在最终轮提醒用户确认或取消。",
+      ? "Dilarang: Mengeluarkan kembali instruksi aksi yang persis sama dengan putaran ini, kecuali masih perlu pemeriksaan tambahan atau parameternya memang berbeda."
+      : "Mode saat ini adalah \"Setiap Konfirmasi\": Menulis aksi tidak akan langsung berlaku, perlu mengingatkan pengguna untuk mengonfirmasi atau membatalkan pada putaran akhir.",
   ].join("\n");
 
   return {
@@ -1355,24 +1355,24 @@ export function applyCoCreatePendingMutation(
   mutationId: string,
 ): { session: CoCreateSession; success: boolean; notice: string; error?: string } {
   const mutation = session.pendingMutations.find((item) => item.id === mutationId);
-  if (!mutation) return { session, success: false, notice: "待确认修改不存在。", error: "待确认修改不存在。" };
+  if (!mutation) return { session, success: false, notice: "Modifikasi yang menunggu konfirmasi tidak ada.", error: "Modifikasi yang menunggu konfirmasi tidak ada." };
 
   const baseSession = removePendingMutation(session, mutationId);
   const op = mutation.operation;
 
   if (op.type === "create_chapter") {
     if (baseSession.chapters.some((item) => item.id === op.chapter.id || normalizeChapterNum(item.num) === normalizeChapterNum(op.chapter.num))) {
-      return { session: baseSession, success: false, notice: `新建失败：第 ${op.chapter.num} 章已存在。`, error: "目标章节已存在。" };
+      return { session: baseSession, success: false, notice: `Gagal membuat baru: ke- ${op.chapter.num} Bab sudah ada.`, error: "Bab target sudah ada." };
     }
     return {
       session: { ...baseSession, chapters: [...baseSession.chapters, op.chapter], activeChapterId: baseSession.activeChapterId || op.chapter.id },
       success: true,
-      notice: `已新建第 ${op.chapter.num} 章。`,
+      notice: `Berhasil membuat bab ke- ${op.chapter.num} telah diperbarui.`,
     };
   }
   if (op.type === "delete_chapter") {
     const chapter = baseSession.chapters.find((item) => item.id === op.chapterId);
-    if (!chapter) return { session: baseSession, success: false, notice: "删除失败：目标章节不存在。", error: "目标章节不存在。" };
+    if (!chapter) return { session: baseSession, success: false, notice: "Gagal menghapus: Bab target tidak ada.", error: "Bab target tidak ada." };
     const remaining = reindexCoCreateChapters(baseSession.chapters.filter((item) => item.id !== chapter.id));
     return {
       session: {
@@ -1385,16 +1385,16 @@ export function applyCoCreatePendingMutation(
           : baseSession.activeChapterId,
       },
       success: true,
-      notice: `已删除第 ${chapter.num} 章。`,
+      notice: `Bab ${chapter.num} telah diperbarui.`,
     };
   }
   if (op.type === "set_chapter") {
     const chapter = baseSession.chapters.find((item) => item.id === op.chapterId);
-    if (!chapter) return { session: baseSession, success: false, notice: "应用失败：目标章节不存在。", error: "目标章节不存在。" };
+    if (!chapter) return { session: baseSession, success: false, notice: "Gagal menerapkan: Bab target tidak ada.", error: "Bab target tidak ada." };
     const nextTitle = op.nextTitle ?? chapter.title;
     const nextTitleEn = op.nextTitleEn ?? chapter.titleEn;
     const nextContent = op.nextContent ?? chapter.content;
-    const revision = createChapterRevision(chapter, "编辑", mutation.summary, {
+    const revision = createChapterRevision(chapter, "sunting", mutation.summary, {
       afterTitle: op.nextTitle,
       afterTitleEn: op.nextTitleEn,
       afterContent: op.nextContent,
@@ -1414,43 +1414,43 @@ export function applyCoCreatePendingMutation(
   }
   if (op.type === "create_cast") {
     if (baseSession.cast.some((item) => item.name === op.member.name)) {
-      return { session: baseSession, success: false, notice: `新建失败：已存在角色「${op.member.name}」。`, error: "同名角色已存在。" };
+      return { session: baseSession, success: false, notice: `Gagal membuat baru: Karakter sudah ada " ${op.member.name}」。`, error: "Karakter dengan nama yang sama sudah ada." };
     }
     return {
       session: { ...baseSession, cast: [...baseSession.cast, op.member] },
       success: true,
-      notice: `已新建角色档案：${op.member.name}。`,
+      notice: `Arsip karakter baru telah dibuat: ${op.member.name}。`,
     };
   }
   if (op.type === "delete_cast") {
     const member = baseSession.cast.find((item) => item.id === op.memberId);
-    if (!member) return { session: baseSession, success: false, notice: "删除失败：目标角色不存在。", error: "目标角色不存在。" };
+    if (!member) return { session: baseSession, success: false, notice: "Gagal menghapus: Karakter target tidak ada.", error: "Karakter target tidak ada." };
     return {
       session: { ...baseSession, cast: baseSession.cast.filter((item) => item.id !== member.id) },
       success: true,
-      notice: `已删除角色档案：${member.name}。`,
+      notice: `Profil karakter telah dihapus: ${member.name}。`,
     };
   }
   if (op.type === "set_cast") {
     const member = baseSession.cast.find((item) => item.id === op.memberId);
-    if (!member) return { session: baseSession, success: false, notice: "应用失败：目标角色不存在。", error: "目标角色不存在。" };
+    if (!member) return { session: baseSession, success: false, notice: "Gagal menerapkan: Karakter target tidak ada.", error: "Karakter target tidak ada." };
     if (op.nextMember.name !== member.name && baseSession.cast.some((item) => item.id !== member.id && item.name === op.nextMember.name)) {
-      return { session: baseSession, success: false, notice: `应用失败：已存在同名角色「${op.nextMember.name}」。`, error: "同名角色已存在。" };
+      return { session: baseSession, success: false, notice: `Gagal menerapkan: Karakter dengan nama yang sama sudah ada " ${op.nextMember.name}」。`, error: "Karakter dengan nama yang sama sudah ada." };
     }
     return {
       session: { ...baseSession, cast: baseSession.cast.map((item) => (item.id === member.id ? op.nextMember : item)) },
       success: true,
-      notice: `已更新角色档案：${op.nextMember.name}。`,
+      notice: `Profil karakter telah diperbarui: ${op.nextMember.name}。`,
     };
   }
   if (op.type === "set_dossier") {
-    return { session: { ...baseSession, relationshipDossier: op.content }, success: true, notice: "人物关系档案已更新。" };
+    return { session: { ...baseSession, relationshipDossier: op.content }, success: true, notice: "Arsip hubungan antar tokoh telah diperbarui." };
   }
   if (op.type === "set_notebook") {
-    return { session: { ...baseSession, writerNotebook: op.content }, success: true, notice: "作品笔记本已更新。" };
+    return { session: { ...baseSession, writerNotebook: op.content }, success: true, notice: "Catatan karya telah diperbarui." };
   }
 
-  return { session: baseSession, success: false, notice: "未知的待确认操作类型。", error: "未知的待确认操作类型。" };
+  return { session: baseSession, success: false, notice: "Jenis operasi tertunda yang tidak diketahui.", error: "Jenis operasi tertunda yang tidak diketahui." };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1462,9 +1462,9 @@ export function rollbackCoCreateRevision(
   revisionId: string,
 ): { session: CoCreateSession; success: boolean; notice: string; error?: string } {
   const revision = session.revisions.find((item) => item.id === revisionId);
-  if (!revision) return { session, success: false, notice: "修订记录不存在。", error: "修订记录不存在。" };
+  if (!revision) return { session, success: false, notice: "Catatan revisi tidak ada.", error: "Catatan revisi tidak ada." };
   const chapter = session.chapters.find((item) => item.id === revision.chapterId);
-  if (!chapter) return { session, success: false, notice: "目标章节不存在，无法回滚。", error: "目标章节不存在。" };
+  if (!chapter) return { session, success: false, notice: "Bab target tidak ada, tidak dapat membatalkan.", error: "Bab target tidak ada." };
 
   const nextSession = updateChapterInSession({
     ...session,
@@ -1477,7 +1477,7 @@ export function rollbackCoCreateRevision(
     words: revision.beforeContent == null ? item.words : countTextWords(revision.beforeContent),
     updatedAt: nowIso(),
   }));
-  return { session: nextSession, success: true, notice: `已回滚：${revision.summary}` };
+  return { session: nextSession, success: true, notice: `Berhasil membatalkan: ${revision.summary}` };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1672,107 +1672,107 @@ export function formatCoCreateToolsForPrompt(
   const enabledVerbs = new Set(getEnabledCoCreateTools(disabledToolNames).map((tool) => tool.name));
   // Read variant only ever exposes the 查看 verb.
   const allowedForVariant = variant === "read"
-    ? new Set(["查看"])
-    : new Set(["查看", "追加", "编辑", "删除", "切换"]);
+    ? new Set(["Memeriksa"])
+    : new Set(["Memeriksa", "Tambahkan", "sunting", "Hapus", "Ganti"]);
   const activeVerbs = new Set([...enabledVerbs].filter((verb) => allowedForVariant.has(verb)));
 
   if (activeVerbs.size === 0) {
     return [
       "<cocreate_actions>",
-      "共创动作当前已全部关闭。",
-      "不要输出动作指令；请只基于已有上下文自然回复用户。",
+      "Semua aksi co-creation saat ini dinonaktifkan.",
+      "Jangan keluarkan instruksi aksi; harap balas pengguna secara natural hanya berdasarkan konteks yang ada.",
       "</cocreate_actions>",
     ].join("\n");
   }
 
   const lines: string[] = [];
   lines.push("<cocreate_actions>");
-  lines.push("你和{{user}}共创一本小说。小说被组织成一个项目目录：");
+  lines.push("Anda dan {{user}} sedang menulis bersama sebuah novel. Novel diatur ke dalam direktori proyek:");
   lines.push("");
-  lines.push("  章节                       目录");
-  lines.push("  章节/<编号>                整章只读视图（标题 + 状态 + 字数 + 摘要 + 正文）");
+  lines.push("  Bab                       Direktori");
+  lines.push("  Bab/<Nomor>                Tampilan baca-saja seluruh bab (Judul + Status + Jumlah kata + Ringkasan + Teks)");
   if (variant === "write") {
-    lines.push("  章节/<编号>/正文           纯正文文本");
-    lines.push("  章节/<编号>/标题           中文标题");
-    lines.push("  章节/<编号>/英文标题       英文标题");
+    lines.push("  Bab/<Nomor>/teks           Teks murni");
+    lines.push("  Bab/<Nomor>/judul          Judul Bahasa Mandarin");
+    lines.push("  Bab/<Nomor>/judul_inggris  Judul Bahasa Inggris");
   }
-  lines.push("  角色                       目录");
-  lines.push("  角色/<姓名>                单个角色档案");
-  lines.push("  人物关系                   单文档");
-  lines.push("  笔记本                     单文档");
+  lines.push("  Karakter                  Direktori");
+  lines.push("  Karakter/<Nama>           Arsip karakter tunggal");
+  lines.push("  Hubungan_Karakter         Dokumen tunggal");
+  lines.push("  Buku_Catatan              Dokumen tunggal");
   lines.push("");
-  lines.push("动作语法统一为：[执行动作:动词({JSON对象})]");
+  lines.push("Sintaks aksi diseragamkan menjadi: [Jalankan Aksi:kata_kerja({Objek JSON})] [Eksekusi Aksi]");
   lines.push("");
-  lines.push("【轮次结构 — 重要】");
-  lines.push("一次用户请求可能需要多轮 LLM 调用。每一轮你的输出 = 0~1 句意图过渡 + 0~N 个动作。");
-  lines.push("- 中间轮（你这一轮还要调用动作）：只允许极简意图过渡（≤30 字，例如「我去看一下原文」），或者不写过渡直接调用。**禁止解释、复述、汇报已完成、列计划**——这些是把每一轮都当最终回复的常见错误。");
-  lines.push("- 最终轮（你不再调用任何动作）：才写完整的用户回应（正文创作 / 讨论反馈 / 询问细节）。");
-  lines.push("- 动作结果由系统返回给你，不展示给用户；拿到结果后判断「继续动作」还是「写最终回应」，不要先汇报再下一步。");
+  lines.push("[Struktur Putaran — Penting]");
+  lines.push("Satu permintaan pengguna mungkin memerlukan beberapa panggilan LLM. Setiap putaran keluaran Anda = 0~1 kalimat transisi niat + 0~N aksi.");
+  lines.push("- Putaran Tengah (Anda masih harus memanggil aksi pada putaran ini): Hanya izinkan transisi niat minimalis (≤30 kata, misalnya \"Saya akan melihat teks aslinya\"), atau panggil langsung tanpa transisi. **Dilarang menjelaskan, mengulang, melaporkan yang sudah selesai, atau membuat rencana**—ini adalah kesalahan umum yang menganggap setiap putaran sebagai balasan akhir.");
+  lines.push("- Putaran Akhir (Anda tidak lagi memanggil aksi apa pun): Baru tulis respons pengguna yang lengkap (pembuatan teks / umpan balik diskusi / menanyakan detail).");
+  lines.push("- Hasil aksi dikembalikan oleh sistem kepada Anda, tidak ditampilkan kepada pengguna; setelah mendapatkan hasilnya, tentukan apakah akan \"lanjutkan aksi\" atau \"tulis respons akhir\", jangan melaporkan dulu baru lanjut.");
   lines.push("");
 
   if (variant === "write") {
-    const mode = options?.autoAccept === false ? "每个确认" : "自动接受";
+    const mode = options?.autoAccept === false ? "Setiap Konfirmasi" : "Terima Otomatis";
     const modeNote = options?.autoAccept === false
-      ? "当前为「每个确认」模式：所有写动作（追加 / 编辑 / 删除）不会立刻生效，会进入待确认队列，需要提醒用户在 UI 上确认或取消。"
-      : "当前为「自动接受」模式：所有写动作（追加 / 编辑 / 删除）立即生效，可由用户回滚（仅章节相关变更）。";
-    lines.push(`当前确认模式：${mode}。`);
+      ? "Saat ini dalam mode \"Setiap Konfirmasi\": Semua aksi tulis (tambah / edit / hapus) tidak akan langsung berlaku, masuk ke antrean menunggu konfirmasi, perlu mengingatkan pengguna untuk mengonfirmasi atau membatalkan di UI."
+      : "Saat ini dalam mode \"Terima Otomatis\": Semua aksi tulis (tambah / edit / hapus) langsung berlaku, dapat dibatalkan oleh pengguna (hanya perubahan terkait bab).";
+    lines.push(`Mode konfirmasi saat ini: ${mode}。`);
     lines.push(modeNote);
     lines.push("");
   }
 
-  if (activeVerbs.has("查看")) {
-    lines.push("—— 查看 ——");
-    lines.push("- {\"path\":\"章节\"}                                      列出章节目录");
-    lines.push("- {\"path\":\"章节/03\"}                                   读取第 03 章");
-    lines.push("- {\"path\":\"角色\"} / {\"path\":\"角色/角色A\"}             列出角色 / 单个档案");
-    lines.push("- {\"path\":\"人物关系\"} / {\"path\":\"笔记本\"}            读取单文档");
-    lines.push("- {\"path\":\"章节\",\"keyword\":\"怀表\",\"limit\":8}        在范围内检索关键词");
+  if (activeVerbs.has("Memeriksa")) {
+    lines.push("—— Lihat ——");
+    lines.push("- {\"path\":\"章节\"}                                      Daftar direktori bab");
+    lines.push("- {\"path\":\"章节/03\"}                                   Baca Bab 03");
+    lines.push("- {\"path\":\"角色\"} / {\"path\":\"角色/角色A\"}             Daftar karakter / profil tunggal");
+    lines.push("- {\"path\":\"人物关系\"} / {\"path\":\"笔记本\"}            Baca dokumen tunggal");
+    lines.push("- {\"path\":\"章节\",\"keyword\":\"怀表\",\"limit\":8}        Cari kata kunci dalam rentang");
     lines.push("");
   }
-  if (activeVerbs.has("追加")) {
-    lines.push("—— 追加 ——");
-    lines.push("- {\"path\":\"章节/03/正文\",\"content\":\"新增段落...\"}");
-    lines.push("- {\"path\":\"笔记本\",\"content\":\"## 伏笔\\n...\"}");
+  if (activeVerbs.has("Tambahkan")) {
+    lines.push("—— Tambah ——");
+    lines.push("- {\"path\":\"章节/03/正文\",\"content\":\"Tambah paragraf...\"}");
+    lines.push("- {\"path\":\"笔记本\",\"content\":\"## Foreshadowing\\n...\"}");
     lines.push("- {\"path\":\"人物关系\",\"content\":\"...\"}");
     lines.push("");
   }
-  if (activeVerbs.has("编辑")) {
-    lines.push("—— 编辑 ——");
-    lines.push("- 精准替换：{\"path\":\"章节/03/正文\",\"old\":\"唯一原文\",\"new\":\"新文本\"}（old 在 path 中必须唯一命中）");
-    lines.push("- 整体覆写：{\"path\":\"章节/03/正文\",\"new\":\"新的完整正文\"}（不传 old）");
-    lines.push("- 改标题：  {\"path\":\"章节/03/标题\",\"new\":\"雨夜归人\"}");
-    lines.push("- 新建章节：{\"path\":\"章节/04\",\"title\":\"章节标题\",\"new\":\"第四章正文...\"}（path 不存在即创建；title 可选，new 里只写正文，不要写 标题/状态/字数 这类元信息行）");
-    lines.push("- 改/建角色：{\"path\":\"角色/角色A\",\"new\":\"身份：配角\\n位置/背景：某个具体地点\\n人物标签：一个可识别的人物标签\\n公开设定：某个可公开的背景信息...\\n暗线设定：（写暗线）\\n暗线隐藏：是\"}");
-    lines.push("- 整理关系：{\"path\":\"人物关系\",\"new\":\"...\"}");
-    lines.push("- 改笔记：  {\"path\":\"笔记本\",\"old\":\"原段\",\"new\":\"新段\"}");
+  if (activeVerbs.has("sunting")) {
+    lines.push("—— Edit ——");
+    lines.push("- Penggantian tepat: {\"path\":\"章节/03/正文\",\"old\":\"Teks asli unik\",\"new\":\"Teks baru\"} (old harus cocok unik dalam path)");
+    lines.push("- Penimpaan keseluruhan: {\"path\":\"章节/03/正文\",\"new\":\"Teks isi baru yang lengkap\"} (tidak meneruskan old)");
+    lines.push("- Ubah judul:  {\"path\":\"章节/03/标题\",\"new\":\"Pulang di Malam Hujan\"}");
+    lines.push("- Buat bab baru: {\"path\":\"章节/04\",\"title\":\"Judul Bab\",\"new\":\"Isi bab empat...\"} (path tidak ada berarti buat; title opsional, di new hanya tulis isi, jangan tulis baris info meta seperti Judul/Status/Jumlah Kata)");
+    lines.push("- Ubah/Buat karakter: {\"path\":\"角色/角色A\",\"new\":\"Peran: Pendukung\\nLokasi/Latar belakang: Lokasi tertentu\\nLabel karakter: Label karakter yang dapat dikenali\\nPengaturan publik: Beberapa informasi latar belakang publik...\\nPengaturan tersembunyi: (tulis rahasia)\\nSembunyikan rahasia: Ya\"}");
+    lines.push("- Atur hubungan: {\"path\":\"人物关系\",\"new\":\"...\"}");
+    lines.push("- Ubah catatan:  {\"path\":\"笔记本\",\"old\":\"Paragraf asli\",\"new\":\"Paragraf baru\"}");
     lines.push("");
   }
-  if (activeVerbs.has("删除")) {
-    lines.push("—— 删除（谨慎使用）——");
-    lines.push("- {\"path\":\"章节/03\"}         删除整章。破坏性强，请明确用户同意后再执行。");
-    lines.push("- {\"path\":\"角色/角色A\"}       删除角色档案。");
-    lines.push("- {\"path\":\"章节/03/正文\"}     清空章节正文。");
-    lines.push("- {\"path\":\"人物关系\"} / {\"path\":\"笔记本\"}   清空单文档。");
+  if (activeVerbs.has("Hapus")) {
+    lines.push("—— Hapus (Gunakan dengan Hati-hati) ——");
+    lines.push("- {\"path\":\"章节/03\"}         Hapus seluruh bab. Sangat merusak, harap pastikan persetujuan pengguna sebelum mengeksekusi.");
+    lines.push("- {\"path\":\"角色/角色A\"}       Hapus profil karakter.");
+    lines.push("- {\"path\":\"章节/03/正文\"}     Kosongkan isi bab.");
+    lines.push("- {\"path\":\"人物关系\"} / {\"path\":\"笔记本\"}   Kosongkan dokumen tunggal.");
     lines.push("");
   }
-  if (activeVerbs.has("切换")) {
-    lines.push("—— 切换 ——");
-    lines.push("- {\"path\":\"章节/03\"}         把第 03 章设为当前编辑章节。");
-    lines.push("- 只接受章节路径；切换不修改任何正文，立即生效。");
+  if (activeVerbs.has("Ganti")) {
+    lines.push("—— Alihkan ——");
+    lines.push("- {\"path\":\"章节/03\"}         Atur Bab 03 sebagai bab edit saat ini.");
+    lines.push("- Hanya menerima jalur bab; pengalihan tidak memodifikasi teks apa pun, langsung berlaku.");
     lines.push("");
   }
 
-  lines.push("通用规则：");
+  lines.push("Aturan Umum:");
   if (variant === "write") {
-    lines.push("- 不确定文本位置时，先用「查看」拿到内容再编辑。");
-    lines.push("- 编辑时 old 必须能在 path 中唯一命中；不唯一会失败。");
-    lines.push("- 新建/更新角色档案：desc 只写公开设定；未揭示的写到 secret，secretHidden 设为 是。");
-    lines.push("- 笔记本只在确实影响后续创作时维护，不要每轮都更新。");
+    lines.push("- Saat tidak yakin posisi teks, gunakan \"Lihat\" untuk mendapatkan konten sebelum mengedit.");
+    lines.push("- Saat mengedit, old harus cocok secara unik di path; jika tidak unik akan gagal.");
+    lines.push("- Buat/perbarui profil karakter: desc hanya tulis pengaturan publik; yang belum terungkap ditulis ke secret, secretHidden diatur ke Ya.");
+    lines.push("- Buku catatan hanya dipelihara jika benar-benar memengaruhi kreasi selanjutnya, jangan diperbarui setiap putaran.");
   } else {
-    lines.push("- 「查看」用于补查讨论中需要参考的章节/角色/关系/笔记本内容；只查需要的部分，避免每轮都查。");
-    lines.push("- 关键词检索支持在「章节」「角色」「笔记本」「人物关系」内做模糊匹配。");
+    lines.push("- \"Lihat\" digunakan untuk memeriksa ulang bab/karakter/hubungan/konten catatan yang perlu dirujuk dalam diskusi; hanya periksa bagian yang diperlukan, hindari memeriksa setiap putaran.");
+    lines.push("- Pencarian kata kunci mendukung pencocokan samar di dalam \"Bab\", \"Karakter\", \"Buku Catatan\", dan \"Hubungan Tokoh\".");
   }
-  lines.push("- 动作标签只用于系统执行，不要向用户解释标签格式。");
+  lines.push("- Tag aksi hanya digunakan untuk eksekusi sistem, jangan jelaskan format tag kepada pengguna.");
   lines.push("</cocreate_actions>");
   return lines.join("\n");
 }

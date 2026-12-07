@@ -58,7 +58,7 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (error) {
-    if (controller.signal.aborted) throw new Error(`${what}超时（${Math.round(timeoutMs / 1000)} 秒无响应），请检查网络后重试。`);
+    if (controller.signal.aborted) throw new Error(`${what} Waktu habis ( ${Math.round(timeoutMs / 1000)} detik tanpa respons), silakan periksa jaringan dan coba lagi.`);
     throw error;
   } finally {
     clearTimeout(timer);
@@ -83,7 +83,7 @@ async function responseToBlob(res: Response, onBytes?: DownloadProgress): Promis
     while (true) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`下载超时（${Math.round(DOWNLOAD_IDLE_TIMEOUT_MS / 1000)} 秒没有收到数据），请检查网络后重试。`)), DOWNLOAD_IDLE_TIMEOUT_MS);
+        timer = setTimeout(() => reject(new Error(`Unduh waktu habis ( ${Math.round(DOWNLOAD_IDLE_TIMEOUT_MS / 1000)} detik tidak ada data diterima), silakan periksa jaringan dan coba lagi.`)), DOWNLOAD_IDLE_TIMEOUT_MS);
       });
       try {
         const { done, value } = await Promise.race([reader.read(), timeout]);
@@ -107,7 +107,7 @@ async function responseToBlob(res: Response, onBytes?: DownloadProgress): Promis
 /** Upload (overwrites if present). Body can be a Blob/ArrayBuffer/string. */
 export async function putObject(config: CloudBackupConfig, path: string, body: BlobPart, contentType = "application/octet-stream"): Promise<void> {
   const creds = resolveCreds(config);
-  if (!creds) throw new Error("未配置 Supabase 地址或 key。");
+  if (!creds) throw new Error("Alamat atau kunci Supabase belum dikonfigurasi.");
   const blob = body instanceof Blob ? body : new Blob([body], { type: contentType });
   // Scale the deadline with the payload (~40KB/s worst case) so slow uplinks
   // still finish while a dead connection can't hang the run forever.
@@ -117,7 +117,7 @@ export async function putObject(config: CloudBackupConfig, path: string, body: B
       method: "POST",
       headers: { ...authHeaders(creds.key), "Content-Type": contentType, "x-upsert": "true" },
       body: blob,
-    }, timeoutMs, "上传");
+    }, timeoutMs, "Unggah");
     if (!res.ok) throw new Error(await describeError(res));
   });
 }
@@ -127,13 +127,13 @@ export async function putObject(config: CloudBackupConfig, path: string, body: B
  *  与 claimObject/removeObject 相同，两种都视为不存在。 */
 export async function getObject(config: CloudBackupConfig, path: string, onBytes?: DownloadProgress): Promise<Blob | null> {
   const creds = resolveCreds(config);
-  if (!creds) throw new Error("未配置 Supabase 地址或 key。");
+  if (!creds) throw new Error("Alamat atau kunci Supabase belum dikonfigurasi.");
   return withRetries(async () => {
     const res = await fetchWithTimeout(
       objectUrl(creds, path),
       { headers: authHeaders(creds.key), cache: "no-store" },
       DOWNLOAD_HEADER_TIMEOUT_MS,
-      "下载",
+      "Unduh",
     );
     if (res.status === 404) return null;
     if (!res.ok) {
@@ -149,9 +149,9 @@ export async function getObject(config: CloudBackupConfig, path: string, onBytes
  *  现实桥收件箱用它做「删除即认领」互斥：谁删掉谁处理，防止重复触发与双端抢单。 */
 export async function claimObject(config: CloudBackupConfig, path: string): Promise<boolean> {
   const creds = resolveCreds(config);
-  if (!creds) throw new Error("未配置 Supabase 地址或 key。");
+  if (!creds) throw new Error("Alamat atau kunci Supabase belum dikonfigurasi.");
   // 认领语义下不能自动重试：第一次可能已删成功但响应丢失，重试会误报「未认领」。
-  const res = await fetchWithTimeout(objectUrl(creds, path), { method: "DELETE", headers: authHeaders(creds.key) }, CONTROL_TIMEOUT_MS, "删除");
+  const res = await fetchWithTimeout(objectUrl(creds, path), { method: "DELETE", headers: authHeaders(creds.key) }, CONTROL_TIMEOUT_MS, "Hapus");
   if (res.ok) return true;
   if (res.status === 404) return false;
   const error = await describeError(res);
@@ -161,9 +161,9 @@ export async function claimObject(config: CloudBackupConfig, path: string): Prom
 
 export async function removeObject(config: CloudBackupConfig, path: string): Promise<void> {
   const creds = resolveCreds(config);
-  if (!creds) throw new Error("未配置 Supabase 地址或 key。");
+  if (!creds) throw new Error("Alamat atau kunci Supabase belum dikonfigurasi.");
   await withRetries(async () => {
-    const res = await fetchWithTimeout(objectUrl(creds, path), { method: "DELETE", headers: authHeaders(creds.key) }, CONTROL_TIMEOUT_MS, "删除");
+    const res = await fetchWithTimeout(objectUrl(creds, path), { method: "DELETE", headers: authHeaders(creds.key) }, CONTROL_TIMEOUT_MS, "Hapus");
     if (res.ok || res.status === 404) return;
     const error = await describeError(res);
     if (res.status === 400 && /object not found|not found/i.test(error)) return;
@@ -183,13 +183,13 @@ export async function listObjects(
   offset = 0,
 ): Promise<StorageObject[]> {
   const creds = resolveCreds(config);
-  if (!creds) throw new Error("未配置 Supabase 地址或 key。");
+  if (!creds) throw new Error("Alamat atau kunci Supabase belum dikonfigurasi.");
   const res = await withRetries(() => fetchWithTimeout(`${creds.url}/storage/v1/object/list/${CLOUD_BACKUP_BUCKET}`, {
     method: "POST",
     headers: { ...authHeaders(creds.key), "Content-Type": "application/json" },
     body: JSON.stringify({ prefix, limit, offset, sortBy: sort ?? { column: "name", order: "asc" } }),
     cache: "no-store",
-  }, CONTROL_TIMEOUT_MS, "列举"));
+  }, CONTROL_TIMEOUT_MS, "Daftar"));
   if (!res.ok) throw new Error(await describeError(res));
   const rows = (await res.json().catch(() => [])) as Array<Record<string, unknown>>;
   return (Array.isArray(rows) ? rows : []).map(row => ({
@@ -205,12 +205,12 @@ export async function listObjects(
  */
 export async function ensureBucket(config: CloudBackupConfig): Promise<void> {
   const creds = resolveCreds(config);
-  if (!creds) throw new Error("未配置 Supabase 地址或 key。");
+  if (!creds) throw new Error("Alamat atau kunci Supabase belum dikonfigurasi.");
   const res = await fetchWithTimeout(`${creds.url}/storage/v1/bucket`, {
     method: "POST",
     headers: { ...authHeaders(creds.key), "Content-Type": "application/json" },
     body: JSON.stringify({ id: CLOUD_BACKUP_BUCKET, name: CLOUD_BACKUP_BUCKET, public: false }),
-  }, CONTROL_TIMEOUT_MS, "创建存储桶");
+  }, CONTROL_TIMEOUT_MS, "Buat bucket");
   if (res.ok) return;
   const text = await res.text().catch(() => "");
   // Bucket already there → that's fine, treat as success.
@@ -225,7 +225,7 @@ export async function ensureBucket(config: CloudBackupConfig): Promise<void> {
  */
 export async function testCloudBackupConnection(config: CloudBackupConfig): Promise<{ ok: true } | { ok: false; error: string }> {
   const creds = resolveCreds(config);
-  if (!creds) return { ok: false, error: "请先填写 Supabase 地址和 key。" };
+  if (!creds) return { ok: false, error: "Silakan isi alamat dan kunci Supabase terlebih dahulu." };
   try {
     await ensureBucket(config);
   } catch (err) {
@@ -254,13 +254,13 @@ async function describeError(res: Response): Promise<string> {
 
 function mapStorageError(error: string): string {
   if (/403|not authorized|permission|new row violates row-level security/i.test(error)) {
-    return "权限不足：请填 service_role key（Supabase → Project Settings → API → service_role），不是 anon key。";
+    return "Izin tidak cukup: Harap isi kunci service_role (Supabase → Project Settings → API → service_role), bukan kunci anon.";
   }
   if (/401|invalid.*(jwt|key|token)|JWSError|signature/i.test(error)) {
-    return "key 无效或不匹配该项目：请检查 Supabase 地址和 service_role key 是否对应同一个项目。";
+    return "Kunci tidak valid atau tidak cocok dengan proyek ini: Periksa apakah alamat Supabase dan kunci service_role sesuai dengan proyek yang sama.";
   }
   if (/getaddrinfo|ENOTFOUND|fetch failed|Failed to fetch|networkerror/i.test(error)) {
-    return "连不上该 Supabase 地址：请检查 URL 是否正确、网络是否可达。";
+    return "Tidak dapat terhubung ke alamat Supabase tersebut: Periksa apakah URL sudah benar dan jaringan dapat diakses.";
   }
   return error;
 }

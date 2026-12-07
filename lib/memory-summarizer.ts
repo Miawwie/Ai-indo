@@ -68,7 +68,7 @@ export async function runSummarizationPipeline(
     // Resolve API from auxiliary binding
     const apiConfig = resolveAuxiliaryApiConfig("memorySummaryApiConfigId");
     if (!apiConfig) {
-        return { success: false, error: "未配置记忆总结 API（请在绑定配置 → 辅助API绑定中设置）" };
+        return { success: false, error: "API ringkasan memori belum dikonfigurasi (silakan atur di Pengikatan Konfigurasi → Pengikatan API Bantuan)" };
     }
 
     // Read native app data (chat messages, moments) directly — no separate event log
@@ -85,11 +85,11 @@ export async function runSummarizationPipeline(
 
     if (allEntries.length < 4) {
         if (!options?.force) resetEventCounter(characterId);
-        return { success: false, error: allEntries.length === 0 ? "没有可总结的事件" : "事件不足 4 条" };
+        return { success: false, error: allEntries.length === 0 ? "Tidak ada peristiwa untuk diringkas" : "Peristiwa kurang dari 4" };
     }
 
     const formatted = formatTimelineForSummarization(allEntries);
-    if (!formatted) return { success: false, error: "格式化事件数据失败" };
+    if (!formatted) return { success: false, error: "Gagal memformat data peristiwa" };
 
     const { eventsText, earliest, latest } = formatted;
 
@@ -106,16 +106,16 @@ export async function runSummarizationPipeline(
     const result = await simpleLLMCall(
         apiConfig,
         [{ role: "user", content: summaryPrompt }],
-        { temperature: 0.3, label: `记忆总结·${characterName}` },
+        { temperature: 0.3, label: `Ringkasan Memori· ${characterName}` },
     );
 
     if (!result.content) {
-        return { success: false, error: result.error || "LLM 返回了空内容" };
+        return { success: false, error: result.error || "LLM mengembalikan konten kosong" };
     }
 
     if (result.wasTruncated) {
         console.warn("[MemorySummarizer] Summary generation truncated:", result.finishReason);
-        return { success: false, error: "记忆总结结果疑似被截断，已取消入库，请稍后重试或提高模型输出上限" };
+        return { success: false, error: "Hasil ringkasan memori tampaknya terpotong, penyimpanan dibatalkan, silakan coba lagi nanti atau tingkatkan batas output model" };
     }
 
     const summary = result.content;

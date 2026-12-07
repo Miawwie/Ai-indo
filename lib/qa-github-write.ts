@@ -9,7 +9,7 @@ function apiBase(config: QaGithubConfig): string {
 }
 
 function writeHeaders(config: QaGithubConfig): Record<string, string> {
-    if (!config.token) throw new Error("写操作需要 PAT。请在工坊「仓库」里填入有 Contents: Read and write 权限的 fine-grained PAT。");
+    if (!config.token) throw new Error("Operasi tulis memerlukan PAT. Harap masukkan PAT berbutir halus dengan izin Contents: Read and write di \"Repositori\" Workshop.");
     return {
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -66,7 +66,7 @@ export async function createQaBranch(
     signal?: AbortSignal,
 ): Promise<QaBranchResult> {
     const name = input.name.trim();
-    if (!name) throw new Error("分支名不能为空。");
+    if (!name) throw new Error("Nama cabang tidak boleh kosong.");
     const base = `/repos/${config.owner}/${config.repo}`;
     try {
         const existing = await getRef(config, name, signal);
@@ -101,7 +101,7 @@ export async function commitQaFiles(
     signal?: AbortSignal,
 ): Promise<QaCommitResult> {
     const deletes = (input.deletes ?? []).map((p) => p.replace(/^\/+/, "")).filter(Boolean);
-    if (!input.files.length && !deletes.length) throw new Error("没有要提交的文件。");
+    if (!input.files.length && !deletes.length) throw new Error("Tidak ada file untuk dikirim.");
     const branch = input.branch || (await resolveBranch(config, signal));
     const base = `/repos/${config.owner}/${config.repo}`;
 
@@ -163,16 +163,16 @@ export async function commitQaFiles(
 /** 删除分支（默认分支与配置分支受保护，拒绝删除）。 */
 export async function deleteQaBranch(config: QaGithubConfig, name: string, signal?: AbortSignal): Promise<void> {
     const branch = name.trim();
-    if (!branch) throw new Error("分支名不能为空。");
+    if (!branch) throw new Error("Nama cabang tidak boleh kosong.");
     const repo = await ghJson<{ default_branch: string }>(config, `/repos/${config.owner}/${config.repo}`, { method: "GET" }, signal);
-    if (branch === repo.default_branch) throw new Error(`「${branch}」是默认分支，拒绝删除。`);
-    if (config.branch && branch === config.branch) throw new Error(`「${branch}」是工坊当前配置的工作分支，先在仓库设置里切走再删。`);
+    if (branch === repo.default_branch) throw new Error(`「${branch} " adalah cabang default, penghapusan ditolak.`);
+    if (config.branch && branch === config.branch) throw new Error(`「${branch} " adalah cabang kerja yang saat ini dikonfigurasi oleh Workshop, pindah dulu di pengaturan repositori sebelum menghapus.`);
     const response = await fetch(
         `${apiBase(config)}/repos/${config.owner}/${config.repo}/git/refs/heads/${encodeURIComponent(branch)}`,
         { method: "DELETE", headers: writeHeaders(config), signal },
     );
-    if (response.status === 404 || response.status === 422) throw new Error(`分支「${branch}」不存在。`);
-    if (!response.ok) throw new Error(`删除分支失败：HTTP ${response.status}`);
+    if (response.status === 404 || response.status === 422) throw new Error(`Cabang " ${branch} 」tidak ada.`);
+    if (!response.ok) throw new Error(`Gagal menghapus cabang: HTTP ${response.status}`);
 }
 
 export type QaPullResult = { number: number; htmlUrl: string };
@@ -275,7 +275,7 @@ export async function revertQaCommit(config: QaGithubConfig, commit: QaCommitRes
     const base = `/repos/${config.owner}/${config.repo}`;
     const currentHead = await getRef(config, commit.branch, signal);
     if (currentHead !== commit.sha) {
-        throw new Error("分支已有更新的提交，无法安全撤销这一次（避免覆盖后来的改动）。请到 GitHub 手动处理。");
+        throw new Error("Cabang memiliki commit yang lebih baru, tidak dapat membatalkan ini dengan aman (untuk menghindari penimpaan perubahan selanjutnya). Harap tangani secara manual di GitHub.");
     }
     await ghJson(
         config,

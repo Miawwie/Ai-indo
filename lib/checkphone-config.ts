@@ -1178,29 +1178,29 @@ export const CHECKPHONE_TOP_APP_COUNT = 12;
 export const CHECKPHONE_OPTIONAL_SELECTION_COUNT = 8;
 
 export const CHECKPHONE_APP_SPECS: Record<CheckPhoneAppId, CheckPhoneAppSpec> = {
-  phone: { id: "phone", label: "电话", englishLabel: "Phone" },
-  messages: { id: "messages", label: "信息", englishLabel: "Messages" },
-  browser: { id: "browser", label: "浏览器", englishLabel: "Browser" },
-  photos: { id: "photos", label: "相册", englishLabel: "Photos" },
-  chat: { id: "chat", label: "聊天", englishLabel: "Chat" },
-  shopping: { id: "shopping", label: "购物", englishLabel: "Shopping" },
-  assets: { id: "assets", label: "资产", englishLabel: "Assets" },
-  notes: { id: "notes", label: "备忘录", englishLabel: "Notes" },
-  reading: { id: "reading", label: "阅读", englishLabel: "Reading" },
-  xiaohongshu: { id: "xiaohongshu", label: "小红书", englishLabel: "Xiaohongshu", shortLabel: "小红书" },
-  takeout: { id: "takeout", label: "外卖", englishLabel: "Takeout" },
-  weibo: { id: "weibo", label: "微博", englishLabel: "Weibo" },
-  douyin: { id: "douyin", label: "抖音", englishLabel: "Douyin" },
-  email: { id: "email", label: "邮箱", englishLabel: "Email" },
-  music: { id: "music", label: "音乐", englishLabel: "Music" },
+  phone: { id: "phone", label: "Telepon", englishLabel: "Phone" },
+  messages: { id: "messages", label: "Pesan", englishLabel: "Messages" },
+  browser: { id: "browser", label: "Peramban", englishLabel: "Browser" },
+  photos: { id: "photos", label: "Album", englishLabel: "Photos" },
+  chat: { id: "chat", label: "mengobrol", englishLabel: "Chat" },
+  shopping: { id: "shopping", label: "Belanja", englishLabel: "Shopping" },
+  assets: { id: "assets", label: "Aset", englishLabel: "Assets" },
+  notes: { id: "notes", label: "Catatan", englishLabel: "Notes" },
+  reading: { id: "reading", label: "Baca", englishLabel: "Reading" },
+  xiaohongshu: { id: "xiaohongshu", label: "Xiaohongshu", englishLabel: "Xiaohongshu", shortLabel: "Xiaohongshu" },
+  takeout: { id: "takeout", label: "Pesan-antar", englishLabel: "Takeout" },
+  weibo: { id: "weibo", label: "Weibo", englishLabel: "Weibo" },
+  douyin: { id: "douyin", label: "Douyin", englishLabel: "Douyin" },
+  email: { id: "email", label: "Email", englishLabel: "Email" },
+  music: { id: "music", label: "musik", englishLabel: "Music" },
   x: { id: "x", label: "X", englishLabel: "X" },
   reddit: { id: "reddit", label: "Reddit", englishLabel: "Reddit" },
   youtube: { id: "youtube", label: "YouTube", englishLabel: "YouTube" },
-  bilibili: { id: "bilibili", label: "B站", englishLabel: "Bilibili" },
+  bilibili: { id: "bilibili", label: "Bilibili", englishLabel: "Bilibili" },
   instagram: { id: "instagram", label: "Instagram", englishLabel: "Instagram" },
   telegram: { id: "telegram", label: "Telegram", englishLabel: "Telegram" },
-  steam: { id: "steam", label: "游戏库", englishLabel: "Game Library" },
-  douban: { id: "douban", label: "豆瓣", englishLabel: "Douban" },
+  steam: { id: "steam", label: "Perpustakaan Game", englishLabel: "Game Library" },
+  douban: { id: "douban", label: "Douban", englishLabel: "Douban" },
 };
 
 const CHECKPHONE_PROMPT_APP_ORDER: CheckPhoneAppId[] = [
@@ -1236,7 +1236,7 @@ const CHECKPHONE_APP_PROMPT_TAGS: Record<CheckPhoneAppId, Exclude<CheckPhoneProm
 };
 
 export const CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS: Record<CheckPhonePromptSecondaryTag, string> = {
-  manifest: "清单",
+  manifest: "Daftar",
   phone: CHECKPHONE_APP_SPECS.phone.label,
   messages: CHECKPHONE_APP_SPECS.messages.label,
   browser: CHECKPHONE_APP_SPECS.browser.label,
@@ -1271,7 +1271,7 @@ export function getCheckPhonePromptTags(
 }
 
 export function getCheckPhonePromptSecondaryTagLabel(tag: string): string | null {
-  if (tag === "checkphone") return "查手机";
+  if (tag === "checkphone") return "Periksa ponsel";
   if (tag === "manifest") return CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS.manifest;
   if (tag in CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS) {
     return CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS[tag as CheckPhonePromptSecondaryTag];
@@ -1282,17 +1282,17 @@ export function getCheckPhonePromptSecondaryTagLabel(tag: string): string | null
 export const CHECKPHONE_TAG_PROFILES: CheckPhoneTagProfile[] = [
   {
     id: "checkphone",
-    label: "查手机",
+    label: "Periksa ponsel",
     tags: ["checkphone"],
   },
   {
     id: "checkphone_manifest",
-    label: `查手机 · ${CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS.manifest}`,
+    label: `Periksa ponsel · ${CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS.manifest}`,
     tags: getCheckPhonePromptTags("manifest"),
   },
   ...CHECKPHONE_PROMPT_APP_ORDER.map((appId) => ({
     id: `checkphone_${appId}`,
-    label: `查手机 · ${CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS[CHECKPHONE_APP_PROMPT_TAGS[appId]]}`,
+    label: `Periksa ponsel · ${CHECKPHONE_PROMPT_SECONDARY_TAG_LABELS[CHECKPHONE_APP_PROMPT_TAGS[appId]]}`,
     tags: getCheckPhonePromptTags(appId),
   })),
 ];

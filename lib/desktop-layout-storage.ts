@@ -261,7 +261,7 @@ export function normalizeDesktopFolders(raw: unknown): DesktopFolderMap {
       members.push(migratedId);
     }
     result[folderId] = {
-      name: typeof name === "string" && name.trim() ? name.trim().slice(0, 24) : "文件夹",
+      name: typeof name === "string" && name.trim() ? name.trim().slice(0, 24) : "Folder",
       icons: members,
     };
   }

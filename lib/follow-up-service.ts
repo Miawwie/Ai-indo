@@ -66,11 +66,11 @@ const SCHEDULED_OUTBOX_GRACE_MS = 8000;
 
 function resolveFollowUpSenderName(sessionId: string): string {
     const sess = loadChatSessions().find(s => s.id === sessionId);
-    if (!sess) return "角色";
-    if (sess.isGroup) return sess.groupName?.trim() || "群聊";
+    if (!sess) return "Karakter";
+    if (sess.isGroup) return sess.groupName?.trim() || "obrolan grup";
     const alias = sess.alias?.trim();
     if (alias) return alias;
-    return loadCharacters().find(character => character.id === sess.contactId)?.name?.trim() || "角色";
+    return loadCharacters().find(character => character.id === sess.contactId)?.name?.trim() || "Karakter";
 }
 
 function resolveTimedWakeElapsedMinutes(sched: TimedWakeSchedule, history: ChatMessage[], atMs: number): number {
@@ -235,7 +235,7 @@ export async function requestBackgroundChatReply(sessionId: string): Promise<{ o
         pushChatMessage({
             sessionId,
             role: "system",
-            content: `⚠️ 后台回复失败: ${error?.message || String(error)}`,
+            content: `⚠️ Gagal membalas di latar belakang: ${error?.message || String(error)}`,
         });
         window.dispatchEvent(new CustomEvent("followup-fired", { detail: { sessionId } }));
         return { ok: false };
@@ -455,7 +455,7 @@ async function fireFollowUp(sched: { sessionId: string; count: number; delaySec?
                     id: `_marker_${currentRound}_${Date.now()}`,
                     sessionId: session.id,
                     role: "user",
-                    content: `[对方没有回复你的消息，距上次回复已过约${silenceSec}秒]`,
+                    content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${silenceSec} detik telah berlalu sejak balasan terakhir]`,
                     status: "sent",
                     createdAt: msg.createdAt,
                 });
@@ -471,7 +471,7 @@ async function fireFollowUp(sched: { sessionId: string; count: number; delaySec?
                 id: `_silence_${nowMs}`,
                 sessionId: session.id,
                 role: "system",
-                content: `[对方没有回复你的消息，距上次回复已过约${finalSilenceSec}秒]`,
+                content: `[Pesan Anda tidak dibalas oleh lawan bicara, sekitar ${finalSilenceSec} detik telah berlalu sejak balasan terakhir]`,
                 status: "sent",
                 createdAt: new Date().toISOString(),
             },
@@ -521,7 +521,7 @@ async function fireFollowUp(sched: { sessionId: string; count: number; delaySec?
         pushChatMessage({
             sessionId: sched.sessionId,
             role: "system",
-            content: `⚠️ 追发失败: ${error?.message || String(error)}`,
+            content: `⚠️ Gagal mengirim ulang: ${error?.message || String(error)}`,
         });
         window.dispatchEvent(new CustomEvent("followup-fired", { detail: { sessionId: sched.sessionId } }));
     } finally {
@@ -678,11 +678,11 @@ async function fireTimedWake(sched: TimedWakeSchedule) {
         window.dispatchEvent(new CustomEvent("followup-fired", { detail: { sessionId: session.id } }));
     } catch (error: any) {
         console.error("[TimedWake] Error:", error);
-        const failureLabel = sched.source === "user" ? "定时主动消息" : "稍后主动联系";
+        const failureLabel = sched.source === "user" ? "Pesan proaktif terjadwal" : "Inisiatif Nanti";
         pushChatMessage({
             sessionId: sched.sessionId,
             role: "system",
-            content: `⚠️ ${failureLabel}失败: ${error?.message || String(error)}`,
+            content: `⚠️ ${failureLabel} Gagal: ${error?.message || String(error)}`,
         });
         window.dispatchEvent(new CustomEvent("followup-fired", { detail: { sessionId: sched.sessionId } }));
     } finally {
@@ -751,7 +751,7 @@ async function fireMenstrualPeriodCare(input: {
         pushChatMessage({
             sessionId: input.sessionId,
             role: "system",
-            content: `⚠️ 经期关心失败: ${error?.message || String(error)}`,
+            content: `⚠️ Gagal mengirim perhatian periode: ${error?.message || String(error)}`,
         });
         window.dispatchEvent(new CustomEvent("followup-fired", { detail: { sessionId: input.sessionId } }));
     } finally {
@@ -778,7 +778,7 @@ export function handleFollowUpMediaAction(
     if (!targetMsg) return;
 
     const charName = resolveFollowUpSenderName(sessionId);
-    const userName = "你";
+    const userName = "Anda";
     const responseBatchId = createResponseBatchId();
 
     let newStatus: "opened" | "received" | "declined" | "paid";
@@ -786,20 +786,20 @@ export function handleFollowUpMediaAction(
     let rawResponseText: string;
     if (actionType === "accept_red_packet") {
         newStatus = "opened";
-        sysText = `${charName}领取了${userName}的红包`;
-        rawResponseText = `[${charName}领取了${userName}的红包]`;
+        sysText = `${charName} Diterima ${userName} amplop merah`;
+        rawResponseText = `[${charName} Diterima ${userName} amplop merah]`;
     } else if (actionType === "decline_red_packet") {
         newStatus = "declined";
-        sysText = `${charName}退回了${userName}的红包`;
-        rawResponseText = `[${charName}退回了${userName}的红包]`;
+        sysText = `${charName} Kembali ${userName} amplop merah`;
+        rawResponseText = `[${charName} Kembali ${userName} amplop merah]`;
     } else if (actionType === "accept_transfer") {
         newStatus = "received";
-        sysText = `${charName}已收款`;
-        rawResponseText = `[${charName}领取了${userName}的转账]`;
+        sysText = `${charName} Pembayaran diterima`;
+        rawResponseText = `[${charName} Diterima ${userName} transfer]`;
     } else if (actionType === "accept_payment_request") {
         newStatus = "paid";
-        sysText = `${charName}接受了${userName}的代付请求`;
-        rawResponseText = `[${charName}接受了${userName}的代付]`;
+        sysText = `${charName} diterima ${userName} permintaan pembayaran`;
+        rawResponseText = `[${charName} diterima ${userName} pembayaran]`;
         settleShoppingPaymentRequest({
             orderId: targetMsg.mediaData?.shoppingOrderId,
             requestId: targetMsg.mediaData?.paymentRequestId,
@@ -808,8 +808,8 @@ export function handleFollowUpMediaAction(
         });
     } else if (actionType === "decline_payment_request") {
         newStatus = "declined";
-        sysText = `${charName}拒绝了${userName}的代付请求`;
-        rawResponseText = `[${charName}拒绝了${userName}的代付]`;
+        sysText = `${charName} ditolak ${userName} permintaan pembayaran`;
+        rawResponseText = `[${charName} ditolak ${userName} pembayaran]`;
         settleShoppingPaymentRequest({
             orderId: targetMsg.mediaData?.shoppingOrderId,
             requestId: targetMsg.mediaData?.paymentRequestId,
@@ -818,8 +818,8 @@ export function handleFollowUpMediaAction(
         });
     } else {
         newStatus = "declined";
-        sysText = `${charName}退回了${userName}的转账`;
-        rawResponseText = `[${charName}退回了${userName}的转账]`;
+        sysText = `${charName} Kembali ${userName} transfer`;
+        rawResponseText = `[${charName} Kembali ${userName} transfer]`;
     }
 
     if (targetMediaType === "payment_request") {
@@ -949,9 +949,9 @@ export async function parseAndSaveResponse(
         }
         if (p.mediaType === "poke") {
             const pokeSender = (p.mediaData?.pokeSender === "我" ? charName : p.mediaData?.pokeSender) || charName;
-            const pokeTarget = p.mediaData?.pokeTarget || "你";
+            const pokeTarget = p.mediaData?.pokeTarget || "Anda";
             filteredParts.push({
-                content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                content: `${pokeSender} ditepuk ${pokeTarget}`,
                 mediaType: "poke",
                 mediaData: { pokeSender, pokeTarget },
             });
@@ -962,14 +962,14 @@ export async function parseAndSaveResponse(
 
     // Save call trigger as system message (persists even when user is not in chat room)
     if (triggerCall) {
-        const callLabel = triggerCall === "voice" ? "语音通话" : "视频通话";
+        const callLabel = triggerCall === "voice" ? "panggilan suara" : "panggilan video";
         pushChatMessage({
             sessionId,
             role: "system",
-            content: `[我发起了${callLabel}]`,
+            content: `[Saya memulai ${callLabel}]`,
             createdAt: options?.createdAt,
             responseBatchId: createResponseBatchId(),
-            rawResponseText: `[我发起了${callLabel}]`,
+            rawResponseText: `[Saya memulai ${callLabel}]`,
         });
     }
 
@@ -1006,7 +1006,7 @@ export async function parseAndSaveResponse(
             pushChatMessage({
                 sessionId,
                 role: "system",
-                content: `发出快捷动作「${shortcutMarker.name}」`,
+                content: `Mengirim tindakan cepat " ${shortcutMarker.name}」`,
                 createdAt: Number.isFinite(baseMs) ? new Date(baseMs + 2).toISOString() : undefined,
                 mediaType: "tool_notice",
             });
@@ -1048,7 +1048,7 @@ export async function parseAndSaveResponse(
         savedMessages.push(pushChatMessage({
             sessionId,
             role: "system",
-            content: `发出快捷动作「${shortcutMarker.name}」`,
+            content: `Mengirim tindakan cepat " ${shortcutMarker.name}」`,
             createdAt: nextCreatedAt(),
             mediaType: "tool_notice",
         }));
@@ -1107,7 +1107,7 @@ export async function parseAndSaveResponse(
             : (sess ? loadCharacters().find(c => c.id === sess.contactId)?.avatar || null : null);
         const bodyPrefix = isGroup && options?.senderName ? `${options.senderName}: ` : "";
         const partBody = (part: ParsedMessagePart) => bodyPrefix + ((part.content || "").trim()
-            || (part.mediaType === "image" && part.mediaData?.label ? `发了一张照片: ${part.mediaData.label}` : "发来一条消息"));
+            || (part.mediaType === "image" && part.mediaData?.label ? `Memposting foto: ${part.mediaData.label}` : "mengirim pesan"));
         const { sendBrowserNotification } = await import("./browser-notification");
         filteredParts.forEach((part, index) => {
             bgSetTimeout(() => {

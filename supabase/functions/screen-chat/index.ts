@@ -58,7 +58,7 @@ function extractResponseText(providerKind: ProviderKind, data: unknown): string 
 }
 
 // ── 内嵌：lib/push-preview-split 的弹窗预览分条（用于弹窗正文净化） ──
-const RICH_MEDIA_NAMES = new Set(["红包", "转账", "照片", "位置", "表情包", "引用", "语音", "音乐"]);
+const RICH_MEDIA_NAMES = new Set(["Amplop merah", "transfer", "foto", "Lokasi", "Emotikon", "Mengutip", "Suara", "musik"]);
 
 function stripStateValues(text: string): string {
   const regex = /\[([^\[\]:：]+)[：:](\d+(?:\.\d+)?)\]/g;
@@ -78,22 +78,22 @@ function humanizeSegment(segment: string): string {
   const marker = segment.match(/^\[([^\][：:]{1,12})[：:]([\s\S]*?)\]$/);
   if (!marker) return segment;
   const kind = marker[1];
-  if (/表情包/.test(kind)) return "[表情包]";
-  if (/图片|照片|图片描述/.test(kind)) return `发了一张照片: ${marker[2].slice(0, 40)}`;
-  if (/语音通话/.test(kind)) return "发起了语音通话";
-  if (/视频通话/.test(kind)) return "发起了视频通话";
-  if (/语音/.test(kind)) return "[语音]";
-  if (/红包/.test(kind)) return "[红包]";
-  if (/转账/.test(kind)) return "[转账]";
-  if (/位置/.test(kind)) return "[位置]";
-  if (/拍一拍|拍了拍/.test(kind)) return "拍了拍你";
+  if (/表情包/.test(kind)) return "[Stiker]";
+  if (/图片|照片|图片描述/.test(kind)) return `Memposting foto: ${marker[2].slice(0, 40)}`;
+  if (/语音通话/.test(kind)) return "Memulai panggilan suara";
+  if (/视频通话/.test(kind)) return "Memulai panggilan video";
+  if (/语音/.test(kind)) return "[Suara]";
+  if (/红包/.test(kind)) return "[Angpao]";
+  if (/转账/.test(kind)) return "[Transfer]";
+  if (/位置/.test(kind)) return "[Lokasi]";
+  if (/拍一拍|拍了拍/.test(kind)) return "Menepuk Anda";
   return segment;
 }
 
 function popupTextFromReply(rawText: string): string {
   let text = stripStateValues(rawText);
-  text = stripBracketBlock(text, "状态栏");
-  text = stripBracketBlock(text, "内心");
+  text = stripBracketBlock(text, "Bilah Status");
+  text = stripBracketBlock(text, "Batin");
   text = text.replace(/\n{3,}/g, "\n\n").trim();
   const parts = text
     .split(/\n\n+/)
@@ -337,43 +337,43 @@ function normalizePendingTurns(value: unknown, acknowledged: number): ScreenTurn
  *  不按时间或轮数新开对话，也不把过去的截图写入数据库。 */
 function buildTranscript(turns: ScreenTurn[], liveSequence: number, hasLiveImage: boolean): string {
   const lines: string[] = [
-    "【屏幕速聊】用户正通过 iPhone 悬浮球和你进行即时弹窗对话：TA把当前手机屏幕发给了你，"
-    + "你的回复会以系统弹窗直接显示在TA的屏幕上，TA可以在弹窗里继续回复你。"
-    + "请保持你的身份自然回应，每次回复保持简短（一至三句话）。",
+    "[Obrolan Layar Cepat] Pengguna sedang melakukan dialog pop-up instan denganmu melalui Bola Apung iPhone: Pengguna telah mengirimkan layar ponsel saat ini kepadamu,"
+    + "Balasanmu akan ditampilkan langsung sebagai pop-up sistem di layar pengguna, dan pengguna dapat terus membalasmu di dalam pop-up tersebut."
+    + "Harap tetap pertahankan identitasmu untuk merespons secara natural, jaga setiap balasan tetap singkat (satu hingga tiga kalimat).",
     "",
   ];
   turns.forEach(turn => {
     if (turn.role === "assistant") {
-      lines.push(`你：${turn.text}`);
+      lines.push(`Kamu: ${turn.text}`);
       return;
     }
     if (turn.screen) {
       if (turn.sequence === liveSequence) {
         lines.push(hasLiveImage
-          ? `用户发来了当前的屏幕截图：${IMAGE_MARKER}`
-          : "用户发来了当前的屏幕内容（文字识别结果）：\n"
-            + (turn.ocr ? turn.ocr.slice(0, 4000) : "（截图未能识别出文字，请结合上下文回应）"));
+          ? `Pengguna mengirimkan tangkapan layar saat ini: ${IMAGE_MARKER}`
+          : "Pengguna mengirimkan konten layar saat ini (hasil OCR):\n"
+            + (turn.ocr ? turn.ocr.slice(0, 4000) : "(Teks pada tangkapan layar tidak dikenali, harap tanggapi berdasarkan konteks)"));
       } else {
         lines.push(turn.ocr
-          ? `用户此前发来的屏幕文字：\n${turn.ocr.slice(0, 4000)}`
-          : "用户此前发来过一张屏幕截图（原图未保存）。");
+          ? `Teks layar yang dikirimkan pengguna sebelumnya:\n ${turn.ocr.slice(0, 4000)}`
+          : "Pengguna pernah mengirimkan tangkapan layar sebelumnya (gambar asli tidak disimpan).");
       }
-      if (turn.text) lines.push(`用户：${turn.text}`);
+      if (turn.text) lines.push(`Pengguna: ${turn.text}`);
       return;
     }
-    lines.push(`用户：${turn.text}`);
+    lines.push(`Pengguna: ${turn.text}`);
   });
-  lines.push("", "请直接输出你此刻对用户说的话。");
+  lines.push("", "Harap langsung keluarkan ucapanmu kepada pengguna saat ini.");
   return lines.join("\n");
 }
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
-  if (request.method !== "POST") return json({ ok: false, error: "只支持 POST。" }, 405);
+  if (request.method !== "POST") return json({ ok: false, error: "Hanya mendukung POST." }, 405);
 
   const supabaseUrl = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  if (!supabaseUrl || !serviceKey) return json({ ok: false, error: "Supabase 环境缺失。" }, 503);
+  if (!supabaseUrl || !serviceKey) return json({ ok: false, error: "Lingkungan Supabase hilang." }, 503);
 
   const restHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
   const rest = (path: string, init?: RequestInit) => fetch(`${supabaseUrl}/rest/v1/${path}`, {
@@ -383,11 +383,11 @@ Deno.serve(async (request: Request) => {
 
   try {
     if ((Number(request.headers.get("content-length")) || 0) > MAX_BODY_BYTES) {
-      return json({ ok: false, error: "请求过大：截图请先缩放到宽 960 左右并转成 JPEG。" }, 413);
+      return json({ ok: false, error: "Permintaan terlalu besar: Harap skalakan tangkapan layar terlebih dahulu hingga lebar sekitar 960 dan ubah ke JPEG." }, 413);
     }
     const body = await request.json().catch(() => ({})) as Record<string, unknown>;
     const token = cleanText(body.token, 100);
-    if (!token) return json({ ok: false, error: "缺少 token。" }, 400);
+    if (!token) return json({ ok: false, error: "Tokennya hilang." }, 400);
 
     // bridge_token 认主（与网关 bridge-wake 同一套：快捷指令免请求头）
     const tokenResponse = await rest(
@@ -395,12 +395,12 @@ Deno.serve(async (request: Request) => {
     );
     const tokenRows = tokenResponse.ok ? await tokenResponse.json() as { user_id: string }[] : [];
     const userId = tokenRows[0]?.user_id;
-    if (!userId) return json({ ok: false, error: "令牌无效。" }, 403);
+    if (!userId) return json({ ok: false, error: "Tokennya tidak valid." }, 403);
 
     const secretResponse = await rest("push_server_config?id=eq.main&select=payload_key&limit=1");
     const secretRows = secretResponse.ok ? await secretResponse.json() as { payload_key?: string | null }[] : [];
     const payloadKey = secretRows[0]?.payload_key || "";
-    if (!payloadKey) return json({ ok: false, error: "个人云推送配置未初始化，请先在小手机开启一次离线推送。" }, 503);
+    if (!payloadKey) return json({ ok: false, error: "Konfigurasi Cloud Pribadi belum diinisialisasi, harap aktifkan push offline sekali di ponsel kecil terlebih dahulu." }, 503);
 
     // 屏幕速聊快照（现实桥客户端同步；没有说明功能未启用或尚未同步）
     const snapshotResponse = await rest(
@@ -409,17 +409,17 @@ Deno.serve(async (request: Request) => {
     );
     const snapshotRows = snapshotResponse.ok ? await snapshotResponse.json() as { payload: EncryptedPayload }[] : [];
     if (!snapshotRows[0]) {
-      return json({ ok: false, error: "屏幕速聊尚未同步：请打开小手机 → 现实桥 → 屏幕速聊，启用并选择角色后稍等片刻。" }, 409);
+      return json({ ok: false, error: "Obrolan Layar Cepat belum disinkronkan: Buka ponsel kecil -> Jembatan Realitas -> Obrolan Layar Cepat, aktifkan dan pilih peran lalu tunggu sebentar." }, 409);
     }
     let snapshot: ScreenSnapshot;
     try {
       snapshot = JSON.parse(await decryptPayload(snapshotRows[0].payload, payloadKey)) as ScreenSnapshot;
     } catch {
-      return json({ ok: false, error: "屏幕速聊快照损坏，请到小手机重新保存一次屏幕速聊设置。" }, 500);
+      return json({ ok: false, error: "Snapshot Obrolan Layar Cepat rusak, harap buka kembali ponsel kecil untuk menyimpan ulang pengaturan Obrolan Layar Cepat." }, 500);
     }
     const replyRequest = snapshot.replyRequest;
     if (!replyRequest?.url || !replyRequest.body) {
-      return json({ ok: false, error: "屏幕速聊快照不完整，请到小手机重新保存一次屏幕速聊设置。" }, 500);
+      return json({ ok: false, error: "Snapshot Obrolan Layar Cepat tidak lengkap, harap buka kembali ponsel kecil untuk menyimpan ulang pengaturan Obrolan Layar Cepat." }, 500);
     }
     const characterName = cleanText(snapshot.chat?.characterName, 30) || "TA";
 
@@ -436,21 +436,21 @@ Deno.serve(async (request: Request) => {
       try {
         bytes = base64ToBytes(imageBase64);
       } catch {
-        return json({ ok: false, error: "图片 Base64 无法解析。" }, 400);
+        return json({ ok: false, error: "Base64 gambar tidak dapat diurai." }, 400);
       }
       if (bytes.length > MAX_IMAGE_BYTES) {
-        return json({ ok: false, error: "截图过大：请在快捷指令里先缩放到宽 960 并转成 JPEG。" }, 413);
+        return json({ ok: false, error: "Tangkapan layar terlalu besar: Harap skalakan terlebih dahulu ke lebar 960 di pintasan dan ubah ke JPEG." }, 413);
       }
       const mime = detectImageMime(bytes);
-      if (!mime) return json({ ok: false, error: "只支持 JPEG、PNG 或 WebP 截图。" }, 415);
+      if (!mime) return json({ ok: false, error: "Hanya mendukung tangkapan layar JPEG, PNG, atau WebP." }, 415);
       image = { mimeType: mime, base64: imageBase64 };
     }
-    if (!image && !text && !ocr) return json({ ok: false, error: "缺少内容：请携带截图（image）或文本（text）。" }, 400);
+    if (!image && !text && !ocr) return json({ ok: false, error: "Konten hilang: Harap sertakan tangkapan layar (image) atau teks (text)." }, 400);
 
     const characterId = cleanText(snapshot.chat?.characterId, 100);
     const canonicalSessionId = cleanText(snapshot.chat?.sessionId, 100);
     if (!characterId || !canonicalSessionId) {
-      return json({ ok: false, error: "屏幕速聊缺少角色会话，请打开小手机重新选择角色。" }, 409);
+      return json({ ok: false, error: "Obrolan Layar Cepat kehilangan sesi peran, harap buka ponsel kecil untuk memilih ulang peran." }, 409);
     }
 
     // 按角色原子串行生成并计数；不会因双击过快而覆盖另一轮。
@@ -469,11 +469,11 @@ Deno.serve(async (request: Request) => {
       });
       if (!beginResponse.ok) {
         const detail = await beginResponse.text().catch(() => "");
-        return json({ ok: false, error: `个人云版本不兼容，请重新部署（${detail.slice(0, 100)}）` }, 409);
+        return json({ ok: false, error: `Versi Cloud Pribadi tidak kompatibel, harap deploy ulang ( ${detail.slice(0, 100)}）` }, 409);
       }
       const begin = await beginResponse.json().catch(() => ({})) as BeginResult;
-      if (begin.status === "busy") return json({ ok: false, error: "角色正在回复上一条，请稍后再试。" }, 409);
-      if (begin.status !== "ok") return json({ ok: false, error: "无法取得屏幕速聊会话锁。" }, 500);
+      if (begin.status === "busy") return json({ ok: false, error: "Peran sedang membalas pesan sebelumnya, coba lagi nanti." }, 409);
+      if (begin.status !== "ok") return json({ ok: false, error: "Gagal mendapatkan kunci sesi Obrolan Layar Cepat." }, 500);
       lockHeld = true;
 
       const acknowledged = Math.max(0, Number(snapshot.ackSequence) || 0);
@@ -496,15 +496,15 @@ Deno.serve(async (request: Request) => {
       const originalBodyJson = JSON.stringify(replyRequest.body);
       const bodyJson = substituteSentinel(originalBodyJson, SCREEN_CHAT_SENTINEL, transcript);
       if (bodyJson === originalBodyJson) {
-        return json({ ok: false, error: "快照里找不到对话占位符，请到小手机重新保存一次屏幕速聊设置。" }, 500);
+        return json({ ok: false, error: "Placeholder dialog tidak ditemukan dalam snapshot, harap buka ponsel kecil untuk menyimpan ulang pengaturan Obrolan Layar Cepat." }, 500);
       }
       const requestBody = JSON.parse(bodyJson) as Record<string, unknown>;
       if (liveImage) {
         if (!injectImageAtMarker(requestBody, replyRequest.providerKind, IMAGE_MARKER, liveImage)) {
-          replaceMarkerInStrings(requestBody, IMAGE_MARKER, ocr || "（截图注入失败，请结合上下文回应）");
+          replaceMarkerInStrings(requestBody, IMAGE_MARKER, ocr || "(Gagal menyuntikkan tangkapan layar, harap tanggapi berdasarkan konteks)");
         }
       } else {
-        replaceMarkerInStrings(requestBody, IMAGE_MARKER, ocr || "（无截图内容）");
+        replaceMarkerInStrings(requestBody, IMAGE_MARKER, ocr || "(Tidak ada konten tangkapan layar)");
       }
 
       const controller = new AbortController();
@@ -520,17 +520,17 @@ Deno.serve(async (request: Request) => {
       } catch (err) {
         return json({
           ok: false,
-          error: `AI 接口连接失败：${(err instanceof Error ? err.message : String(err)).slice(0, 120)}`,
+          error: `Gagal menyambungkan ke API AI: ${(err instanceof Error ? err.message : String(err)).slice(0, 120)}`,
         }, 502);
       } finally {
         clearTimeout(timeout);
       }
       if (!llmResponse.ok) {
         const detail = await llmResponse.text().catch(() => "");
-        return json({ ok: false, error: `AI 接口返回 ${llmResponse.status}：${detail.slice(0, 160)}` }, 502);
+        return json({ ok: false, error: `Antarmuka AI mengembalikan ${llmResponse.status}：${detail.slice(0, 160)}` }, 502);
       }
       let rawText = extractResponseText(replyRequest.providerKind, await llmResponse.json()).trim();
-      if (!rawText) return json({ ok: false, error: "AI 返回了空回复，请再试一次。" }, 502);
+      if (!rawText) return json({ ok: false, error: "AI mengembalikan balasan kosong, silakan coba lagi." }, 502);
 
       // 弹窗通道不直接执行控制标记；只同步角色最终说出口的内容。
       rawText = rawText
@@ -548,10 +548,10 @@ Deno.serve(async (request: Request) => {
       const unacknowledgedTurns = pendingTurns.filter(turn => turn.sequence > acknowledged).slice(-MAX_PENDING_TURNS);
       const exchangeId = crypto.randomUUID();
       const userSideText = carriesScreen
-        ? `（通过悬浮球把当前手机屏幕发给了${characterName}）${text ? `：${text}` : ""}`
-        : text || "（继续了屏幕速聊）";
+        ? `(Mengirim layar ponsel saat ini melalui bola mengambang ke ${characterName}）${text ? `：${text}` : ""}`
+        : text || "(Melanjutkan obrolan cepat layar)";
       const historyText = carriesScreen && ocr
-        ? `${userSideText}\n[屏幕文字识别结果]\n${ocr}`.slice(0, 8000)
+        ? `${userSideText} \n[Hasil Pengenalan Teks Layar]\n ${ocr}`.slice(0, 8000)
         : userSideText;
       const meta = {
         kind: "bridge",
@@ -560,7 +560,7 @@ Deno.serve(async (request: Request) => {
         screenChatSequence: sequence,
         screenChatResponseBatchId: `screen_reply_${exchangeId}`,
         screenChatAssistantAt: assistantAt,
-        item: { id: exchangeId, type: "屏幕速聊", payload: userSideText, createdAt: now },
+        item: { id: exchangeId, type: "Obrolan layar cepat", payload: userSideText, createdAt: now },
         historyText,
         chatMessageId: `screen_user_${exchangeId}`,
         chat: {
@@ -570,7 +570,7 @@ Deno.serve(async (request: Request) => {
           requestReply: false,
           characterName,
         },
-        feedNote: "屏幕速聊（悬浮球）",
+        feedNote: "Obrolan Cepat Layar (Bola Mengambang)",
         reply: snapshot.reply ?? null,
       };
       const finishResponse = await rest("rpc/ai_phone_screen_chat_finish", {
@@ -589,7 +589,7 @@ Deno.serve(async (request: Request) => {
         }),
       });
       const finished = finishResponse.ok && await finishResponse.json().catch(() => false) === true;
-      if (!finished) return json({ ok: false, error: "回复已生成，但写入个人云失败，请重试。" }, 500);
+      if (!finished) return json({ ok: false, error: "Balasan berhasil dibuat, tetapi gagal menulis ke cloud pribadi, silakan coba lagi." }, 500);
       lockHeld = false;
 
       return json({ ok: true, reply: popupTextFromReply(rawText), characterName, sequence });

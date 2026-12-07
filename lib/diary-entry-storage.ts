@@ -178,12 +178,12 @@ export function normalizeDiaryEntry(raw: unknown): DiaryEntry | null {
       : new Date().toISOString();
   const body = cleanMultilineText(record.body ?? record.content ?? record.text, 6000);
   const blocks = normalizeBlocks(record.blocks, body);
-  const title = cleanText(record.title, 80) || body.slice(0, 20) || "未命名日记";
+  const title = cleanText(record.title, 80) || body.slice(0, 20) || "Buku harian tanpa nama";
 
   return {
     id,
     characterId,
-    characterName: cleanText(record.characterName ?? record.character_name, 80) || "角色",
+    characterName: cleanText(record.characterName ?? record.character_name, 80) || "Karakter",
     title,
     dateLabel: cleanText(record.dateLabel ?? record.date_label, 40) || formatDateLabel(createdAt),
     mood: cleanText(record.mood, 60),
@@ -233,8 +233,8 @@ export function createDiaryEntry(input: DiaryEntryInput): DiaryEntry {
   const entry: DiaryEntry = {
     id: generateId("diary_entry"),
     characterId: cleanText(input.characterId, 120),
-    characterName: cleanText(input.characterName, 80) || "角色",
-    title: cleanText(input.title, 80) || body.slice(0, 20) || "未命名日记",
+    characterName: cleanText(input.characterName, 80) || "Karakter",
+    title: cleanText(input.title, 80) || body.slice(0, 20) || "Buku harian tanpa nama",
     dateLabel: cleanText(input.dateLabel, 40) || formatDateLabel(now),
     mood: cleanText(input.mood, 60),
     weather: cleanText(input.weather, 60),

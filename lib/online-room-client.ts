@@ -74,8 +74,8 @@ export async function isOnlinePlayAvailable(): Promise<boolean> {
 
 async function requireAccount(): Promise<AccountProfile> {
   const result = await fetchCurrentAccount();
-  if (!result.ok || !result.account) throw new Error("联机功能需要先登录账号。");
-  if (result.account.status === "disabled") throw new Error("当前账号已被停用。");
+  if (!result.ok || !result.account) throw new Error("Fitur online memerlukan masuk ke akun terlebih dahulu.");
+  if (result.account.status === "disabled") throw new Error("Akun saat ini telah dinonaktifkan.");
   return result.account;
 }
 
@@ -88,7 +88,7 @@ async function roomApi(body: Record<string, unknown>): Promise<Record<string, un
   });
   const data = await response.json().catch(() => ({})) as Record<string, unknown>;
   if (!response.ok || data.ok !== true) {
-    throw new Error(String(data.error ?? `联机房间接口失败（HTTP ${response.status}）`));
+    throw new Error(String(data.error ?? `Antarmuka ruang online gagal (HTTP ${response.status}）`));
   }
   return data;
 }
@@ -158,7 +158,7 @@ export class OnlineRoomConnection {
     events: OnlineRoomEvents,
   ): Promise<OnlineRoomConnection> {
     const config = await fetchOnlineConfig();
-    if (!config) throw new Error("站点未配置联机（缺少 SUPABASE_ANON_KEY）。");
+    if (!config) throw new Error("Situs belum dikonfigurasi untuk online (kekurangan SUPABASE_ANON_KEY).");
 
     const realtimeUrl = `${config.supabaseUrl.replace(/^http/, "ws")}/realtime/v1`;
     const client = new RealtimeClient(realtimeUrl, {
@@ -176,7 +176,7 @@ export class OnlineRoomConnection {
     connection.wireChannel();
 
     await new Promise<void>((resolve, reject) => {
-      const timeout = window.setTimeout(() => reject(new Error("连接联机服务超时。")), 15_000);
+      const timeout = window.setTimeout(() => reject(new Error("Koneksi ke layanan online melebihi waktu.")), 15_000);
       channel.subscribe(async (status, err) => {
         if (status === "SUBSCRIBED") {
           window.clearTimeout(timeout);
@@ -196,7 +196,7 @@ export class OnlineRoomConnection {
         }
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           window.clearTimeout(timeout);
-          reject(new Error(err?.message || "联机通道连接失败。"));
+          reject(new Error(err?.message || "Gagal terhubung ke saluran online."));
         }
       });
     }).catch(err => {
@@ -210,7 +210,7 @@ export class OnlineRoomConnection {
       const others = connection.players().filter(player => player.userId !== account.id);
       if (others.length >= info.maxPlayers) {
         connection.teardown();
-        throw new Error("房间已满。");
+        throw new Error("Ruangan penuh.");
       }
     }
 
@@ -248,7 +248,7 @@ export class OnlineRoomConnection {
           if (!this.playersMap.has(presence.userId)) changed = true;
           this.playersMap.set(presence.userId, {
             userId: presence.userId,
-            name: presence.name || "玩家",
+            name: presence.name || "Pemain",
             isHost: presence.userId === this.info.hostUserId,
             joinedAt: Number(presence.joinedAt) || this.playersMap.get(presence.userId)?.joinedAt || Date.now(),
           });
@@ -296,7 +296,7 @@ export class OnlineRoomConnection {
       const record = payload as { from?: { userId?: string; name?: string }; payload?: unknown; sentAt?: number };
       if (!record?.from?.userId || record.from.userId === this.selfUserId) return;
       this.events.onMessage?.({
-        from: { userId: String(record.from.userId), name: String(record.from.name ?? "玩家") },
+        from: { userId: String(record.from.userId), name: String(record.from.name ?? "Pemain") },
         payload: record.payload,
         sentAt: Number(record.sentAt) || Date.now(),
       });
@@ -364,15 +364,15 @@ export class OnlineRoomConnection {
   }
 
   private assertSendable(payload: unknown): void {
-    if (this.closed) throw new Error("房间连接已关闭。");
+    if (this.closed) throw new Error("Koneksi ruangan ditutup.");
     const serialized = JSON.stringify(payload ?? null);
     if (serialized.length > MAX_PAYLOAD_CHARS) {
-      throw new Error(`消息过大（上限 ${MAX_PAYLOAD_CHARS} 字符）。`);
+      throw new Error(`Pesan terlalu besar (batas ${MAX_PAYLOAD_CHARS} karakter).`);
     }
     const now = Date.now();
     this.sendTimestamps = this.sendTimestamps.filter(ts => now - ts < SEND_WINDOW_MS);
     if (this.sendTimestamps.length >= SEND_WINDOW_MAX) {
-      throw new Error(`发送太频繁（每秒上限 ${SEND_WINDOW_MAX} 条）。`);
+      throw new Error(`Pengiriman terlalu sering (maksimal per detik ${SEND_WINDOW_MAX} pesan).`);
     }
     this.sendTimestamps.push(now);
   }
@@ -388,8 +388,8 @@ export class OnlineRoomConnection {
 
   /** 房主权威状态：整份替换并广播；新进玩家自动收到最新一份。 */
   async setState(state: Record<string, unknown>): Promise<void> {
-    if (!this.info.isHost) throw new Error("只有房主可以写房间状态。");
-    if (!state || typeof state !== "object" || Array.isArray(state)) throw new Error("state 必须是对象。");
+    if (!this.info.isHost) throw new Error("Hanya pemilik ruangan yang dapat menulis status ruangan.");
+    if (!state || typeof state !== "object" || Array.isArray(state)) throw new Error("state harus berupa objek.");
     this.assertSendable(state);
     this.currentState = state;
     this.events.onState?.(this.currentState);
@@ -401,15 +401,15 @@ export class OnlineRoomConnection {
   }
 
   async kick(userId: string): Promise<void> {
-    if (!this.info.isHost) throw new Error("只有房主可以踢人。");
+    if (!this.info.isHost) throw new Error("Hanya pemilik ruangan yang dapat mengeluarkan anggota.");
     const target = String(userId ?? "").trim();
-    if (!target || target === this.selfUserId) throw new Error("userId 无效。");
+    if (!target || target === this.selfUserId) throw new Error("ID pengguna tidak valid.");
     await roomApi({ action: "kick", namespace: this.info.namespace, roomId: this.info.id, userId: target });
     await this.channel.send({ type: "broadcast", event: "kick", payload: { userId: target, from: this.selfUserId } });
   }
 
   async close(): Promise<void> {
-    if (!this.info.isHost) throw new Error("只有房主可以关闭房间。");
+    if (!this.info.isHost) throw new Error("Hanya pemilik ruangan yang dapat menutup ruangan.");
     await roomApi({ action: "close", namespace: this.info.namespace, roomId: this.info.id }).catch(() => undefined);
     await this.channel.send({ type: "broadcast", event: "closed", payload: { from: this.selfUserId } }).catch(() => undefined);
     this.finish("host_closed", { silent: true });
@@ -460,7 +460,7 @@ export async function onlineCloudApi(body: Record<string, unknown>): Promise<Rec
   });
   const data = await response.json().catch(() => ({})) as Record<string, unknown>;
   if (!response.ok || data.ok !== true) {
-    throw new Error(String(data.error ?? `云端共享数据接口失败（HTTP ${response.status}）`));
+    throw new Error(String(data.error ?? `Antarmuka data bersama cloud gagal (HTTP ${response.status}）`));
   }
   return data;
 }

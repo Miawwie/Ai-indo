@@ -26,10 +26,10 @@ export function setDMDebugCallback(cb: ((type: string, content: string) => void)
 function dmLog(type: string, content: string) { _debugCallback?.(type, content); }
 function formatDebugApiConfig(apiConfig: ApiConfig): string {
   return [
-    `模型: ${apiConfig.defaultModel}`,
+    `Model: ${apiConfig.defaultModel}`,
     `provider: ${apiConfig.provider}`,
-    `baseUrl: ${apiConfig.baseUrl || "(空)"}`,
-    `apiKey: ${apiConfig.apiKey ? `***${apiConfig.apiKey.slice(-4)}` : "(空)"}`,
+    `baseUrl: ${apiConfig.baseUrl || "(batal)"}`,
+    `apiKey: ${apiConfig.apiKey ? `***${apiConfig.apiKey.slice(-4)}` : "(batal)"}`,
     `id: ${apiConfig.id}`,
   ].join(" | ");
 }
@@ -49,7 +49,7 @@ function formatStats(s: CharStats): string {
 }
 
 function dmPlayerName(ctx: DMContext): string {
-  return ctx.playerName?.trim() || "玩家";
+  return ctx.playerName?.trim() || "Pemain";
 }
 
 // ── Extract JSON from LLM response (handles code blocks, quotes, truncation, etc.) ──
@@ -319,9 +319,9 @@ function parseWorldTagged(text: string): Record<string, unknown> {
       const f = parseWorldTaggedFields(body);
       const stageIdx = [...new Set(Object.keys(f).map(k => k.match(/^阶段(\d+)/)?.[1] ?? "").filter(Boolean))].map(Number).sort((a, b) => a - b);
       const stages = stageIdx.map(n => ({
-        location_hint: f[`阶段${n}地点`] || "",
-        brief: f[`阶段${n}简介`] || "",
-        unlock_hint: f[`阶段${n}解锁`] || f[`阶段${n}解锁提示`] || "",
+        location_hint: f[`Tahap ${n} Tempat`] || "",
+        brief: f[`Tahap ${n} Bio`] || "",
+        unlock_hint: f[`Tahap ${n} Buka`] || f[`Tahap ${n} Petunjuk buka`] || "",
       })).filter(s => s.location_hint || s.brief);
       mainQuest = { id: f["id"] || "mq", title: f["标题"] || "", synopsis: f["梗概"] || f["简介"] || "", stages };
     } else if (/^档案|^DM|^密档/.test(header)) {
@@ -365,7 +365,7 @@ export async function generateWorldSkeleton(
     }
   }
 
-  const userMsg = `世界描述：${userDescription}\n\n同行角色：\n${companionDescriptions.map((d, i) => `${i + 1}. ${d}`).join("\n")}`;
+  const userMsg = `Deskripsi dunia: ${userDescription} \n\nKarakter pendamping:\n\n ${companionDescriptions.map((d, i) => `${i + 1}. ${d}`).join("\n")}`;
 
   const result = await simpleLLMCall(apiConfig, [
     { role: "system", content: prompt },
@@ -379,7 +379,7 @@ export async function generateWorldSkeleton(
     throw err;
   };
 
-  if (!result.content) failWorldGen(result.error || "LLM 返回为空（没有任何输出）", "");
+  if (!result.content) failWorldGen(result.error || "LLM mengembalikan kosong (tidak ada output)", "");
   if (result.wasTruncated) console.warn("[WorldGen] Output was truncated");
   const rawOutput = result.content as string;
 
@@ -390,10 +390,10 @@ export async function generateWorldSkeleton(
   try {
     parsed = parseWorldTagged(rawOutput);
   } catch (e) {
-    failWorldGen(`解析失败：${(e as Error).message}`, rawOutput);
+    failWorldGen(`Gagal mengurai: ${(e as Error).message}`, rawOutput);
   }
   if (!Array.isArray(parsed.regions) || parsed.regions.length === 0) {
-    failWorldGen("解析失败：没有解析到任何「#区域」（模型可能没按标签格式输出）", rawOutput);
+    failWorldGen("Gagal mengurai: Tidak ada 「#area」 yang terdeteksi (model mungkin tidak mengikuti format tag)", rawOutput);
   }
 
   // Parse rich regions (nodes with NPC/quest/encounter bindings)
@@ -628,10 +628,10 @@ function buildDMUserMsg(ctx: DMContext): string {
       // L1 content
       const l1Parts: string[] = [];
       if (r.l1_npc) l1Parts.push(`NPC:${r.l1_npc.name}(${r.l1_npc.personality})`);
-      if (r.l1_quest) l1Parts.push(`支线「${r.l1_quest.title}」[${sqStatus[r.l1_quest.id] || "未触发"}]`);
+      if (r.l1_quest) l1Parts.push(`Kisah sampingan 「 ${r.l1_quest.title}」[${sqStatus[r.l1_quest.id] || "Belum memicu"}]`);
       // Check if main quest stage is here
       for (const [stageIdx, nodeName] of Object.entries(mqNodeMap)) {
-        if (nodeName === r.l1_name_cn) l1Parts.push(`主线第${Number(stageIdx) + 1}阶段`);
+        if (nodeName === r.l1_name_cn) l1Parts.push(`Utama ke- ${Number(stageIdx) + 1} Tahap`);
       }
       if (l1Parts.length) lines.push(`- ${r.l1_name_cn}: ${l1Parts.join(" | ")}`);
 
@@ -639,19 +639,19 @@ function buildDMUserMsg(ctx: DMContext): string {
       for (const n of r.l2_nodes) {
         const parts: string[] = [];
         if (n.npc) parts.push(`NPC:${n.npc.name}(${n.npc.personality})`);
-        if (n.quest) parts.push(`支线「${n.quest.title}」[${sqStatus[n.quest.id] || "未触发"}]—${n.quest.brief}`);
-        if (n.encounter) parts.push(`偶遇:${n.encounter.brief}(${n.encounter.mood})`);
+        if (n.quest) parts.push(`Kisah sampingan 「 ${n.quest.title}」[${sqStatus[n.quest.id] || "Belum memicu"}]—${n.quest.brief}`);
+        if (n.encounter) parts.push(`Pertemuan: ${n.encounter.brief}(${n.encounter.mood})`);
         for (const [stageIdx, nodeName] of Object.entries(mqNodeMap)) {
-          if (nodeName === n.name) parts.push(`主线第${Number(stageIdx) + 1}阶段`);
+          if (nodeName === n.name) parts.push(`Utama ke- ${Number(stageIdx) + 1} Tahap`);
         }
-        lines.push(`- [L2]${n.name}: ${parts.join(" | ") || "无"}`);
+        lines.push(`- [L2]${n.name}: ${parts.join(" | ") || "Tidak ada"}`);
       }
       // L3 nodes
       for (const n of r.l3_nodes) {
         const parts: string[] = [];
         if (n.npc) parts.push(`NPC:${n.npc.name}(${n.npc.personality})`);
-        if (n.quest) parts.push(`支线「${n.quest.title}」[${sqStatus[n.quest.id] || "未触发"}]`);
-        if (n.encounter) parts.push(`偶遇:${n.encounter.brief}(${n.encounter.mood})`);
+        if (n.quest) parts.push(`Kisah sampingan 「 ${n.quest.title}」[${sqStatus[n.quest.id] || "Belum memicu"}]`);
+        if (n.encounter) parts.push(`Pertemuan: ${n.encounter.brief}(${n.encounter.mood})`);
         if (parts.length) lines.push(`- [L3]${n.name}: ${parts.join(" | ")}`);
       }
     }
@@ -659,56 +659,54 @@ function buildDMUserMsg(ctx: DMContext): string {
   }
 
   // DM secrets
-  const dmBlock = dm ? `\n[密档]
-真相：${dm.hiddenTruth}
-${ctx.npcSecret ? `当前NPC秘密：${ctx.npcSecret}` : ""}
-NPC秘密：${Object.entries(dm.npcSecrets).map(([k, v]) => `${k}→${v}`).join("；")}
-伏笔：${dm.foreshadowing.filter(f => !dir?.plantedClues.includes(f)).join("、") || "无"}
-反转：${dm.plotTwist}
-结局：${dm.endgame}` : "";
+  const dmBlock = dm ? `\n[Arsip Rahasia]\nKebenaran: ${dm.hiddenTruth}
+${ctx.npcSecret ? `Rahasia NPC saat ini: ${ctx.npcSecret}` : ""}
+Rahasia NPC: ${Object.entries(dm.npcSecrets).map(([k, v]) => `${k}→${v}`).join("；")}
+Petunjuk tersembunyi: ${dm.foreshadowing.filter(f => !dir?.plantedClues.includes(f)).join("、") || "Tidak ada"}
+Plot twist: ${dm.plotTwist}
+Akhir: ${dm.endgame}` : "";
 
   // Story progress + narrative phase
   const totalStages = (ctx.mainQuestStages || []).length || 5;
   const currentStageNum = dir ? dir.mainArc.currentStage + 1 : 1;
-  const narrativePhase = currentStageNum <= Math.ceil(totalStages * 0.4) ? "前期（铺垫+埋伏笔）" : currentStageNum <= Math.ceil(totalStages * 0.7) ? "中期（反转+冲突升级）" : "后期（收束+走向结局）";
+  const narrativePhase = currentStageNum <= Math.ceil(totalStages * 0.4) ? "Awal (Persiapan + Petunjuk)" : currentStageNum <= Math.ceil(totalStages * 0.7) ? "Tengah (Plot twist + Eskalasi konflik)" : "Akhir (Penyelesaian + Menuju akhir)";
   const journalCount = ctx.recentJournal.length;
   const completedStages = dir ? dir.mainArc.stageResults.length : 0;
   const roundsThisStage = completedStages > 0 ? Math.max(0, journalCount - Math.floor(journalCount * completedStages / Math.max(totalStages, 1))) : journalCount;
-  const dirBlock = dir ? `\n[进展]
-主线第${currentStageNum}阶段（共${totalStages}阶段）· 叙事阶段：${narrativePhase} · 当前阶段已进行约${roundsThisStage}轮
-已完成：${dir.mainArc.stageResults.map(r => `${r.stage + 1}→${r.outcome}`).join("；") || "无"}
-物品：${dir.keyItems.join("、") || "无"}
-遇过NPC：${dir.keyNpcsMet.join("、") || "无"}
-世界变化：${dir.worldChanges.join("、") || "无"}
-已埋伏笔：${dir.plantedClues.join("、") || "无"}` : "";
+  const dirBlock = dir ? `\n[Kemajuan]\nUtama ke- ${currentStageNum} Tahap (Total ${totalStages} Tahap) · Tahap Narasi: ${narrativePhase} · Tahap saat ini telah berjalan sekitar ${roundsThisStage} giliran\nSelesai: ${dir.mainArc.stageResults.map(r => `${r.stage + 1}→${r.outcome}`).join("；") || "Tidak ada"}
+Item: ${dir.keyItems.join("、") || "Tidak ada"}
+NPC yang ditemui: ${dir.keyNpcsMet.join("、") || "Tidak ada"}
+Perubahan dunia: ${dir.worldChanges.join("、") || "Tidak ada"}
+Petunjuk tersembunyi: ${dir.plantedClues.join("、") || "Tidak ada"}` : "";
 
   // Main quest stages
-  const questBlock = ctx.mainQuestSynopsis ? `\n[主线「${ctx.mainQuestSynopsis}」]
+  const questBlock = ctx.mainQuestSynopsis ? `\n[Utama 「 ${ctx.mainQuestSynopsis}」]
 ${(ctx.mainQuestStages || []).map((s, i) => {
-    const marker = s.result ? "✅" : (dir && i === dir.mainArc.currentStage ? "←当前" : "");
+    const marker = s.result ? "✅" : (dir && i === dir.mainArc.currentStage ? "←Saat ini" : "");
     return `${i + 1}. [${(ctx.mainQuestNodeMap || {})[i] || "?"}] ${s.brief}${s.result ? `→${s.result}` : ""} ${marker}`;
   }).join("\n")}` : "";
 
-  const pacingHint = ctx.pacing === "relaxed" ? "\n叙事节奏：悠闲（多展开日常互动、支线、角色关系，不急着推主线。每个主线阶段至少经过16-20轮互动后才设advance=true，充分展开剧情和角色关系再推进）"
-    : ctx.pacing === "fast" ? "\n叙事节奏：紧凑（积极推进主线，每个场景都往前赶。每个主线阶段经过5-6轮互动就可以advance=true）"
-    : "\n叙事节奏：适中（每个主线阶段经过10-12轮互动后再设advance=true，平衡推进和探索）";
+  const pacingHint = ctx.pacing === "relaxed" ? "\nTempo narasi: Santai (Lebih banyak interaksi harian, kisah sampingan, hubungan karakter, tidak terburu-buru maju. Setiap tahap utama minimal 16-20 giliran interaksi sebelum advance=true, kembangkan cerita dan hubungan dengan matang)"
+    : ctx.pacing === "fast" ? "\nTempo narasi: Padat (Dorong plot utama secara aktif, setiap adegan bergerak cepat. Setiap tahap utama setelah 5-6 giliran interaksi dapat advance=true)"
+    : "\nKecepatan narasi: Sedang (setiap tahap utama melalui 10-12 putaran interaksi sebelum advance=true, menyeimbangkan progres dan eksplorasi)";
 
-  return `# 世界：${ctx.worldLore}
+  return `# Dunia: ${ctx.worldLore}
 ${mapBlock}
 ${dmBlock}${dirBlock}${questBlock}${pacingHint}
 
-# 当前场景
-地点：${ctx.currentLocation} · ${ctx.gameTime}
-事件：${ctx.eventType} — ${ctx.eventBrief}
+# Lokasi
+Saat Ini
+Lokasi: ${ctx.currentLocation} · ${ctx.gameTime}
+Peristiwa: ${ctx.eventType} — ${ctx.eventBrief}
 ${ctx.npcName ? `NPC：${ctx.npcName}（${ctx.npcPersonality}）` : ""}
-队伍成员：{{user}}、${ctx.companionNames.join("、") || "无"}
-（{{user}}是用户。所有输出里指代用户都必须写"{{user}}"，不要写"你"或"你们"；其余成员也用名字。不替任何成员说话。需要指代全队时写"队伍"或"众人"。）
+Anggota tim: {{user}}、 ${ctx.companionNames.join("、") || "Tidak ada"}
+({{user}} adalah pengguna. Semua penyebutan pengguna dalam output harus "{{user}}", jangan "kamu" atau "kalian"; anggota lain juga gunakan nama. Jangan mewakili ucapan anggota mana pun. Saat merujuk seluruh tim, tulis "tim" atau "semuanya".)
 
-# 队伍状态
+# Status Tim
 ${ctx.partyStatus ? `HP：${ctx.partyStatus.hp}/${ctx.partyStatus.maxHp}
-物品栏：${ctx.partyStatus.items.join("、") || "空"}
-玩家属性：${ctx.partyStatus.playerStats ? formatStats(ctx.partyStatus.playerStats) : "?"}
-${ctx.partyStatus.companions.map(c => `${c.name}：好感${c.affinity} ${formatStats(c.stats)}${c.status ? ` [${c.status}]` : ""}`).join("；")}` : "无数据"}
+Inventaris: ${ctx.partyStatus.items.join("、") || "Kosong"}
+Atribut pemain: ${ctx.partyStatus.playerStats ? formatStats(ctx.partyStatus.playerStats) : "?"}
+${ctx.partyStatus.companions.map(c => `${c.name} : Suka ${c.affinity} ${formatStats(c.stats)}${c.status ? ` [${c.status}]` : ""}`).join("；")}` : "Tidak ada data"}
 
 # 规则
 属性：力量str/体质con/敏捷dex/智力int/感知per/魅力cha/运气lck（1-100）。属性成长由系统自动处理，DM不要在gained里加属性。
@@ -728,8 +726,8 @@ HP：生命值。DM根据剧情在lost里扣HP，格式"HP-15"（玩家）或"�
 - 物品要求：requires，如{"label":"用钥匙开门","requires":"古老钥匙"}
 journal字段：用第三人称记录（用 {{user}} 而不是"我"或"你"）。
 日志：${truncateByTokenBudget(ctx.recentJournal, tokenConfig.journalTokenBudget).join("；")}
-${ctx.previousDialogue ? `\n对话历史：\n${truncateByTokenBudget(ctx.previousDialogue.split("\n"), tokenConfig.dialogueTokenBudget).join("\n")}` : ""}
-${ctx.declarations?.length ? `\n# 本轮声明\n${ctx.declarations.map(d => `${d.speaker}：\n  说：「${d.speech}」\n  做：${d.action}`).join("\n\n")}` : ""}`;
+${ctx.previousDialogue ? `\nRiwayat Percakapan:\n ${truncateByTokenBudget(ctx.previousDialogue.split("\n"), tokenConfig.dialogueTokenBudget).join("\n")}` : ""}
+${ctx.declarations?.length ? `\n# Pernyataan Putaran Ini\n ${ctx.declarations.map(d => `${d.speaker} :\n  Berkata: " ${d.speech} "\n  Melakukan: ${d.action}`).join("\n\n")}` : ""}`;
 }
 
 export async function dmScene(ctx: DMContext, apiConfig: ApiConfig): Promise<DMSceneResult> {
@@ -740,14 +738,14 @@ export async function dmScene(ctx: DMContext, apiConfig: ApiConfig): Promise<DMS
     { role: "system", content: renderUserNameMacro(scenePrompt, playerName) },
     { role: "user", content: renderUserNameMacro(userMsg, playerName) },
   ];
-  dmLog("DM场景·发送", formatDebugMessages(messages, apiConfig));
+  dmLog("Kirim Skenario DM", formatDebugMessages(messages, apiConfig));
 
   const result = await simpleLLMCall(apiConfig, messages, { temperature: 0.8 });
 
-  dmLog("DM场景·返回", result.content ? `[${result.content.length}字] ${result.content}` : `[空] error=${result.error} finish=${result.finishReason} truncated=${result.wasTruncated}`);
+  dmLog("Kembali Skenario DM", result.content ? `[${result.content.length} karakter] ${result.content}` : `[Kosong] error= ${result.error} finish=${result.finishReason} truncated=${result.wasTruncated}`);
 
   if (!result.content) {
-    throw new Error(`DM调用失败: ${result.error || "返回空内容"}（模型: ${apiConfig.defaultModel}，finish: ${result.finishReason || "unknown"}）`);
+    throw new Error(`Panggilan DM gagal: ${result.error || "Mengembalikan konten kosong"} (Model: ${apiConfig.defaultModel}，finish: ${result.finishReason || "unknown"}）`);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -756,7 +754,7 @@ export async function dmScene(ctx: DMContext, apiConfig: ApiConfig): Promise<DMS
     p = JSON.parse(extractJSON(result.content));
   } catch (e) {
     console.error("[DM] JSON parse failed. Raw:", result.content.slice(0, 500));
-    throw new Error(`DM返回格式错误: ${(e as Error).message}\n原文前200字: ${result.content.slice(0, 200)}`);
+    throw new Error(`Format pengembalian DM salah: ${(e as Error).message} \n200 kata pertama teks asli: ${result.content.slice(0, 200)}`);
   }
   return {
     narration: p.narration || "",
@@ -819,13 +817,13 @@ export async function characterReact(
     const adventureConfig = loadAdventureInteractionConfig();
 
     // Build context for the character
-    let historyContent = `[冒险梦境·当前场景]\n${situation}`;
+    let historyContent = `[Mimpi Petualangan · Lokasi Saat Ini]\n ${situation}`;
     if (previousDialogue) historyContent += `\n\n${previousDialogue}`;
-    if (options?.userChoice) historyContent += `\n\n{{user}}选择了：「${options.userChoice}」`;
+    if (options?.userChoice) historyContent += `\n\n{{user}} memilih: " ${options.userChoice}」`;
     if (options?.availableChoices?.length) {
-      historyContent += `\n\n你也可以从以下选项中选择，或者做别的事：\n${options.availableChoices.map((c, i) => `${i + 1}. ${c}`).join("\n")}`;
+      historyContent += `\n\nKamu juga dapat memilih dari opsi berikut, atau melakukan hal lain:\n ${options.availableChoices.map((c, i) => `${i + 1}. ${c}`).join("\n")}`;
     }
-    historyContent += `\n\n请以你的身份：1)对当前情况说点什么 2)决定你要做什么（可以选选项、做别的事、或跟随{{user}}的选择）`;
+    historyContent += `\n\nSilakan sebagai dirimu: 1) Katakan sesuatu tentang situasi saat ini 2) Tentukan apa yang akan kamu lakukan (dapat memilih opsi, melakukan hal lain, atau mengikuti pilihan {{user}})`;
 
     const history = [{ id: "adv_scene", sessionId: "", role: "user" as const, content: historyContent, status: "sent" as const, createdAt: new Date().toISOString() }];
 
@@ -920,7 +918,7 @@ export async function continueEvent(
 ): Promise<EventScene & { gained?: string[]; lost?: string[]; npcsInvolved?: string[]; moveTo?: string | Record<string, string>;  worldEvents?: string[] }> {
   const continueCtx: DMContext = {
     ...ctx,
-    previousDialogue: `${ctx.previousDialogue || ""}\n玩家选择了：「${choiceLabel}」`,
+    previousDialogue: `${ctx.previousDialogue || ""} \nPlayer memilih: " ${choiceLabel}」`,
   };
   return expandEvent(continueCtx, companionIds, apiConfig);
 }
@@ -937,7 +935,7 @@ export async function companionDeclare(
 ): Promise<Declaration> {
   const allChars = loadCharacters();
   const character = allChars.find(c => c.id === characterId);
-  if (!character) return { speaker: characterId, speech: "……", action: "沉默不动", emotion: "neutral" };
+  if (!character) return { speaker: characterId, speech: "……", action: "Diam saja", emotion: "neutral" };
 
   try {
     const { apiConfig, preset, regexes, llmMessages } = await buildCompanionDeclarePromptPayload(
@@ -950,23 +948,23 @@ export async function companionDeclare(
     );
 
     // Debug: log the full prompt sent to character
-    dmLog(`角色·${character.name}·发送`, llmMessages.map((m, i) => `[${i}] ${m.role}: ${typeof m.content === "string" ? m.content : "(multipart)"}`).join("\n\n"));
+    dmLog(`Karakter· ${character.name} ·Kirim`, llmMessages.map((m, i) => `[${i}] ${m.role}: ${typeof m.content === "string" ? m.content : "(multipart)"}`).join("\n\n"));
 
     const rawOutput = await sendLLMRequest(apiConfig, preset, llmMessages, regexes, { characterName: character.name }, {
       appId: "adventure",
       appTags: ["adventure"],
     });
 
-    dmLog(`角色·${character.name}·返回`, rawOutput || "(空)");
+    dmLog(`Karakter· ${character.name} ·Kembali`, rawOutput || "(batal)");
 
-    if (!rawOutput) return { speaker: character.name, speech: "……", action: "沉默不动", emotion: "neutral", failed: true };
+    if (!rawOutput) return { speaker: character.name, speech: "……", action: "Diam saja", emotion: "neutral", failed: true };
 
     try {
       const p = JSON.parse(extractJSON(rawOutput));
       return {
         speaker: character.name,
         speech: p.speech || p.text || "……",
-        action: p.action || "跟随队伍",
+        action: p.action || "Ikuti tim",
         emotion: p.emotion || "neutral",
         affinityDelta: typeof p.affinity === "number" ? Math.max(-3, Math.min(3, Math.round(p.affinity))) : 0,
       };
@@ -978,11 +976,11 @@ export async function companionDeclare(
         return { speaker: character.name, speech: rpMatch[2].trim(), action: rpMatch[1].trim(), emotion: "neutral" };
       }
       // Pure dialogue — no action extracted
-      return { speaker: character.name, speech: text, action: "跟随队伍", emotion: "neutral" };
+      return { speaker: character.name, speech: text, action: "Ikuti tim", emotion: "neutral" };
     }
   } catch (e) {
     console.warn("[companionDeclare] Error:", e);
-    return { speaker: character.name, speech: "……", action: "沉默不动", emotion: "neutral", failed: true };
+    return { speaker: character.name, speech: "……", action: "Diam saja", emotion: "neutral", failed: true };
   }
 }
 
@@ -996,7 +994,7 @@ async function buildCompanionDeclarePromptPayload(
 ) {
   const allChars = loadCharacters();
   const character = allChars.find(c => c.id === characterId);
-  if (!character) throw new Error("角色不存在");
+  if (!character) throw new Error("Karakter tidak ada");
 
   const bindings = loadBindingConfig();
   const slot = resolveBinding(bindings, characterId, "adventure");
@@ -1012,7 +1010,7 @@ async function buildCompanionDeclarePromptPayload(
   const globalApiConfig = globalSlot.apiConfigId ? apiConfigs.find(c => c.id === globalSlot.apiConfigId) ?? null : null;
   const fallback = apiConfigFallback ?? globalApiConfig ?? apiConfigs.find(c => c.apiKey) ?? apiConfigs[0] ?? null;
   const apiConfig = slot.apiConfigId ? apiConfigs.find(c => c.id === slot.apiConfigId) ?? fallback : fallback;
-  if (!apiConfig) throw new Error("未找到可用的 API 配置");
+  if (!apiConfig) throw new Error("Konfigurasi API yang tersedia tidak ditemukan");
   const adventureConfig = loadAdventureInteractionConfig();
 
   const filteredLog = (streamLog || []).filter(m => m.type !== "system");
@@ -1026,7 +1024,7 @@ async function buildCompanionDeclarePromptPayload(
   }));
 
   const historyContent = renderUserNameMacro(
-    options?.instruction?.trim() || `现在轮到你了。你会怎么说、怎么做？`,
+    options?.instruction?.trim() || `Sekarang giliranmu. Apa yang akan kamu katakan dan lakukan?`,
     userIdentity?.name,
   );
   const history = [
@@ -1078,9 +1076,9 @@ export async function previewAdventureCompanionPromptPayload(
   );
   return {
     messages: previewMessagesForApi(apiConfig, preset, llmMessages),
-    characterName: `冒险:${character.name}`,
+    characterName: `Petualangan: ${character.name}`,
     model: apiConfig.defaultModel,
-    presetName: preset?.name ?? "默认预设",
+    presetName: preset?.name ?? "Preset Default",
   };
 }
 
@@ -1138,14 +1136,14 @@ async function dmResolve(ctx: DMContext, apiConfig: ApiConfig): Promise<DMSceneR
     { role: "system", content: renderUserNameMacro(resolvePrompt, playerName) },
     { role: "user", content: renderUserNameMacro(userMsg, playerName) },
   ];
-  dmLog("DM裁决·发送", formatDebugMessages(messages, apiConfig));
+  dmLog("Kirim Keputusan DM", formatDebugMessages(messages, apiConfig));
 
   const result = await simpleLLMCall(apiConfig, messages, { temperature: 0.8 });
 
-  dmLog("DM裁决·返回", result.content ? `[${result.content.length}字] ${result.content}` : `[空] error=${result.error}`);
+  dmLog("Kembali Keputusan DM", result.content ? `[${result.content.length} karakter] ${result.content}` : `[Kosong] error= ${result.error}`);
 
   if (!result.content) {
-    throw new Error(`DM裁决失败: ${result.error || "返回空内容"}`);
+    throw new Error(`Keputusan DM gagal: ${result.error || "Mengembalikan konten kosong"}`);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1153,7 +1151,7 @@ async function dmResolve(ctx: DMContext, apiConfig: ApiConfig): Promise<DMSceneR
   try {
     p = JSON.parse(extractJSON(result.content));
   } catch (e) {
-    throw new Error(`DM裁决格式错误: ${(e as Error).message}`);
+    throw new Error(`Format keputusan DM salah: ${(e as Error).message}`);
   }
   return {
     narration: p.narration || "",
@@ -1226,7 +1224,7 @@ export function rollD100(statValue: number): { roll: number; level: "crit" | "ha
 }
 
 export const ROLL_LABELS: Record<string, string> = {
-  crit: "大成功!", hard: "困难成功", success: "成功", fail: "失败", fumble: "大失败!",
+  crit: "Keberhasilan Besar!", hard: "Berhasil sulit", success: "Berhasil", fail: "Gagal", fumble: "Kegagalan Besar!",
 };
 
 /** Get adjacent nodes for a given node */
@@ -1286,12 +1284,12 @@ export function pickEncounter(
 /** Format game time for display */
 export function formatGameTime(day: number, time: GameSave["gameTime"]): string {
   const timeLabels: Record<string, string> = {
-    morning: "清晨",
-    afternoon: "午后",
-    evening: "黄昏",
-    night: "夜晚",
+    morning: "Pagi hari",
+    afternoon: "Siang hari",
+    evening: "Senja",
+    night: "Malam",
   };
-  return `第${day}天 · ${timeLabels[time]}`;
+  return `Bab ${day} Hari · ${timeLabels[time]}`;
 }
 
 // ═══════════════════════════════════════
@@ -1344,17 +1342,17 @@ export async function runAgentDecision(
   },
   apiConfig: ApiConfig,
 ): Promise<AgentDecision> {
-  const userMsg = `你是${context.characterName}（${context.characterPersonality}）
-世界：${context.worldLore}
-当前位置：${context.currentLocationName}
+  const userMsg = `Kamu ${context.characterName}（${context.characterPersonality} ）
+Dunia: ${context.worldLore}
+Lokasi saat ini: ${context.currentLocationName}
 HP：${agent.hp}/${agent.maxHp}
-游戏时间：${context.gameTime}
-用户在：${context.userLocationName}${agent.currentNodeId === context.userNodeId ? "（和你同一地点）" : ""}
+Waktu permainan: ${context.gameTime}
+Pengguna berada di: ${context.userLocationName}${agent.currentNodeId === context.userNodeId ? "（Di tempat yang sama denganmu）" : ""}
 
-附近地点：${context.nearbyNodeNames.map(n => `${n.name}(${n.id})`).join("、") || "无"}
-可接任务：${context.availableQuests.join("、") || "无"}
-附近NPC：${context.nearbyNpcs.join("、") || "无"}
-最近行动：${context.recentAgentJournal.slice(-3).join("；") || "刚开始冒险"}`;
+Lokasi terdekat: ${context.nearbyNodeNames.map(n => `${n.name}(${n.id})`).join("、") || "Tidak ada"}
+Misi tersedia: ${context.availableQuests.join("、") || "Tidak ada"}
+NPC terdekat: ${context.nearbyNpcs.join("、") || "Tidak ada"}
+Aksi terakhir: ${context.recentAgentJournal.slice(-3).join("；") || "Memulai petualangan"}`;
 
   try {
     const result = await simpleLLMCall(apiConfig, [
@@ -1362,14 +1360,14 @@ HP：${agent.hp}/${agent.maxHp}
       { role: "user", content: userMsg },
     ], { max_tokens: 500 });
 
-    if (!result.content) return { action: { type: "wait" }, reasoning: "思考中..." };
+    if (!result.content) return { action: { type: "wait" }, reasoning: "Sedang berpikir..." };
     const parsed = JSON.parse(extractJSON(result.content));
     return {
       action: parsed.action || { type: "wait" },
       reasoning: parsed.reasoning || "",
     };
   } catch {
-    return { action: { type: "wait" }, reasoning: "思考中..." };
+    return { action: { type: "wait" }, reasoning: "Sedang berpikir..." };
   }
 }
 
@@ -1403,37 +1401,37 @@ export function executeAgentAction(
             updated.discoveredNodes.push(n.id);
           }
         }
-        journalText = `前往了${nodeName(targetId)}`;
+        journalText = `Pergi ke ${nodeName(targetId)}`;
       } else {
-        journalText = "想移动但AP不足，原地等待";
+        journalText = "Ingin pindah tapi AP tidak cukup, menunggu di tempat";
       }
       break;
     }
     case "search":
       if (updated.hp >= 1) {
         updated.hp -= 1;
-        journalText = `在${nodeName(updated.currentNodeId)}搜索了一番`;
+        journalText = `di ${nodeName(updated.currentNodeId)} Melakukan pencarian`;
       } else {
-        journalText = "想搜索但AP不足";
+        journalText = "Ingin mencari tapi AP tidak cukup";
       }
       break;
     case "rest":
       updated.hp = Math.min(updated.maxHp, updated.hp + (updated.currentNodeType === "l1" ? updated.maxHp : 3));
-      journalText = `在${nodeName(updated.currentNodeId)}休息了一会`;
+      journalText = `di ${nodeName(updated.currentNodeId)} Beristirahat sejenak`;
       break;
     case "contact_user":
       userMessage = (decision.action as { type: "contact_user"; message: string }).message;
-      journalText = `联系了用户`;
+      journalText = `Menghubungi pengguna`;
       break;
     case "join_user":
-      journalText = "决定去和用户汇合";
+      journalText = "Memutuskan untuk bergabung dengan pengguna";
       // Will be handled by move in next cycle
       break;
     case "wait":
-      journalText = "在原地观察周围";
+      journalText = "Mengamati sekitar dari tempat";
       break;
     default:
-      journalText = decision.reasoning || "思考中";
+      journalText = decision.reasoning || "Pemikiran";
   }
 
   // Add to agent journal
@@ -1486,25 +1484,25 @@ export async function generateEnding(ctx: DMContext, apiConfig: ApiConfig): Prom
     { role: "user", content: renderUserNameMacro(userMsg, playerName) },
   ];
 
-  dmLog("DM结局·发送", formatDebugMessages(messages, apiConfig));
+  dmLog("Akhir DM · Kirim", formatDebugMessages(messages, apiConfig));
 
   const result = await simpleLLMCall(apiConfig, messages, { temperature: 0.8 });
 
-  dmLog("DM结局·返回", result.content || "(空)");
+  dmLog("Akhir DM · Kembali", result.content || "(batal)");
 
-  if (!result.content) throw new Error(`结局生成失败: ${result.error || "空内容"}`);
+  if (!result.content) throw new Error(`Gagal membuat akhir: ${result.error || "Konten kosong"}`);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let p: any;
   try {
     p = JSON.parse(extractJSON(result.content));
   } catch (e) {
-    throw new Error(`结局格式错误: ${(e as Error).message}`);
+    throw new Error(`Format akhir salah: ${(e as Error).message}`);
   }
   return {
     paragraphs: (Array.isArray(p.paragraphs) ? p.paragraphs : [p.paragraphs || result.content])
       .map((paragraph: string) => String(paragraph || "")),
-    closing: p.closing || "故事到此结束。",
+    closing: p.closing || "Cerita berakhir di sini.",
   };
 }
 
@@ -1540,7 +1538,7 @@ export async function generateAdventureSummary(
   const prompt = [
     customPrompt?.trim() || config.prompt?.trim() || DEFAULT_ADVENTURE_SUMMARY_PROMPT,
     "",
-    "额外硬性要求：凡是指代玩家/用户本人时，必须写成 {{user}}，不要写具体姓名。",
+    "Persyaratan tambahan: Setiap kali merujuk pada pemain/pengguna sendiri, harus ditulis sebagai {{user}}, jangan menuliskan nama asli.",
   ].join("\n");
 
   const journalText = save.journal.map(j => `[${j.timestamp}] ${j.locationName}: ${j.text}`).join("\n");
@@ -1548,10 +1546,10 @@ export async function generateAdventureSummary(
 
   const result = await simpleLLMCall(apiConfig, [
     { role: "system", content: prompt },
-    { role: "user", content: `世界：${worldName}\n玩家天数：第${save.gameDay}天\n\n日志：\n${journalText}` },
+    { role: "user", content: `Dunia: ${worldName} \nHari pemain: Hari ke- ${save.gameDay} Hari\n\nCatatan:\n ${journalText}` },
   ], { temperature: 0.5 });
 
-  if (!result.content) throw new Error(`总结生成失败: ${result.error || "空内容"}`);
+  if (!result.content) throw new Error(`Gagal membuat ringkasan: ${result.error || "Konten kosong"}`);
 
   const summary = normalizeUserNameToMacro(result.content.trim(), summaryUserName);
 
@@ -1570,7 +1568,7 @@ function resolveAdventureSummaryUserName(save: GameSave): string {
   const identity = save.agents.length === 1
     ? resolveUserIdentity(save.agents[0]?.characterId, "adventure")
     : resolveUserIdentity(undefined, "adventure");
-  return identity?.name?.trim() || "玩家";
+  return identity?.name?.trim() || "Pemain";
 }
 
 /** Check if auto-summary should trigger (called after each DM resolve) */

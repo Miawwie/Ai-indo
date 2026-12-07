@@ -89,7 +89,7 @@ function requirePersonalPushConfig() {
   const backup = loadCloudBackupConfig();
   const state = loadPersonalPushCloudState();
   if (!state || !isCloudBackupConfigured(backup) || !isPersonalPushCloudActive()) {
-    throw new Error("个人离线推送尚未部署，或 Supabase 项目已经变更。");
+    throw new Error("Dorongan offline pribadi belum diterapkan, atau proyek Supabase telah berubah.");
   }
   return { backup, state };
 }
@@ -122,7 +122,7 @@ export async function setPersonalPushCloudScheduled(enabled: boolean): Promise<v
   });
   const data = await res.json().catch(() => null) as { ok?: boolean; error?: string } | null;
   if (!res.ok || !data?.ok) {
-    throw new Error(data?.error || `云函数返回 HTTP ${res.status}（旧版函数不支持在线开关，请到云服务部署里重新部署离线推送）`);
+    throw new Error(data?.error || `Fungsi cloud mengembalikan HTTP ${res.status} (Fungsi versi lama tidak mendukung sakelar online, silakan buka penerapan layanan cloud untuk menerapkan ulang dorongan offline)`);
   }
 }
 
@@ -151,7 +151,7 @@ async function waitForPersonalPushHealth(
   serviceKey: string,
 ): Promise<{ ready: boolean; error?: string }> {
   const delays = [0, 1_500, 3_000, 5_000, 8_000];
-  let lastError = "云函数仍在等待 Supabase 边缘节点生效。";
+  let lastError = "Fungsi cloud masih menunggu simpul tepi Supabase aktif.";
   for (const delayMs of delays) {
     if (delayMs > 0) await wait(delayMs);
     const health = await fetch(`${url}/functions/v1/${PERSONAL_PUSH_GATEWAY_SLUG}?action=health`, {
@@ -174,10 +174,10 @@ async function waitForPersonalPushHealth(
       && data.capabilities?.includes("screen-chat-continuous")
     ) return { ready: true };
     if (health?.ok && data?.ok === true) {
-      lastError = "个人云版本较旧，请重新部署后再启用屏幕速聊。";
+      lastError = "Versi cloud pribadi sudah kedaluwarsa, silakan terapkan ulang sebelum mengaktifkan obrolan cepat layar.";
       return { ready: false, error: lastError };
     }
-    lastError = data?.error || (health ? `健康检查返回 HTTP ${health.status}` : "暂时无法连接个人云函数");
+    lastError = data?.error || (health ? `Pemeriksaan kesehatan mengembalikan HTTP ${health.status}` : "Sementara tidak dapat terhubung ke fungsi cloud pribadi");
     // 无效密钥、数据库权限等确定性错误无需等待 17 秒后重复报错。
     if (!isTransientHealthFailure(health)) return { ready: false, error: lastError };
   }
@@ -198,11 +198,11 @@ export type PersonalPushConnectOutcome =
 export async function connectPersonalPushCloud(): Promise<PersonalPushConnectOutcome> {
   const backup = loadCloudBackupConfig();
   if (!isCloudBackupConfigured(backup)) {
-    throw new Error("请先填写并测试 Supabase 地址与 service_role key。");
+    throw new Error("Harap isi dan uji alamat Supabase serta service_role key terlebih dahulu.");
   }
   const url = normalizeBackupUrl(backup.url);
   const projectRef = projectRefFromUrl(url);
-  if (!projectRef) throw new Error("无法从 Supabase URL 解析项目标识。");
+  if (!projectRef) throw new Error("Tidak dapat mengurai pengenal proyek dari URL Supabase.");
 
   const res = await fetch(`${url}/functions/v1/${PERSONAL_PUSH_GATEWAY_SLUG}?action=health`, {
     headers: {
@@ -211,7 +211,7 @@ export async function connectPersonalPushCloud(): Promise<PersonalPushConnectOut
     },
     cache: "no-store",
   }).catch(() => null);
-  if (!res) return { status: "absent", error: "无法连接 Supabase 云函数" };
+  if (!res) return { status: "absent", error: "Tidak dapat terhubung ke fungsi cloud Supabase" };
   if (res.status === 404) return { status: "absent" };
   const data = await res.json().catch(() => ({})) as {
     ok?: boolean;
@@ -220,7 +220,7 @@ export async function connectPersonalPushCloud(): Promise<PersonalPushConnectOut
     capabilities?: string[];
   };
   if (!(res.ok && data?.ok === true)) {
-    return { status: "absent", error: data?.error || `健康检查返回 HTTP ${res.status}` };
+    return { status: "absent", error: data?.error || `Pemeriksaan kesehatan mengembalikan HTTP ${res.status}` };
   }
 
   const reported = Number(data.schemaVersion);
@@ -240,20 +240,20 @@ export async function connectPersonalPushCloud(): Promise<PersonalPushConnectOut
   });
   return {
     status: "connected",
-    note: upToDate ? undefined : "云函数版本较旧：基础离线推送可用，屏幕速聊等新能力需重新部署升级（云端数据不受影响）。",
+    note: upToDate ? undefined : "Versi fungsi cloud sudah kedaluwarsa: dorongan offline dasar tersedia, kemampuan baru seperti obrolan cepat layar memerlukan penerapan dan peningkatan ulang (data cloud tidak terpengaruh).",
   };
 }
 
 export async function deployPersonalPushCloud(accessToken: string): Promise<PersonalPushCloudState> {
   const backup = loadCloudBackupConfig();
   if (!isCloudBackupConfigured(backup)) {
-    throw new Error("请先在数据管理里配置并测试 Supabase 云端备份。");
+    throw new Error("Harap konfigurasikan dan uji cadangan cloud Supabase di manajemen data terlebih dahulu.");
   }
   const token = accessToken.trim();
-  if (!token) throw new Error("请先粘贴 Supabase Access Token。");
+  if (!token) throw new Error("Harap tempelkan Token Akses Supabase terlebih dahulu.");
   const url = normalizeBackupUrl(backup.url);
   const projectRef = projectRefFromUrl(url);
-  if (!projectRef) throw new Error("无法从 Supabase URL 解析项目标识。");
+  if (!projectRef) throw new Error("Tidak dapat mengurai pengenal proyek dari URL Supabase.");
 
   const [gatewayRes, generateRes, resultRes, bridgeRes, screenRes, schemaRes] = await Promise.all([
     fetch("/ai-phone-push/gateway.mjs", { cache: "no-store" }),
@@ -264,7 +264,7 @@ export async function deployPersonalPushCloud(accessToken: string): Promise<Pers
     fetch("/ai-phone-push/schema.sql", { cache: "no-store" }),
   ]);
   if (!gatewayRes.ok || !generateRes.ok || !resultRes.ok || !bridgeRes.ok || !screenRes.ok || !schemaRes.ok) {
-    throw new Error("获取离线推送部署包失败，请刷新页面后重试。");
+    throw new Error("Gagal mendapatkan paket penerapan dorongan offline, silakan muat ulang halaman dan coba lagi.");
   }
   const [gatewayCode, generateCode, resultCode, bridgeCode, screenChatCode, schemaSql] = await Promise.all([
     gatewayRes.text(), generateRes.text(), resultRes.text(), bridgeRes.text(), screenRes.text(), schemaRes.text(),
@@ -278,7 +278,7 @@ export async function deployPersonalPushCloud(accessToken: string): Promise<Pers
       body: JSON.stringify({ projectRef, token, gatewayCode, generateCode, resultCode, bridgeCode, screenChatCode, schemaSql }),
     });
   } catch {
-    throw new Error("无法访问站点部署接口，请检查网络后重试。");
+    throw new Error("Tidak dapat mengakses antarmuka penerapan situs, periksa jaringan Anda dan coba lagi.");
   }
 
   const result = await response.json().catch(() => ({})) as {
@@ -288,7 +288,7 @@ export async function deployPersonalPushCloud(accessToken: string): Promise<Pers
   };
   if (!response.ok || !result.ok) {
     const prefix = result.step ? `${result.step}：` : "";
-    throw new Error(`${prefix}${result.error || `部署失败（HTTP ${response.status}）`}`);
+    throw new Error(`${prefix}${result.error || `Penerapan gagal (HTTP ${response.status}）`}`);
   }
 
   // 管理接口已确认两个函数和 SQL 部署完成：先锁定个人云，再等待边缘节点传播。

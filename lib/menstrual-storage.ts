@@ -118,7 +118,7 @@ function getCycleKeyForActualStart(records: MenstrualRecord[], config: Menstrual
 }
 
 function formatEndedDistance(daysAfterEnd: number): string {
-  return daysAfterEnd <= 0 ? "今天" : `${daysAfterEnd}天前`;
+  return daysAfterEnd <= 0 ? "Hari ini" : `${daysAfterEnd} beberapa hari yang lalu`;
 }
 
 function saveRawConfig(config: MenstrualConfig): MenstrualConfig {
@@ -190,8 +190,8 @@ export function validateMenstrualSettings(input: {
   cycleLength: number;
   periodLength: number;
 }): string | null {
-  if (input.cycleLength < 21 || input.cycleLength > 60) return "周期长度建议在 21 到 60 天之间";
-  if (input.periodLength < 2 || input.periodLength > 10) return "经期天数建议在 2 到 10 天之间";
+  if (input.cycleLength < 21 || input.cycleLength > 60) return "Panjang siklus disarankan antara 21 hingga 60 hari";
+  if (input.periodLength < 2 || input.periodLength > 10) return "Durasi haid disarankan antara 2 hingga 10 hari";
   return null;
 }
 
@@ -334,7 +334,7 @@ export function buildMenstrualDayMap(
   for (const record of records) {
     for (const date of eachDateInclusive(record.startDate, record.endDate)) {
       if (date < rangeStart || date > rangeEnd) continue;
-      result.set(date, { type: "period", label: "经期中", shortLabel: "经期" });
+      result.set(date, { type: "period", label: "Sedang Haid", shortLabel: "Haid" });
     }
   }
 
@@ -345,7 +345,7 @@ export function buildMenstrualDayMap(
     if (config.currentPeriodStartDate <= currentActiveEnd) {
       for (const date of eachDateInclusive(config.currentPeriodStartDate, currentActiveEnd)) {
         if (date < rangeStart || date > rangeEnd) continue;
-        result.set(date, { type: "period", label: "经期中", shortLabel: "经期" });
+        result.set(date, { type: "period", label: "Sedang Haid", shortLabel: "Haid" });
       }
     }
 
@@ -355,7 +355,7 @@ export function buildMenstrualDayMap(
       if (predictedFollowStart <= predictedFollowEnd) {
         for (const date of eachDateInclusive(predictedFollowStart, predictedFollowEnd)) {
           if (date < rangeStart || date > rangeEnd) continue;
-          setDayState(result, date, { type: "predicted_period", label: "预计经期", shortLabel: "预计" });
+          setDayState(result, date, { type: "predicted_period", label: "Estimasi Haid", shortLabel: "Estimasi" });
         }
       }
     }
@@ -375,17 +375,17 @@ export function buildMenstrualDayMap(
     for (let offset = 0; offset < config.periodLength; offset += 1) {
       const date = addDays(predictedStart, offset);
       if (date < rangeStart || date > rangeEnd) continue;
-      setDayState(result, date, { type: "predicted_period", label: "预计经期", shortLabel: "预计" });
+      setDayState(result, date, { type: "predicted_period", label: "Estimasi Haid", shortLabel: "Estimasi" });
     }
 
     const ovulationDate = addDays(predictedStart, -14);
     if (ovulationDate >= rangeStart && ovulationDate <= rangeEnd) {
-      setDayState(result, ovulationDate, { type: "ovulation", label: "预计排卵", shortLabel: "排卵" });
+      setDayState(result, ovulationDate, { type: "ovulation", label: "Estimasi Ovulasi", shortLabel: "Ovulasi" });
     }
     for (let offset = -5; offset <= 1; offset += 1) {
       const date = addDays(ovulationDate, offset);
       if (date < rangeStart || date > rangeEnd) continue;
-      setDayState(result, date, { type: "fertile", label: "易孕期", shortLabel: "易孕" });
+      setDayState(result, date, { type: "fertile", label: "Masa Subur", shortLabel: "Subur" });
     }
 
     predictedStart = addDays(predictedStart, config.cycleLength);
@@ -425,7 +425,7 @@ export function getMenstrualPeriodCareEvent(
       return {
         cycleKey,
         phase: "active",
-        context: `{{user}}已记录经期从${startDate}开始，现在可能处于第${dayIndex}天。`,
+        context: `{{user}} telah mencatat haid dari ${startDate} mulai, sekarang mungkin berada di hari ke- ${dayIndex} hari.`,
       };
     }
 
@@ -434,7 +434,7 @@ export function getMenstrualPeriodCareEvent(
       return {
         cycleKey,
         phase: "ended",
-        context: `{{user}}已记录经期从${startDate}开始；按周期长度推算，可能已经结束${daysAfterPredictedEnd}天，但用户尚未记录结束。`,
+        context: `{{user}} telah mencatat haid dari ${startDate} mulai; berdasarkan panjang siklus, mungkin sudah selesai ${daysAfterPredictedEnd} hari, tetapi pengguna belum mencatat akhirnya.`,
       };
     }
     return null;
@@ -447,7 +447,7 @@ export function getMenstrualPeriodCareEvent(
       return {
         cycleKey: getCycleKeyForActualStart(records, config, latest.startDate),
         phase: "ended",
-        context: `{{user}}已记录经期已于${latest.endDate}结束，是${formatEndedDistance(daysAfterActualEnd)}结束的。`,
+        context: `{{user}} telah mencatat haid telah ${latest.endDate} selesai, yaitu pada ${formatEndedDistance(daysAfterActualEnd)} selesai.`,
       };
     }
   }
@@ -466,7 +466,7 @@ export function getMenstrualPeriodCareEvent(
       return {
         cycleKey: predictedStart,
         phase: "before",
-        context: `按预测，{{user}}的经期预计还有${daysUntil}天到来，预计开始日期为${predictedStart}。`,
+        context: `Berdasarkan prediksi, haid {{user}} diperkirakan masih ${daysUntil} hari lagi, dengan perkiraan tanggal mulai ${predictedStart}。`,
       };
     }
     return null;
@@ -478,7 +478,7 @@ export function getMenstrualPeriodCareEvent(
     return {
       cycleKey: predictedStart,
       phase: "active",
-      context: `按预测，{{user}}的经期可能已经来了，现在约第${dayIndex}天，预计开始日期为${predictedStart}。`,
+      context: `Berdasarkan prediksi, haid {{user}} mungkin sudah datang, sekarang sekitar hari ke- ${dayIndex} hari, dengan perkiraan tanggal mulai ${predictedStart}。`,
     };
   }
 
@@ -487,7 +487,7 @@ export function getMenstrualPeriodCareEvent(
     return {
       cycleKey: predictedStart,
       phase: "ended",
-      context: `按预测，{{user}}的经期可能已经走了${daysAfterPredictedEnd}天，预计结束日期为${predictedEndDate}。`,
+      context: `Berdasarkan prediksi, haid {{user}} mungkin sudah selesai ${daysAfterPredictedEnd} hari, dengan perkiraan tanggal selesai ${predictedEndDate}。`,
     };
   }
 

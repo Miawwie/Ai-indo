@@ -72,53 +72,53 @@ const ORPHAN_GRACE_MS = 24 * 60 * 60 * 1000;
 
 const CATEGORY_META: Record<StorageCategoryId, { label: string; description: string; supportsKeepDays: boolean }> = {
   chat_images: {
-    label: "聊天图片",
-    description: "聊天里收发和 AI 生成的图片。清理后聊天文字保留，图片显示为已清理。",
+    label: "Gambar obrolan",
+    description: "Gambar yang dikirim, diterima, atau dihasilkan oleh AI dalam obrolan. Setelah dibersihkan, teks obrolan tetap ada dan gambar akan ditampilkan sebagai telah dibersihkan.",
     supportsKeepDays: true,
   },
   chat_voice: {
-    label: "语音消息",
-    description: "聊天里的语音条和音频文件。清理后气泡保留但无法再播放。",
+    label: "pesan suara",
+    description: "Pesan suara dan file audio dalam obrolan. Setelah dibersihkan, gelembung pesan tetap ada tetapi tidak dapat diputar lagi.",
     supportsKeepDays: true,
   },
   chat_media_files: {
-    label: "聊天视频与文件",
-    description: "聊天里收发的视频和其他文件。清理后无法再打开。",
+    label: "Video dan file obrolan",
+    description: "Video dan file lain yang dikirim atau diterima dalam obrolan. Setelah dibersihkan, file tidak dapat dibuka lagi.",
     supportsKeepDays: true,
   },
   moments_images: {
-    label: "朋友圈图片",
-    description: "朋友圈帖子里的真实图片。清理后帖子和文字保留。",
+    label: "Gambar Momen",
+    description: "Gambar asli dalam postingan Momen. Setelah dibersihkan, postingan dan teks tetap ada.",
     supportsKeepDays: true,
   },
   xiaohongshu_images: {
-    label: "小红书图片",
-    description: "小红书笔记里的真实图片。清理后笔记文字保留。",
+    label: "Gambar Xiaohongshu",
+    description: "Gambar asli dalam catatan Xiaohongshu. Setelah dibersihkan, teks catatan tetap ada.",
     supportsKeepDays: true,
   },
   local_music: {
-    label: "本地音乐",
-    description: "导入的本地音乐文件（不含在线音乐）。清理后需重新导入。",
+    label: "Musik Lokal",
+    description: "File musik lokal yang diimpor (tidak termasuk musik online). Perlu diimpor ulang setelah dibersihkan.",
     supportsKeepDays: true,
   },
   dwelling_images: {
-    label: "栖所房间图",
-    description: "栖所生成的房间效果图。清理后可以在栖所里重新生成。",
+    label: "Gambar ruangan Habitat",
+    description: "Render ruangan yang dihasilkan oleh Habitat. Dapat dihasilkan ulang di Habitat setelah dibersihkan.",
     supportsKeepDays: false,
   },
   theme_assets: {
-    label: "主题素材",
-    description: "壁纸、字体、图标等素材总占用。清理只删除确定无引用的旧素材，正在使用的不受影响。",
+    label: "Materi tema",
+    description: "Total penggunaan untuk wallpaper, font, ikon, dan materi lainnya. Pembersihan hanya menghapus materi lama yang tidak direferensikan, materi yang sedang digunakan tidak akan terpengaruh.",
     supportsKeepDays: false,
   },
   reading_raw_files: {
-    label: "阅读原始文件",
-    description: "TXT/EPUB 导入后的原始文件（章节已单独入库，删除不影响阅读）。PDF 需要原文才能阅读，会自动保留。",
+    label: "File mentah bacaan",
+    description: "File asli setelah impor TXT/EPUB (bab telah dimasukkan ke database secara terpisah, penghapusan tidak memengaruhi membaca). PDF memerlukan teks asli untuk dibaca dan akan disimpan secara otomatis.",
     supportsKeepDays: false,
   },
   orphan_media: {
-    label: "残留媒体",
-    description: "没有任何内容引用的遗留媒体文件，可以放心清理。",
+    label: "Media sisa",
+    description: "File media lama yang tidak direferensikan oleh konten apa pun, aman untuk dibersihkan.",
     supportsKeepDays: false,
   },
 };
@@ -199,12 +199,12 @@ async function collectOrphanMedia(): Promise<Array<{ id: string; bytes: number }
 export async function scanStorageSpace(onProgress?: (detail: string) => void): Promise<StorageCategoryStat[]> {
   const stats: StorageCategoryStat[] = [];
 
-  onProgress?.("统计主题素材…");
+  onProgress?.("Menghitung materi tema...");
   const themeSummaries = await listThemeAssetSummaries().catch(() => []);
   const themeBytesById = new Map(themeSummaries.map((item) => [item.id, item.bytes] as const));
   stats.push(makeStat("theme_assets", themeSummaries.reduce((sum, item) => sum + item.bytes, 0), themeSummaries.length));
 
-  onProgress?.("统计聊天媒体…");
+  onProgress?.("Menghitung media obrolan...");
   const mediaSummaries = await listMediaCacheSummaries().catch(() => []);
   const mediaBytesById = new Map(mediaSummaries.map((item) => [item.id, item.bytes] as const));
   const chatTotals: Record<ChatMediaClass, { bytes: number; count: number }> = {
@@ -226,7 +226,7 @@ export async function scanStorageSpace(onProgress?: (detail: string) => void): P
   stats.push(makeStat("chat_voice", chatTotals.voice.bytes, chatTotals.voice.count));
   stats.push(makeStat("chat_media_files", chatTotals.file.bytes, chatTotals.file.count));
 
-  onProgress?.("统计朋友圈图片…");
+  onProgress?.("Menghitung gambar Momen...");
   await hydrateMomentsStorage().catch(() => undefined);
   let momentsBytes = 0;
   let momentsCount = 0;
@@ -243,7 +243,7 @@ export async function scanStorageSpace(onProgress?: (detail: string) => void): P
   }).catch(() => undefined);
   stats.push(makeStat("moments_images", momentsBytes, momentsCount));
 
-  onProgress?.("统计小红书图片…");
+  onProgress?.("Menghitung gambar Xiaohongshu...");
   const xhsState = loadXiaohongshuState();
   let xhsBytes = 0;
   let xhsCount = 0;
@@ -256,7 +256,7 @@ export async function scanStorageSpace(onProgress?: (detail: string) => void): P
   }
   stats.push(makeStat("xiaohongshu_images", xhsBytes, xhsCount));
 
-  onProgress?.("统计本地音乐…");
+  onProgress?.("Memindai musik lokal...");
   const tracks = await loadAllTracks().catch(() => []);
   let musicBytes = 0;
   let musicCount = 0;
@@ -269,7 +269,7 @@ export async function scanStorageSpace(onProgress?: (detail: string) => void): P
   }
   stats.push(makeStat("local_music", musicBytes, musicCount));
 
-  onProgress?.("统计栖所房间图…");
+  onProgress?.("Memindai denah ruangan...");
   const layouts = await listDwellingLayouts();
   let dwellingBytes = 0;
   let dwellingCount = 0;
@@ -283,7 +283,7 @@ export async function scanStorageSpace(onProgress?: (detail: string) => void): P
   }
   stats.push(makeStat("dwelling_images", dwellingBytes, dwellingCount));
 
-  onProgress?.("统计阅读原始文件…");
+  onProgress?.("Memindai file bacaan mentah...");
   const deletableRawFiles = await listDeletableRawFiles();
   stats.push(makeStat(
     "reading_raw_files",
@@ -291,7 +291,7 @@ export async function scanStorageSpace(onProgress?: (detail: string) => void): P
     deletableRawFiles.length,
   ));
 
-  onProgress?.("扫描残留媒体（全库引用检查，需要一点时间）…");
+  onProgress?.("Memindai sisa media (pemeriksaan referensi seluruh database, butuh waktu)...");
   const orphans = await collectOrphanMedia().catch(() => []);
   stats.push(makeStat("orphan_media", orphans.reduce((sum, item) => sum + item.bytes, 0), orphans.length));
 

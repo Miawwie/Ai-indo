@@ -27,11 +27,11 @@ export const QA_TEXT_ATTACHMENTS_MAX_CHARS = 200_000;
 
 export function validateQaTextAttachments(files?: QaTextAttachment[]): string | null {
     if (!files?.length) return null;
-    if (files.length > QA_TEXT_ATTACHMENTS_MAX_COUNT) return `最多添加 ${QA_TEXT_ATTACHMENTS_MAX_COUNT} 个附件。`;
-    if (new Set(files.map((file) => file.name)).size !== files.length) return "不能添加同名附件。";
+    if (files.length > QA_TEXT_ATTACHMENTS_MAX_COUNT) return `Paling banyak menambahkan ${QA_TEXT_ATTACHMENTS_MAX_COUNT} lampiran.`;
+    if (new Set(files.map((file) => file.name)).size !== files.length) return "Tidak dapat menambahkan lampiran dengan nama yang sama.";
     const chars = files.reduce((sum, file) => sum + file.name.length + file.content.length, 0);
     if (chars > QA_TEXT_ATTACHMENTS_MAX_CHARS) {
-        return `附件文本合计不能超过 ${Math.floor(QA_TEXT_ATTACHMENTS_MAX_CHARS / 1000)}K 字符。`;
+        return `Total teks lampiran tidak boleh melebihi ${Math.floor(QA_TEXT_ATTACHMENTS_MAX_CHARS / 1000)} K karakter.`;
     }
     return null;
 }
@@ -218,12 +218,12 @@ async function compactSessionContext(sessionId: string): Promise<void> {
     emit();
     try {
         const summary = await compactQaContext(entries);
-        if (!summary) throw new Error("空摘要");
+        if (!summary) throw new Error("Ringkasan kosong");
         updateSession(sessionId, (s) => ({
             ...s,
             context: [{
                 role: "user",
-                content: `[之前对话的压缩摘要，供你延续上下文；具体内容可用工具重新读取]\n${summary}`,
+                content: `[Ringkasan terkompresi dari percakapan sebelumnya untuk melanjutkan konteks; konten spesifik dapat dibaca ulang menggunakan alat]\n ${summary}`,
             }],
         }));
     } catch {
@@ -382,7 +382,7 @@ function getActiveSession(): QaSession | null {
 export function createQaSession(): string {
     const session: QaSession = {
         id: makeId(),
-        title: "新对话",
+        title: "Percakapan baru",
         createdAt: Date.now(),
         updatedAt: Date.now(),
         messages: [],
@@ -424,14 +424,14 @@ function resendTurnIds(session: QaSession, messageIndex: number): Set<string> {
 
 /** 返回无法安全重新生成的原因；null 表示这是一段无工具副作用的用户对话。 */
 export function getQaEditAndResendBlockReason(sessionId: string, msgId: string): string | null {
-    if (isGenerating || isCompacting) return "小坊正在执行或整理上下文，请等待当前任务完成。";
+    if (isGenerating || isCompacting) return "Xiao Fang sedang menjalankan atau menyusun konteks, harap tunggu hingga tugas saat ini selesai.";
     const session = sessions.find((candidate) => candidate.id === sessionId);
-    if (!session) return "会话已不存在。";
+    if (!session) return "Sesi sudah tidak ada.";
     const messageIndex = session.messages.findIndex((message) => message.id === msgId);
-    if (messageIndex < 0) return "消息已不存在。";
+    if (messageIndex < 0) return "Pesan sudah tidak ada.";
     const message = session.messages[messageIndex];
-    if (message.role !== "user") return "只有用户消息可以修改后重新发送。";
-    if (!userMessageTurnId(session, messageIndex)) return "这条消息缺少完整的回复轮次，无法安全重新发送。";
+    if (message.role !== "user") return "Hanya pesan pengguna yang dapat diedit dan dikirim ulang.";
+    if (!userMessageTurnId(session, messageIndex)) return "Pesan ini tidak memiliki putaran balasan yang lengkap dan tidak dapat dikirim ulang dengan aman.";
 
     const turnIds = resendTurnIds(session, messageIndex);
     const visibleSideEffects = session.messages.slice(messageIndex + 1).some((candidate) =>
@@ -441,7 +441,7 @@ export function getQaEditAndResendBlockReason(sessionId: string, msgId: string):
         Boolean(entry.turn && turnIds.has(entry.turn) && (entry.role === "tool" || entry.toolCalls?.length)),
     );
     if (visibleSideEffects || contextSideEffects) {
-        return "后续回复已经调用工具或产生实际操作，不能安全回滚；你仍可以保存文字修改。";
+        return "Balasan berikutnya telah memanggil alat atau menghasilkan operasi aktual, sehingga tidak dapat digulung balik dengan aman; Anda masih dapat menyimpan modifikasi teks.";
     }
     return null;
 }
@@ -454,15 +454,15 @@ export function updateQaMessageContent(
     images?: string[],
     files?: QaTextAttachment[],
 ): QaMessageEditResult {
-    if (isGenerating || isCompacting) return { ok: false, reason: "小坊正在执行或整理上下文，请稍后再修改。" };
-    if (!content.trim() && !images?.length && !files?.length) return { ok: false, reason: "消息内容不能为空。" };
+    if (isGenerating || isCompacting) return { ok: false, reason: "Xiao Fang sedang memproses atau menyusun konteks, silakan coba lagi nanti." };
+    if (!content.trim() && !images?.length && !files?.length) return { ok: false, reason: "Konten pesan tidak boleh kosong." };
     const filesError = validateQaTextAttachments(files);
     if (filesError) return { ok: false, reason: filesError };
 
     const session = sessions.find((candidate) => candidate.id === sessionId);
-    if (!session) return { ok: false, reason: "会话已不存在。" };
+    if (!session) return { ok: false, reason: "Sesi sudah tidak ada." };
     const messageIndex = session.messages.findIndex((message) => message.id === msgId);
-    if (messageIndex < 0) return { ok: false, reason: "消息已不存在。" };
+    if (messageIndex < 0) return { ok: false, reason: "Pesan sudah tidak ada." };
     const message = session.messages[messageIndex];
     let nextContext = session.context;
 
@@ -470,7 +470,7 @@ export function updateQaMessageContent(
         if (message.role === "user") {
             const turn = userMessageTurnId(session, messageIndex);
             if (!turn || !nextContext.some((entry) => entry.role === "user" && entry.turn === turn)) {
-                return { ok: false, reason: "这条旧消息缺少上下文索引，无法安全修改。" };
+                return { ok: false, reason: "Pesan lama ini tidak memiliki indeks konteks dan tidak dapat diedit dengan aman." };
             }
             nextContext = nextContext.map((entry) =>
                 entry.role === "user" && entry.turn === turn
@@ -482,7 +482,7 @@ export function updateQaMessageContent(
                 .map((entry, index) => (entry.role === "assistant" && entry.turn === message.id ? index : -1))
                 .filter((index) => index >= 0);
             const lastAssistantIndex = assistantIndexes.at(-1);
-            if (lastAssistantIndex == null) return { ok: false, reason: "这条旧消息缺少上下文索引，无法安全修改。" };
+            if (lastAssistantIndex == null) return { ok: false, reason: "Pesan lama ini tidak memiliki indeks konteks dan tidak dapat diedit dengan aman." };
             nextContext = nextContext.map((entry, index) =>
                 entry.role === "assistant" && entry.turn === message.id
                     ? { ...entry, content: index === lastAssistantIndex ? content : "" }
@@ -512,16 +512,16 @@ export function editAndResendQaMessage(
     images?: string[],
     files?: QaTextAttachment[],
 ): QaMessageEditResult {
-    if (!content.trim() && !images?.length && !files?.length) return { ok: false, reason: "消息内容不能为空。" };
+    if (!content.trim() && !images?.length && !files?.length) return { ok: false, reason: "Konten pesan tidak boleh kosong." };
     const filesError = validateQaTextAttachments(files);
     if (filesError) return { ok: false, reason: filesError };
     const blocked = getQaEditAndResendBlockReason(sessionId, msgId);
     if (blocked) return { ok: false, reason: blocked };
 
     const session = sessions.find((candidate) => candidate.id === sessionId);
-    if (!session || activeSessionId !== sessionId) return { ok: false, reason: "当前会话已经切换，请重新操作。" };
+    if (!session || activeSessionId !== sessionId) return { ok: false, reason: "Sesi saat ini telah beralih, silakan lakukan operasi ulang." };
     const messageIndex = session.messages.findIndex((message) => message.id === msgId);
-    if (messageIndex < 0) return { ok: false, reason: "消息已不存在。" };
+    if (messageIndex < 0) return { ok: false, reason: "Pesan sudah tidak ada." };
     const removedTurns = resendTurnIds(session, messageIndex);
     const prefixContext = session.context?.filter((entry) => !entry.turn || !removedTurns.has(entry.turn));
 
@@ -548,7 +548,7 @@ export function stopQaGeneration() {
 
 function autoTitle(text: string): string {
     const compact = text.replace(/\s+/g, " ").trim();
-    return compact.length > 18 ? `${compact.slice(0, 18)}…` : compact || "新对话";
+    return compact.length > 18 ? `${compact.slice(0, 18)}…` : compact || "Percakapan baru";
 }
 
 export async function sendQaMessage(
@@ -570,7 +570,7 @@ export async function sendQaMessage(
 
     const nextEntry: QaContextEntry = {
         role: "user",
-        content: trimmed || "（用户发来图片或附件）",
+        content: trimmed || "(Pengguna mengirim gambar atau lampiran)",
         images: images?.length ? images : undefined,
         files: files?.length ? files : undefined,
     };
@@ -592,7 +592,7 @@ export async function sendQaMessage(
 
     updateSession(sessionId, (s) => ({
         ...s,
-        title: s.messages.length === 0 ? autoTitle(trimmed || "（图片/附件）") : s.title,
+        title: s.messages.length === 0 ? autoTitle(trimmed || "(Gambar/Lampiran)") : s.title,
         updatedAt: Date.now(),
         messages: [...s.messages, ...(options?.silentUser ? [] : [userMsg]), assistantMsg].slice(-MAX_MESSAGES_PER_SESSION),
         context: [...sessionContext(s), { ...nextEntry, turn: assistantMsg.id }],
@@ -633,7 +633,7 @@ export async function sendQaMessage(
     // 90k 级的读取结果整条进渲染与持久层会把低端机拖垮
     const clipForUi = (text: string | undefined): string | undefined => {
         if (text == null) return undefined;
-        return text.length > 4000 ? `${text.slice(0, 4000)}\n…（已截断，完整内容共 ${text.length.toLocaleString()} 字符）` : text;
+        return text.length > 4000 ? `${text.slice(0, 4000)} \n…(Dipotong, total konten lengkap sebanyak ${text.length.toLocaleString()} karakter)` : text;
     };
 
     try {
@@ -680,10 +680,10 @@ export async function sendQaMessage(
                 // 引擎静默续接时给用户一行可见说明——否则模型突然谈"被截断"显得没头没脑
                 onAutoContinue: (reason) => {
                     const status: QaToolStatus = {
-                        name: "自动续写",
+                        name: "Kelanjutan otomatis",
                         running: false,
                         success: true,
-                        subtitle: reason === "truncated" ? "输出到达单次上限被截断，已自动接力" : "分段未完，自动继续",
+                        subtitle: reason === "truncated" ? "Output mencapai batas tunggal dan dipotong, telah dilanjutkan secara otomatis" : "Segmen belum selesai, dilanjutkan otomatis",
                     };
                     toolStatuses = [...toolStatuses, status];
                     segments = [...segments, { kind: "tool", tool: status }];
@@ -715,9 +715,9 @@ export async function sendQaMessage(
                 commitNow: async (proposal) => {
                     const config = loadQaGithubConfig();
                     if (!config) {
-                        stagedCommit = { proposal, status: "canceled", error: "仓库配置已丢失。" };
+                        stagedCommit = { proposal, status: "canceled", error: "Konfigurasi repositori telah hilang." };
                         paintAssistant({ pendingCommit: stagedCommit }, { force: true, persist: false });
-                        return { ok: false, error: "仓库配置已丢失。" };
+                        return { ok: false, error: "Konfigurasi repositori telah hilang." };
                     }
                     stagedCommit = { proposal, status: "applying" };
                     paintAssistant({ pendingCommit: stagedCommit }, { force: true, persist: false });
@@ -738,7 +738,7 @@ export async function sendQaMessage(
                 },
                 onStreamFallback: (reason) => {
                     paintAssistant(
-                        { streamNote: `流式传输中断，已切换为整段获取——需等完整生成后一次性显示，请稍候。原因：${reason}` },
+                        { streamNote: `Transmisi streaming terganggu, beralih ke perolehan seluruh segmen—perlu menunggu hingga pembuatan selesai untuk ditampilkan sekaligus, mohon tunggu sebentar. Alasan: ${reason}` },
                         { force: true, persist: false },
                     );
                 },
@@ -792,14 +792,14 @@ export async function sendQaMessage(
                     if (entry.role !== "assistant") continue;
                     for (const call of entry.toolCalls ?? []) {
                         if (call.id && !answered.has(call.id)) {
-                            patches.push({ role: "tool", toolCallId: call.id, name: call.name, content: "（用户中断，本次调用未完成）", turn: assistantMsg.id });
+                            patches.push({ role: "tool", toolCallId: call.id, name: call.name, content: "(Interupsi pengguna, panggilan ini belum selesai)", turn: assistantMsg.id });
                         }
                     }
                 }
                 if (streamedContent.trim() || patches.length > 0) {
                     patches.push({
                         role: "assistant",
-                        content: `${streamedContent.trim()}\n（本轮被用户中断，回复「继续」可接着做）`.trim(),
+                        content: `${streamedContent.trim()} \n(Putaran ini diinterupsi oleh pengguna, balas "lanjutkan" untuk melanjutkan)`.trim(),
                         turn: assistantMsg.id,
                     });
                 }
@@ -822,14 +822,14 @@ export async function sendQaMessage(
                     if (entry.role !== "assistant") continue;
                     for (const call of entry.toolCalls ?? []) {
                         if (call.id && !answered.has(call.id)) {
-                            patches.push({ role: "tool", toolCallId: call.id, name: call.name, content: "（本次调用因报错未完成）", turn: assistantMsg.id });
+                            patches.push({ role: "tool", toolCallId: call.id, name: call.name, content: "(Panggilan ini belum selesai karena galat)", turn: assistantMsg.id });
                         }
                     }
                 }
                 if (streamedContent.trim() || patches.length > 0) {
                     patches.push({
                         role: "assistant",
-                        content: `${streamedContent.trim()}\n（本轮执行到一半因报错中断：${reason.slice(0, 200)}）`.trim(),
+                        content: `${streamedContent.trim()} \n(Putaran ini terganggu di tengah jalan karena galat: ${reason.slice(0, 200)}）`.trim(),
                         turn: assistantMsg.id,
                     });
                 }
@@ -863,7 +863,7 @@ export async function retryQaMessage(assistantMsgId: string): Promise<void> {
             : s.messages.filter((m) => m.id !== assistantMsgId),
     }));
     await sendQaMessage(
-        "上一轮执行中途失败。请从中断的地方继续完成剩余部分，已经完成的操作和说过的内容不要重复。",
+        "Putaran sebelumnya gagal di tengah jalan. Silakan lanjutkan dari bagian yang terganggu untuk menyelesaikan bagian yang tersisa, jangan ulangi operasi yang sudah selesai dan apa yang telah dikatakan.)",
         undefined,
         undefined,
         { silentUser: true },
@@ -895,7 +895,7 @@ export async function applyQaCommit(msgId: string): Promise<void> {
     if (!found || found.pending.status !== "pending") return;
     const config = loadQaGithubConfig();
     if (!config) {
-        patchPendingCommit(found.sessionId, msgId, { status: "canceled", error: "仓库配置已丢失。" });
+        patchPendingCommit(found.sessionId, msgId, { status: "canceled", error: "Konfigurasi repositori telah hilang." });
         return;
     }
     patchPendingCommit(found.sessionId, msgId, { status: "applying" });

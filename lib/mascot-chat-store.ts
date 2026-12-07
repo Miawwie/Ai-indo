@@ -270,7 +270,7 @@ function makeMascotSessionId(): string {
 
 function autoMascotSessionTitle(text: string): string {
     const compact = text.replace(/\s+/g, " ").trim();
-    return compact.length > 18 ? `${compact.slice(0, 18)}…` : compact || "新对话";
+    return compact.length > 18 ? `${compact.slice(0, 18)}…` : compact || "Percakapan baru";
 }
 
 function getActiveMascotSession(): MascotSession | null {
@@ -318,7 +318,7 @@ export function createMascotSession(): string | null {
     const greeting = defaultGreetingMessage();
     const session: MascotSession = {
         id: makeMascotSessionId(),
-        title: "新对话",
+        title: "Percakapan baru",
         createdAt: now,
         updatedAt: now,
         messages: greeting ? [greeting] : [],
@@ -363,7 +363,7 @@ export function deleteMascotSession(sessionId: string): boolean {
         const greeting = defaultGreetingMessage();
         const replacement: MascotSession = {
             id: makeMascotSessionId(),
-            title: "新对话",
+            title: "Percakapan baru",
             createdAt: now,
             updatedAt: now,
             messages: greeting ? [greeting] : [],
@@ -399,7 +399,7 @@ export async function hydrateMascotChat(): Promise<void> {
             const now = Date.now();
             const session: MascotSession = {
                 id: makeMascotSessionId(),
-                title: migrated && loaded.length > 0 ? "之前的对话" : "新对话",
+                title: migrated && loaded.length > 0 ? "Percakapan sebelumnya" : "Percakapan baru",
                 createdAt: now,
                 updatedAt: now,
                 messages,
@@ -495,7 +495,7 @@ export async function appendMascotMessage({
     const workingMessages = normalizeMessages([...messages, userMsg]);
     if (shouldAutoTitle && activeSessionId) {
         sessions = sessions.map((session) => session.id === activeSessionId
-            ? { ...session, title: autoMascotSessionTitle(trimmed || "（图片）") }
+            ? { ...session, title: autoMascotSessionTitle(trimmed || "(Gambar)") }
             : session);
     }
     publishMessages(workingMessages);
@@ -574,7 +574,7 @@ export async function generateMascotReply({
                                 role: "tool",
                                 text: "",
                                 hidden: false,
-                                displayText: `正在调用 ${info.name}…`,
+                                displayText: `Panggilan ${info.name}…`,
                                 toolName: info.name,
                                 toolDisplayName: info.name,
                                 createdAt: new Date().toISOString(),
@@ -593,7 +593,7 @@ export async function generateMascotReply({
             const assistantMsg: MascotMsg = {
                 role: "mascot",
                 text: response.rawAssistant,
-                displayText: displayReply || (response.toolCalls.length > 0 || response.toolFetches.length > 0 ? "（调用工具中...）" : "（无内容）"),
+                displayText: displayReply || (response.toolCalls.length > 0 || response.toolFetches.length > 0 ? "(Memanggil alat...)" : "(Tidak ada konten)"),
                 createdAt: new Date().toISOString(),
             };
             if (response.protocol === "native" && response.nativeToolCalls && response.nativeToolCalls.length > 0) {
@@ -615,7 +615,7 @@ export async function generateMascotReply({
                     expandedPackageIds = touchExpandedPackage(expandedPackageIds, pkg.id);
                     saveExpandedPackages(expandedPackageIds);
 
-                    const guideContent = `「${pkg.label}」已展开，详细动作如下：\n${buildMascotPackageSchemaPrompt(pkg.label, response.protocol)}`;
+                    const guideContent = `「${pkg.label} " telah diperluas, detail tindakan sebagai berikut:\n ${buildMascotPackageSchemaPrompt(pkg.label, response.protocol)}`;
 
                     if (response.protocol === "native") {
                         const loaderName = getMascotNativeLoaderName(pkg.id);
@@ -624,10 +624,10 @@ export async function generateMascotReply({
                             role: "tool",
                             text: guideContent,
                             hidden: false,
-                            displayText: `展开「${pkg.label}」工具集`,
+                            displayText: `Perluas penjelasan tindakan " ${pkg.label} " Kumpulan Alat`,
                             toolCallId: loaderCall?.id || "",
                             toolName: loaderCall?.name || loaderName,
-                            toolDisplayName: `展开${pkg.label}`,
+                            toolDisplayName: `Luaskan ${pkg.label}`,
                             toolSuccess: true,
                             createdAt: new Date().toISOString(),
                         }]);
@@ -636,9 +636,9 @@ export async function generateMascotReply({
                             role: "tool",
                             text: guideContent,
                             hidden: false,
-                            displayText: `展开「${pkg.label}」工具集`,
-                            toolName: `展开${pkg.label}`,
-                            toolDisplayName: `展开${pkg.label}`,
+                            displayText: `Perluas penjelasan tindakan " ${pkg.label} " Kumpulan Alat`,
+                            toolName: `Luaskan ${pkg.label}`,
+                            toolDisplayName: `Luaskan ${pkg.label}`,
                             toolSuccess: true,
                             createdAt: new Date().toISOString(),
                         }]);
@@ -661,7 +661,7 @@ export async function generateMascotReply({
                         role: "tool",
                         text: "",
                         hidden: false,
-                        displayText: `正在调用 ${displayName}…`,
+                        displayText: `Panggilan ${displayName}…`,
                         toolName: protocolName,
                         toolDisplayName: displayName,
                         createdAt: new Date().toISOString(),
@@ -676,7 +676,7 @@ export async function generateMascotReply({
                     const result = await executeMascotToolCall(call, toolCtx);
                     if (result.success) mascotFillField({ field: call.name, value: result.data || "" });
 
-                    const resultText = result.success ? (result.data || "完成") : (result.error || "未知错误");
+                    const resultText = result.success ? (result.data || "Menyelesaikan") : (result.error || "kesalahan yang tidak diketahui");
                     const updated = [...workingMessages];
                     updated[runningIdx] = {
                         role: "tool",
@@ -700,16 +700,16 @@ export async function generateMascotReply({
         }
 
         if (abortRequested) {
-            publishMessages([...workingMessages, { role: "user", text: "[用户中止了操作]", hidden: false, createdAt: new Date().toISOString() }]);
+            publishMessages([...workingMessages, { role: "user", text: "[Pengguna membatalkan operasi]", hidden: false, createdAt: new Date().toISOString() }]);
         }
         if (!isMascotPanelOpen() && typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("global-notice", { detail: abortRequested ? "操作已中止" : "AI助手已完成操作 ✓" }));
+            window.dispatchEvent(new CustomEvent("global-notice", { detail: abortRequested ? "Operasi dibatalkan" : "Asisten AI telah selesai melakukan operasi ✓" }));
         }
     } catch (err) {
         if ((err as Error).name !== "AbortError" && !abortRequested) {
-            publishMessages([...workingMessages, { role: "mascot", text: `出错了...${(err as Error).message}`, createdAt: new Date().toISOString() }]);
+            publishMessages([...workingMessages, { role: "mascot", text: `Terjadi kesalahan... ${(err as Error).message}`, createdAt: new Date().toISOString() }]);
             if (!isMascotPanelOpen() && typeof window !== "undefined") {
-                window.dispatchEvent(new CustomEvent("global-notice", { detail: "AI助手生成失败了..." }));
+                window.dispatchEvent(new CustomEvent("global-notice", { detail: "Asisten AI gagal menghasilkan..." }));
             }
         }
     } finally {
@@ -737,7 +737,7 @@ export function getMascotLastPreview(): string {
         const text = (msg.displayText || msg.text || "").trim();
         return !!text && text !== "（调用工具中...）" && text !== "（无内容）";
     });
-    if (!latest) return "可以帮你创建角色、预设、正则和 CSS";
-    if (latest.role === "user") return latest.images?.length ? "[图片] " + latest.text : latest.text;
+    if (!latest) return "Dapat membantu Anda membuat karakter, preset, regex, dan CSS";
+    if (latest.role === "user") return latest.images?.length ? "[Gambar] " + latest.text : latest.text;
     return latest.displayText || latest.text;
 }

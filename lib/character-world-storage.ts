@@ -44,7 +44,7 @@ function dispatchUpdated(): void {
 function createDefaultGroup(memberIds: string[], now = new Date().toISOString()): CharacterWorldGroup {
     return {
         id: DEFAULT_CHARACTER_WORLD_ID,
-        name: "默认世界",
+        name: "Dunia default",
         description: "",
         memberIds,
         relations: [],
@@ -104,7 +104,7 @@ function normalizeGroups(groups: CharacterWorldGroup[], characters: Character[])
 
             return {
                 id: group.id,
-                name: group.name.trim() || "未命名世界",
+                name: group.name.trim() || "Dunia tanpa nama",
                 description: typeof group.description === "string" ? group.description.trim() : "",
                 memberIds: members,
                 relations,
@@ -157,7 +157,7 @@ export function createCharacterWorldGroup(name: string): CharacterWorldGroup {
     const now = new Date().toISOString();
     const group: CharacterWorldGroup = {
         id: generateId("world"),
-        name: name.trim() || "新的世界",
+        name: name.trim() || "Dunia baru",
         description: "",
         memberIds: [],
         relations: [],
@@ -337,24 +337,24 @@ export function formatCharacterRelationsForPrompt(characterId: string): string {
         .map(memberId => {
             const name = nameById.get(memberId);
             if (!name) return null;
-            return contactIds.has(memberId) ? `${name}（已是用户好友）` : name;
+            return contactIds.has(memberId) ? `${name} (Sudah berteman dengan pengguna)` : name;
         })
         .filter((name): name is string => Boolean(name));
 
     const lines: string[] = [];
-    lines.push(`当前世界观：${group.name}。`);
+    lines.push(`Pandangan dunia saat ini: ${group.name}。`);
     if (worldDescription) {
-        lines.push(`世界观描述：${worldDescription}`);
+        lines.push(`Deskripsi pandangan dunia: ${worldDescription}`);
     }
     if (memberNames.length > 0 && (groups.length > 1 || group.id !== DEFAULT_CHARACTER_WORLD_ID || worldDescription)) {
-        lines.push(`同世界角色：${memberNames.join("、")}。`);
+        lines.push(`Karakter di dunia yang sama: ${memberNames.join("、")}。`);
     }
 
     for (const relation of group.relations) {
         const fromName = nameById.get(relation.fromCharacterId);
         const toName = nameById.get(relation.toCharacterId);
         if (!fromName || !toName) continue;
-        lines.push(`${fromName}是${toName}的${relation.label}。`);
+        lines.push(`${fromName} Ya ${toName} dari ${relation.label}。`);
     }
 
     // 一跳视角简介：与 viewer 拉过线的角色，附上各自的简量人设，
@@ -374,7 +374,7 @@ export function formatCharacterRelationsForPrompt(characterId: string): string {
         briefLines.push(`- ${counterpart.name}：${brief}`);
     }
     if (briefLines.length > 0) {
-        lines.push("与你有关系的角色简介（供你在提及、转述或与其互动时保持其人设一致）：");
+        lines.push("Profil singkat karakter yang berhubungan dengan Anda (agar konsisten saat Anda menyebutkan, merujuk, atau berinteraksi dengannya):");
         lines.push(...briefLines);
     }
 

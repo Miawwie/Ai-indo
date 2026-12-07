@@ -103,7 +103,7 @@ async function resolveReadingInput(
     // Short-term context
     const { recentBlocks, truncatedHistory, unifiedRecentItems } = prepareShortTermContext(characterId, "chat", {
         history: options.history,
-        userName: userIdentity?.name ?? "用户",
+        userName: userIdentity?.name ?? "pengguna",
     });
     const readingConfig = loadReadingInteractionConfig();
 
@@ -159,8 +159,8 @@ function formatChapterContent(paragraphs: string[]): string {
 }
 
 function formatAnnotationHistory(annotations: ReadingAnnotation[]): string {
-    if (annotations.length === 0) return "（暂无批注）";
-    return annotations.map(a => `[批注:${a.paragraphIndex + 1}] ${a.content}`).join("\n");
+    if (annotations.length === 0) return "(Belum ada anotasi)";
+    return annotations.map(a => `[Anotasi: ${a.paragraphIndex + 1}] ${a.content}`).join("\n");
 }
 
 function formatBatchChapterContent(targets: AnnotationTarget[]): string {
@@ -168,7 +168,7 @@ function formatBatchChapterContent(targets: AnnotationTarget[]): string {
 }
 
 function formatBatchAnnotationHistory(annotations: ReadingAnnotation[], targets: AnnotationTarget[]): string {
-    if (annotations.length === 0) return "（暂无批注）";
+    if (annotations.length === 0) return "(Belum ada anotasi)";
 
     const targetIndexMap = new Map<string, number>();
     targets.forEach((target, index) => {
@@ -178,16 +178,16 @@ function formatBatchAnnotationHistory(annotations: ReadingAnnotation[], targets:
     const lines = annotations.flatMap((annotation) => {
         const relativeIndex = targetIndexMap.get(`${annotation.chapterIndex}:${annotation.paragraphIndex}`);
         if (!relativeIndex) return [];
-        return [`[批注:${relativeIndex}][角色:${annotation.characterName}] ${annotation.content}`];
+        return [`[Anotasi: ${relativeIndex} ][Karakter: ${annotation.characterName}] ${annotation.content}`];
     });
 
-    return lines.length > 0 ? lines.join("\n") : "（暂无批注）";
+    return lines.length > 0 ? lines.join("\n") : "(Belum ada anotasi)";
 }
 
 function formatAnnotationActionContext(annotations: ReadingAnnotation[]): string {
-    if (annotations.length === 0) return "（当前范围暂无批注）";
+    if (annotations.length === 0) return "(Tidak ada anotasi dalam cakupan saat ini)";
     return annotations
-        .map((annotation) => `- ID=${annotation.id} | 段落=${annotation.paragraphIndex + 1} | 角色=${annotation.characterName} | 内容=${annotation.content}`)
+        .map((annotation) => `- ID=${annotation.id} | Paragraf= ${annotation.paragraphIndex + 1} | Karakter= ${annotation.characterName} | Konten= ${annotation.content}`)
         .join("\n");
 }
 
@@ -290,7 +290,7 @@ export async function generateAnnotationBatch(
     characterId: string,
 ): Promise<ReadingAnnotation[]> {
     const character = loadCharacters().find(c => c.id === characterId);
-    if (!character) throw new Error("角色不存在");
+    if (!character) throw new Error("Karakter tidak ada");
     if (targets.length === 0) return [];
 
     const resolved = await resolveReadingInput(characterId, ["reading", "annotate"], {
@@ -299,7 +299,7 @@ export async function generateAnnotationBatch(
         chapterContent: formatBatchChapterContent(targets),
         annotationHistory: formatBatchAnnotationHistory(existingAnnotations, targets),
     });
-    if (!resolved) throw new Error("未找到 API 配置，请在设置中绑定 API");
+    if (!resolved) throw new Error("Konfigurasi API tidak ditemukan, harap tautkan API di pengaturan");
 
     const { input, apiConfig, preset } = resolved;
     const llmMessages = assemblePromptPayload(input);
@@ -312,7 +312,7 @@ export async function generateAnnotationBatch(
         input.appTags,
         input.userIdentity?.name,
     );
-    if (!responseText) throw new Error("API 返回空内容");
+    if (!responseText) throw new Error("API mengembalikan konten kosong");
     if (responseText.includes("[无批注]")) return [];
 
     // Parse [批注:N]...[/批注]
@@ -346,7 +346,7 @@ export async function previewReadingAnnotationPrompt(
     characterId: string,
 ): Promise<{ messages: LLMMessage[]; characterName: string; model: string; presetName: string }> {
     const character = loadCharacters().find(c => c.id === characterId);
-    if (!character) throw new Error("角色不存在");
+    if (!character) throw new Error("Karakter tidak ada");
 
     const targets = chapter.paragraphs.map((text, paragraphIndex) => ({
         chapterIndex: chapter.index,
@@ -359,14 +359,14 @@ export async function previewReadingAnnotationPrompt(
         chapterContent: formatBatchChapterContent(targets),
         annotationHistory: formatBatchAnnotationHistory(existingAnnotations, targets),
     });
-    if (!resolved?.apiConfig) throw new Error("未找到 API 配置，请在设置中绑定 API");
+    if (!resolved?.apiConfig) throw new Error("Konfigurasi API tidak ditemukan, harap tautkan API di pengaturan");
 
     const llmMessages = assemblePromptPayload(resolved.input);
     return {
         messages: previewMessagesForApi(resolved.apiConfig, resolved.preset, llmMessages),
-        characterName: `阅读:${character.name}`,
+        characterName: `Membaca: ${character.name}`,
         model: resolved.apiConfig.defaultModel,
-        presetName: resolved.preset?.name ?? "默认预设",
+        presetName: resolved.preset?.name ?? "Preset Default",
     };
 }
 
@@ -377,7 +377,7 @@ export async function previewReadingDiscussPrompt(
     characterId: string,
 ): Promise<{ messages: LLMMessage[]; characterName: string; model: string; presetName: string }> {
     const character = loadCharacters().find(c => c.id === characterId);
-    if (!character) throw new Error("角色不存在");
+    if (!character) throw new Error("Karakter tidak ada");
 
     const history = loadChatMessages(session.id);
     const resolved = await resolveReadingInput(characterId, ["reading", "discuss"], {
@@ -387,14 +387,14 @@ export async function previewReadingDiscussPrompt(
         annotationHistory: formatAnnotationActionContext(context.annotations),
         history,
     });
-    if (!resolved?.apiConfig) throw new Error("未找到 API 配置，请在设置中绑定 API");
+    if (!resolved?.apiConfig) throw new Error("Konfigurasi API tidak ditemukan, harap tautkan API di pengaturan");
 
     const llmMessages = assemblePromptPayload(resolved.input);
     return {
         messages: previewMessagesForApi(resolved.apiConfig, resolved.preset, llmMessages),
-        characterName: `阅读对话:${character.name}`,
+        characterName: `Baca Percakapan: ${character.name}`,
         model: resolved.apiConfig.defaultModel,
-        presetName: resolved.preset?.name ?? "默认预设",
+        presetName: resolved.preset?.name ?? "Preset Default",
     };
 }
 

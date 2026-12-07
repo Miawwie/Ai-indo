@@ -103,7 +103,7 @@ function insertPngTextChunk(u8: Uint8Array, keyword: string, text: string): Uint
         if (type === "IEND") { iendOffset = offset; break; }
         offset += 12 + length;
     }
-    if (iendOffset < 0) throw new Error("PNG 结构异常。");
+    if (iendOffset < 0) throw new Error("Struktur PNG tidak normal.");
     const kwBytes = new TextEncoder().encode(keyword);
     const textBytes = Uint8Array.from(text, (ch) => ch.charCodeAt(0) & 0xff); // base64 是纯 ASCII
     const payload = new Uint8Array(kwBytes.length + 1 + textBytes.length);
@@ -127,7 +127,7 @@ function insertPngTextChunk(u8: Uint8Array, keyword: string, text: string): Uint
 /** 从 PNG 卡解析材料；酒馆卡等第三方格式一律报错 */
 export function parseMixMaterialsFromPng(buffer: ArrayBuffer): MixMaterial[] {
     const u8 = new Uint8Array(buffer);
-    if (!isPng(u8)) throw new Error("这不是一个有效的 PNG 文件。");
+    if (!isPng(u8)) throw new Error("Ini bukan berkas PNG yang valid.");
     const chunks = readPngTextChunks(u8);
     const ours = chunks.get(PNG_KEYWORD);
     if (ours) {
@@ -135,14 +135,14 @@ export function parseMixMaterialsFromPng(buffer: ArrayBuffer): MixMaterial[] {
         try {
             json = decodeURIComponent(escape(atob(ours.trim())));
         } catch {
-            throw new Error("这张卡的数据已损坏，请重新导出一张。");
+            throw new Error("Data kartu ini rusak, silakan ekspor ulang.");
         }
         return parseMixMaterialsFromJson(json);
     }
     if (THIRD_PARTY_PNG_KEYWORDS.some((kw) => chunks.has(kw))) {
-        throw new Error("不支持第三方角色卡格式。");
+        throw new Error("Format kartu karakter pihak ketiga tidak didukung.");
     }
-    throw new Error("这张 PNG 里没有特调卡数据。");
+    throw new Error("Tidak ada data kartu khusus di dalam PNG ini.");
 }
 
 /** 把封面 dataURL 画成 PNG 底图；无封面时画一张纯色占位卡 */
@@ -153,12 +153,12 @@ async function buildCardImage(card: MixMaterial): Promise<Uint8Array> {
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("当前环境不支持画布。");
+    if (!ctx) throw new Error("Lingkungan saat ini tidak mendukung kanvas.");
     if (card.cover) {
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
             const el = new Image();
             el.onload = () => resolve(el);
-            el.onerror = () => reject(new Error("封面解码失败"));
+            el.onerror = () => reject(new Error("Gagal mendekode sampul"));
             el.src = card.cover as string;
         });
         // cover 填满裁切
@@ -179,7 +179,7 @@ async function buildCardImage(card: MixMaterial): Promise<Uint8Array> {
         ctx.fillText(card.name.slice(0, 12), W / 2, H / 2);
     }
     const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG 编码失败"))), "image/png");
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Gagal mengenkode PNG"))), "image/png");
     });
     return new Uint8Array(await blob.arrayBuffer());
 }
@@ -256,7 +256,7 @@ export function parseMixMaterialsFromJson(text: string): MixMaterial[] {
         try {
             parsed = JSON.parse(repaired ?? "");
         } catch {
-            throw new Error("这不是一个有效的 JSON 文件。");
+            throw new Error("Ini bukan berkas JSON yang valid.");
         }
     }
 
@@ -330,9 +330,9 @@ export function parseMixMaterialsFromJson(text: string): MixMaterial[] {
             return Boolean(data && typeof data === "object" && "first_mes" in (data as Record<string, unknown>));
         };
         if (candidates.some(isThirdPartyCard)) {
-            throw new Error("不支持第三方角色卡格式。");
+            throw new Error("Format kartu karakter pihak ketiga tidak didukung.");
         }
-        throw new Error("文件里没有能认出来的材料。");
+        throw new Error("Tidak ada bahan yang dikenali di dalam berkas.");
     }
     return materials;
 }
@@ -361,7 +361,7 @@ export async function exportMixRecipeFile(recipe: MixRecipe): Promise<void> {
     const { publishedId: _p, publishedAt: _a, imported: _i, ...cleanRecipe } = recipe;
     const payload: MixRecipeTransferFile = { mark: RECIPE_FILE_MARK, version: FILE_VERSION, recipe: cleanRecipe as MixRecipe, materials };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    await downloadFile(blob, `${safeFileName(recipe.name)}.配方.json`);
+    await downloadFile(blob, `${safeFileName(recipe.name)} .resep.json`);
 }
 
 /**
@@ -379,10 +379,10 @@ export function parseMixRecipeFile(text: string): { recipe: MixRecipe; materials
     const record = parsed as Record<string, unknown>;
     if (record.mark !== RECIPE_FILE_MARK) return null;
     const rawRecipe = record.recipe as Record<string, unknown> | undefined;
-    if (!rawRecipe || typeof rawRecipe !== "object") throw new Error("配方文件缺少配方本体。");
+    if (!rawRecipe || typeof rawRecipe !== "object") throw new Error("Berkas resep kehilangan isi resepnya.");
     const name = typeof rawRecipe.name === "string" ? rawRecipe.name.trim() : "";
     const slotsRaw = rawRecipe.slots;
-    if (!name || !slotsRaw || typeof slotsRaw !== "object") throw new Error("配方文件缺少名称或槽位。");
+    if (!name || !slotsRaw || typeof slotsRaw !== "object") throw new Error("Berkas resep kehilangan nama atau slot.");
     // 槽位只收认识的种类与合法条目；条件原样带过（渲染端自会容错）
     const slots: MixRecipe["slots"] = {};
     for (const kind of MIX_SLOT_ORDER) {
@@ -394,7 +394,7 @@ export function parseMixRecipeFile(text: string): { recipe: MixRecipe; materials
             .map((e) => ({ materialId: e.materialId, when: e.when } as MixSlotEntry));
         if (kept.length) slots[kind] = kept;
     }
-    if (!slots.character?.length) throw new Error("配方文件缺角色卡槽。");
+    if (!slots.character?.length) throw new Error("Berkas resep kehilangan slot kartu karakter.");
     const materialsRaw = Array.isArray(record.materials) ? record.materials : [];
     const materials: MixMaterial[] = [];
     for (const candidate of materialsRaw) {
@@ -449,10 +449,10 @@ export function importMixRecipePack(pack: { recipe: MixRecipe; materials: MixMat
         saveMixMaterial({ ...material, imported: true, author: signed || material.author });
     }
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(MIX_CABINET_UPDATED_EVENT));
-    const keptNote = kept > 0 ? `（其中 ${kept} 味柜里已有你自己的原件，直接沿用）` : "";
+    const keptNote = kept > 0 ? `(di mana ${kept} sudah ada aslinya di rak rasa, langsung digunakan)` : "";
     const prior = loadMixRecipes().find((r) => r.id === pack.recipe.id);
     if (prior && !prior.imported) {
-        return `配方「${prior.name}」已是吧台里你自己的原杯，未覆盖；${pack.materials.length} 味材料已处理${keptNote}`;
+        return `Resep " ${prior.name} " sudah menjadi gelas asli Anda di bar, tidak ditimpa; ${pack.materials.length} bahan rasa telah diproses ${keptNote}`;
     }
     saveMixRecipe({
         ...pack.recipe,
@@ -460,5 +460,5 @@ export function importMixRecipePack(pack: { recipe: MixRecipe; materials: MixMat
         author: signed || pack.recipe.author,
         createdAt: prior?.createdAt ?? pack.recipe.createdAt,
     });
-    return `配方「${pack.recipe.name}」已入吧台，${pack.materials.length} 味材料入柜${keptNote}——导入的作品不能发布，材料内容不可改，搭配可以自己换`;
+    return `Resep " ${pack.recipe.name} " telah masuk ke bar, ${pack.materials.length} bahan rasa masuk ke rak ${keptNote} --Karya yang diimpor tidak dapat dipublikasikan, isi bahan tidak dapat diubah, kombinasi dapat diubah sendiri`;
 }

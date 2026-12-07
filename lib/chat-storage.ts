@@ -294,19 +294,19 @@ export const CHAT_RESPONSE_BATCH_REPLACED_EVENT = "chat-response-batch-replaced"
 
 // ── Media Preview Map ─────────────────────────
 const MEDIA_PREVIEW_MAP: Record<string, string> = {
-    image: "[图片]", audio: "[语音]", video: "[视频]",
-    red_packet: "[红包]", transfer: "[转账]", location: "[位置]",
-    poke: "[拍了拍你]", sticker: "[表情]", quote: "[引用]", dice: "[掷骰子]",
-    gift: "[礼物]",
-    contact_card: "[名片]",
-    payment_request: "[代付请求]",
-    music: "[音乐]",
-    music_share: "[音乐分享]",
-    xiaohongshu_note_share: "[小红书分享]",
-    app_card: "[应用卡片]",
-    tool_notice: "[执行动作]",
-    system_instruction: "[系统指令]",
-    media_file: "[文件]",
+    image: "[gambar]", audio: "[Suara]", video: "[Video]",
+    red_packet: "[Angpao]", transfer: "[Transfer]", location: "[Lokasi]",
+    poke: "[Menepukmu]", sticker: "[Emoji]", quote: "[Kutipan]", dice: "[Lempar Dadu]",
+    gift: "[Hadiah]",
+    contact_card: "[Kartu Nama]",
+    payment_request: "[Permintaan Bayar]",
+    music: "[Musik]",
+    music_share: "[Berbagi Musik]",
+    xiaohongshu_note_share: "[Berbagi Xiaohongshu]",
+    app_card: "[Kartu Aplikasi]",
+    tool_notice: "[Jalankan Aksi]",
+    system_instruction: "[Perintah Sistem]",
+    media_file: "[Berkas]",
 };
 
 export function isReadingDiscussMessage(msg: Pick<ChatMessage, "origin" | "mediaType">): boolean {
@@ -324,20 +324,20 @@ export function getChatMessagePreview(msg: ChatMessage): string {
     const toYou = (text: string) => userName ? text.replace(new RegExp(userName, "g"), "你") : text;
 
     // Retracted: "你/对方撤回了一条消息"
-    if (msg.isRetracted) return (msg.role === "user" ? "你" : "对方") + "撤回了一条消息";
+    if (msg.isRetracted) return (msg.role === "user" ? "Anda" : "sisi lain") + "Menarik pesan";
 
     if (msg.mediaType === "tool_result" || msg.mediaType === "tool_call") return "";
     if (msg.mediaType === "quote" && msg.content) return msg.content;
     if (msg.mediaType === "music_notify") return msg.content;
     if (msg.mediaType === "memory_write_request") {
         const status = msg.mediaData?.memoryRequestStatus;
-        if (status === "approved") return "[已写入长期记忆]";
-        if (status === "ignored") return "[已忽略记忆写入]";
-        return "[记忆写入申请]";
+        if (status === "approved") return "[Telah ditulis ke ingatan jangka panjang]";
+        if (status === "ignored") return "[Penulisan ingatan diabaikan]";
+        return "[Permohonan penulisan ingatan]";
     }
     if (isSystemInstructionMessage(msg)) {
         const content = msg.content.trim();
-        return content ? `[系统指令] ${content}` : "[系统指令]";
+        return content ? `[Perintah sistem] ${content}` : "[Perintah Sistem]";
     }
 
     // Action notifications: show natural language with user name → "你"
@@ -351,15 +351,15 @@ export function getChatMessagePreview(msg: ChatMessage): string {
     // Call messages: stored as assistant/user role, detect by content
     const callInit = msg.content?.match(/\[我向(.+?)发起了((?:语音|视频)通话)\]/);
     if (callInit) {
-        if (msg.role === "user") return `你向${callInit[1]}发起了${callInit[2]}`;
+        if (msg.role === "user") return `kamu untuk ${callInit[1]} dimulai ${callInit[2]}`;
         const sess = _sessionsCache.find(s => s.id === msg.sessionId);
         const charName = msg.senderName || (!sess?.isGroup
             ? loadCharacters().find(c => c.id === sess?.contactId)?.name
             : undefined);
         if (sess?.isGroup || callInit[1] === "群聊") {
-            return `${charName || "对方"}向群聊发起了${callInit[2]}`;
+            return `${charName || "sisi lain"} Memulai obrolan grup ${callInit[2]}`;
         }
-        return `${charName || "对方"}向你发起了${callInit[2]}`;
+        return `${charName || "sisi lain"} Diprakarsai kepada Anda ${callInit[2]}`;
     }
     const callHangup = msg.content?.match(/\[我挂断了((?:群?(?:语音|视频))通话)\]/);
     if (callHangup) {
@@ -367,24 +367,24 @@ export function getChatMessagePreview(msg: ChatMessage): string {
         return dur ? `${callHangup[1]} ${dur}` : callHangup[1];
     }
     const callReject = msg.content?.match(/\[我拒绝了((?:群?(?:语音|视频))通话)\]/);
-    if (callReject) return `你拒绝了${callReject[1]}`;
+    if (callReject) return `Anda menolak ${callReject[1]}`;
     const callCancel = msg.content?.match(/\[我取消了((?:群?(?:语音|视频))通话)\]/);
-    if (callCancel) return `你取消了${callCancel[1]}`;
+    if (callCancel) return `Anda membatalkan ${callCancel[1]}`;
 
     // Poke: "你 拍了拍 XX" / "XX 拍了拍 你" (no brackets, user name → "你")
     if (msg.mediaType === "poke") {
-        const sender = msg.mediaData?.pokeSender || (msg.role === "user" ? "你" : "对方");
-        const target = msg.mediaData?.pokeTarget || (msg.role === "user" ? "对方" : "你");
-        const dSender = (userName && sender === userName) ? "你" : sender;
-        const dTarget = (userName && target === userName) ? "你" : target;
-        return `${dSender} 拍了拍 ${dTarget}`;
+        const sender = msg.mediaData?.pokeSender || (msg.role === "user" ? "Anda" : "sisi lain");
+        const target = msg.mediaData?.pokeTarget || (msg.role === "user" ? "sisi lain" : "Anda");
+        const dSender = (userName && sender === userName) ? "Anda" : sender;
+        const dTarget = (userName && target === userName) ? "Anda" : target;
+        return `${dSender} ditepuk ${dTarget}`;
     }
     if (msg.mediaType === "media_file" && msg.mediaData?.fileType === "image") {
-        return msg.mediaData.label ? `[图片] ${msg.mediaData.label}` : "[图片]";
+        return msg.mediaData.label ? `[Gambar] ${msg.mediaData.label}` : "[gambar]";
     }
     if (msg.mediaType === "image") {
         const label = msg.mediaData?.label?.trim();
-        return label ? `[图片] ${label}` : "[图片]";
+        return label ? `[Gambar] ${label}` : "[gambar]";
     }
     if (msg.mediaType === "app_card") {
         const appName = msg.mediaData?.appName || "APP";
@@ -404,12 +404,12 @@ export function getChatMessagePreview(msg: ChatMessage): string {
         const initiate = c.match(/\[我向(.+?)发起了((?:语音|视频)通话)\]/);
         if (initiate) {
             const target = initiate[1];
-            if (userName && target === userName) return `对方发起了${initiate[2]}`;
-            return `你发起了${initiate[2]}`;
+            if (userName && target === userName) return `Pihak lain memulai ${initiate[2]}`;
+            return `Anda memulai ${initiate[2]}`;
         }
         // Follow-up AI initiated: [我发起了语音通话] → 对方发起了语音通话
         const initNoTarget = c.match(/\[我发起了((?:语音|视频)通话)\]/);
-        if (initNoTarget) return `对方发起了${initNoTarget[1]}`;
+        if (initNoTarget) return `Pihak lain memulai ${initNoTarget[1]}`;
         // Hangup: [我挂断了语音通话] → 语音通话 05:23 (duration from mediaData or legacy content)
         const hangup = c.match(/\[我挂断了(群?(?:语音|视频)通话)\](?:\(时长\s*(\d+:\d+)\))?/);
         if (hangup) {
@@ -418,10 +418,10 @@ export function getChatMessagePreview(msg: ChatMessage): string {
         }
         // Reject: [我拒绝了语音通话] → 你拒绝了语音通话
         const reject = c.match(/\[我拒绝了(群?(?:语音|视频)通话)\]/);
-        if (reject) return `你拒绝了${reject[1]}`;
+        if (reject) return `Anda menolak ${reject[1]}`;
         // Cancel: [我取消了语音通话] → 你取消了语音通话
         const cancel = c.match(/\[我取消了(群?(?:语音|视频)通话)\]/);
-        if (cancel) return `你取消了${cancel[1]}`;
+        if (cancel) return `Anda membatalkan ${cancel[1]}`;
         // Other system messages: user name → "你"
         return toYou(c);
     }
@@ -1251,11 +1251,11 @@ function messageToEditableRawPart(message: ChatMessage): string {
     if (message.mediaType === "poke") {
         const sender = message.mediaData?.pokeSender?.trim();
         const target = message.mediaData?.pokeTarget?.trim();
-        if (sender && target) return `[${sender}拍了拍${target}]`;
+        if (sender && target) return `[${sender} ditepuk ${target}]`;
     }
     if (message.mediaType === "image") {
         const label = message.mediaData?.label?.trim() || message.content.trim();
-        if (label) return `[照片:${label}]`;
+        if (label) return `[Foto: ${label}]`;
     }
     return message.content.trim();
 }
@@ -1273,8 +1273,8 @@ function rebuildEditableRawFromRemainingBatch(messages: ChatMessage[]): string {
     );
     const headerParts = [
         formatStateValuesForRaw(metaCarrier?.stateValues),
-        metaCarrier?.statusPanel ? `[状态栏]${metaCarrier.statusPanel}[/状态栏]` : "",
-        metaCarrier?.innerMonologue ? `[内心]${metaCarrier.innerMonologue}[/内心]` : "",
+        metaCarrier?.statusPanel ? `[Bilah status] ${metaCarrier.statusPanel} [/bilah status]` : "",
+        metaCarrier?.innerMonologue ? `[Batin] ${metaCarrier.innerMonologue} [/Batin]` : "",
     ].filter(Boolean);
     const bodyParts = sorted
         .map(messageToEditableRawPart)
@@ -1287,7 +1287,7 @@ function normalizeParsedRawPartForCompare(part: ReturnType<typeof parseAIRespons
     if (part.mediaType === "poke") {
         const sender = part.mediaData?.pokeSender?.trim();
         const target = part.mediaData?.pokeTarget?.trim();
-        return sender && target ? `${sender} 拍了拍 ${target}` : "";
+        return sender && target ? `${sender} ditepuk ${target}` : "";
     }
     if (part.mediaType === "image") {
         return part.mediaData?.label?.trim() || part.content.trim();
@@ -1557,7 +1557,7 @@ export function retractChatMessage(messageId: string) {
         const sessions = loadChatSessions();
         const sessIdx = sessions.findIndex(s => s.id === sessionId);
         if (sessIdx !== -1 && lastMsg && sessions[sessIdx].lastMessageId === lastMsg.id) {
-            sessions[sessIdx].lastMessagePreview = "撤回了一条消息";
+            sessions[sessIdx].lastMessagePreview = "Menarik pesan";
             saveChatSessions(sessions);
         }
     }
@@ -1837,20 +1837,20 @@ function replacePhotoDirectiveDescription(
     const withExplicitMode = text.replace(/\[照片[:：]\s*(使用参考图|不使用参考图)\s*[:：]\s*([^\]]+?)\]/g, (full, mode: string, desc: string) => {
         if (desc.trim() !== oldDesc) return full;
         const targetMode = nextUseReferenceImage !== undefined
-            ? (nextUseReferenceImage ? "使用参考图" : "不使用参考图")
+            ? (nextUseReferenceImage ? "Gunakan gambar referensi" : "Jangan gunakan gambar referensi")
             : mode;
         if (targetMode === mode && desc.trim() === nextDesc) return full;
         changed = true;
-        return `[照片:${targetMode}:${nextDesc}]`;
+        return `[Foto: ${targetMode}:${nextDesc}]`;
     });
     if (changed) return withExplicitMode;
 
     return text.replace(/\[照片[:：]\s*([^\]]+?)\]/g, (full, desc: string) => {
         if (desc.trim() !== oldDesc) return full;
         const targetMode = nextUseReferenceImage !== undefined
-            ? (nextUseReferenceImage ? "使用参考图" : "不使用参考图")
+            ? (nextUseReferenceImage ? "Gunakan gambar referensi" : "Jangan gunakan gambar referensi")
             : undefined;
-        const replacement = targetMode ? `[照片:${targetMode}:${nextDesc}]` : `[照片:${nextDesc}]`;
+        const replacement = targetMode ? `[Foto: ${targetMode}:${nextDesc}]` : `[Foto: ${nextDesc}]`;
         if (replacement === full) return full;
         changed = true;
         return replacement;

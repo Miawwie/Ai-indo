@@ -39,7 +39,7 @@ export function resolveContactCard(recommenderCharacterId: string, contactName: 
 
 function messageHistoryLine(msg: ChatMessage, recommenderName: string): string | null {
     if (msg.role !== "user" && msg.role !== "assistant") return null;
-    const speaker = msg.role === "user" ? "用户" : recommenderName;
+    const speaker = msg.role === "user" ? "pengguna" : recommenderName;
     const text = (msg.content || msg.mediaData?.label || "").trim();
     if (!text) return null;
     return `${speaker}：${text.slice(0, 200)}`;

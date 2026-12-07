@@ -186,7 +186,7 @@ export function loadChatOfflineProjectionEntries(
                 sessionId: session.id,
                 ...(session.isGroup ? { groupSessionId: session.id } : {}),
                 timestamp: turn.createdAt,
-                content: `[事件 ${ts}] ${summaryText}`,
+                content: `[Peristiwa ${ts}] ${summaryText}`,
             });
         }
     }
@@ -269,5 +269,5 @@ export function getChatOfflineTurnPreview(turn: ChatOfflineTurn | null): string 
     if (!turn) return "";
     const source = turn.summary.trim() || turn.assistantContent.trim() || turn.userContent.trim();
     const text = compactProjectionText(source, 60);
-    return text ? `[线下] ${text}` : "";
+    return text ? `[Luring] ${text}` : "";
 }

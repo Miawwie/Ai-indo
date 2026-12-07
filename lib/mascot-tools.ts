@@ -50,12 +50,12 @@ export type MascotToolPackage = {
 // ── CSS 工具 ──
 const CSS_LOCATION_ENUM = ["chat_app", "chat_session", "mascot_chat", "story", "music", "calendar"];
 
-const SESSION_NAME_DESC = "（仅 location=chat_session 或 story 时使用）会话名：聊天室填角色名/备注名/群名；剧情会话填角色名/标题。不传则用当前页面正在打开的会话；当前页面没打开会话时，工具会返回可选会话列表让你确认。mascot_chat 不需要传。";
+const SESSION_NAME_DESC = "(Hanya digunakan saat location=chat_session atau story) Nama sesi: Ruang obrolan diisi dengan nama karakter/nama catatan/nama grup; sesi cerita diisi dengan nama karakter/judul. Jika tidak diteruskan, sesi yang sedang dibuka di halaman saat ini akan digunakan; jika tidak ada sesi yang dibuka di halaman saat ini, alat akan mengembalikan daftar sesi opsional untuk Anda konfirmasi. mascot_chat tidak perlu diteruskan.";
 
 const READ_CSS_SCHEMA = {
     type: "object",
     properties: {
-        location: { type: "string", enum: CSS_LOCATION_ENUM, description: "CSS 位置；不传则返回所有位置的状态概览" },
+        location: { type: "string", enum: CSS_LOCATION_ENUM, description: "Posisi CSS; jika tidak diteruskan, kembalikan ikhtisar status semua posisi" },
         sessionName: { type: "string", description: SESSION_NAME_DESC },
     },
     additionalProperties: false,
@@ -64,8 +64,8 @@ const READ_CSS_SCHEMA = {
 const OVERWRITE_CSS_SCHEMA = {
     type: "object",
     properties: {
-        location: { type: "string", enum: CSS_LOCATION_ENUM, description: "CSS 位置" },
-        css: { type: "string", description: "新的完整 CSS 内容，会替换该位置的所有 CSS" },
+        location: { type: "string", enum: CSS_LOCATION_ENUM, description: "Posisi CSS" },
+        css: { type: "string", description: "Konten CSS lengkap baru, akan menggantikan semua CSS di posisi tersebut" },
         sessionName: { type: "string", description: SESSION_NAME_DESC },
     },
     required: ["location", "css"],
@@ -75,7 +75,7 @@ const OVERWRITE_CSS_SCHEMA = {
 const CLEAR_CSS_SCHEMA = {
     type: "object",
     properties: {
-        location: { type: "string", enum: CSS_LOCATION_ENUM, description: "CSS 位置" },
+        location: { type: "string", enum: CSS_LOCATION_ENUM, description: "Posisi CSS" },
         sessionName: { type: "string", description: SESSION_NAME_DESC },
     },
     required: ["location"],
@@ -88,11 +88,11 @@ const IMAGE_ASSET_KIND_ENUM = ["bubble", "icon", "texture", "background", "misc"
 const GENERATE_IMAGE_ASSET_SCHEMA = {
     type: "object",
     properties: {
-        description: { type: "string", description: "要生成的图片素材描述。用于 CSS 的素材应明确用途、颜色和尺寸倾向。制作气泡/图标时，不要要求透明背景；应要求纯白背景/solid white background、不要透明棋盘格/checkerboard、不要示例文字/水印、主体四周留白，生成后再用「去底透明」转透明。制作九宫格气泡时，重要装饰应靠四角或尾部，避开顶部/底部横向中间、左右竖向中间和中心拉伸区。" },
-        kind: { type: "string", enum: IMAGE_ASSET_KIND_ENUM, description: "素材类型：bubble=聊天气泡，icon=图标，texture=纹理，background=背景，misc=其他" },
-        label: { type: "string", description: "素材名称，便于后续读取/裁切/上传" },
-        characterId: { type: "string", description: "可选：使用某角色参考图时传角色 id" },
-        useReferenceImage: { type: "boolean", description: "是否使用角色参考图；不确定不要传 true" },
+        description: { type: "string", description: "Deskripsi materi gambar yang akan dihasilkan. Materi yang digunakan untuk CSS harus memperjelas tujuan, warna, dan kecenderungan ukuran. Saat membuat gelembung/ikon, jangan meminta latar belakang transparan; Anda harus meminta latar belakang putih murni/solid white background, tidak ada papan catur transparan/checkerboard, tidak ada teks contoh/tanda air, sisakan ruang kosong di sekitar subjek, lalu gunakan \"Hapus Latar Belakang Transparan\" untuk membuatnya transparan. Saat membuat gelembung sembilan kotak (9-grid), dekorasi penting harus dekat dengan empat sudut atau ekor, menghindari bagian tengah horizontal atas/bawah, tengah vertikal kiri/kanan, dan area peregangan tengah." },
+        kind: { type: "string", enum: IMAGE_ASSET_KIND_ENUM, description: "Jenis materi: bubble=gelembung obrolan, icon=ikon, texture=tekstur, background=latar belakang, misc=lainnya" },
+        label: { type: "string", description: "Nama materi, untuk memudahkan pembacaan/pemotongan/pengunggahan selanjutnya" },
+        characterId: { type: "string", description: "Opsional: Teruskan ID karakter saat menggunakan gambar referensi karakter" },
+        useReferenceImage: { type: "boolean", description: "Apakah akan menggunakan gambar referensi karakter; jika tidak yakin, jangan teruskan true" },
     },
     required: ["description"],
     additionalProperties: false,
@@ -101,7 +101,7 @@ const GENERATE_IMAGE_ASSET_SCHEMA = {
 const LIST_USER_IMAGES_SCHEMA = {
     type: "object",
     properties: {
-        limit: { type: "number", description: "最多返回多少张最近用户图片，默认 12，最大 20" },
+        limit: { type: "number", description: "Berapa banyak gambar pengguna terbaru yang akan dikembalikan, default 12, maksimum 20" },
     },
     additionalProperties: false,
 };
@@ -109,11 +109,11 @@ const LIST_USER_IMAGES_SCHEMA = {
 const IMPORT_USER_IMAGE_ASSET_SCHEMA = {
     type: "object",
     properties: {
-        sourceImageId: { type: "string", description: "用户图片 id，从「列出用户图片」获取；不传则默认导入 user_image_1" },
-        messageOffset: { type: "number", description: "可选：第几条带图用户消息，0=最近；传 sourceImageId 时忽略" },
-        imageIndex: { type: "number", description: "可选：同一条消息里的第几张图，0=第一张；传 sourceImageId 时忽略" },
-        kind: { type: "string", enum: IMAGE_ASSET_KIND_ENUM, description: "素材类型：bubble=聊天气泡，icon=图标，texture=纹理，background=背景，misc=其他" },
-        label: { type: "string", description: "导入后的素材名称" },
+        sourceImageId: { type: "string", description: "ID gambar pengguna, diperoleh dari \"Daftar Gambar Pengguna\"; jika tidak diteruskan, default mengimpor user_image_1" },
+        messageOffset: { type: "number", description: "Opsional: Pesan pengguna dengan gambar ke-berapa, 0=terbaru; abaikan saat meneruskan sourceImageId" },
+        imageIndex: { type: "number", description: "Opsional: Gambar ke-berapa dalam pesan yang sama, 0=gambar pertama; abaikan saat meneruskan sourceImageId" },
+        kind: { type: "string", enum: IMAGE_ASSET_KIND_ENUM, description: "Jenis materi: bubble=gelembung obrolan, icon=ikon, texture=tekstur, background=latar belakang, misc=lainnya" },
+        label: { type: "string", description: "Nama materi setelah diimpor" },
     },
     additionalProperties: false,
 };
@@ -121,18 +121,18 @@ const IMPORT_USER_IMAGE_ASSET_SCHEMA = {
 const CROP_IMAGE_ASSET_SCHEMA = {
     type: "object",
     properties: {
-        assetId: { type: "string", description: "素材 id，从「生成图像素材」或「列出读取素材」结果获取" },
-        cropMode: { type: "string", enum: ["coordinates", "auto_trim"], description: "coordinates=按坐标裁切；auto_trim=自动裁掉透明/近似纯色边缘" },
-        unit: { type: "string", enum: ["pixel", "percent"], description: "坐标单位；默认 pixel。percent 表示 0-100 百分比" },
-        x: { type: "number", description: "裁切框左上角 x；coordinates 模式使用" },
-        y: { type: "number", description: "裁切框左上角 y；coordinates 模式使用" },
-        width: { type: "number", description: "裁切框宽度；coordinates 模式使用" },
-        height: { type: "number", description: "裁切框高度；coordinates 模式使用" },
-        padding: { type: "number", description: "裁切框额外保留边距，单位像素；auto_trim 时常用 2-12" },
-        tolerance: { type: "number", description: "auto_trim 的边缘容差，0-255；默认 18，背景边缘不干净时可提高" },
-        outputWidth: { type: "number", description: "可选：输出宽度。不传则使用裁切宽度" },
-        outputHeight: { type: "number", description: "可选：输出高度。不传则使用裁切高度" },
-        label: { type: "string", description: "新素材名称" },
+        assetId: { type: "string", description: "ID materi, diperoleh dari hasil \"Hasilkan Materi Gambar\" atau \"Daftar Materi Baca\"" },
+        cropMode: { type: "string", enum: ["coordinates", "auto_trim"], description: "coordinates=Potong berdasarkan koordinat; auto_trim=Potong otomatis tepi transparan/mendekati warna murni" },
+        unit: { type: "string", enum: ["pixel", "percent"], description: "Satuan koordinat; default pixel. percent berarti persentase 0-100" },
+        x: { type: "number", description: "Sudut kiri atas x dari kotak potong; digunakan dalam mode coordinates" },
+        y: { type: "number", description: "Sudut kiri atas y dari kotak potong; digunakan dalam mode coordinates" },
+        width: { type: "number", description: "Lebar kotak potong; digunakan dalam mode coordinates" },
+        height: { type: "number", description: "Tinggi kotak potong; digunakan dalam mode coordinates" },
+        padding: { type: "number", description: "Margin tambahan area pangkas dalam piksel; umum digunakan 2-12 saat auto_trim" },
+        tolerance: { type: "number", description: "Toleransi tepi auto_trim, 0-255; default 18, dapat dinaikkan jika tepi latar belakang kurang bersih" },
+        outputWidth: { type: "number", description: "Opsional: Lebar output. Jika tidak diisi, menggunakan lebar pangkas" },
+        outputHeight: { type: "number", description: "Opsional: Tinggi output. Jika tidak diisi, menggunakan tinggi pangkas" },
+        label: { type: "string", description: "Nama aset baru" },
     },
     required: ["assetId"],
     additionalProperties: false,
@@ -141,12 +141,12 @@ const CROP_IMAGE_ASSET_SCHEMA = {
 const REMOVE_IMAGE_BACKGROUND_SCHEMA = {
     type: "object",
     properties: {
-        assetId: { type: "string", description: "素材 id" },
-        tolerance: { type: "number", description: "底色容差，0-255；白底/浅灰底默认 36，仍有白边可提高到 45-70" },
-        feather: { type: "number", description: "边缘羽化半径，0-4；默认 2，用来减轻白边锯齿" },
-        backgroundColor: { type: "string", description: "可选：指定要去掉的底色，例如 #ffffff；不传则自动取四角平均色" },
-        format: { type: "string", enum: ["png", "webp"], description: "输出格式；默认 png，保留透明度" },
-        label: { type: "string", description: "新素材名称" },
+        assetId: { type: "string", description: "ID aset" },
+        tolerance: { type: "number", description: "Toleransi warna latar, 0-255; default 36 untuk latar putih/abu-abu muda, dapat dinaikkan ke 45-70 jika masih ada tepi putih" },
+        feather: { type: "number", description: "Jari-jari pelunakan tepi, 0-4; default 2, digunakan untuk mengurangi gerigi tepi putih" },
+        backgroundColor: { type: "string", description: "Opsional: Tentukan warna latar yang ingin dihapus, misalnya #ffffff; jika tidak diisi, otomatis mengambil warna rata-rata keempat sudut" },
+        format: { type: "string", enum: ["png", "webp"], description: "Format output; default png, mempertahankan transparansi" },
+        label: { type: "string", description: "Nama aset baru" },
     },
     required: ["assetId"],
     additionalProperties: false,
@@ -155,12 +155,12 @@ const REMOVE_IMAGE_BACKGROUND_SCHEMA = {
 const CONVERT_IMAGE_ASSET_SCHEMA = {
     type: "object",
     properties: {
-        assetId: { type: "string", description: "素材 id" },
-        format: { type: "string", enum: ["webp", "png", "jpeg"], description: "输出格式；CSS 素材优先 webp" },
-        quality: { type: "number", description: "图片质量，0.1-1；webp/jpeg 有效，默认 0.82" },
-        maxWidth: { type: "number", description: "最大宽度；不传则不放大也不缩小" },
-        maxHeight: { type: "number", description: "最大高度；不传则不放大也不缩小" },
-        label: { type: "string", description: "新素材名称" },
+        assetId: { type: "string", description: "ID aset" },
+        format: { type: "string", enum: ["webp", "png", "jpeg"], description: "Format output; aset CSS diprioritaskan webp" },
+        quality: { type: "number", description: "Kualitas gambar, 0.1-1; berlaku untuk webp/jpeg, default 0.82" },
+        maxWidth: { type: "number", description: "Lebar maksimum; jika tidak diisi, tidak memperbesar atau memperkecil" },
+        maxHeight: { type: "number", description: "Tinggi maksimum; jika tidak diisi, tidak memperbesar atau memperkecil" },
+        label: { type: "string", description: "Nama aset baru" },
     },
     required: ["assetId"],
     additionalProperties: false,
@@ -169,23 +169,23 @@ const CONVERT_IMAGE_ASSET_SCHEMA = {
 const NINE_SLICE_CSS_SCHEMA = {
     type: "object",
     properties: {
-        assetId: { type: "string", description: "素材 id；如果素材已上传图床，会自动使用 publicUrl" },
-        url: { type: "string", description: "可选：直接传图片 URL；传了 url 时可不传 assetId" },
-        selector: { type: "string", description: "要应用九宫格的 CSS 选择器，默认 .chat-bubble-role-assistant；用户气泡通常用 .chat-bubble-role-user" },
-        sliceTop: { type: "number", description: "九宫格上切片像素；必须使用「校准九宫格」返回值" },
-        sliceRight: { type: "number", description: "九宫格右切片像素；必须使用「校准九宫格」返回值" },
-        sliceBottom: { type: "number", description: "九宫格下切片像素；必须使用「校准九宫格」返回值" },
-        sliceLeft: { type: "number", description: "九宫格左切片像素；必须使用「校准九宫格」返回值" },
-        displayTop: { type: "number", description: "实际显示的上边区宽度，单位 CSS 像素；必须使用「校准九宫格」返回值，不是源图 slice" },
-        displayRight: { type: "number", description: "实际显示的右边区宽度，单位 CSS 像素；通常 12-48" },
-        displayBottom: { type: "number", description: "实际显示的下边区宽度，单位 CSS 像素；通常 14-56" },
-        displayLeft: { type: "number", description: "实际显示的左边区宽度，单位 CSS 像素；通常 12-48" },
-        paddingTop: { type: "number", description: "文字离气泡外框顶部的留白，独立于九宫格保护区；文字可以进入保护区，必须使用「校准九宫格」返回值" },
-        paddingRight: { type: "number", description: "文字离气泡外框右侧的留白，独立于九宫格保护区；文字可以进入保护区，必须使用「校准九宫格」返回值" },
-        paddingBottom: { type: "number", description: "文字离气泡外框底部的留白，独立于九宫格保护区；文字可以进入保护区，必须使用「校准九宫格」返回值" },
-        paddingLeft: { type: "number", description: "文字离气泡外框左侧的留白，独立于九宫格保护区；文字可以进入保护区，必须使用「校准九宫格」返回值" },
-        minWidth: { type: "number", description: "左右保护区最低宽度；有「校准九宫格」返回值时必须照传，用来防止左右保护区互相挤压" },
-        minHeight: { type: "number", description: "上下保护区最低高度；有「校准九宫格」返回值时必须照传，用来防止上下保护区互相挤压" },
+        assetId: { type: "string", description: "ID aset; jika aset telah diunggah ke image hosting, publicUrl akan otomatis digunakan" },
+        url: { type: "string", description: "Opsional: Kirim URL gambar secara langsung; assetId dapat dikosongkan jika URL diisi" },
+        selector: { type: "string", description: "Selektor CSS untuk menerapkan 9-slice, default .chat-bubble-role-assistant; gelembung pengguna biasanya menggunakan .chat-bubble-role-user" },
+        sliceTop: { type: "number", description: "Piksel potongan atas 9-slice; harus menggunakan nilai kembalian dari 'Kalibrasi 9-slice'" },
+        sliceRight: { type: "number", description: "Piksel potongan kanan 9-slice; harus menggunakan nilai kembalian dari 'Kalibrasi 9-slice'" },
+        sliceBottom: { type: "number", description: "Piksel potongan bawah 9-slice; harus menggunakan nilai kembalian dari 'Kalibrasi 9-slice'" },
+        sliceLeft: { type: "number", description: "Piksel potongan kiri 9-slice; harus menggunakan nilai kembalian dari 'Kalibrasi 9-slice'" },
+        displayTop: { type: "number", description: "Lebar area atas yang sebenarnya ditampilkan dalam piksel CSS; harus menggunakan nilai kembalian dari 'Kalibrasi 9-slice', bukan slice gambar sumber" },
+        displayRight: { type: "number", description: "Lebar area kanan yang sebenarnya ditampilkan dalam piksel CSS; biasanya 12-48" },
+        displayBottom: { type: "number", description: "Tinggi area bawah yang sebenarnya ditampilkan dalam piksel CSS; biasanya 14-56" },
+        displayLeft: { type: "number", description: "Lebar area kiri yang sebenarnya ditampilkan dalam piksel CSS; biasanya 12-48" },
+        paddingTop: { type: "number", description: "Jarak teks dari bagian atas bingkai gelembung, terpisah dari area perlindungan 9-slice; teks dapat masuk ke area perlindungan, harus menggunakan nilai kembalian 'Kalibrasi 9-slice'" },
+        paddingRight: { type: "number", description: "Jarak teks dari bagian kanan bingkai gelembung, terpisah dari area perlindungan 9-slice; teks dapat masuk ke area perlindungan, harus menggunakan nilai kembalian 'Kalibrasi 9-slice'" },
+        paddingBottom: { type: "number", description: "Jarak teks dari bagian bawah bingkai gelembung, terpisah dari area perlindungan 9-slice; teks dapat masuk ke area perlindungan, harus menggunakan nilai kembalian 'Kalibrasi 9-slice'" },
+        paddingLeft: { type: "number", description: "Jarak teks dari bagian kiri bingkai gelembung, terpisah dari area perlindungan 9-slice; teks dapat masuk ke area perlindungan, harus menggunakan nilai kembalian 'Kalibrasi 9-slice'" },
+        minWidth: { type: "number", description: "Lebar minimum area perlindungan kiri dan kanan; harus diteruskan jika ada nilai kembalian 'Kalibrasi 9-slice', untuk mencegah area perlindungan kiri dan kanan saling menekan" },
+        minHeight: { type: "number", description: "Tinggi minimum area perlindungan atas dan bawah; harus diteruskan jika ada nilai kembalian 'Kalibrasi 9-slice', untuk mencegah area perlindungan atas dan bawah saling menekan" },
     },
     required: [
         "sliceTop",
@@ -207,8 +207,8 @@ const NINE_SLICE_CSS_SCHEMA = {
 const CALIBRATE_NINE_SLICE_SCHEMA = {
     type: "object",
     properties: {
-        assetId: { type: "string", description: "要校准九宫格切线的素材 id" },
-        selector: { type: "string", description: "要应用九宫格的 CSS 选择器，默认 .chat-bubble-role-assistant；用户气泡通常用 .chat-bubble-role-user" },
+        assetId: { type: "string", description: "ID aset untuk mengkalibrasi garis potong 9-slice" },
+        selector: { type: "string", description: "Selektor CSS untuk menerapkan 9-slice, default .chat-bubble-role-assistant; gelembung pengguna biasanya menggunakan .chat-bubble-role-user" },
     },
     required: ["assetId"],
     additionalProperties: false,
@@ -217,7 +217,7 @@ const CALIBRATE_NINE_SLICE_SCHEMA = {
 const READ_IMAGE_ASSET_SCHEMA = {
     type: "object",
     properties: {
-        assetId: { type: "string", description: "可选：素材 id。不传则列出最近 20 个素材" },
+        assetId: { type: "string", description: "Opsional: ID aset. Jika tidak diisi, mencantumkan 20 aset terbaru" },
     },
     additionalProperties: false,
 };
@@ -225,9 +225,9 @@ const READ_IMAGE_ASSET_SCHEMA = {
 const UPLOAD_IMAGE_ASSET_SCHEMA = {
     type: "object",
     properties: {
-        assetId: { type: "string", description: "素材 id" },
-        filename: { type: "string", description: "上传文件名，可选" },
-        expirationSeconds: { type: "number", description: "ImgBB 过期秒数；0=永久，60-15552000=定时过期。不传则用设置页默认值" },
+        assetId: { type: "string", description: "ID aset" },
+        filename: { type: "string", description: "Nama file unggahan, opsional" },
+        expirationSeconds: { type: "number", description: "Detik kedaluwarsa ImgBB; 0=selamanya, 60-15552000=kedaluwarsa berjadwal. Jika tidak diisi, menggunakan nilai default halaman pengaturan" },
     },
     required: ["assetId"],
     additionalProperties: false,
@@ -237,7 +237,7 @@ const UPLOAD_IMAGE_ASSET_SCHEMA = {
 const READ_CHARACTER_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "角色名；不传则列出所有角色" },
+        name: { type: "string", description: "Nama peran; jika tidak diisi, mencantumkan semua peran" },
     },
     additionalProperties: false,
 };
@@ -245,10 +245,10 @@ const READ_CHARACTER_SCHEMA = {
 const CREATE_CHARACTER_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "角色全名" },
-        persona: { type: "string", description: "完整人设（7 段式 markdown）" },
-        personality: { type: "string", description: "性格简介（80-200 字）" },
-        briefPersona: { type: "string", description: "简量版人设（可选，100-200 字）：写给同世界且与该角色有关联的其他角色看，让它们提到或与它互动时不 OOC" },
+        name: { type: "string", description: "Nama lengkap peran" },
+        persona: { type: "string", description: "Persona lengkap (markdown 7 bagian)" },
+        personality: { type: "string", description: "Ringkasan kepribadian (80-200 kata)" },
+        briefPersona: { type: "string", description: "Persona versi ringkas (opsional, 100-200 kata): Ditulis untuk karakter lain dalam dunia yang sama yang terhubung dengan karakter ini, agar saat mereka menyebut atau berinteraksi dengannya tidak OOC" },
     },
     required: ["name", "persona", "personality"],
     additionalProperties: false,
@@ -257,9 +257,9 @@ const CREATE_CHARACTER_SCHEMA = {
 const UPDATE_CHARACTER_FIELD_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "要修改的角色名" },
-        field: { type: "string", enum: ["name", "persona", "personality", "briefPersona"], description: "字段名" },
-        value: { type: "string", description: "新值" },
+        name: { type: "string", description: "Nama karakter yang ingin diubah" },
+        field: { type: "string", enum: ["name", "persona", "personality", "briefPersona"], description: "Nama bidang" },
+        value: { type: "string", description: "Nilai baru" },
     },
     required: ["name", "field", "value"],
     additionalProperties: false,
@@ -275,7 +275,7 @@ const LIST_CHARACTER_WORLDS_SCHEMA = {
 const CREATE_CHARACTER_WORLD_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "世界卷宗名称，例如：现代都市 / 仙侠界" },
+        name: { type: "string", description: "Nama draf dunia, contoh: Kota Modern / Dunia Xianxia" },
     },
     required: ["name"],
     additionalProperties: false,
@@ -284,8 +284,8 @@ const CREATE_CHARACTER_WORLD_SCHEMA = {
 const RENAME_CHARACTER_WORLD_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "世界卷宗名称" },
-        newName: { type: "string", description: "新的卷宗名称" },
+        name: { type: "string", description: "Nama draf dunia" },
+        newName: { type: "string", description: "Nama draf dunia baru" },
     },
     required: ["name", "newName"],
     additionalProperties: false,
@@ -294,8 +294,8 @@ const RENAME_CHARACTER_WORLD_SCHEMA = {
 const UPDATE_CHARACTER_WORLD_DESC_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "世界卷宗名称" },
-        description: { type: "string", description: "世界观描述（会注入该世界所有角色的上下文）" },
+        name: { type: "string", description: "Nama draf dunia" },
+        description: { type: "string", description: "Deskripsi pandangan dunia (akan memasukkan konteks untuk semua karakter di dunia)" },
     },
     required: ["name", "description"],
     additionalProperties: false,
@@ -304,7 +304,7 @@ const UPDATE_CHARACTER_WORLD_DESC_SCHEMA = {
 const DELETE_CHARACTER_WORLD_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "要删除的世界卷宗名称（默认世界不可删除）" },
+        name: { type: "string", description: "Nama draf dunia yang ingin dihapus (draf default tidak dapat dihapus)" },
     },
     required: ["name"],
     additionalProperties: false,
@@ -313,8 +313,8 @@ const DELETE_CHARACTER_WORLD_SCHEMA = {
 const MOVE_CHARACTER_TO_WORLD_SCHEMA = {
     type: "object",
     properties: {
-        characterName: { type: "string", description: "角色名，用「读取角色」确认" },
-        worldName: { type: "string", description: "目标世界卷宗名称；角色会从原世界移出并加入这个世界" },
+        characterName: { type: "string", description: "Nama karakter, konfirmasi dengan \"Muat Karakter\"" },
+        worldName: { type: "string", description: "Nama draf dunia target; karakter akan dipindahkan dari dunia asal dan bergabung ke dunia ini" },
     },
     required: ["characterName", "worldName"],
     additionalProperties: false,
@@ -323,10 +323,10 @@ const MOVE_CHARACTER_TO_WORLD_SCHEMA = {
 const ADD_CHARACTER_RELATION_SCHEMA = {
     type: "object",
     properties: {
-        worldName: { type: "string", description: "世界卷宗名称（两个角色须已在同一世界，否则先用「移动角色到世界」）" },
-        fromCharacterName: { type: "string", description: "关系发起方角色名。例：「A 是 B 的哥哥」→ from=A" },
-        toCharacterName: { type: "string", description: "关系指向方角色名。例：「A 是 B 的哥哥」→ to=B" },
-        label: { type: "string", description: "关系标签，如：哥哥 / 宿敌 / 上司 / 恋人 / 发小" },
+        worldName: { type: "string", description: "Nama draf dunia (kedua karakter harus sudah berada di dunia yang sama, jika belum gunakan \"Pindahkan Karakter ke Dunia\")" },
+        fromCharacterName: { type: "string", description: "Nama karakter inisiator hubungan. Contoh: \"A adalah kakak B\" -> from=A" },
+        toCharacterName: { type: "string", description: "Nama karakter penerima hubungan. Contoh: \"A adalah kakak B\" -> to=B" },
+        label: { type: "string", description: "Label hubungan, mis: kakak / musuh bubuyutan / atasan / kekasih / teman masa kecil" },
     },
     required: ["worldName", "fromCharacterName", "toCharacterName", "label"],
     additionalProperties: false,
@@ -335,8 +335,8 @@ const ADD_CHARACTER_RELATION_SCHEMA = {
 const DELETE_CHARACTER_RELATION_SCHEMA = {
     type: "object",
     properties: {
-        worldName: { type: "string", description: "世界卷宗名称" },
-        relationId: { type: "string", description: "关系 id（从「列出世界卷宗」结果获取）" },
+        worldName: { type: "string", description: "Nama draf dunia" },
+        relationId: { type: "string", description: "ID hubungan (didapatkan dari hasil \"Daftar Draf Dunia\")" },
     },
     required: ["worldName", "relationId"],
     additionalProperties: false,
@@ -346,7 +346,7 @@ const DELETE_CHARACTER_RELATION_SCHEMA = {
 const LIST_WORLDBOOKS_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "世界书名；不传则列出所有世界书" },
+        name: { type: "string", description: "Nama buku dunia; jika kosong, tampilkan semua buku dunia" },
     },
     additionalProperties: false,
 };
@@ -354,8 +354,8 @@ const LIST_WORLDBOOKS_SCHEMA = {
 const READ_WORLDBOOK_ENTRY_SCHEMA = {
     type: "object",
     properties: {
-        worldbook: { type: "string", description: "世界书名" },
-        entryComment: { type: "string", description: "词条的 comment（备注名）" },
+        worldbook: { type: "string", description: "Nama buku dunia" },
+        entryComment: { type: "string", description: "Komentar entri (nama catatan)" },
     },
     required: ["worldbook", "entryComment"],
     additionalProperties: false,
@@ -364,12 +364,12 @@ const READ_WORLDBOOK_ENTRY_SCHEMA = {
 const CREATE_WORLDBOOK_ENTRY_SCHEMA = {
     type: "object",
     properties: {
-        worldbook: { type: "string", description: "世界书名；如果不存在会自动创建" },
-        comment: { type: "string", description: "词条备注（用户可见的标签）" },
-        key: { type: "string", description: "触发关键词，多个用逗号分隔" },
-        content: { type: "string", description: "词条内容（推荐用 XML 标签包裹）" },
-        constant: { type: "boolean", description: "是否常驻（true=每次都注入，false=关键词触发）" },
-        position: { type: "string", enum: ["0", "1"], description: "0=角色描述前，1=角色描述后" },
+        worldbook: { type: "string", description: "Nama buku dunia; akan dibuat otomatis jika belum ada" },
+        comment: { type: "string", description: "Catatan entri (label yang terlihat oleh pengguna)" },
+        key: { type: "string", description: "Kata kunci pemicu, pisahkan dengan koma jika banyak" },
+        content: { type: "string", description: "Konten entri (disarankan dibungkus dengan tag XML)" },
+        constant: { type: "boolean", description: "Apakah selalu aktif (true=selalu disuntikkan, false=pemicu kata kunci)" },
+        position: { type: "string", enum: ["0", "1"], description: "0=sebelum deskripsi karakter, 1=setelah deskripsi karakter" },
     },
     required: ["worldbook", "comment", "key", "content"],
     additionalProperties: false,
@@ -378,10 +378,10 @@ const CREATE_WORLDBOOK_ENTRY_SCHEMA = {
 const UPDATE_WORLDBOOK_ENTRY_SCHEMA = {
     type: "object",
     properties: {
-        worldbook: { type: "string", description: "世界书名" },
-        entryUid: { type: "string", description: "词条 uid（从读取/列出结果里获取）" },
-        field: { type: "string", enum: ["key", "content", "comment", "constant", "position"], description: "要更新的字段" },
-        value: { type: "string", description: "新值（boolean 字段用 'true'/'false'，position 用 '0'/'1'）" },
+        worldbook: { type: "string", description: "Nama buku dunia" },
+        entryUid: { type: "string", description: "UID entri (didapatkan dari hasil baca/daftar)" },
+        field: { type: "string", enum: ["key", "content", "comment", "constant", "position"], description: "Kolom yang ingin diperbarui" },
+        value: { type: "string", description: "Nilai baru (kolom boolean gunakan 'true'/'false', posisi gunakan '0'/'1')" },
     },
     required: ["worldbook", "entryUid", "field", "value"],
     additionalProperties: false,
@@ -390,8 +390,8 @@ const UPDATE_WORLDBOOK_ENTRY_SCHEMA = {
 const DELETE_WORLDBOOK_ENTRY_SCHEMA = {
     type: "object",
     properties: {
-        worldbook: { type: "string", description: "世界书名" },
-        entryUid: { type: "string", description: "词条 uid" },
+        worldbook: { type: "string", description: "Nama buku dunia" },
+        entryUid: { type: "string", description: "UID entri" },
     },
     required: ["worldbook", "entryUid"],
     additionalProperties: false,
@@ -407,7 +407,7 @@ const LIST_PRESETS_SCHEMA = {
 const READ_PRESET_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "预设名" },
+        name: { type: "string", description: "Nama prasetel" },
     },
     required: ["name"],
     additionalProperties: false,
@@ -416,8 +416,8 @@ const READ_PRESET_SCHEMA = {
 const READ_PRESET_PROMPT_SCHEMA = {
     type: "object",
     properties: {
-        presetId: { type: "string", description: "预设 id（从读取预设结果获取）" },
-        promptIndex: { type: "number", description: "条目索引（从读取预设结果获取，从 0 开始）" },
+        presetId: { type: "string", description: "ID prasetel (didapatkan dari hasil baca prasetel)" },
+        promptIndex: { type: "number", description: "Indeks entri (didapatkan dari hasil baca prasetel, mulai dari 0)" },
     },
     required: ["presetId", "promptIndex"],
     additionalProperties: false,
@@ -426,9 +426,9 @@ const READ_PRESET_PROMPT_SCHEMA = {
 const DUPLICATE_PRESET_SCHEMA = {
     type: "object",
     properties: {
-        sourceName: { type: "string", description: "要复制的源预设名" },
-        newName: { type: "string", description: "副本的新名字" },
-        newDescription: { type: "string", description: "副本描述（可选，默认沿用源预设的描述）" },
+        sourceName: { type: "string", description: "Nama prasetel sumber yang ingin disalin" },
+        newName: { type: "string", description: "Nama baru salinan" },
+        newDescription: { type: "string", description: "Deskripsi salinan (opsional, secara default menggunakan deskripsi prasetel sumber)" },
     },
     required: ["sourceName", "newName"],
     additionalProperties: false,
@@ -437,17 +437,17 @@ const DUPLICATE_PRESET_SCHEMA = {
 const CREATE_STORY_PRESET_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "预设名" },
-        description: { type: "string", description: "预设描述" },
+        name: { type: "string", description: "Nama prasetel" },
+        description: { type: "string", description: "Deskripsi prasetel" },
         prompts: {
             type: "array",
-            description: "Prompt 列表，按板块顺序排列。每条至少有 name；marker 条目（◇ 开头）只需 name；普通条目传 name+content；assistant 角色额外加 role:'assistant'",
+            description: "Daftar prompt, disusun sesuai urutan bagian. Setiap item minimal memiliki name; item marker (diawali ◇) cukup name; item biasa kirim name+content; peran assistant tambahkan role:'assistant'",
             items: {
                 type: "object",
                 properties: {
-                    name: { type: "string", description: "Prompt 名（◇ 开头会被识别为 marker）" },
+                    name: { type: "string", description: "Nama prompt (yang diawali ◇ akan dikenali sebagai marker)" },
                     role: { type: "string", enum: ["system", "user", "assistant"] },
-                    content: { type: "string", description: "Prompt 内容；marker 无需 content" },
+                    content: { type: "string", description: "Konten prompt; marker tidak memerlukan content" },
                 },
                 required: ["name"],
             },
@@ -460,8 +460,8 @@ const CREATE_STORY_PRESET_SCHEMA = {
 const CLONE_BUILTIN_PRESET_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "新预设名" },
-        description: { type: "string", description: "新预设描述（可选，默认空）" },
+        name: { type: "string", description: "Nama prasetel baru" },
+        description: { type: "string", description: "Deskripsi prasetel baru (opsional, secara default kosong)" },
     },
     required: ["name"],
     additionalProperties: false,
@@ -470,10 +470,10 @@ const CLONE_BUILTIN_PRESET_SCHEMA = {
 const UPDATE_PRESET_PROMPT_SCHEMA = {
     type: "object",
     properties: {
-        presetId: { type: "string", description: "预设 id" },
-        promptIndex: { type: "number", description: "Prompt 在数组中的索引（从 0 开始）" },
-        field: { type: "string", enum: ["name", "role", "content", "identifier"], description: "要更新的字段" },
-        value: { type: "string", description: "新值" },
+        presetId: { type: "string", description: "ID prasetel" },
+        promptIndex: { type: "number", description: "Indeks prompt dalam array (mulai dari 0)" },
+        field: { type: "string", enum: ["name", "role", "content", "identifier"], description: "Kolom yang ingin diperbarui" },
+        value: { type: "string", description: "Nilai baru" },
     },
     required: ["presetId", "promptIndex", "field", "value"],
     additionalProperties: false,
@@ -482,16 +482,16 @@ const UPDATE_PRESET_PROMPT_SCHEMA = {
 const ADD_PRESET_PROMPT_SCHEMA = {
     type: "object",
     properties: {
-        presetId: { type: "string", description: "预设 id（从读取预设结果获取）" },
-        name: { type: "string", description: "Prompt 名；◇ 开头会被识别为 marker 并清空 content" },
-        role: { type: "string", enum: ["system", "user", "assistant"], description: "角色，默认 system" },
-        content: { type: "string", description: "Prompt 内容；marker 条目可不传" },
-        identifier: { type: "string", description: "可选 identifier；不传则自动生成且避开重复" },
-        insertAfterIndex: { type: "number", description: "可选：插到该 promptIndex 后；不传则追加到末尾" },
-        enabled: { type: "boolean", description: "是否启用，默认 true" },
+        presetId: { type: "string", description: "ID prasetel (didapatkan dari hasil baca prasetel)" },
+        name: { type: "string", description: "Nama Prompt;◇ Awalan akan dikenali sebagai marker dan membersihkan konten" },
+        role: { type: "string", enum: ["system", "user", "assistant"], description: "Peran, default system" },
+        content: { type: "string", description: "Isi Prompt; item marker boleh dikosongkan" },
+        identifier: { type: "string", description: "Identifier opsional; jika tidak diisi akan dibuat otomatis dan dihindari duplikatnya" },
+        insertAfterIndex: { type: "number", description: "Opsional: disisipkan setelah promptIndex ini; jika tidak diisi akan ditambahkan ke akhir" },
+        enabled: { type: "boolean", description: "Aktif atau tidak, default true" },
         tags: {
             type: "array",
-            description: "可选：通用预设的适用标签数组；不确定不要传",
+            description: "Opsional: array label yang berlaku untuk preset umum; jangan isi jika tidak yakin",
             items: { type: "string" },
         },
     },
@@ -502,9 +502,9 @@ const ADD_PRESET_PROMPT_SCHEMA = {
 const UPDATE_PRESET_INFO_SCHEMA = {
     type: "object",
     properties: {
-        presetId: { type: "string", description: "预设 id" },
-        name: { type: "string", description: "新的预设名（可选）" },
-        description: { type: "string", description: "新的预设描述（可选）" },
+        presetId: { type: "string", description: "ID prasetel" },
+        name: { type: "string", description: "Nama preset baru (opsional)" },
+        description: { type: "string", description: "Deskripsi preset baru (opsional)" },
     },
     required: ["presetId"],
     additionalProperties: false,
@@ -520,7 +520,7 @@ const LIST_REGEX_GROUPS_SCHEMA = {
 const READ_REGEX_GROUP_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "正则组名" },
+        name: { type: "string", description: "Nama grup regex" },
     },
     required: ["name"],
     additionalProperties: false,
@@ -529,22 +529,22 @@ const READ_REGEX_GROUP_SCHEMA = {
 const REGEX_RULE_OBJ = {
     type: "object",
     properties: {
-        scriptName: { type: "string", description: "规则名" },
-        findRegex: { type: "string", description: "查找正则（/pattern/flags 格式）" },
-        replaceString: { type: "string", description: "替换字符串（支持 $0/$1 等捕获组）" },
+        scriptName: { type: "string", description: "Nama aturan" },
+        findRegex: { type: "string", description: "Cari regex (format /pattern/flags)" },
+        replaceString: { type: "string", description: "String pengganti (mendukung grup tangkapan $0/$1, dll.)" },
         tags: {
             type: "array",
             items: { type: "string", enum: ["chat", "text", "group_chat", "story", "offline"] },
-            description: "必填适用范围，四选一：聊天=[\"chat\",\"text\"]；群聊=[\"group_chat\",\"text\"]；剧情/故事模式=[\"story\"]；线下=[\"offline\"]。不要留空。",
+            description: "Wajib diisi ruang lingkup penerapan, pilih satu dari empat: Obrolan=[\"chat\",\"text\"]; Obrolan Grup=[\"group_chat\",\"text\"]; Mode Cerita/Alur=[\"story\"]; Offline=[\"offline\"]. Jangan dikosongkan.",
         },
-        placement: { type: "array", items: { type: "number" }, description: "[1]=输入,[2]=输出(聊天/群聊/线下的状态栏·内心·状态值都在这),[5]=世界书,[6]=思维链/推理(仅剧情·漫卷模式获取,聊天等用不到)" },
+        placement: { type: "array", items: { type: "number" }, description: "[1]=Input, [2]=Output (status bar/batin/nilai status di obrolan/grup/offline ada di sini), [5]=Buku Dunia, [6]=Chain of Thought/Penalaran (hanya didapat di mode cerita/scroll, obrolan tidak butuh)" },
         disabled: { type: "boolean" },
-        markdownOnly: { type: "boolean", description: "仅显示层应用，不影响存储" },
-        promptOnly: { type: "boolean", description: "仅 prompt 应用，不影响显示" },
-        historyOnly: { type: "boolean", description: "仅历史消息（true=这条规则只作用于聊天历史消息，不碰系统提示词/预设/世界书）。与「用户输入」位置 + promptOnly 组合时，可精确剥离历史消息里的自定义标签（如 <thinking>/<pixel-console>），且不会误删系统提示词里的格式约束示例" },
-        substituteRegex: { type: "string", enum: ["0", "1", "2"], description: "0=不替换 1=原始替换 2=转义后替换宏（如{{user}}）" },
-        minDepth: { type: "number", description: "最小消息深度（可选）。最近一条消息 depth=0，越旧数字越大；-1=不限制最小深度，即只看最新一条往前的范围下界。不传=不限" },
-        maxDepth: { type: "number", description: "最大消息深度（可选）。0=只处理最新一条消息；不传=不限（含 ∞ 语义）。只处理最近几条时配合 minDepth 使用" },
+        markdownOnly: { type: "boolean", description: "Hanya berlaku pada lapisan tampilan, tidak memengaruhi penyimpanan" },
+        promptOnly: { type: "boolean", description: "Hanya berlaku pada prompt, tidak memengaruhi tampilan" },
+        historyOnly: { type: "boolean", description: "Hanya riwayat pesan (true=aturan ini hanya berlaku pada pesan riwayat obrolan, tidak menyentuh prompt sistem/preset/buku dunia). Dikombinasikan dengan posisi \"Input Pengguna\" + promptOnly, dapat secara tepat menghapus tag kustom dalam riwayat pesan (seperti <thinking>/<pixel-console>), dan tidak akan salah menghapus contoh batasan format di prompt sistem" },
+        substituteRegex: { type: "string", enum: ["0", "1", "2"], description: "0=Jangan ganti 1=Penggantian asli 2=Ganti setelah di-escape makro (seperti {{user}})" },
+        minDepth: { type: "number", description: "Kedalaman pesan minimum (opsional). Pesan terbaru depth=0, semakin lama semakin besar angkanya; -1=Tidak ada batasan kedalaman minimum, yaitu hanya melihat batas bawah rentang dari yang terbaru ke depan. Kosong=Tidak terbatas" },
+        maxDepth: { type: "number", description: "Kedalaman pesan maksimum (opsional). 0=Hanya proses pesan terbaru; Kosong=Tidak terbatas (termasuk semantik ∞). Gunakan dengan minDepth saat hanya memproses beberapa pesan terbaru" },
     },
     required: ["scriptName", "findRegex", "replaceString"],
 };
@@ -552,8 +552,8 @@ const REGEX_RULE_OBJ = {
 const CREATE_REGEX_GROUP_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "正则组名" },
-        rules: { type: "array", items: REGEX_RULE_OBJ, description: "规则列表" },
+        name: { type: "string", description: "Nama grup regex" },
+        rules: { type: "array", items: REGEX_RULE_OBJ, description: "Daftar aturan" },
     },
     required: ["name", "rules"],
     additionalProperties: false,
@@ -562,7 +562,7 @@ const CREATE_REGEX_GROUP_SCHEMA = {
 const ADD_REGEX_RULE_SCHEMA = {
     type: "object",
     properties: {
-        groupName: { type: "string", description: "正则组名" },
+        groupName: { type: "string", description: "Nama grup regex" },
         rule: REGEX_RULE_OBJ,
     },
     required: ["groupName", "rule"],
@@ -572,8 +572,8 @@ const ADD_REGEX_RULE_SCHEMA = {
 const UPDATE_REGEX_RULE_SCHEMA = {
     type: "object",
     properties: {
-        groupName: { type: "string", description: "正则组名" },
-        ruleId: { type: "string", description: "规则 id" },
+        groupName: { type: "string", description: "Nama grup regex" },
+        ruleId: { type: "string", description: "ID aturan" },
         updates: { ...REGEX_RULE_OBJ, required: [] as string[] },
     },
     required: ["groupName", "ruleId", "updates"],
@@ -592,7 +592,7 @@ const LIST_WIDGET_CATALOG_SCHEMA = {
 const READ_DESKTOP_LAYOUT_SCHEMA = {
     type: "object",
     properties: {
-        page: { type: "number", description: "桌面页码（1 起），默认 1" },
+        page: { type: "number", description: "Nomor halaman desktop (mulai dari 1), default 1" },
     },
     additionalProperties: false,
 };
@@ -600,11 +600,11 @@ const READ_DESKTOP_LAYOUT_SCHEMA = {
 const CREATE_DIY_WIDGET_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "组件名（显示在组件挑选器里）" },
-        size: { type: "string", enum: WIDGET_SIZE_ENUM, description: "尺寸，行x列" },
-        htmlString: { type: "string", description: "完整自包含 HTML 文档（内联全部 CSS/JS）" },
-        autoPlace: { type: "boolean", description: "创建后自动摆上桌面空位，默认 true" },
-        page: { type: "number", description: "自动摆放的目标页码（1 起），默认 1" },
+        name: { type: "string", description: "Nama komponen (ditampilkan di pemilih komponen)" },
+        size: { type: "string", enum: WIDGET_SIZE_ENUM, description: "Ukuran, baris x kolom" },
+        htmlString: { type: "string", description: "Dokumen HTML lengkap mandiri (inline semua CSS/JS)" },
+        autoPlace: { type: "boolean", description: "Otomatis diletakkan di slot kosong desktop setelah dibuat, default true" },
+        page: { type: "number", description: "Nomor halaman target untuk penempatan otomatis (mulai dari 1), default 1" },
     },
     required: ["name", "size", "htmlString"],
     additionalProperties: false,
@@ -613,10 +613,10 @@ const CREATE_DIY_WIDGET_SCHEMA = {
 const UPDATE_DIY_WIDGET_SCHEMA = {
     type: "object",
     properties: {
-        templateId: { type: "string", description: "DIY 模板 id（diy- 开头）" },
-        name: { type: "string", description: "新组件名" },
-        size: { type: "string", enum: WIDGET_SIZE_ENUM, description: "新尺寸；桌面实例位置放不下新尺寸时该实例会被移下桌面" },
-        htmlString: { type: "string", description: "新的完整 HTML 文档；桌面实例会实时热更新" },
+        templateId: { type: "string", description: "ID template DIY (diawali diy-)" },
+        name: { type: "string", description: "Nama komponen baru" },
+        size: { type: "string", enum: WIDGET_SIZE_ENUM, description: "Ukuran baru; jika posisi instance desktop tidak muat ukuran baru, instance tersebut akan diturunkan dari desktop" },
+        htmlString: { type: "string", description: "Dokumen HTML lengkap baru; instance desktop akan diperbarui secara langsung secara real-time" },
     },
     required: ["templateId"],
     additionalProperties: false,
@@ -625,7 +625,7 @@ const UPDATE_DIY_WIDGET_SCHEMA = {
 const PREVIEW_DIY_WIDGET_SCHEMA = {
     type: "object",
     properties: {
-        templateId: { type: "string", description: "要预览的 DIY 模板 id" },
+        templateId: { type: "string", description: "ID template DIY yang akan dipratinjau" },
     },
     required: ["templateId"],
     additionalProperties: false,
@@ -634,10 +634,10 @@ const PREVIEW_DIY_WIDGET_SCHEMA = {
 const PLACE_WIDGET_SCHEMA = {
     type: "object",
     properties: {
-        type: { type: "string", description: "组件类型：DIY 模板 id（diy- 开头）或内置组件类型名（见组件目录）" },
-        page: { type: "number", description: "目标页码（1 起），默认 1" },
-        row: { type: "number", description: "起始行（1-6）；和 col 一起传则精确摆放，否则自动找空位" },
-        col: { type: "number", description: "起始列（1-4）" },
+        type: { type: "string", description: "Jenis komponen: ID template DIY (diawali diy-) atau nama jenis komponen bawaan (lihat direktori komponen)" },
+        page: { type: "number", description: "Nomor halaman target (mulai dari 1), default 1" },
+        row: { type: "number", description: "Baris awal (1-6); jika dikirim bersama col maka diletakkan secara presisi, jika tidak akan otomatis mencari slot kosong" },
+        col: { type: "number", description: "Kolom awal (1-4)" },
     },
     required: ["type"],
     additionalProperties: false,
@@ -646,8 +646,8 @@ const PLACE_WIDGET_SCHEMA = {
 const REMOVE_DIY_WIDGET_SCHEMA = {
     type: "object",
     properties: {
-        widgetId: { type: "string", description: "要移下桌面的组件实例 id（查看桌面布局可得；仅限 DIY 实例）" },
-        templateId: { type: "string", description: "要删除的 DIY 模板 id；会连同它的所有桌面实例一起移除" },
+        widgetId: { type: "string", description: "ID instance komponen yang akan diturunkan dari desktop (bisa didapat dengan melihat tata letak desktop; khusus instance DIY)" },
+        templateId: { type: "string", description: "ID template DIY yang akan dihapus; akan dihapus beserta semua instance desktopnya" },
     },
     additionalProperties: false,
 };
@@ -656,32 +656,32 @@ const REMOVE_DIY_WIDGET_SCHEMA = {
 const NAVIGATE_SCHEMA = {
     type: "object",
     properties: {
-        page: { type: "string", enum: ["chat", "characters", "story", "vnmode", "moments", "calendar", "music", "resources", "settings"], description: "页面名" },
-        subpage: { type: "string", enum: ["presets", "worldbook", "regex", "api", "voice", "binding", "data", "identity"], description: "子页面（仅 settings 下有效）" },
+        page: { type: "string", enum: ["chat", "characters", "story", "vnmode", "moments", "calendar", "music", "resources", "settings"], description: "Nama Halaman" },
+        subpage: { type: "string", enum: ["presets", "worldbook", "regex", "api", "voice", "binding", "data", "identity"], description: "Sub-halaman (hanya berlaku di bawah settings)" },
     },
     required: ["page"],
     additionalProperties: false,
 };
 
 const IMAGE_ASSET_USAGE_GUIDE = [
-    "图像处理套件用于给 CSS 主题制作可复用素材。推荐工作流：",
-    "1. 先用「生成图像素材」得到素材 id 和预览。制作气泡/图标时，生图提示词里要写 plain solid white background / no checkerboard background / no sample text / no watermark / subject centered with margin，不要写 transparent background。",
+    "Image Processing Suite digunakan untuk membuat aset yang dapat digunakan kembali untuk tema CSS. Alur kerja yang direkomendasikan:",
+    "1. Gunakan \"Buat Aset Gambar\" untuk mendapatkan ID aset dan pratinjau. Saat membuat gelembung/ikon, tulis plain solid white background / no checkerboard background / no sample text / no watermark / subject centered with margin di prompt pembuatan gambar, jangan tulis transparent background.",
     "2. 制作九宫格气泡时，生图提示词必须要求 decorative elements only near corners or the speech-tail area / keep the center and middle edges clean / avoid decorations in the top-center, bottom-center, left-middle, right-middle, and center stretch areas。猫头、蝴蝶结、花、爪子等大装饰不要放在横向或竖向中间。",
-    "3. Image 2 这类模型常会把“透明背景”画成伪透明棋盘格：用白底生成后，再用「去底透明」把外缘连通的白底转透明，最后用「裁切素材」裁掉多余画布。",
-    "4. 如果用户上传了现成素材，先用「列出用户图片」确认 sourceImageId，再用「导入用户图片为素材」导入素材库。",
-    "5. 气泡/图标如果有多余边缘，优先用 cropMode=auto_trim 的「裁切素材」；结果不理想再按坐标微调。",
-    "6. 写入 CSS 前先用「压缩转换素材」转 WebP，并限制尺寸，减少主题加载负担。",
-    "7. 只有用户允许图床上传且设置了 ImgBB key 后，才用「上传图床」拿公开 URL。",
-    "8. 图片气泡不允许自动猜九宫格参数。需要图片气泡时，先调用「校准九宫格」让用户在弹窗里手动拖切线；校准结果会返回 slice/display/padding 和 CSS。",
-    "9. 「生成九宫格CSS」只接受已经校准好的完整参数；缺参数时会失败。不要用系统默认比例、不要自己瞎猜参数。",
-    "10. 不要用 background-size: 100% 100% 或 background-size: cover 直接拉伸整张气泡图。",
-    "11. 上传成功后只会得到图床URL；不要把 API Key 或 delete_url 写入 CSS。",
+    "3. Model seperti Image 2 sering menggambar \"latar belakang transparan\" sebagai kotak-kotak pseudo-transparan: gunakan latar belakang putih untuk menghasilkan, lalu gunakan \"Hapus Latar Belakang Menjadi Transparan\" untuk mengubah latar belakang putih yang terhubung di tepi menjadi transparan, dan terakhir gunakan \"Pangkas Aset\" untuk memotong kanvas yang berlebih.",
+    "4. Jika pengguna mengunggah aset yang sudah jadi, pertama-tama gunakan \"Daftar Gambar Pengguna\" untuk mengonfirmasi sourceImageId, lalu gunakan \"Impor Gambar Pengguna sebagai Aset\" untuk mengimpor ke perpustakaan aset.",
+    "5. Jika gelembung/ikon memiliki tepi berlebih, utamakan penggunaan \"Pangkas Aset\" dengan cropMode=auto_trim; jika hasilnya kurang ideal, sesuaikan secara halus berdasarkan koordinat.",
+    "6. Sebelum menulis ke CSS, gunakan \"Kompres & Konversi Aset\" untuk mengubah ke WebP dan batasi ukurannya untuk mengurangi beban pemuatan tema.",
+    "7. Hanya ketika pengguna mengizinkan pengunggahan image hosting dan mengatur kunci ImgBB, gunakan \"Unggah ke Image Hosting\" untuk mendapatkan URL publik.",
+    "8. Gelembung gambar tidak diizinkan untuk menebak parameter 9-grid secara otomatis. Saat gelembung gambar diperlukan, panggil \"Kalibrasi 9-Grid\" terlebih dahulu agar pengguna dapat menyeret garis potong secara manual di jendela pop-up; hasil kalibrasi akan mengembalikan slice/display/padding dan CSS.",
+    "9. \"Buat CSS 9-Grid\" hanya menerima parameter lengkap yang telah dikalibrasi; akan gagal jika parameter kurang. Jangan gunakan rasio default sistem, jangan menebak parameter secara sembarangan.",
+    "10. Jangan gunakan background-size: 100% 100% atau background-size: cover untuk langsung meregangkan seluruh gambar gelembung.",
+    "11. Setelah berhasil mengunggah, Anda hanya akan mendapatkan URL image hosting; jangan tulis Kunci API atau delete_url ke dalam CSS.",
 ].join("\n");
 
 // ── 套件定义 ────────────────────────────────────────────
 
 // ── 线上聊天状态栏（自定义状态栏）──────────────────────
-const STATUS_BAR_SESSION_DESC = "会话名：单聊填角色名/备注名，群聊填群名。不传则用当前页面正在打开的会话；没打开时工具会返回可选会话列表。";
+const STATUS_BAR_SESSION_DESC = "Nama Percakapan: Obrolan tunggal isi nama karakter/nama catatan, obrolan grup isi nama grup. Jika tidak diteruskan, gunakan percakapan yang sedang dibuka di halaman saat ini; jika tidak ada yang dibuka, alat akan mengembalikan daftar percakapan opsional.";
 
 const READ_STATUS_BAR_SCHEMA = {
     type: "object",
@@ -696,9 +696,9 @@ const WRITE_STATUS_BAR_SCHEMA = {
     type: "object",
     properties: {
         sessionName: { type: "string", description: STATUS_BAR_SESSION_DESC },
-        contract: { type: "string", description: "输出契约：提示词「状态栏」章节的整段正文。必须含【逻辑】【格式】，且明确要求把内容整块用 [状态栏]...[/状态栏] 包裹。禁止使用 {{char}} 宏。" },
-        renderHtml: { type: "string", description: "输出渲染：完整 HTML（可含 <style>/<script>），沙盒 iframe 执行。数据从 window.STATUS_RAW 取（原文字符串），或用 {{RAW}} 直插（已 HTML 转义）。" },
-        previewRaw: { type: "string", description: "示例数据：按契约格式编造的一份样例，供编辑弹窗预览。不给的话用户打开弹窗会看到与契约对不上的默认样例。" },
+        contract: { type: "string", description: "Kontrak Output: Seluruh teks isi bagian \"Batas Status\". Harus berisi [Logika] [Format], dan dengan jelas meminta agar konten dibungkus secara keseluruhan dengan [Batas Status]...[/Batas Status]. Dilarang menggunakan makro {{char}}." },
+        renderHtml: { type: "string", description: "Render Output: HTML lengkap (boleh berisi <style>/<script>), dieksekusi di iframe sandbox. Data diambil dari window.STATUS_RAW (string teks asli), atau disisipkan langsung dengan {{RAW}} (sudah di-escape HTML)." },
+        previewRaw: { type: "string", description: "Data Contoh: Contoh sampel yang dibuat sesuai format kontrak, untuk pratinjau jendela pop-up editor. Jika tidak diberikan, pengguna yang membuka jendela pop-up akan melihat sampel default yang tidak sesuai dengan kontrak." },
     },
     required: ["contract", "renderHtml", "previewRaw"],
     additionalProperties: false,
@@ -769,74 +769,74 @@ const MIX_KIND_ENUM = ["character", "persona", "preface", "base", "flavor", "gla
 const MIX_LIST_CABINET_SCHEMA = {
     type: "object",
     properties: {
-        kind: { type: "string", enum: MIX_KIND_ENUM, description: "可选：只列这一类材料。不传列全部（含配方清单）。" },
+        kind: { type: "string", enum: MIX_KIND_ENUM, description: "Opsional: Hanya tampilkan kategori materi ini. Jika tidak diteruskan, tampilkan semua (termasuk daftar resep)." },
     },
 };
 
 const MIX_READ_MATERIAL_SCHEMA = {
     type: "object",
     properties: {
-        id: { type: "string", description: "材料 id（优先用，列出酒柜可查）" },
-        name: { type: "string", description: "材料名（无 id 时用；重名会返回候选列表）" },
+        id: { type: "string", description: "ID materi (diutamakan, dapat diperiksa dengan mencantumkan lemari anggur)" },
+        name: { type: "string", description: "Nama materi (digunakan saat tidak ada ID; nama yang sama akan mengembalikan daftar kandidat)" },
     },
 };
 
 const MIX_READ_CRAFT_SPEC_SCHEMA = {
     type: "object",
     properties: {
-        kind: { type: "string", enum: MIX_KIND_ENUM, description: "要读哪一类材料的制作规格" },
+        kind: { type: "string", enum: MIX_KIND_ENUM, description: "Spesifikasi pembuatan materi kategori mana yang ingin dibaca" },
     },
     required: ["kind"],
 };
 
 /** 创建/更新共用的字段说明（按 kind 取用，执行器会校验字段归属） */
 const MIX_MATERIAL_FIELDS = {
-    hook: { type: "string", description: "一句话介绍（列表卡片上的钩子文案）" },
-    cover: { type: "string", description: "封面图地址，仅角色卡接受：http(s) URL（用户发图时可经图像处理套件「导入用户图片为素材→上传图床」取得）或 data:image/ dataURL；其余种类的列表封面由渲染效果自动生成，传了会被拒" },
-    tags: { type: "array", items: { type: "string" }, description: "标签数组，最多 8 个短词" },
-    charName: { type: "string", description: "character：角色名，不传默认与 name 相同" },
-    content: { type: "string", description: "persona/base/flavor/glass/strength：正文" },
-    userName: { type: "string", description: "persona：你的名字" },
-    baseInfo: { type: "string", description: "character：基础信息" },
-    personality: { type: "string", description: "character：性格" },
-    appearance: { type: "string", description: "character：外貌" },
-    background: { type: "string", description: "character：背景" },
-    worldview: { type: "string", description: "character：世界观" },
-    cognition: { type: "string", description: "character：对{{user}}的初始认知" },
-    relations: { type: "string", description: "character：关系与身份" },
-    plot: { type: "string", description: "character：当前剧情" },
-    extra: { type: "string", description: "character：附加设定" },
-    openings: { type: "array", items: { type: "string" }, description: "character：开场白数组，每个元素一条完整开场白，至少一条" },
+    hook: { type: "string", description: "Pengantar satu kalimat (teks pengait pada kartu daftar)" },
+    cover: { type: "string", description: "Alamat gambar sampul, hanya diterima oleh kartu karakter: URL http(s) (saat pengguna mengirim gambar, dapat diperoleh melalui Image Processing Suite \"Impor Gambar Pengguna sebagai Aset -> Unggah ke Image Hosting\") atau data:image/ dataURL; sampul daftar jenis lainnya dibuat secara otomatis oleh efek rendering, jika diteruskan akan ditolak" },
+    tags: { type: "array", items: { type: "string" }, description: "Array label, maksimal 8 kata pendek" },
+    charName: { type: "string", description: "character: Nama karakter, jika tidak diteruskan secara default sama dengan name" },
+    content: { type: "string", description: "persona/base/flavor/glass/strength: Teks isi" },
+    userName: { type: "string", description: "persona: Nama Anda" },
+    baseInfo: { type: "string", description: "character: Informasi dasar" },
+    personality: { type: "string", description: "character: Kepribadian" },
+    appearance: { type: "string", description: "character: Penampilan" },
+    background: { type: "string", description: "character: Latar belakang" },
+    worldview: { type: "string", description: "character: Pandangan dunia" },
+    cognition: { type: "string", description: "character: Pemahaman awal terhadap {{user}}" },
+    relations: { type: "string", description: "character: Hubungan dan identitas" },
+    plot: { type: "string", description: "character: Alur cerita saat ini" },
+    extra: { type: "string", description: "character: Pengaturan tambahan" },
+    openings: { type: "array", items: { type: "string" }, description: "character: Array kalimat pembuka, setiap elemen adalah satu kalimat pembuka yang lengkap, minimal satu" },
     examples: {
         type: "array",
         items: { type: "object", properties: { role: { type: "string", enum: ["user", "char"] }, text: { type: "string" } }, required: ["role", "text"] },
-        description: "character：示例对话",
+        description: "character: Contoh dialog",
     },
-    canvas: { type: "string", description: "character：开场画布完整 HTML（规格见 读取制作说明）" },
-    contract: { type: "string", description: "ticket/encore：输出契约" },
-    renderHtml: { type: "string", description: "ticket/encore：渲染代码完整 HTML" },
-    previewRaw: { type: "string", description: "ticket/encore：预览示例数据（壳内原文，不带 [状态栏]/[小剧场] 标记）" },
-    historyFeed: { type: "string", enum: ["latest", "all", "none"], description: "ticket/encore 选填：往期轮次的壳内原文要不要回传给模型。latest（默认）只回传最近一轮，token 不随轮数涨；all 全部回传，契约需要引用往期内容时才用；none 完全不回传，纯展示、最省 token" },
+    canvas: { type: "string", description: "character: HTML lengkap kanvas pembuka (spesifikasi lihat Baca Instruksi Pembuatan)" },
+    contract: { type: "string", description: "ticket/encore: Kontrak output" },
+    renderHtml: { type: "string", description: "ticket/encore: render kode HTML lengkap" },
+    previewRaw: { type: "string", description: "ticket/encore: pratinjau contoh data (teks asli dalam shell, tanpa tag [Status Bar]/[Mini Teater])" },
+    historyFeed: { type: "string", enum: ["latest", "all", "none"], description: "ticket/encore opsional: apakah teks asli putaran sebelumnya dalam shell perlu dikirim balik ke model. latest (default) hanya mengirim balik putaran terakhir, token tidak bertambah seiring putaran; all mengirim balik semuanya, hanya digunakan ketika kontrak perlu merujuk konten sebelumnya; none tidak dikirim balik sama sekali, murni tampilan, paling hemat token" },
     vars: {
         type: "array",
         items: { type: "object", properties: { name: { type: "string" }, initial: { type: "string" } }, required: ["name"] },
-        description: "ticket：要跨轮记住的变量",
+        description: "ticket: variabel yang harus diingat lintas putaran",
     },
-    css: { type: "string", description: "garnish：完整 CSS" },
+    css: { type: "string", description: "garnish: CSS lengkap" },
     rules: {
         type: "array",
         items: { type: "object", properties: { find: { type: "string" }, replace: { type: "string" }, mode: { type: "string", enum: ["display", "context"] } }, required: ["find", "mode"] },
-        description: "filter：清洗规则数组",
+        description: "filter: susunan aturan pembersihan",
     },
-    script: { type: "string", description: "mechanism：钩子逻辑纯 JS" },
+    script: { type: "string", description: "mechanism: logika hook murni JS" },
     layout: {
         type: "object",
-        description: "mechanism 选填：摆放对象。slot 挂点：float（默认自由悬浮）/header/inputbar-left/inputbar-right（宿主画图标按钮点击开合面板，配 icon 一两个 emoji）/flow-top/flow-bottom（作为内嵌卡进滚动流）/hidden（不画面板，只在后台跑）；x/y/w/h 为占画面的百分比，autoHeight 高度随内容",
+        description: "mechanism opsional: objek penempatan. slot mount: float (default mengambang bebas)/header/inputbar-left/inputbar-right (host menggambar tombol ikon untuk membuka/menutup panel, dilengkapi ikon satu atau dua emoji)/flow-top/flow-bottom (sebagai kartu tersemat masuk ke alur gulir)/hidden (tidak menggambar panel, hanya berjalan di latar belakang); x/y/w/h adalah persentase dari kanvas, autoHeight tinggi menyesuaikan konten",
     },
-    panelHtml: { type: "string", description: "mechanism：常驻界面完整 HTML（信任模式下不用）" },
-    trusted: { type: "boolean", description: "mechanism 选填：true = 信任模式，script 直接在对局页面里执行（不进沙盒），用 mix.slot(坑位, (el, ctx)=>…) 拿裸 DOM 画进正文（坑位 turn/prose/float/bottom）、mix.on(时机, fn) 登记钩子；能自己 fetch。用户装入时会看到风险提示。只在用户明确要\"自由渲染进正文\"或需要联网时用，其余一律沙盒" },
+    panelHtml: { type: "string", description: "mechanism: HTML lengkap antarmuka permanen (tidak digunakan dalam mode tepercaya)" },
+    trusted: { type: "boolean", description: "mechanism opsional: true = mode tepercaya, script dieksekusi langsung di halaman permainan (tidak masuk sandbox), gunakan mix.slot(posisi, (el, ctx)=>…) untuk mengambil DOM mentah dan menggambarnya ke teks utama (posisi turn/prose/float/bottom), mix.on(waktu, fn) untuk mendaftarkan hook; dapat melakukan fetch sendiri. Pengguna akan melihat peringatan risiko saat memasangnya. Hanya digunakan ketika pengguna secara eksplisit menginginkan \"render bebas ke teks utama\" atau memerlukan koneksi internet, selebihnya menggunakan sandbox" },
     dialogueButton: { type: "object", properties: { icon: { type: "string" }, title: { type: "string" } }, description: "mechanism 选填（旧写法，优先在界面代码里 window.mix.dialogueButton({icon,title}) 登记）：对白按钮 {icon, title}。icon 用内置名字 speaker/play/translate/note/bookmark/star/heart/quote/spark（画成特调同色系线性图标）。宿主在对局每句「对白」后画这颗图标，点击把这句递进界面 window.onMixDialogue({id, text, turnId})，界面可 mix.mark(id, 状态) 改图标、mix.play(id, 音频) 让宿主放、mix.toast(text) 提示。做「点一句念一句」这类玩法用它，需要有 panelHtml；不想画面板就 layout.slot 写 hidden" },
-    connectors: { type: "array", items: { type: "string" }, description: "mechanism 选填：界面要用的连接器名字，如 [\"tts\"]。只有声明过的名字 mix.call 才放行；连接器本身用 创建连接器 建，用户到酒柜「连接器」里填密钥" },
+    connectors: { type: "array", items: { type: "string" }, description: "mechanism opsional: nama konektor yang akan digunakan antarmuka, seperti [\"tts\"]. Hanya nama yang dideklarasikan yang diizinkan oleh mix.call; konektor itu sendiri dibuat menggunakan Buat Konektor, dan pengguna mengisi kunci rahasia di \"Konektor\" Kabinet Minuman" },
 };
 
 const MIX_LIST_CONNECTORS_SCHEMA = { type: "object", properties: {} };
@@ -844,29 +844,29 @@ const MIX_LIST_CONNECTORS_SCHEMA = { type: "object", properties: {} };
 const MIX_SAVE_CONNECTOR_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "连接器名字，机括按它找（小写字母/数字/-/_，如 tts）。用预设时可不传，默认取预设的名字" },
-        preset: { type: "string", enum: ["minimax-cn", "minimax-global"], description: "一键预设：minimax-cn = MiniMax 语音国内版，minimax-global = 海外版。传了预设则 url/headers/body/response 自动填好，密钥留占位由用户自己填" },
-        url: { type: "string", description: "接口地址，可含 {{参数名}} 占位；用预设可不传" },
-        method: { type: "string", enum: ["POST", "GET"], description: "默认 POST" },
-        headers: { type: "object", description: "请求头对象。密钥写占位「你的密钥」，不要向用户索要真实密钥，让用户到酒柜「连接器」里自己填" },
-        body: { type: "string", description: "POST 请求体模板：{{参数名}} 会换成机括 mix.call 传的参数，可写 {{参数名|默认值}}；模板是 JSON 时替进去的字符串自动转义" },
-        response: { type: "string", enum: ["json", "text", "blob"], description: "响应交给机括的形式：json 解析成对象（默认）/ text 字符串 / blob 二进制转 data: URL（音频、图片）" },
-        note: { type: "string", description: "给用户看的一句说明" },
-        overwrite: { type: "boolean", description: "同名连接器已存在时是否覆盖，默认不覆盖" },
+        name: { type: "string", description: "Nama konektor, mesin menemukannya berdasarkan ini (huruf kecil/angka/_-/, seperti tts). Dapat dikosongkan saat menggunakan prasetél, secara default menggunakan nama prasetél" },
+        preset: { type: "string", enum: ["minimax-cn", "minimax-global"], description: "Prasetél sekali klik: minimax-cn = Versi domestik suara MiniMax, minimax-global = Versi luar negeri. Jika prasetél diteruskan, url/headers/body/response akan terisi otomatis, kunci rahasia dibiarkan sebagai placeholder untuk diisi sendiri oleh pengguna" },
+        url: { type: "string", description: "Alamat API, dapat berisi placeholder {{nama_parameter}}; dapat dikosongkan jika menggunakan prasetél" },
+        method: { type: "string", enum: ["POST", "GET"], description: "Default POST" },
+        headers: { type: "object", description: "Objek header permintaan. Tulis placeholder \"Kunci rahasia Anda\" untuk kunci, jangan meminta kunci rahasia asli dari pengguna, biarkan pengguna mengisi sendiri di \"Konektor\" Kabinet Minuman" },
+        body: { type: "string", description: "Templat isi permintaan POST: {{nama_parameter}} akan digantikan dengan parameter yang dikirim oleh mix.call, dapat menulis {{nama_parameter|nilai_default}}; ketika templat adalah JSON, string yang dimasukkan akan dikanonisasi secara otomatis" },
+        response: { type: "string", enum: ["json", "text", "blob"], description: "Format respons yang diberikan ke mesin: json diurai menjadi objek (default) / text string / blob biner diubah ke data: URL (audio, gambar)" },
+        note: { type: "string", description: "Penjelasan singkat untuk pengguna" },
+        overwrite: { type: "boolean", description: "Apakah akan menimpa jika konektor dengan nama yang sama sudah ada, default tidak menimpa" },
     },
 };
 
 const MIX_DELETE_CONNECTOR_SCHEMA = {
     type: "object",
-    properties: { name: { type: "string", description: "要删除的连接器名字" } },
+    properties: { name: { type: "string", description: "Nama konektor yang akan dihapus" } },
     required: ["name"],
 };
 
 const MIX_CREATE_MATERIAL_SCHEMA = {
     type: "object",
     properties: {
-        kind: { type: "string", enum: MIX_KIND_ENUM, description: "材料种类" },
-        name: { type: "string", description: "材料名（character 时同时作为角色名）" },
+        kind: { type: "string", enum: MIX_KIND_ENUM, description: "Jenis bahan" },
+        name: { type: "string", description: "Nama bahan (sekaligus sebagai nama karakter saat bertipe character)" },
         ...MIX_MATERIAL_FIELDS,
     },
     required: ["kind", "name"],
@@ -875,8 +875,8 @@ const MIX_CREATE_MATERIAL_SCHEMA = {
 const MIX_UPDATE_MATERIAL_SCHEMA = {
     type: "object",
     properties: {
-        id: { type: "string", description: "要更新的材料 id（读取材料/列出酒柜可查）" },
-        name: { type: "string", description: "可选：新材料名" },
+        id: { type: "string", description: "ID bahan yang akan diperbarui (dapat dicek melalui baca bahan/daftar kabinet)" },
+        name: { type: "string", description: "Opsional: Nama bahan baru" },
         ...MIX_MATERIAL_FIELDS,
     },
     required: ["id"],
@@ -885,18 +885,18 @@ const MIX_UPDATE_MATERIAL_SCHEMA = {
 const MIX_SAVE_RECIPE_SCHEMA = {
     type: "object",
     properties: {
-        name: { type: "string", description: "这杯特调的名字；与已有自建配方同名则覆盖更新" },
+        name: { type: "string", description: "Nama racikan khusus ini; jika sama dengan resep buatan sendiri yang sudah ada, akan ditimpa dan diperbarui" },
         slots: {
             type: "array",
-            description: "槽位清单。角色卡必有；character/persona 每类 1 件，其余每类最多 3 件。",
+            description: "Daftar slot. Wajib ada untuk kartu karakter; character/persona masing-masing 1 buah, sisanya maksimal 3 buah per jenis",
             items: {
                 type: "object",
                 properties: {
                     kind: { type: "string", enum: MIX_KIND_ENUM },
-                    material: { type: "string", description: "材料名或 id" },
+                    material: { type: "string", description: "Nama atau ID bahan" },
                     when: {
                         type: "object",
-                        description: "可选生效条件（character/persona 不可设）：{type:'turn',after:N} / {type:'var',name,op,value} / {type:'keyword',words:[…],within?} / {type:'chance',percent:N}",
+                        description: "Opsional: Kondisi aktif (character/persona tidak dapat disetel): {type:'turn',after:N} / {type:'var',name,op,value} / {type:'keyword',words:[…],within?} / {type:'chance',percent:N}",
                         properties: {
                             type: { type: "string", enum: ["turn", "var", "keyword", "chance"] },
                             after: { type: "number" }, name: { type: "string" }, op: { type: "string" },
@@ -916,143 +916,143 @@ const MIX_SAVE_RECIPE_SCHEMA = {
 export const MASCOT_TOOL_PACKAGES: MascotToolPackage[] = [
     {
         id: "css_pack",
-        label: "CSS样式套件",
-        description: "查看 / 覆写 / 清除 各页面的自定义 CSS。工作流：先 读取CSS 拿到当前内容和可用选择器，再把（要保留的旧内容 + 要修改的部分）拼成完整新内容，最后 覆写CSS 写回。",
+        label: "Paket gaya CSS",
+        description: "Melihat / Menimpa / Menghapus CSS kustom dari setiap halaman. Alur kerja: Pertama Baca CSS untuk mendapatkan konten saat ini dan selector yang tersedia, lalu gabungkan (konten lama yang ingin dipertahankan + bagian yang ingin diubah) menjadi konten baru yang lengkap, terakhir Timpa CSS untuk menulisnya kembali.",
         subTools: [
-            { name: "读取CSS", description: "读取指定位置的当前 CSS 内容 + 该位置可用的选择器/变量参考。修改前必读。不传 location 时返回 5 个位置的状态概览。", parameterSchema: READ_CSS_SCHEMA },
-            { name: "覆写CSS", description: "用新内容替换该位置的全部 CSS。需要小卷自己把（保留的旧规则 + 改动）拼成完整内容再写入。", parameterSchema: OVERWRITE_CSS_SCHEMA },
-            { name: "清除CSS", description: "清空指定位置的所有自定义 CSS。", parameterSchema: CLEAR_CSS_SCHEMA },
+            { name: "Baca CSS", description: "Maca konten CSS saat ini di lokasi yang ditentukan + referensi selector/variabel yang tersedia di lokasi tersebut. Wajib dibaca sebelum memodifikasi. Mengembalikan ikhtisar status dari 5 lokasi saat Ketiadaan lokasi yang diteruskan.", parameterSchema: READ_CSS_SCHEMA },
+            { name: "Timpa CSS", description: "Mengganti seluruh CSS di lokasi tersebut dengan konten baru. Memerlukan Qiejuan untuk menggabungkan sendiri (aturan lama yang dipertahankan + perubahan) menjadi konten lengkap sebelum menulis.", parameterSchema: OVERWRITE_CSS_SCHEMA },
+            { name: "Hapus CSS", description: "Mengosongkan semua CSS kustom di lokasi yang ditentukan.", parameterSchema: CLEAR_CSS_SCHEMA },
         ],
         usageGuide: CSS_PROMPT,
     },
     {
         id: "image_pack",
-        label: "图像处理套件",
-        description: "生成、导入用户图、去底透明、裁切、压缩转换、列出读取、上传和生成九宫格 CSS。适合制作聊天气泡、图标、背景纹理等主题素材。",
+        label: "Paket pemrosesan gambar",
+        description: "Menghasilkan, mengimpor gambar pengguna, menghapus latar belakang menjadi transparan, memotong, mengompresi dan mengonversi, mencantumkan dan membaca, mengunggah, dan menghasilkan CSS kisi 3x3. Cocok untuk membuat bahan tema seperti gelembung obrolan, ikon, latar belakang tekstur, dll.",
         subTools: [
-            { name: "生成图像素材", description: "调用已配置的图像生成接口，生成一张可用于 CSS 的素材并保存到本地素材库，返回素材 id 和预览。", parameterSchema: GENERATE_IMAGE_ASSET_SCHEMA },
-            { name: "列出用户图片", description: "列出最近小卷对话里用户上传的图片，返回 sourceImageId 和预览，用于选择要导入的素材。", parameterSchema: LIST_USER_IMAGES_SCHEMA },
-            { name: "导入用户图片为素材", description: "把用户上传给小卷的图片导入 CSS 素材库，返回 assetId，后续可继续裁切、去底、上传和写 CSS。", parameterSchema: IMPORT_USER_IMAGE_ASSET_SCHEMA },
-            { name: "去底透明", description: "把与图片外缘连通的白底/纯色底转成透明，适合处理 Image 2 生成的白底气泡/图标。", parameterSchema: REMOVE_IMAGE_BACKGROUND_SCHEMA },
-            { name: "裁切素材", description: "基于素材 id 生成裁切后的新素材。支持坐标裁切，也支持自动裁掉透明/近似纯色边缘。", parameterSchema: CROP_IMAGE_ASSET_SCHEMA },
-            { name: "压缩转换素材", description: "把素材转换成 WebP/PNG/JPEG，可限制最大宽高和压缩质量，生成新的素材 id。", parameterSchema: CONVERT_IMAGE_ASSET_SCHEMA },
-            { name: "列出读取素材", description: "不传 assetId 时列出最近素材；传 assetId 时读取该素材详情并返回预览。", parameterSchema: READ_IMAGE_ASSET_SCHEMA },
-            { name: "上传图床", description: "把素材上传到设置页配置的 ImgBB 图床，返回公开 URL 并保存到素材记录。", parameterSchema: UPLOAD_IMAGE_ASSET_SCHEMA },
-            { name: "校准九宫格", description: "打开弹窗让用户手动拖动九宫格切线，并返回精确 slice/display/padding 参数；复杂图片气泡必须先用它校准。", parameterSchema: CALIBRATE_NINE_SLICE_SCHEMA },
-            { name: "生成九宫格CSS", description: "根据已校准的完整 slice/display/padding 参数生成 border-image 九宫格 CSS；不会自动猜参数。", parameterSchema: NINE_SLICE_CSS_SCHEMA },
+            { name: "Hasilkan materi gambar", description: "Memanggil antarmuka pembuatan gambar yang telah dikonfigurasi, menghasilkan materi yang dapat digunakan untuk CSS dan menyimpannya ke perpustakaan bahan lokal, mengembalikan ID bahan dan pratinjau.", parameterSchema: GENERATE_IMAGE_ASSET_SCHEMA },
+            { name: "Daftar gambar pengguna", description: "Menampilkan gambar yang diunggah pengguna dalam obrolan Xiaojuan baru-baru ini, mengembalikan sourceImageId dan pratinjau, digunakan untuk memilih materi yang akan diimpor.", parameterSchema: LIST_USER_IMAGES_SCHEMA },
+            { name: "Impor gambar pengguna sebagai materi", description: "Mengimpor gambar yang diunggah pengguna ke pustaka materi CSS, mengembalikan assetId, yang nantinya dapat dipotong, dihapus latar belakangnya, diunggah, dan ditulis kodenya dalam CSS.", parameterSchema: IMPORT_USER_IMAGE_ASSET_SCHEMA },
+            { name: "Hapus latar belakang menjadi transparan", description: "Mengubah latar belakang putih/solid yang terhubung ke tepi luar gambar menjadi transparan, cocok untuk memproses gelembung/ikon latar belakang putih yang dihasilkan oleh Image 2.", parameterSchema: REMOVE_IMAGE_BACKGROUND_SCHEMA },
+            { name: "Pangkas Bahan", description: "Menghasilkan materi baru yang telah dipotong berdasarkan ID materi. Mendukung pemotongan koordinat, serta pemotongan otomatis tepi transparan/warna solid.", parameterSchema: CROP_IMAGE_ASSET_SCHEMA },
+            { name: "Kompres & Konversi Bahan", description: "Mengonversi materi ke format WebP/PNG/JPEG, dapat membatasi lebar/tinggi maksimum dan kualitas kompresi untuk menghasilkan ID materi baru.", parameterSchema: CONVERT_IMAGE_ASSET_SCHEMA },
+            { name: "Daftar bahan yang dibaca", description: "Menampilkan materi terbaru saat assetId tidak diberikan; membaca detail materi tersebut dan mengembalikan pratinjau saat assetId diberikan.", parameterSchema: READ_IMAGE_ASSET_SCHEMA },
+            { name: "Unggah ke Host Gambar", description: "Mengunggah materi ke server gambar ImgBB yang dikonfigurasi di halaman pengaturan, mengembalikan URL publik dan menyimpannya ke catatan materi.", parameterSchema: UPLOAD_IMAGE_ASSET_SCHEMA },
+            { name: "Kalibrasi 9-grid", description: "Membuka jendela pop-up agar pengguna dapat menyeret garis potong 3x3 secara manual, dan mengembalikan parameter slice/display/padding yang tepat; gelembung gambar yang kompleks harus dikalibrasi menggunakan ini terlebih dahulu.", parameterSchema: CALIBRATE_NINE_SLICE_SCHEMA },
+            { name: "Buat CSS 9-grid", description: "Menghasilkan CSS border-image 3x3 berdasarkan parameter slice/display/padding lengkap yang telah dikalibrasi; tidak menebak parameter secara otomatis.", parameterSchema: NINE_SLICE_CSS_SCHEMA },
         ],
         usageGuide: IMAGE_ASSET_USAGE_GUIDE,
     },
     {
         id: "character_pack",
-        label: "角色卡套件",
-        description: "创建 / 修改 / 查看 角色卡。角色由 name/persona/personality 三个字段组成，可另写简量人设 briefPersona（给同世界有关联的角色看，防 OOC）。",
+        label: "Kit Kartu Karakter",
+        description: "Membuat / Mengubah / Melihat kartu karakter. Karakter terdiri dari tiga field: name/persona/personality, dan dapat menulis briefPersona tambahan (untuk dilihat karakter terkait di dunia yang sama, mencegah OOC).",
         subTools: [
-            { name: "读取角色", description: "不传 name 时列出所有角色；传 name 时返回完整字段。", parameterSchema: READ_CHARACTER_SCHEMA },
-            { name: "创建角色", description: "新建一张角色卡。persona 必须包含 7 段式人设（基础信息/外貌/世界观/性格/补充信息/经历）。", parameterSchema: CREATE_CHARACTER_SCHEMA },
-            { name: "更新角色字段", description: "修改某角色的单个字段（name/persona/personality）。", parameterSchema: UPDATE_CHARACTER_FIELD_SCHEMA },
+            { name: "Membaca karakter", description: "Menampilkan semua karakter saat name tidak diberikan; mengembalikan field lengkap saat name diberikan.", parameterSchema: READ_CHARACTER_SCHEMA },
+            { name: "Membuat karakter", description: "Membuat kartu karakter baru. Persona harus berisi 7 bagian (Informasi Dasar/Penampilan/Pandangan Dunia/Kepribadian/Informasi Tambahan/Riwayat).", parameterSchema: CREATE_CHARACTER_SCHEMA },
+            { name: "Memperbarui field karakter", description: "Mengubah satu field karakter tertentu (name/persona/personality).", parameterSchema: UPDATE_CHARACTER_FIELD_SCHEMA },
         ],
         usageGuide: CHARACTER_CARD_PROMPT,
     },
     {
         id: "character_world_pack",
-        label: "角色世界套件",
-        description: "管理「角色世界」的世界卷宗：创建/重命名/删除世界卷宗、把角色移入某个世界、在角色之间拉关系线（如 A 是 B 的哥哥）。关系线会注入相关角色上下文，同世界角色才能互见朋友圈。",
+        label: "Kit Dunia Karakter",
+        description: "Mengelola berkas dunia \"Dunia Karakter\": membuat/mengubah nama/menghapus berkas dunia, memindahkan karakter ke dunia tertentu, membuat garis hubungan antar karakter (misal: A adalah kakak B). Garis hubungan akan disuntikkan ke konteks karakter terkait, dan karakter di dunia yang sama dapat melihat Momen satu sama lain.",
         subTools: [
-            { name: "列出世界卷宗", description: "列出所有世界卷宗，含成员名单、关系线（带 relationId）与世界观描述。操作前建议先看。", parameterSchema: LIST_CHARACTER_WORLDS_SCHEMA },
-            { name: "创建世界卷宗", description: "新建一个世界卷宗（如：现代都市 / 仙侠界），初始为空，之后用「移动角色到世界」把角色放进去。", parameterSchema: CREATE_CHARACTER_WORLD_SCHEMA },
-            { name: "重命名世界卷宗", description: "修改某个世界卷宗的名字（默认世界不可改名）。", parameterSchema: RENAME_CHARACTER_WORLD_SCHEMA },
-            { name: "更新世界描述", description: "写入或修改某个世界卷宗的世界观描述，会注入该世界所有角色的上下文。", parameterSchema: UPDATE_CHARACTER_WORLD_DESC_SCHEMA },
-            { name: "删除世界卷宗", description: "删除某个世界卷宗（默认世界不可删除），其成员自动并回默认世界。", parameterSchema: DELETE_CHARACTER_WORLD_SCHEMA },
-            { name: "移动角色到世界", description: "把某个角色移入目标世界卷宗；角色会自动从原世界移出。", parameterSchema: MOVE_CHARACTER_TO_WORLD_SCHEMA },
-            { name: "添加关系", description: "在同一世界的两个角色之间拉一条关系线（如：A 是 B 的哥哥 / 宿敌 / 上司）。两个角色必须已在同一世界。", parameterSchema: ADD_CHARACTER_RELATION_SCHEMA },
-            { name: "删除关系", description: "剪断某条关系线，relationId 从「列出世界卷宗」获取。", parameterSchema: DELETE_CHARACTER_RELATION_SCHEMA },
+            { name: "Daftar berkas dunia", description: "Menampilkan semua berkas dunia, termasuk daftar anggota, garis hubungan (dengan relationId), dan deskripsi pandangan dunia. Disarankan untuk melihat ini sebelum melakukan operasi.", parameterSchema: LIST_CHARACTER_WORLDS_SCHEMA },
+            { name: "Membuat berkas dunia", description: "Membuat berkas dunia baru (misal: Kota Modern / Dunia Xianxia), awalnya kosong, lalu gunakan \"Pindahkan karakter ke dunia\" untuk memasukkan karakter ke dalamnya.", parameterSchema: CREATE_CHARACTER_WORLD_SCHEMA },
+            { name: "Ubah nama berkas dunia", description: "Mengubah nama berkas dunia tertentu (dunia default tidak dapat diubah namanya).", parameterSchema: RENAME_CHARACTER_WORLD_SCHEMA },
+            { name: "Perbarui deskripsi dunia", description: "Menulis atau mengubah deskripsi pandangan dunia dari berkas dunia tertentu, akan disuntikkan ke konteks semua karakter di dunia tersebut.", parameterSchema: UPDATE_CHARACTER_WORLD_DESC_SCHEMA },
+            { name: "Hapus berkas dunia", description: "Menghapus berkas dunia tertentu (dunia default tidak dapat dihapus), anggotanya akan secara otomatis dikembalikan ke dunia default.", parameterSchema: DELETE_CHARACTER_WORLD_SCHEMA },
+            { name: "Pindahkan karakter ke dunia", description: "Memindahkan karakter tertentu ke berkas dunia target; karakter akan otomatis keluar dari dunia asalnya.", parameterSchema: MOVE_CHARACTER_TO_WORLD_SCHEMA },
+            { name: "Tambah hubungan", description: "Membuat garis hubungan antara dua karakter di dunia yang sama (misal: A adalah kakak B / musuh bubuyutan / atasan). Kedua karakter harus sudah berada di dunia yang sama.", parameterSchema: ADD_CHARACTER_RELATION_SCHEMA },
+            { name: "Hapus hubungan", description: "Memutuskan garis hubungan tertentu, relationId diperoleh dari \"Daftar berkas dunia\".", parameterSchema: DELETE_CHARACTER_RELATION_SCHEMA },
         ],
         usageGuide: CHARACTER_WORLD_PROMPT,
     },
     {
         id: "worldbook_pack",
-        label: "世界书套件",
-        description: "管理世界书及其词条。一个世界书包含多个词条，每个词条可以是常驻或关键词触发。",
+        label: "Kit Buku Dunia",
+        description: "Mengelola buku dunia dan entrinya. Satu buku dunia berisi beberapa entri, setiap entri bisa bersifat permanen atau dipicu oleh kata kunci.",
         subTools: [
-            { name: "列出世界书", description: "不传 name 时列出所有世界书；传 name 时返回该世界书的词条列表（含 uid）。", parameterSchema: LIST_WORLDBOOKS_SCHEMA },
-            { name: "读取词条", description: "读取某个词条的完整内容。", parameterSchema: READ_WORLDBOOK_ENTRY_SCHEMA },
-            { name: "创建词条", description: "在世界书里新建词条。如果指定的世界书不存在会自动创建。content 推荐用 XML 标签包裹增强结构性。", parameterSchema: CREATE_WORLDBOOK_ENTRY_SCHEMA },
-            { name: "更新词条", description: "修改词条的某个字段（key/content/comment/constant/position）。", parameterSchema: UPDATE_WORLDBOOK_ENTRY_SCHEMA },
-            { name: "删除词条", description: "删除世界书里的某个词条。", parameterSchema: DELETE_WORLDBOOK_ENTRY_SCHEMA },
+            { name: "Daftar buku dunia", description: "Menampilkan semua buku dunia saat name tidak diberikan; mengembalikan daftar entri buku dunia tersebut (termasuk uid) saat name diberikan.", parameterSchema: LIST_WORLDBOOKS_SCHEMA },
+            { name: "Baca entri", description: "Membaca isi lengkap suatu entri.", parameterSchema: READ_WORLDBOOK_ENTRY_SCHEMA },
+            { name: "Buat entri", description: "Membuat entri baru di worldbook. Jika worldbook yang ditentukan tidak ada, maka akan otomatis dibuat. Konten disarankan dibungkus dengan tag XML untuk memperkuat struktural.", parameterSchema: CREATE_WORLDBOOK_ENTRY_SCHEMA },
+            { name: "Perbarui entri", description: "Memodifikasi bidang tertentu dari entri (key/content/comment/constant/position).", parameterSchema: UPDATE_WORLDBOOK_ENTRY_SCHEMA },
+            { name: "Hapus entri", description: "Menghapus entri tertentu di worldbook.", parameterSchema: DELETE_WORLDBOOK_ENTRY_SCHEMA },
         ],
         usageGuide: WORLDBOOK_PROMPT,
     },
     {
         id: "preset_pack",
-        label: "预设套件",
-        description: "管理 LLM 预设。预设分为剧情型(story)和通用型(general)；通用型基于内置预设克隆。每个预设包含多条 prompt，按顺序拼接成系统提示词。",
+        label: "Kit Preset",
+        description: "Mengelola preset LLM. Preset dibagi menjadi tipe cerita (story) dan tipe umum (general); tipe umum dikloning berdasarkan preset bawaan. Setiap preset berisi beberapa prompt yang digabungkan secara berurutan menjadi prompt sistem.",
         subTools: [
-            { name: "列出预设", description: "列出所有预设（含类型和是否内置）。", parameterSchema: LIST_PRESETS_SCHEMA },
-            { name: "读取预设", description: "读取某预设的条目列表（含每条的 promptIndex/name/tag/role/content 摘要前 100 字）。不返回完整内容，全量条目可能有数十条，省 token。需要看某条详情用「读取预设条目」。", parameterSchema: READ_PRESET_SCHEMA },
-            { name: "读取预设条目", description: "读取某预设中单条 prompt 的完整内容（按 promptIndex 定位）。", parameterSchema: READ_PRESET_PROMPT_SCHEMA },
-            { name: "创建剧情预设", description: "创建空白剧情预设。剧情预设没有内置模板，prompts 必须自己按 8 板块顺序填写（主人格→标记位→剧情指导→文风→防崩→附加→输出格式→COT）。", parameterSchema: CREATE_STORY_PRESET_SCHEMA },
-            { name: "克隆内置预设", description: "基于系统内置的通用预设克隆一份新预设（含 70+ 条 prompt 覆盖所有 app 模式）。克隆后通常用「更新预设条目」按需改 1-5 条。", parameterSchema: CLONE_BUILTIN_PRESET_SCHEMA },
-            { name: "复制预设", description: "深拷贝用户已有的某个预设做副本（保留所有条目+顺序+tag）。适合「基于现有 XX 预设做个变体」场景，剧情/通用预设都能复制。", parameterSchema: DUPLICATE_PRESET_SCHEMA },
-            { name: "添加预设条目", description: "向已有预设追加或插入一条 prompt，并同步 prompt_order。", parameterSchema: ADD_PRESET_PROMPT_SCHEMA },
-            { name: "更新预设条目", description: "修改预设中某条 prompt 的单个字段。", parameterSchema: UPDATE_PRESET_PROMPT_SCHEMA },
-            { name: "更新预设信息", description: "修改预设的 name 或 description。", parameterSchema: UPDATE_PRESET_INFO_SCHEMA },
+            { name: "Daftar Preset", description: "Mendaftarkan semua preset (termasuk tipe dan apakah bawaan).", parameterSchema: LIST_PRESETS_SCHEMA },
+            { name: "Baca Preset", description: "Membaca daftar item dari preset tertentu (termasuk 100 kata pertama ringkasan promptIndex/name/tag/role/content dari setiap item). Tidak mengembalikan konten lengkap, total item mungkin ada puluhan untuk menghemat token. Untuk melihat detail item tertentu gunakan \"Baca Item Preset\".", parameterSchema: READ_PRESET_SCHEMA },
+            { name: "Baca Item Preset", description: "Membaca isi lengkap dari satu prompt dalam preset tertentu (berdasarkan posisi promptIndex).", parameterSchema: READ_PRESET_PROMPT_SCHEMA },
+            { name: "Buat prasetel cerita", description: "Membuat preset cerita kosong. Preset cerita tidak memiliki template bawaan, prompt harus diisi sendiri sesuai urutan 8 bagian (Kepribadian utama -> Pos penanda -> Panduan cerita -> Gaya penulisan -> Anti-rusak -> Tambahan -> Format output -> COT).", parameterSchema: CREATE_STORY_PRESET_SCHEMA },
+            { name: "Klon prasetel bawaan", description: "Mengkloning preset baru berdasarkan preset umum bawaan sistem (berisi 70+ prompt mencakup semua mode aplikasi). Setelah kloning, biasanya gunakan \"Perbarui Item Preset\" untuk mengubah 1-5 item sesuai kebutuhan.", parameterSchema: CLONE_BUILTIN_PRESET_SCHEMA },
+            { name: "Salin prasetel", description: "Menyalin secara mendalam preset yang sudah ada milik pengguna sebagai salinan (mempertahankan semua item + urutan + tag). Cocok untuk skenario \"membuat variasi berdasarkan preset XX yang sudah ada\", preset cerita/umum dapat disalin.", parameterSchema: DUPLICATE_PRESET_SCHEMA },
+            { name: "Tambah entri prasetel", description: "Menambahkan atau menyisipkan satu prompt ke preset yang sudah ada, dan menyinkronkan prompt_order.", parameterSchema: ADD_PRESET_PROMPT_SCHEMA },
+            { name: "Perbarui entri prasetel", description: "Memodifikasi bidang tunggal dari prompt tertentu dalam preset.", parameterSchema: UPDATE_PRESET_PROMPT_SCHEMA },
+            { name: "Perbarui info prasetel", description: "Memodifikasi name atau description dari preset.", parameterSchema: UPDATE_PRESET_INFO_SCHEMA },
         ],
-        usageGuide: `${PRESET_PROMPT}\n\n=== 通用型预设（type=general）补充规则 ===\n${GENERAL_PRESET_PROMPT}`,
+        usageGuide: `${PRESET_PROMPT} \n\n=== Aturan Tambahan Preset Tipe Umum (type=general) ===\n ${GENERAL_PRESET_PROMPT}`,
     },
     {
         id: "regex_pack",
-        label: "正则套件",
-        description: "管理正则规则组。每个组包含多条规则，每条规则定义查找/替换模式和应用范围。",
+        label: "Kit RegEx",
+        description: "Mengelola grup aturan RegEx. Setiap grup berisi beberapa aturan, dan setiap aturan mendefinisikan pola cari/ganti serta rentang penerapan.",
         subTools: [
-            { name: "列出正则组", description: "列出所有正则组及其规则数量。", parameterSchema: LIST_REGEX_GROUPS_SCHEMA },
-            { name: "读取正则组", description: "读取某组的所有规则（含 rule id）。", parameterSchema: READ_REGEX_GROUP_SCHEMA },
-            { name: "创建正则组", description: "新建正则组并填入规则。", parameterSchema: CREATE_REGEX_GROUP_SCHEMA },
-            { name: "添加正则规则", description: "向现有组追加一条规则。", parameterSchema: ADD_REGEX_RULE_SCHEMA },
-            { name: "更新正则规则", description: "修改某规则的字段（updates 里传部分字段即可）。", parameterSchema: UPDATE_REGEX_RULE_SCHEMA },
+            { name: "Daftar Grup RegEx", description: "Mendaftarkan semua grup aturan RegEx beserta jumlah aturannya.", parameterSchema: LIST_REGEX_GROUPS_SCHEMA },
+            { name: "Baca Grup RegEx", description: "Membaca semua aturan dari grup tertentu (termasuk rule id).", parameterSchema: READ_REGEX_GROUP_SCHEMA },
+            { name: "Buat Grup RegEx", description: "Membuat grup aturan RegEx baru dan mengisi aturan.", parameterSchema: CREATE_REGEX_GROUP_SCHEMA },
+            { name: "Tambah Aturan RegEx", description: "Menambahkan satu aturan ke grup yang sudah ada.", parameterSchema: ADD_REGEX_RULE_SCHEMA },
+            { name: "Perbarui Aturan RegEx", description: "Memodifikasi bidang suatu aturan (cukup teruskan beberapa bidang di dalam updates).", parameterSchema: UPDATE_REGEX_RULE_SCHEMA },
         ],
         usageGuide: REGEX_PROMPT,
     },
     {
         id: "status_bar_pack",
-        label: "线上聊天状态栏套件",
-        description: "为**线上聊天**（单聊 + 群聊）配置自定义状态栏：写一份输出契约（AI 每轮吐什么数据）+ 一段输出渲染（怎么把数据画成卡片），直接写入指定会话并启用，用户可在聊天信息页继续手改。不适用于线下模式、剧情、通话、朋友圈——那些场景只能用 [状态栏] + 正则的老办法。",
+        label: "Kit Bilah Status Obrolan Online",
+        description: "Mengonfigurasi bilah status kustom untuk **obrolan online** (obrolan tunggal + grup): menulis kontrak output (data apa yang dikeluarkan AI di setiap giliran) + rendering output (bagaimana menggambar data menjadi kartu), langsung menulisnya ke sesi yang ditentukan dan mengaktifkannya, pengguna dapat terus mengubahnya secara manual di halaman informasi obrolan. Tidak berlaku untuk mode offline, cerita, panggilan, momen—skenario tersebut hanya dapat menggunakan cara lama [Bilah Status] + RegEx.",
         subTools: [
-            { name: "读取线上状态栏", description: "读取某会话当前的状态栏模式、契约、渲染与示例数据。改之前必读。不传会话名时用当前打开的会话。", parameterSchema: READ_STATUS_BAR_SCHEMA },
-            { name: "写线上状态栏", description: "把契约 + 渲染 + 示例数据写入指定会话并启用（自动置为自定义模式）。契约必须含成对的 [状态栏]/[/状态栏] 且不能用 {{char}}，否则工具会拒绝。", parameterSchema: WRITE_STATUS_BAR_SCHEMA },
-            { name: "预览线上状态栏", description: "在对话里弹窗预览该会话已写入的状态栏效果（用示例数据渲染），不离开聊天。", parameterSchema: PREVIEW_STATUS_BAR_SCHEMA },
+            { name: "Baca Bilah Status Online", description: "Membaca mode bilah status, kontrak, rendering, dan data contoh dari sesi tertentu saat ini. Harus dibaca sebelum mengubah. Gunakan sesi yang sedang dibuka jika nama sesi tidak diteruskan.", parameterSchema: READ_STATUS_BAR_SCHEMA },
+            { name: "Tulis Bilah Status Online", description: "Menulis kontrak + rendering + data contoh ke sesi yang ditentukan dan mengaktifkannya (otomatis diatur ke mode kustom). Kontrak harus berisi [Bilah Status]/[/Bilah Status] yang berpasangan dan tidak boleh menggunakan {{char}}, jika tidak, alat akan menolak.", parameterSchema: WRITE_STATUS_BAR_SCHEMA },
+            { name: "Pratinjau Status Bar Daring", description: "Pratinjau efek status bar yang ditulis dalam obrolan sebagai jendela pop-up (dirender dengan data contoh) tanpa meninggalkan obrolan.", parameterSchema: PREVIEW_STATUS_BAR_SCHEMA },
         ],
         usageGuide: STATUS_BAR_PROMPT,
     },
     {
         id: "widget_pack",
-        label: "桌面组件套件",
-        description: "创建 / 更新 / 预览 / 摆放 DIY 桌面组件（自包含 HTML，沙箱渲染）。更新后桌面实时热更新，适合小步迭代。",
+        label: "Kit Widget Layar Utama",
+        description: "Buat / Perbarui / Pratinjau / Tempatkan widget layar utama DIY (HTML mandiri, rendering sandbox). Pembaruan langsung disinkronkan secara real-time di layar utama, cocok untuk iterasi cepat.",
         subTools: [
-            { name: "列出组件目录", description: "列出内置组件与 DIY 组件模板（含 templateId、尺寸、模式）。", parameterSchema: LIST_WIDGET_CATALOG_SCHEMA },
-            { name: "查看桌面布局", description: "查看某一页 6x4 网格的占用情况和该页组件实例列表（含实例 id）。", parameterSchema: READ_DESKTOP_LAYOUT_SCHEMA },
-            { name: "创建DIY组件", description: "用完整 HTML 新建 DIY 组件模板，默认自动摆上桌面空位。", parameterSchema: CREATE_DIY_WIDGET_SCHEMA },
-            { name: "更新DIY组件", description: "修改 DIY 模板的名称/尺寸/HTML；桌面上的实例实时热更新。", parameterSchema: UPDATE_DIY_WIDGET_SCHEMA },
-            { name: "预览DIY组件", description: "在对话里弹窗预览某个 DIY 模板的当前效果，不离开聊天。", parameterSchema: PREVIEW_DIY_WIDGET_SCHEMA },
-            { name: "摆放组件", description: "把 DIY 模板或内置组件摆上桌面；不传行列时自动找空位。", parameterSchema: PLACE_WIDGET_SCHEMA },
-            { name: "移除DIY组件", description: "把 DIY 实例移下桌面，或删除 DIY 模板（连同其所有桌面实例）。", parameterSchema: REMOVE_DIY_WIDGET_SCHEMA },
+            { name: "Daftar Direktori Widget", description: "Daftar widget bawaan dan templat widget DIY (termasuk templateId, ukuran, mode).", parameterSchema: LIST_WIDGET_CATALOG_SCHEMA },
+            { name: "Lihat Tata Letak Layar Utama", description: "Lihat status penggunaan grid 6x4 pada halaman tertentu dan daftar instance widget di halaman tersebut (termasuk ID instance).", parameterSchema: READ_DESKTOP_LAYOUT_SCHEMA },
+            { name: "Buat Widget DIY", description: "Buat templat widget DIY baru dengan HTML lengkap, secara otomatis ditempatkan di slot kosong di layar utama secara default.", parameterSchema: CREATE_DIY_WIDGET_SCHEMA },
+            { name: "Perbarui Widget DIY", description: "Ubah nama/ukuran/HTML templat DIY; instance di layar utama diperbarui secara real-time.", parameterSchema: UPDATE_DIY_WIDGET_SCHEMA },
+            { name: "Pratinjau Widget DIY", description: "Pratinjau efek saat ini dari templat DIY tertentu dalam pop-up di obrolan tanpa meninggalkan obrolan.", parameterSchema: PREVIEW_DIY_WIDGET_SCHEMA },
+            { name: "Tempatkan Widget", description: "Letakkan templat DIY atau widget bawaan ke layar utama; secara otomatis mencari slot kosong jika baris dan kolom tidak ditentukan.", parameterSchema: PLACE_WIDGET_SCHEMA },
+            { name: "Hapus Widget DIY", description: "Singkirkan instance DIY dari layar utama, atau hapus templat DIY (beserta semua instance di layar utamanya).", parameterSchema: REMOVE_DIY_WIDGET_SCHEMA },
         ],
         usageGuide: WIDGET_PROMPT,
     },
     {
         id: "mixology_pack",
-        label: "独家特调套件",
-        description: "管理「独家特调」App（调酒式角色扮演）的酒柜材料与配方：12 类材料（角色卡/面具/序言/基底/风味/杯型/苦精/小票/外观/尾调/滤网/机括）的创建修改、配方调制，以及机括调外部接口用的连接器。与聊天系统的角色卡完全无关。写代码类材料前必须先 读取制作说明。",
+        label: "Kit Racikan Eksklusif",
+        description: "Kelola bahan lemari minuman dan resep untuk App \"Racikan Eksklusif\" (peran roleplay bergaya mixology): pembuatan dan modifikasi 12 jenis bahan (kartu peran/topeng/prolog/dasar/rasa/bentuk gelas/bitter/struk/tampilan/catatan akhir/saringan/mekanisme), peracikan resep, serta konektor untuk antarmuka eksternal penyesuaian mekanisme. Sama sekali tidak terkait dengan kartu peran sistem obrolan. Anda harus membaca petunjuk pembuatan sebelum menulis bahan seperti kode.",
         subTools: [
-            { name: "列出酒柜", description: "列出酒柜材料与官方出厂件（含 id/种类/来源），不传 kind 时附配方清单。", parameterSchema: MIX_LIST_CABINET_SCHEMA },
-            { name: "读取材料", description: "按 id 或名字读取一件材料的完整字段。导入的他人角色卡正文封存，只回元信息。", parameterSchema: MIX_READ_MATERIAL_SCHEMA },
-            { name: "读取制作说明", description: "获取某类材料的完整制作规格（机制约束 + 质量要求 + 字段对照）。新建小票/尾调/机括/带画布的角色卡之前必读。", parameterSchema: MIX_READ_CRAFT_SPEC_SCHEMA },
-            { name: "创建材料", description: "新建一件材料入柜。字段按 kind 取用（见各字段说明），执行器会按类校验并给出精确报错。", parameterSchema: MIX_CREATE_MATERIAL_SCHEMA },
-            { name: "更新材料", description: "增量修改一件自建材料（只传要改的字段）。官方件与导入件不可改。", parameterSchema: MIX_UPDATE_MATERIAL_SCHEMA },
-            { name: "保存配方", description: "把酒柜/官方材料按槽位配成一杯特调（可设生效条件），用户在吧台即可选它开局。", parameterSchema: MIX_SAVE_RECIPE_SCHEMA },
-            { name: "列出连接器", description: "列出用户本机的连接器（机括 mix.call 用的外部接口：名字/地址/密钥是否已填）与可用预设。密钥值不会返回。", parameterSchema: MIX_LIST_CONNECTORS_SCHEMA },
-            { name: "创建连接器", description: "替用户建一个连接器：传 preset 一键生成（如 MiniMax 语音），或自己给 url/headers/body。密钥留占位，由用户到酒柜「连接器」里填。", parameterSchema: MIX_SAVE_CONNECTOR_SCHEMA },
-            { name: "删除连接器", description: "按名字删除一个连接器。", parameterSchema: MIX_DELETE_CONNECTOR_SCHEMA },
+            { name: "Daftar Lemari Minuman", description: "Daftar bahan lemari minuman dan komponen resmi pabrik (termasuk id/jenis/sumber), menyertakan daftar resep jika kind tidak diberikan.", parameterSchema: MIX_LIST_CABINET_SCHEMA },
+            { name: "Baca Bahan", description: "Baca bidang lengkap suatu bahan berdasarkan id atau nama. Teks lengkap kartu peran orang lain yang diimpor akan disegel, hanya mengembalikan metadata.", parameterSchema: MIX_READ_MATERIAL_SCHEMA },
+            { name: "Baca Petunjuk Pembuatan", description: "Dapatkan spesifikasi pembuatan lengkap untuk jenis bahan tertentu (batasan mekanisme + persyaratan kualitas + perbandingan bidang). Wajib dibaca sebelum membuat struk/catatan akhir/mekanisme/kartu peran dengan kanvas baru.", parameterSchema: MIX_READ_CRAFT_SPEC_SCHEMA },
+            { name: "Buat Bahan", description: "Buat bahan baru ke dalam lemari. Bidang diambil berdasarkan jenis (lihat deskripsi setiap bidang), eksekutor akan memvalidasi berdasarkan jenis dan memberikan pesan kesalahan yang tepat.", parameterSchema: MIX_CREATE_MATERIAL_SCHEMA },
+            { name: "Perbarui Bahan", description: "Ubah bahan buatan sendiri secara inkremental (hanya kirim bidang yang ingin diubah). Komponen resmi dan impor tidak dapat diubah.", parameterSchema: MIX_UPDATE_MATERIAL_SCHEMA },
+            { name: "Simpan Resep", description: "Susun bahan lemari minuman/resmi ke dalam slot untuk membuat segelas racikan (dapat mengatur ketentuan aktivasi), pengguna dapat memilihnya di bar untuk memulai.", parameterSchema: MIX_SAVE_RECIPE_SCHEMA },
+            { name: "Daftar Konektor", description: "Daftar konektor lokal pengguna (antarmuka eksternal untuk mix.call mekanisme: nama/alamat/apakah kunci rahasia telah diisi) dan preset yang tersedia. Nilai kunci rahasia tidak akan dikembalikan.", parameterSchema: MIX_LIST_CONNECTORS_SCHEMA },
+            { name: "Buat Konektor", description: "Buat konektor untuk pengguna: kirim preset untuk menghasilkan dengan satu klik (seperti Suara MiniMax), atau berikan url/headers/body sendiri. Biarkan kunci rahasia sebagai placeholder, untuk diisi oleh pengguna di \"Konektor\" lemari minuman.", parameterSchema: MIX_SAVE_CONNECTOR_SCHEMA },
+            { name: "Hapus Konektor", description: "Hapus konektor berdasarkan nama.", parameterSchema: MIX_DELETE_CONNECTOR_SCHEMA },
         ],
         usageGuide: MIXOLOGY_PROMPT,
     },
@@ -1060,8 +1060,8 @@ export const MASCOT_TOOL_PACKAGES: MascotToolPackage[] = [
 
 // 导航是独立工具（不在套件里），直接暴露
 export const MASCOT_NAVIGATE_TOOL: MascotSubTool = {
-    name: "导航",
-    description: "跳转到手机里指定页面。subpage 仅在 page=settings 时生效。",
+    name: "Navigasi",
+    description: "Beralih ke halaman tertentu di ponsel. subpage hanya berlaku ketika page=settings.",
     parameterSchema: NAVIGATE_SCHEMA,
 };
 
@@ -1070,60 +1070,60 @@ export const MASCOT_NAVIGATE_TOOL: MascotSubTool = {
 /** 紧凑工具列表（每轮都注入到 system prompt） */
 export function buildMascotToolsListPrompt(): string {
     const lines: string[] = [];
-    lines.push("===== 你的工具 =====");
-    lines.push("以下工具按套件分组。需要使用某套件时，先调用 `展开[套件名]套件` 获取详细动作说明，再执行具体动作。");
+    lines.push("===== Alat Anda =====");
+    lines.push("Berikut adalah alat yang dikelompokkan berdasarkan paket. Saat perlu menggunakan suatu paket, panggil dulu `perluas[nama_paket]` untuk mendapatkan deskripsi tindakan terperinci, lalu jalankan tindakan spesifik tersebut.");
     lines.push("");
     for (const pkg of MASCOT_TOOL_PACKAGES) {
         lines.push(`【${pkg.label}】${pkg.description}`);
     }
     // 导航工具不在套件里，schema 直接在这里展开（只一个工具，省得用 [获取指令] 再加载）
-    lines.push("【独立工具】导航 — 跳转到指定页面，可直接调用。");
-    lines.push("  参数：");
-    lines.push("    · page (必填) — 页面名。可选值：chat / characters / story / vnmode / moments / calendar / music / resources / settings");
-    lines.push("    · subpage (可选) — 子页面（仅 page=settings 时有效）。可选值：presets / worldbook / regex / api / voice / binding / data / identity");
-    lines.push("  调用：[执行动作:导航({\"page\":\"chat\"})] 或 [执行动作:导航({\"page\":\"settings\",\"subpage\":\"presets\"})]");
+    lines.push("[Alat Independen] Navigasi — Lompat ke halaman yang ditentukan, dapat dipanggil secara langsung.");
+    lines.push("  Parameter:");
+    lines.push("    · page (wajib) — Nama halaman. Nilai opsional: chat / characters / story / vnmode / moments / calendar / music / resources / settings");
+    lines.push("    · subpage (opsional) — Subhalaman (hanya berlaku jika page=settings). Nilai opsional: presets / worldbook / regex / api / voice / binding / data / identity");
+    lines.push("  Panggilan: [jalankan_aksi:navigasi({\"page\":\"chat\"})] atau [jalankan_aksi:navigasi({\"page\":\"settings\",\"subpage\":\"presets\"})]");
     lines.push("");
-    lines.push("===== 调用规则 =====");
-    lines.push("· 展开套件：使用 [获取指令:套件名] 格式，例如 [获取指令:CSS样式套件]");
-    lines.push("· 执行动作：使用 [执行动作:动作名({\"参数\":\"值\"})] 格式，例如 [执行动作:读取CSS({\"location\":\"chat_session\"})]");
-    lines.push("· 同时展开的套件最多 2 个，超过会自动淘汰最旧的");
-    lines.push("· 不需要工具时直接回复文字，正常聊天");
-    lines.push("· 重要：调用动作时，回复文本里**不要复述**动作参数的内容（比如不要把 persona 完整文本再写一遍），回复只用一两句话简短说明你在做什么");
+    lines.push("===== Aturan Panggilan =====");
+    lines.push("· Perluas paket: Gunakan format [dapatkan_perintah:nama_paket], misalnya [dapatkan_perintah:PaketGayaCSS]");
+    lines.push("· Jalankan tindakan: Gunakan format [jalankan_aksi:nama_tindakan({\"parameter\":\"nilai\"})], misalnya [jalankan_aksi:bacaCSS({\"location\":\"chat_session\"})]");
+    lines.push("· Paket yang diperluas secara bersamaan maksimal 2, jika lebih dari itu, yang terlama akan otomatis dihapus");
+    lines.push("· Saat tidak butuh alat, balas langsung dengan teks, lakukan obrolan normal");
+    lines.push("· Penting: Saat memanggil tindakan, **jangan mengulang** isi parameter tindakan dalam teks balasan (misalnya jangan menulis ulang teks lengkap persona), balas hanya dengan satu atau dua kalimat pendek yang menjelaskan apa yang sedang Anda lakukan");
     return lines.join("\n");
 }
 
 /** 套件展开后的详细 schema（用于 [获取指令] 响应） */
 export function buildMascotPackageSchemaPrompt(packageLabel: string, protocol: "text" | "native" = "text"): string {
     const pkg = MASCOT_TOOL_PACKAGES.find(p => p.label === packageLabel || p.id === packageLabel);
-    if (!pkg) return `（找不到套件：${packageLabel}）`;
+    if (!pkg) return `(Paket tidak ditemukan: ${packageLabel}）`;
 
     const lines: string[] = [];
-    lines.push(`【${pkg.label}】动作详解`);
+    lines.push(`【${pkg.label} 】Detail Tindakan`);
     lines.push(pkg.description);
     lines.push("");
     for (const tool of pkg.subTools) {
         lines.push(`◆ ${tool.name}`);
-        lines.push(`  说明：${tool.description}`);
+        lines.push(`  Keterangan: ${tool.description}`);
         const params = (tool.parameterSchema as Record<string, unknown>).properties as Record<string, Record<string, unknown>> | undefined;
         const required = (tool.parameterSchema as Record<string, unknown>).required as string[] | undefined;
         if (params && Object.keys(params).length > 0) {
-            lines.push(`  参数：`);
+            lines.push(`  Parameter:`);
             for (const [paramName, paramDef] of Object.entries(params)) {
-                const isRequired = required?.includes(paramName) ? "必填" : "可选";
-                const enumStr = paramDef.enum ? `（枚举：${(paramDef.enum as unknown[]).join("/")}）` : "";
+                const isRequired = required?.includes(paramName) ? "Wajib diisi" : "Opsional";
+                const enumStr = paramDef.enum ? `(Enum: ${(paramDef.enum as unknown[]).join("/")}）` : "";
                 lines.push(`    · ${paramName} (${paramDef.type}, ${isRequired})${enumStr} — ${paramDef.description || ""}`);
             }
         } else {
-            lines.push(`  参数：无`);
+            lines.push(`  Parameter: Tidak ada`);
         }
         // 文本协议下展示 [执行动作:...] 语法；原生协议下 LLM 已经能直接看 tool schema，不需要这一行
         if (protocol === "text") {
-            lines.push(`  调用：[执行动作:${tool.name}(${formatExampleArgs(tool.parameterSchema)})]`);
+            lines.push(`  Panggilan: [jalankan_aksi: ${tool.name}(${formatExampleArgs(tool.parameterSchema)})]`);
         }
         lines.push("");
     }
     if (pkg.usageGuide) {
-        lines.push("===== 写作指南 =====");
+        lines.push("===== Panduan Menulis =====");
         lines.push(pkg.usageGuide);
     }
     return lines.join("\n");
@@ -1275,11 +1275,11 @@ export function getMascotNativeToolDefinitions(expandedPackageIds: string[] = []
             // 注：properties 故意带一个无意义可选字段，避免某些 provider（如 Gemini）把空 args 视为未初始化的 protobuf Struct 而拒绝。
             defs.push({
                 name: getMascotNativeLoaderName(pkg.id),
-                description: `展开「${pkg.label}」动作说明。${pkg.description}`,
+                description: `Perluas penjelasan tindakan " ${pkg.label} '. ${pkg.description}`,
                 parameters: {
                     type: "object",
                     properties: {
-                        reason: { type: "string", description: "可选：为什么要展开这个套件" },
+                        reason: { type: "string", description: "Opsional: Mengapa memperluas paket ini" },
                     },
                     additionalProperties: false,
                 },
@@ -1406,7 +1406,7 @@ export async function executeMascotToolCall(call: ToolCall, ctx: MascotToolConte
             case "导航": return await handleNavigate(call.args);
 
             default:
-                return { name: call.name, success: false, error: `未知工具：${call.name}` };
+                return { name: call.name, success: false, error: `Alat tidak dikenal: ${call.name}` };
         }
     } catch (err) {
         return { name: call.name, success: false, error: (err as Error).message };
@@ -1528,12 +1528,12 @@ async function handleUploadCssAsset(args: Record<string, unknown>): Promise<Tool
 // ── CSS Handlers ────────────────────────────────
 
 const CSS_LOCATION_LABELS: Record<string, { label: string; storageKey?: string; needsSession?: "chat" | "story" }> = {
-    chat_app: { label: "聊天应用 CSS", storageKey: "chat-app-custom-css" },
-    chat_session: { label: "单独聊天室 CSS", needsSession: "chat" },
-    mascot_chat: { label: "AI助手聊天室 CSS" },
-    story: { label: "剧情模式 CSS", needsSession: "story" },
-    music: { label: "音乐 CSS", storageKey: "music-custom-css" },
-    calendar: { label: "日历 CSS", storageKey: "calendar-custom-css" },
+    chat_app: { label: "CSS Aplikasi Obrolan", storageKey: "chat-app-custom-css" },
+    chat_session: { label: "CSS Ruang Obrolan Individual", needsSession: "chat" },
+    mascot_chat: { label: "CSS Ruang Obrolan Asisten AI" },
+    story: { label: "CSS Mode Cerita", needsSession: "story" },
+    music: { label: "CSS Musik", storageKey: "music-custom-css" },
+    calendar: { label: "CSS Kalender", storageKey: "calendar-custom-css" },
 };
 
 async function handleListCssLocations(): Promise<ToolResult> {
@@ -1543,16 +1543,16 @@ async function handleListCssLocations(): Promise<ToolResult> {
     for (const [key, info] of Object.entries(CSS_LOCATION_LABELS)) {
         let status = "—";
         if (key === "mascot_chat") {
-            status = getMascotSettingsSnapshot().chatCustomCSS ? "已设置" : "空";
+            status = getMascotSettingsSnapshot().chatCustomCSS ? "Sudah disetel" : "Kosong";
         } else if (info.storageKey) {
             const has = !!kvGet(info.storageKey);
-            status = has ? "已设置" : "空";
+            status = has ? "Sudah disetel" : "Kosong";
         } else {
-            status = "需在对应会话中查看";
+            status = "Perlu dilihat di sesi terkait";
         }
         lines.push(`· ${key} — ${info.label}：${status}`);
     }
-    return { name: "列出CSS位置", success: true, data: lines.join("\n") };
+    return { name: "Daftar lokasi CSS", success: true, data: lines.join("\n") };
 }
 
 /** 根据用户传入的 sessionName 或当前页面 context 解析出 chat session id。
@@ -1564,12 +1564,12 @@ async function resolveChatSession(sessionName: string | undefined, ctx: MascotTo
     const { loadChatSessions } = await import("./chat-storage");
     const { loadCharacters } = await import("./character-storage");
     const sessions = loadChatSessions();
-    if (sessions.length === 0) return { error: "还没有任何聊天会话，先和角色发起聊天再来改 CSS" };
+    if (sessions.length === 0) return { error: "Belum ada sesi obrolan, mulailah mengobrol dengan karakter terlebih dahulu sebelum mengubah CSS" };
     const chars = loadCharacters();
     const charNameById = new Map(chars.map((c) => [c.id, c.name || ""]));
 
     const buildDisplayName = (s: typeof sessions[number]): string => {
-        if (s.isGroup) return s.groupName || "群聊";
+        if (s.isGroup) return s.groupName || "obrolan grup";
         return s.alias || charNameById.get(s.contactId) || s.contactId;
     };
 
@@ -1581,7 +1581,7 @@ async function resolveChatSession(sessionName: string | undefined, ctx: MascotTo
         });
         if (matched) return { sessionId: matched.id, displayName: buildDisplayName(matched) };
         const choices = sessions.map((s) => buildDisplayName(s));
-        return { error: `找不到匹配「${sessionName}」的聊天会话`, choices };
+        return { error: `Sesi obrolan yang cocok dengan " ${sessionName} " tidak ditemukan`, choices };
     }
 
     // 没传 sessionName：优先用当前页面的 sessionId
@@ -1592,7 +1592,7 @@ async function resolveChatSession(sessionName: string | undefined, ctx: MascotTo
     }
     // 没法定位 → 列出选项
     const choices = sessions.map((s) => buildDisplayName(s));
-    return { error: "请用 sessionName 指定要操作哪个聊天会话", choices };
+    return { error: "Harap gunakan sessionName untuk menentukan sesi obrolan mana yang akan dioperasikan", choices };
 }
 
 async function resolveStorySession(sessionName: string | undefined, ctx: MascotToolContext): Promise<
@@ -1602,7 +1602,7 @@ async function resolveStorySession(sessionName: string | undefined, ctx: MascotT
     const { loadStorySessions } = await import("./story-storage");
     const { loadCharacters } = await import("./character-storage");
     const sessions = loadStorySessions();
-    if (sessions.length === 0) return { error: "还没有任何剧情会话" };
+    if (sessions.length === 0) return { error: "Belum ada sesi cerita" };
     const chars = loadCharacters();
     const charNameById = new Map(chars.map((c) => [c.id, c.name || ""]));
 
@@ -1615,7 +1615,7 @@ async function resolveStorySession(sessionName: string | undefined, ctx: MascotT
         const matched = sessions.find((s) => buildDisplayName(s).toLowerCase().includes(lowered));
         if (matched) return { sessionId: matched.id, displayName: buildDisplayName(matched) };
         const choices = sessions.map((s) => buildDisplayName(s));
-        return { error: `找不到匹配「${sessionName}」的剧情会话`, choices };
+        return { error: `Sesi obrolan yang cocok dengan " ${sessionName} " sesi cerita`, choices };
     }
 
     const ctxSessionId = ctx.pageContext.fields.storySessionId || ctx.pageContext.fields.sessionId;
@@ -1624,7 +1624,7 @@ async function resolveStorySession(sessionName: string | undefined, ctx: MascotT
         if (session) return { sessionId: session.id, displayName: buildDisplayName(session) };
     }
     const choices = sessions.map((s) => buildDisplayName(s));
-    return { error: "请用 sessionName 指定要操作哪个剧情会话", choices };
+    return { error: "Harap gunakan sessionName untuk menentukan sesi cerita mana yang akan dioperasikan", choices };
 }
 
 async function readCssAt(location: string, ctx: MascotToolContext, sessionName?: string): Promise<{ css: string; sessionId?: string; displayName?: string; note?: string; choices?: string[] }> {
@@ -1633,7 +1633,7 @@ async function readCssAt(location: string, ctx: MascotToolContext, sessionName?:
     if (location === "mascot_chat") {
         const { getMascotSettingsSnapshot } = await import("./mascot-settings");
         const settings = getMascotSettingsSnapshot();
-        return { css: settings.chatCustomCSS || "", displayName: settings.nickname || "AI助手" };
+        return { css: settings.chatCustomCSS || "", displayName: settings.nickname || "asisten AI" };
     }
     if (location === "music") return { css: kvGet("music-custom-css") || "" };
     if (location === "calendar") return { css: kvGet("calendar-custom-css") || "" };
@@ -1655,14 +1655,14 @@ async function readCssAt(location: string, ctx: MascotToolContext, sessionName?:
             return { css: (session as Record<string, unknown>)?.customCSS as string || "", sessionId: resolved.sessionId, displayName: resolved.displayName };
         } catch { return { css: "", sessionId: resolved.sessionId, displayName: resolved.displayName }; }
     }
-    throw new Error(`未知 CSS 位置：${location}`);
+    throw new Error(`Lokasi CSS tidak dikenal: ${location}`);
 }
 
 async function handleReadCss(args: Record<string, unknown>, ctx: MascotToolContext): Promise<ToolResult> {
     const location = args.location as string;
     const sessionName = args.sessionName as string | undefined;
     if (!location) return await handleListCssLocations();
-    if (!CSS_LOCATION_LABELS[location]) return { name: "读取CSS", success: false, error: `未知位置：${location}` };
+    if (!CSS_LOCATION_LABELS[location]) return { name: "Baca CSS", success: false, error: `Lokasi tidak dikenal: ${location}` };
 
     // 对 chat_session / story：sessionName 未传 + 当前页面也没打开对应会话 → 改为"发现模式"，返回会话列表（成功状态）
     if ((location === "chat_session" || location === "story") && !sessionName) {
@@ -1675,16 +1675,16 @@ async function handleReadCss(args: Record<string, unknown>, ctx: MascotToolConte
                 : await resolveStorySession(undefined, ctx);
             if ("error" in resolved && resolved.choices) {
                 const parts = [
-                    `位置：${location}（${CSS_LOCATION_LABELS[location].label}）`,
-                    `当前没指定会话，下面是所有可改的会话：`,
+                    `Lokasi: ${location}（${CSS_LOCATION_LABELS[location].label}）`,
+                    `Saat ini tidak ada sesi yang ditentukan, berikut adalah semua sesi yang dapat diubah:`,
                     ...resolved.choices.map((c) => `· ${c}`),
                     "",
-                    `请向用户确认想改哪一个，然后用 sessionName 参数重新调用本工具读取。`,
+                    `Konfirmasikan kepada pengguna sesi mana yang ingin diubah, lalu panggil kembali alat ini menggunakan parameter sessionName untuk membacanya.`,
                 ];
-                return { name: "读取CSS", success: true, data: parts.join("\n") };
+                return { name: "Baca CSS", success: true, data: parts.join("\n") };
             }
             if ("error" in resolved) {
-                return { name: "读取CSS", success: false, error: resolved.error };
+                return { name: "Baca CSS", success: false, error: resolved.error };
             }
         }
     }
@@ -1693,9 +1693,9 @@ async function handleReadCss(args: Record<string, unknown>, ctx: MascotToolConte
     // 传了 sessionName 但找不到匹配 → 真正的错误
     if (result.note && result.choices) {
         return {
-            name: "读取CSS",
+            name: "Baca CSS",
             success: false,
-            error: `${result.note}。可选会话：${result.choices.map((c) => `「${c}」`).join("、")}`,
+            error: `${result.note} . Sesi opsional: ${result.choices.map((c) => `「${c}」`).join("、")}`,
         };
     }
 
@@ -1710,12 +1710,12 @@ async function handleReadCss(args: Record<string, unknown>, ctx: MascotToolConte
     };
     const reference = refMap[location] || "";
     const parts: string[] = [];
-    parts.push(`位置：${location}（${CSS_LOCATION_LABELS[location].label}）`);
-    if (result.displayName) parts.push(`会话：${result.displayName}`);
-    if (result.note) parts.push(`注意：${result.note}`);
-    parts.push(`\n=== 当前 CSS ===\n${result.css || "(空)"}`);
-    parts.push(`\n=== 可用选择器和变量参考 ===\n${reference}`);
-    return { name: "读取CSS", success: true, data: parts.join("\n") };
+    parts.push(`Lokasi: ${location}（${CSS_LOCATION_LABELS[location].label}）`);
+    if (result.displayName) parts.push(`Sesi: ${result.displayName}`);
+    if (result.note) parts.push(`Perhatian: ${result.note}`);
+    parts.push(`\n=== CSS Saat Ini ===\n ${result.css || "(batal)"}`);
+    parts.push(`\n=== Referensi Selector dan Variabel yang Tersedia ===\n ${reference}`);
+    return { name: "Baca CSS", success: true, data: parts.join("\n") };
 }
 
 async function writeCssAt(location: string, css: string, ctx: MascotToolContext, sessionName?: string): Promise<{ displayName?: string }> {
@@ -1729,7 +1729,7 @@ async function writeCssAt(location: string, css: string, ctx: MascotToolContext,
     if (location === "mascot_chat") {
         const { getMascotSettingsSnapshot, updateMascotSettings } = await import("./mascot-settings");
         updateMascotSettings({ chatCustomCSS: trimmed });
-        return { displayName: getMascotSettingsSnapshot().nickname || "AI助手" };
+        return { displayName: getMascotSettingsSnapshot().nickname || "asisten AI" };
     }
     if (location === "music") {
         if (trimmed) kvSet("music-custom-css", trimmed); else kvRemove("music-custom-css");
@@ -1744,13 +1744,13 @@ async function writeCssAt(location: string, css: string, ctx: MascotToolContext,
     if (location === "chat_session") {
         const resolved = await resolveChatSession(sessionName, ctx);
         if ("error" in resolved) {
-            const err = new Error(`${resolved.error}${resolved.choices ? `。可选会话：${resolved.choices.map((c) => `「${c}」`).join("、")}` : ""}`);
+            const err = new Error(`${resolved.error}${resolved.choices ? `. Sesi opsional: ${resolved.choices.map((c) => `「${c}」`).join("、")}` : ""}`);
             throw err;
         }
         const { loadChatSessions, saveChatSessions } = await import("./chat-storage");
         const sessions = loadChatSessions();
         const idx = sessions.findIndex((s) => s.id === resolved.sessionId);
-        if (idx < 0) throw new Error("找不到当前会话");
+        if (idx < 0) throw new Error("Sesi saat ini tidak ditemukan");
         (sessions[idx] as Record<string, unknown>).customCSS = trimmed;
         saveChatSessions(sessions);
         if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("chat-session-css-updated", { detail: { sessionId: resolved.sessionId, css: trimmed } }));
@@ -1759,7 +1759,7 @@ async function writeCssAt(location: string, css: string, ctx: MascotToolContext,
     if (location === "story") {
         const resolved = await resolveStorySession(sessionName, ctx);
         if ("error" in resolved) {
-            const err = new Error(`${resolved.error}${resolved.choices ? `。可选会话：${resolved.choices.map((c) => `「${c}」`).join("、")}` : ""}`);
+            const err = new Error(`${resolved.error}${resolved.choices ? `. Sesi opsional: ${resolved.choices.map((c) => `「${c}」`).join("、")}` : ""}`);
             throw err;
         }
         const { updateStorySession } = await import("./story-storage");
@@ -1767,7 +1767,7 @@ async function writeCssAt(location: string, css: string, ctx: MascotToolContext,
         if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("story-session-css-updated", { detail: { sessionId: resolved.sessionId, css: trimmed } }));
         return { displayName: resolved.displayName };
     }
-    throw new Error(`未知 CSS 位置：${location}`);
+    throw new Error(`Lokasi CSS tidak dikenal: ${location}`);
 }
 
 
@@ -1782,14 +1782,14 @@ async function statusBarSession(
 ): Promise<{ err: ToolResult; ok?: undefined } | { ok: { sessionId: string; displayName: string }; err?: undefined }> {
     const resolved = await resolveChatSession(sessionName, ctx);
     if ("error" in resolved) {
-        const hint = resolved.choices?.length ? `。可选：${resolved.choices.join("、")}` : "";
+        const hint = resolved.choices?.length ? `. Opsional: ${resolved.choices.join("、")}` : "";
         return { err: { name: toolName, success: false, error: resolved.error + hint } as ToolResult };
     }
     return { ok: resolved };
 }
 
 async function handleReadStatusBar(args: Record<string, unknown>, ctx: MascotToolContext): Promise<ToolResult> {
-    const NAME = "读取线上状态栏";
+    const NAME = "Baca Bilah Status Online";
     const r = await statusBarSession(args.sessionName as string | undefined, ctx, NAME);
     if (r.err) return r.err;
     const { sessionId, displayName } = r.ok;
@@ -1797,34 +1797,34 @@ async function handleReadStatusBar(args: Record<string, unknown>, ctx: MascotToo
     const cfg = getStatusRegionConfig(sessionId);
     const active = isCustomStatusRegionActive(cfg);
     const lines = [
-        `会话：${displayName}`,
-        `当前模式：${cfg.mode === "custom" ? (active ? "自定义（已生效）" : "自定义（未生效：契约或渲染为空）") : cfg.mode === "off" ? "已关闭状态区" : "原生状态栏"}`,
+        `Sesi: ${displayName}`,
+        `Mode saat ini: ${cfg.mode === "custom" ? (active ? "Kustom (aktif)" : "Kustom (tidak aktif: kontrak atau render kosong)") : cfg.mode === "off" ? "Area status ditutup" : "Bilah status asli"}`,
         "",
-        "【当前契约】",
-        cfg.contract.trim() || "（空）",
+        "[Kontrak Saat Ini]",
+        cfg.contract.trim() || "(Kosong)",
         "",
-        "【当前渲染】",
-        cfg.renderHtml.trim() || "（空）",
+        "[Render Saat Ini]",
+        cfg.renderHtml.trim() || "(Kosong)",
         "",
-        "【当前示例数据】",
-        cfg.previewRaw?.trim() || "（空，编辑弹窗会用内置样例）",
+        "[Contoh Data Saat Ini]",
+        cfg.previewRaw?.trim() || "(Kosong, pop-up edit akan menggunakan contoh bawaan)",
     ];
     return { name: NAME, success: true, data: lines.join("\n") };
 }
 
 async function handleWriteStatusBar(args: Record<string, unknown>, ctx: MascotToolContext): Promise<ToolResult> {
-    const NAME = "写线上状态栏";
+    const NAME = "Tulis Bilah Status Online";
     const contract = typeof args.contract === "string" ? args.contract.trim() : "";
     const renderHtml = typeof args.renderHtml === "string" ? args.renderHtml.trim() : "";
     const previewRaw = typeof args.previewRaw === "string" ? args.previewRaw.trim() : "";
-    if (!contract) return { name: NAME, success: false, error: "contract 不能为空" };
-    if (!renderHtml) return { name: NAME, success: false, error: "renderHtml 不能为空——契约与渲染缺一，自定义状态栏不会生效" };
+    if (!contract) return { name: NAME, success: false, error: "contract tidak boleh kosong" };
+    if (!renderHtml) return { name: NAME, success: false, error: "renderHtml tidak boleh kosong - jika kontrak atau render tidak ada, baris status kustom tidak akan aktif" };
     // 最常见也最致命的写法错误：契约没写包裹要求，AI 会把字段当普通消息发出来
     if (!contract.includes("[状态栏]") || !contract.includes("[/状态栏]")) {
-        return { name: NAME, success: false, error: "契约里必须出现 [状态栏] 与 [/状态栏]：既要在【格式】里给出成对标签，也要用一句话要求 AI 把内容整块包裹输出。缺了这条，AI 会把状态栏字段当成普通聊天消息发出来。" };
+        return { name: NAME, success: false, error: "Kontrak harus berisi [状态栏] dan [/状态栏]: Anda harus memberikan tag berpasangan di 【格式】 dan meminta AI dengan satu kalimat untuk membungkus seluruh konten secara utuh. Jika ini dilewati, AI akan mengirimkan field baris status sebagai pesan obrolan biasa." };
     }
     if (contract.includes("{{char}}")) {
-        return { name: NAME, success: false, error: "契约里不能用 {{char}}：群聊的共享条目里它会展开成全体成员名字的拼接（如「甲、乙、丙」）。改用第二人称「你」。" };
+        return { name: NAME, success: false, error: "Tidak bisa pakai {{char}} di dalam kontrak: di chat grup itu akan berubah jadi gabungan nama semua anggota (misal \"A, B, C\"). Gunakan kata ganti kedua \"kamu\"." };
     }
     const r = await statusBarSession(args.sessionName as string | undefined, ctx, NAME);
     if (r.err) return r.err;
@@ -1838,43 +1838,43 @@ async function handleWriteStatusBar(args: Record<string, unknown>, ctx: MascotTo
     return {
         name: NAME,
         success: true,
-        data: `已写入「${displayName}」的线上状态栏并启用（契约 ${contract.length} 字符、渲染 ${renderHtml.length} 字符）。用户可在 聊天信息 → 自定义状态栏 里看到并修改。注意：启用后原生的好感度等状态值会停止更新。`,
+        data: `Sudah ditulis ke status online " ${displayName} " dan diaktifkan (kontrak ${contract.length} karakter, render ${renderHtml.length} karakter). Pengguna bisa melihat dan mengubahnya di Info Chat → Kustomisasi Status Bar. Catatan: Setelah diaktifkan, nilai status bawaan seperti level afeksi akan berhenti diperbarui.`,
     };
 }
 
 async function handlePreviewStatusBar(args: Record<string, unknown>, ctx: MascotToolContext): Promise<ToolResult> {
-    const NAME = "预览线上状态栏";
+    const NAME = "Pratinjau Status Bar Daring";
     const r = await statusBarSession(args.sessionName as string | undefined, ctx, NAME);
     if (r.err) return r.err;
     const { sessionId, displayName } = r.ok;
     const { getStatusRegionConfig } = await import("./chat-status-region");
     const cfg = getStatusRegionConfig(sessionId);
-    if (!cfg.renderHtml.trim()) return { name: NAME, success: false, error: `「${displayName}」还没有渲染代码，先用 写线上状态栏 写入` };
+    if (!cfg.renderHtml.trim()) return { name: NAME, success: false, error: `「${displayName} " belum ada kode render, gunakan Tulis Status Online dulu` };
     const { requestStatusBarPreview } = await import("./mascot-events");
     const handled = requestStatusBarPreview({
         displayName,
         renderHtml: cfg.renderHtml,
         previewRaw: cfg.previewRaw || "",
     });
-    if (!handled) return { name: NAME, success: false, error: "预览弹窗当前不可用（桌宠界面未挂载）" };
-    return { name: NAME, success: true, data: `已弹出「${displayName}」的状态栏预览，用户可直接查看效果。` };
+    if (!handled) return { name: NAME, success: false, error: "Pratinjau pop-up saat ini tidak tersedia (antarmuka peliharaan belum dimuat)" };
+    return { name: NAME, success: true, data: `Pratinjau status bar " ${displayName} " telah dimunculkan, pengguna bisa langsung melihat hasilnya.` };
 }
 
 async function handleOverwriteCss(args: Record<string, unknown>, ctx: MascotToolContext): Promise<ToolResult> {
     const location = args.location as string;
     const css = args.css as string;
     const sessionName = args.sessionName as string | undefined;
-    if (!location || !CSS_LOCATION_LABELS[location]) return { name: "覆写CSS", success: false, error: `未知位置：${location}` };
+    if (!location || !CSS_LOCATION_LABELS[location]) return { name: "Timpa CSS", success: false, error: `Lokasi tidak dikenal: ${location}` };
     const result = await writeCssAt(location, css, ctx, sessionName);
-    return { name: "覆写CSS", success: true, data: `已覆写 ${location}${result.displayName ? `（${result.displayName}）` : ""} 的 CSS，共 ${css.length} 字符` };
+    return { name: "Timpa CSS", success: true, data: `CSS untuk ${location}${result.displayName ? `（${result.displayName}）` : ""} telah ditimpa, total ${css.length} karakter` };
 }
 
 async function handleClearCss(args: Record<string, unknown>, ctx: MascotToolContext): Promise<ToolResult> {
     const location = args.location as string;
     const sessionName = args.sessionName as string | undefined;
-    if (!location || !CSS_LOCATION_LABELS[location]) return { name: "清除CSS", success: false, error: `未知位置：${location}` };
+    if (!location || !CSS_LOCATION_LABELS[location]) return { name: "Hapus CSS", success: false, error: `Lokasi tidak dikenal: ${location}` };
     const result = await writeCssAt(location, "", ctx, sessionName);
-    return { name: "清除CSS", success: true, data: `已清除 ${location}${result.displayName ? `（${result.displayName}）` : ""} 的 CSS` };
+    return { name: "Hapus CSS", success: true, data: `CSS ${location}${result.displayName ? `（${result.displayName}）` : ""} telah dihapus` };
 }
 
 // ── Character Handlers ──────────────────────────
@@ -1884,25 +1884,25 @@ async function handleReadCharacter(args: Record<string, unknown>): Promise<ToolR
     const chars = loadCharacters();
     const name = args.name as string | undefined;
     if (!name) {
-        if (chars.length === 0) return { name: "读取角色", success: true, data: "（没有角色）" };
-        const lines = chars.map((c) => `· ${c.name || "(未命名)"} [id: ${c.id}]`);
-        return { name: "读取角色", success: true, data: `共 ${chars.length} 个角色：\n${lines.join("\n")}` };
+        if (chars.length === 0) return { name: "Membaca karakter", success: true, data: "(Tidak ada karakter)" };
+        const lines = chars.map((c) => `· ${c.name || "(Tanpa nama)"} [id: ${c.id}]`);
+        return { name: "Membaca karakter", success: true, data: `Total ${chars.length} karakter: \n ${lines.join("\n")}` };
     }
     const char = chars.find((c) => c.name === name);
-    if (!char) return { name: "读取角色", success: false, error: `找不到角色：${name}` };
+    if (!char) return { name: "Membaca karakter", success: false, error: `Karakter tidak ditemukan: ${name}` };
     const parts: string[] = [];
     parts.push(`id: ${char.id}`);
     parts.push(`name: ${char.name || ""}`);
     parts.push(`personality: ${char.personality || ""}`);
-    parts.push(`briefPersona: ${char.briefPersona || "（未设置）"}`);
+    parts.push(`briefPersona: ${char.briefPersona || "(Belum disetel)"}`);
     parts.push(`persona:\n${char.persona || ""}`);
-    return { name: "读取角色", success: true, data: parts.join("\n") };
+    return { name: "Membaca karakter", success: true, data: parts.join("\n") };
 }
 
 async function handleCreateCharacter(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadCharacters, saveCharacters } = await import("./character-storage");
     const chars = loadCharacters();
-    if (chars.find((c) => c.name === args.name)) return { name: "创建角色", success: false, error: "已存在同名角色" };
+    if (chars.find((c) => c.name === args.name)) return { name: "Membuat karakter", success: false, error: "Karakter dengan nama yang sama sudah ada" };
     const now = new Date().toISOString();
     const briefPersona = typeof args.briefPersona === "string" ? args.briefPersona.trim() : "";
     const newChar = {
@@ -1918,7 +1918,7 @@ async function handleCreateCharacter(args: Record<string, unknown>): Promise<Too
     };
     chars.push(newChar as typeof chars[number]);
     saveCharacters(chars);
-    return { name: "创建角色", success: true, data: `已创建角色 ${newChar.name} (${newChar.id})${briefPersona ? "，含简量人设" : ""}` };
+    return { name: "Membuat karakter", success: true, data: `Karakter telah dibuat ${newChar.name} (${newChar.id})${briefPersona ? ", berisi persona sederhana" : ""}` };
 }
 
 async function handleUpdateCharacterField(args: Record<string, unknown>, ctx: MascotToolContext): Promise<ToolResult> {
@@ -1926,7 +1926,7 @@ async function handleUpdateCharacterField(args: Record<string, unknown>, ctx: Ma
     const { backupCharacterVersion, getCharacterCurrentVersion } = await import("./character-version-storage");
     const chars = loadCharacters();
     const idx = chars.findIndex((c) => c.name === args.name);
-    if (idx < 0) return { name: "更新角色字段", success: false, error: `找不到角色：${args.name}` };
+    if (idx < 0) return { name: "Memperbarui field karakter", success: false, error: `Karakter tidak ditemukan: ${args.name}` };
     const field = args.field as string;
     const value = args.value as string;
     const now = new Date().toISOString();
@@ -1937,13 +1937,13 @@ async function handleUpdateCharacterField(args: Record<string, unknown>, ctx: Ma
         char.briefPersona = value;
         char.briefPersonaUpdatedAt = now;
     } else {
-        return { name: "更新角色字段", success: false, error: `不支持的字段：${field}` };
+        return { name: "Memperbarui field karakter", success: false, error: `Field tidak didukung: ${field}` };
     }
     // 一条用户消息触发的整轮小卷任务中，同一角色只在第一次写入前备份。
     const backupIds = ctx.characterBackupIds ?? (ctx.characterBackupIds = new Set<string>());
     const didBackup = !backupIds.has(chars[idx].id);
     const nextVersion = didBackup
-        ? backupCharacterVersion(chars[idx], "mascot", "小卷本次任务修改前自动备份")
+        ? backupCharacterVersion(chars[idx], "mascot", "Cadangan otomatis sebelum tugas Roll ini")
         : getCharacterCurrentVersion(chars[idx].id);
     backupIds.add(chars[idx].id);
 
@@ -1951,9 +1951,9 @@ async function handleUpdateCharacterField(args: Record<string, unknown>, ctx: Ma
     chars[idx] = char as typeof chars[number];
     saveCharacters(chars);
     return {
-        name: "更新角色字段",
+        name: "Memperbarui field karakter",
         success: true,
-        data: `${didBackup ? "已为本次任务自动备份旧卡，并" : "本次任务已备份，继续"}更新 ${args.name} 的 ${field}；当前版本 V${nextVersion}`,
+        data: `${didBackup ? "Pencadangan otomatis kartu lama telah dilakukan untuk tugas ini, dan" : "Tugas ini telah dicadangkan, lanjutkan"} Perbarui ${args.name} dari ${field} ; Versi saat ini V ${nextVersion}`,
     };
 }
 
@@ -1964,24 +1964,24 @@ async function handleListWorldbooks(args: Record<string, unknown>): Promise<Tool
     const books = loadWorldBooks();
     const name = args.name as string | undefined;
     if (!name) {
-        if (books.length === 0) return { name: "列出世界书", success: true, data: "（没有世界书）" };
-        const lines = books.map((b) => `· ${b.name}（${b.entries?.length || 0} 条词条）`);
-        return { name: "列出世界书", success: true, data: `共 ${books.length} 个世界书：\n${lines.join("\n")}` };
+        if (books.length === 0) return { name: "Daftar buku dunia", success: true, data: "(Tidak ada worldbook)" };
+        const lines = books.map((b) => `· ${b.name}（${b.entries?.length || 0} entri)`);
+        return { name: "Daftar buku dunia", success: true, data: `Total ${books.length} buah worldbook:\n ${lines.join("\n")}` };
     }
     const book = books.find((b) => b.name === name);
-    if (!book) return { name: "列出世界书", success: false, error: `找不到世界书：${name}` };
-    if (!book.entries || book.entries.length === 0) return { name: "列出世界书", success: true, data: `世界书 ${name} 暂无词条` };
-    const lines = book.entries.map((e) => `· [${e.uid}] ${e.comment || "(无备注)"} — keys: ${e.key || "(无)"} ${e.constant ? "[常驻]" : ""} ${e.position === 0 ? "(前置)" : "(后置)"}`);
-    return { name: "列出世界书", success: true, data: `世界书 ${name} 共 ${book.entries.length} 条词条：\n${lines.join("\n")}` };
+    if (!book) return { name: "Daftar buku dunia", success: false, error: `Worldbook tidak ditemukan: ${name}` };
+    if (!book.entries || book.entries.length === 0) return { name: "Daftar buku dunia", success: true, data: `Lorebook ${name} Belum ada entri` };
+    const lines = book.entries.map((e) => `· [${e.uid}] ${e.comment || "(Tanpa catatan)"} — keys: ${e.key || "(Tidak ada)"} ${e.constant ? "[Permanen]" : ""} ${e.position === 0 ? "(Depan)" : "(Belakang)"}`);
+    return { name: "Daftar buku dunia", success: true, data: `Lorebook ${name} Total ${book.entries.length} entri:\n ${lines.join("\n")}` };
 }
 
 async function handleReadWorldbookEntry(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadWorldBooks } = await import("./settings-storage");
     const books = loadWorldBooks();
     const book = books.find((b) => b.name === args.worldbook);
-    if (!book) return { name: "读取词条", success: false, error: `找不到世界书：${args.worldbook}` };
+    if (!book) return { name: "Baca entri", success: false, error: `Worldbook tidak ditemukan: ${args.worldbook}` };
     const entry = book.entries?.find((e) => e.comment === args.entryComment || e.uid === args.entryComment);
-    if (!entry) return { name: "读取词条", success: false, error: `找不到词条：${args.entryComment}` };
+    if (!entry) return { name: "Baca entri", success: false, error: `Entri tidak ditemukan: ${args.entryComment}` };
     const parts: string[] = [];
     parts.push(`uid: ${entry.uid}`);
     parts.push(`comment: ${entry.comment || ""}`);
@@ -1989,7 +1989,7 @@ async function handleReadWorldbookEntry(args: Record<string, unknown>): Promise<
     parts.push(`constant: ${entry.constant}`);
     parts.push(`position: ${entry.position}`);
     parts.push(`content:\n${entry.content || ""}`);
-    return { name: "读取词条", success: true, data: parts.join("\n") };
+    return { name: "Baca entri", success: true, data: parts.join("\n") };
 }
 
 async function handleCreateWorldbookEntry(args: Record<string, unknown>): Promise<ToolResult> {
@@ -2018,18 +2018,18 @@ async function handleCreateWorldbookEntry(args: Record<string, unknown>): Promis
     book.updatedAt = Date.now();
     books[bookIdx] = book;
     saveWorldBooks(books);
-    return { name: "创建词条", success: true, data: `已在《${args.worldbook}》创建词条「${args.comment}」(uid: ${newEntry.uid})` };
+    return { name: "Buat entri", success: true, data: `Telah membuat entri " ${args.worldbook} " di " ${args.comment}」(uid: ${newEntry.uid})` };
 }
 
 async function handleUpdateWorldbookEntry(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadWorldBooks, saveWorldBooks } = await import("./settings-storage");
     const books = loadWorldBooks();
     const bookIdx = books.findIndex((b) => b.name === args.worldbook);
-    if (bookIdx < 0) return { name: "更新词条", success: false, error: `找不到世界书：${args.worldbook}` };
+    if (bookIdx < 0) return { name: "Perbarui entri", success: false, error: `Worldbook tidak ditemukan: ${args.worldbook}` };
     const book = { ...books[bookIdx] };
     const entries = [...(book.entries || [])];
     const entryIdx = entries.findIndex((e) => e.uid === args.entryUid);
-    if (entryIdx < 0) return { name: "更新词条", success: false, error: `找不到词条 uid：${args.entryUid}` };
+    if (entryIdx < 0) return { name: "Perbarui entri", success: false, error: `UID entri tidak ditemukan: ${args.entryUid}` };
     const entry = { ...entries[entryIdx] };
     const field = args.field as string;
     const value = args.value as string;
@@ -2038,28 +2038,28 @@ async function handleUpdateWorldbookEntry(args: Record<string, unknown>): Promis
     else if (field === "comment") entry.comment = value;
     else if (field === "constant") entry.constant = value === "true";
     else if (field === "position") entry.position = parseInt(value, 10) || 0;
-    else return { name: "更新词条", success: false, error: `不支持的字段：${field}` };
+    else return { name: "Perbarui entri", success: false, error: `Field tidak didukung: ${field}` };
     entries[entryIdx] = entry;
     book.entries = entries;
     book.updatedAt = Date.now();
     books[bookIdx] = book;
     saveWorldBooks(books);
-    return { name: "更新词条", success: true, data: `已更新词条 ${args.entryUid} 的 ${field}` };
+    return { name: "Perbarui entri", success: true, data: `Entri telah diperbarui ${args.entryUid} dari ${field}` };
 }
 
 async function handleDeleteWorldbookEntry(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadWorldBooks, saveWorldBooks } = await import("./settings-storage");
     const books = loadWorldBooks();
     const bookIdx = books.findIndex((b) => b.name === args.worldbook);
-    if (bookIdx < 0) return { name: "删除词条", success: false, error: `找不到世界书：${args.worldbook}` };
+    if (bookIdx < 0) return { name: "Hapus entri", success: false, error: `Worldbook tidak ditemukan: ${args.worldbook}` };
     const book = { ...books[bookIdx] };
     const before = book.entries?.length || 0;
     book.entries = (book.entries || []).filter((e) => e.uid !== args.entryUid);
-    if (book.entries.length === before) return { name: "删除词条", success: false, error: `找不到词条 uid：${args.entryUid}` };
+    if (book.entries.length === before) return { name: "Hapus entri", success: false, error: `UID entri tidak ditemukan: ${args.entryUid}` };
     book.updatedAt = Date.now();
     books[bookIdx] = book;
     saveWorldBooks(books);
-    return { name: "删除词条", success: true, data: `已删除词条 ${args.entryUid}` };
+    return { name: "Hapus entri", success: true, data: `Entri telah dihapus ${args.entryUid}` };
 }
 
 // ── 角色世界（世界卷宗）Handlers ───────────────
@@ -2088,42 +2088,42 @@ async function handleListCharacterWorlds(): Promise<ToolResult> {
     const { loadCharacterWorldGroups, DEFAULT_CHARACTER_WORLD_ID } = await import("./character-world-storage");
     const { loadCharacters } = await import("./character-storage");
     const groups = loadCharacterWorldGroups();
-    if (groups.length === 0) return { name: "列出世界卷宗", success: true, data: "（还没有世界卷宗）" };
+    if (groups.length === 0) return { name: "Daftar berkas dunia", success: true, data: "(Belum ada arsip dunia)" };
     const chars = loadCharacters();
     const nameById = new Map(chars.map((c) => [c.id, c.name || c.id]));
     const lines: string[] = [];
     for (const group of groups) {
-        lines.push(`· ${group.name} [id: ${group.id}]${group.id === DEFAULT_CHARACTER_WORLD_ID ? "（默认世界，不可改名/删除）" : ""}`);
-        if (group.description.trim()) lines.push(`  描述：${group.description.trim().replace(/\s+/g, " ").slice(0, 80)}`);
+        lines.push(`· ${group.name} [id: ${group.id}]${group.id === DEFAULT_CHARACTER_WORLD_ID ? "(Dunia default, tidak dapat diubah/dihapus)" : ""}`);
+        if (group.description.trim()) lines.push(`  Deskripsi: ${group.description.trim().replace(/\s+/g, " ").slice(0, 80)}`);
         const memberNames = group.memberIds.map((id) => nameById.get(id) || id);
-        lines.push(`  成员（${memberNames.length}）：${memberNames.join("、") || "（空）"}`);
+        lines.push(`  Anggota ( ${memberNames.length}）：${memberNames.join("、") || "(Kosong)"}`);
         if (group.relations.length > 0) {
             for (const rel of group.relations) {
-                lines.push(`  关系：${nameById.get(rel.fromCharacterId) || rel.fromCharacterId} 是 ${nameById.get(rel.toCharacterId) || rel.toCharacterId} 的${rel.label} [relationId: ${rel.id}]`);
+                lines.push(`  Hubungan: ${nameById.get(rel.fromCharacterId) || rel.fromCharacterId} adalah ${nameById.get(rel.toCharacterId) || rel.toCharacterId} dari ${rel.label} [relationId: ${rel.id}]`);
             }
         }
     }
-    return { name: "列出世界卷宗", success: true, data: lines.join("\n") };
+    return { name: "Daftar berkas dunia", success: true, data: lines.join("\n") };
 }
 
 async function handleCreateCharacterWorld(args: Record<string, unknown>): Promise<ToolResult> {
     const { createCharacterWorldGroup } = await import("./character-world-storage");
     const name = typeof args.name === "string" ? args.name.trim() : "";
-    if (!name) return { name: "创建世界卷宗", success: false, error: "name 不能为空" };
+    if (!name) return { name: "Membuat berkas dunia", success: false, error: "Nama tidak boleh kosong" };
     const group = createCharacterWorldGroup(name);
-    return { name: "创建世界卷宗", success: true, data: `已创建世界卷宗「${group.name}」(${group.id})` };
+    return { name: "Membuat berkas dunia", success: true, data: `Telah membuat arsip dunia " ${group.name}」(${group.id})` };
 }
 
 async function handleRenameCharacterWorld(args: Record<string, unknown>): Promise<ToolResult> {
     const { renameCharacterWorldGroup } = await import("./character-world-storage");
     const name = typeof args.name === "string" ? args.name : "";
     const newName = typeof args.newName === "string" ? args.newName.trim() : "";
-    if (!newName) return { name: "重命名世界卷宗", success: false, error: "newName 不能为空" };
+    if (!newName) return { name: "Ubah nama berkas dunia", success: false, error: "Nama baru tidak boleh kosong" };
     const world = await resolveCharacterWorldIdByName(name);
-    if (!world) return { name: "重命名世界卷宗", success: false, error: `找不到世界卷宗：${name}。用「列出世界卷宗」确认名称。` };
-    if (world.isDefault) return { name: "重命名世界卷宗", success: false, error: "默认世界不可改名" };
+    if (!world) return { name: "Ubah nama berkas dunia", success: false, error: `Arsip dunia tidak ditemukan: ${name} Gunakan "Daftar arsip dunia" untuk memastikan nama.` };
+    if (world.isDefault) return { name: "Ubah nama berkas dunia", success: false, error: "Dunia default tidak dapat diubah namanya" };
     renameCharacterWorldGroup(world.id, newName);
-    return { name: "重命名世界卷宗", success: true, data: `世界卷宗「${world.name}」已改名为「${newName}」` };
+    return { name: "Ubah nama berkas dunia", success: true, data: `Arsip dunia " ${world.name} " diubah namanya menjadi " ${newName}」` };
 }
 
 async function handleUpdateCharacterWorldDescription(args: Record<string, unknown>): Promise<ToolResult> {
@@ -2131,19 +2131,19 @@ async function handleUpdateCharacterWorldDescription(args: Record<string, unknow
     const name = typeof args.name === "string" ? args.name : "";
     const description = typeof args.description === "string" ? args.description.trim() : "";
     const world = await resolveCharacterWorldIdByName(name);
-    if (!world) return { name: "更新世界描述", success: false, error: `找不到世界卷宗：${name}。用「列出世界卷宗」确认名称。` };
+    if (!world) return { name: "Perbarui deskripsi dunia", success: false, error: `Arsip dunia tidak ditemukan: ${name} Gunakan "Daftar arsip dunia" untuk memastikan nama.` };
     updateCharacterWorldDescription(world.id, description);
-    return { name: "更新世界描述", success: true, data: `已更新世界卷宗「${world.name}」的世界观描述` };
+    return { name: "Perbarui deskripsi dunia", success: true, data: `Berkas dunia telah diperbarui " ${world.name} Deskripsi pandangan dunia "` };
 }
 
 async function handleDeleteCharacterWorld(args: Record<string, unknown>): Promise<ToolResult> {
     const { deleteCharacterWorldGroup } = await import("./character-world-storage");
     const name = typeof args.name === "string" ? args.name : "";
     const world = await resolveCharacterWorldIdByName(name);
-    if (!world) return { name: "删除世界卷宗", success: false, error: `找不到世界卷宗：${name}` };
-    if (world.isDefault) return { name: "删除世界卷宗", success: false, error: "默认世界不可删除" };
+    if (!world) return { name: "Hapus berkas dunia", success: false, error: `Arsip dunia tidak ditemukan: ${name}` };
+    if (world.isDefault) return { name: "Hapus berkas dunia", success: false, error: "Dunia default tidak dapat dihapus" };
     deleteCharacterWorldGroup(world.id);
-    return { name: "删除世界卷宗", success: true, data: `已删除世界卷宗「${world.name}」，其成员已并回默认世界` };
+    return { name: "Hapus berkas dunia", success: true, data: `Berkas dunia telah dihapus " ${world.name} ", anggotanya telah digabungkan kembali ke dunia default` };
 }
 
 async function handleMoveCharacterToWorld(args: Record<string, unknown>): Promise<ToolResult> {
@@ -2151,11 +2151,11 @@ async function handleMoveCharacterToWorld(args: Record<string, unknown>): Promis
     const characterName = typeof args.characterName === "string" ? args.characterName : "";
     const worldName = typeof args.worldName === "string" ? args.worldName : "";
     const character = await resolveCharacterIdByName(characterName);
-    if (!character) return { name: "移动角色到世界", success: false, error: `找不到角色：${characterName}。用「读取角色」确认名称。` };
+    if (!character) return { name: "Pindahkan karakter ke dunia", success: false, error: `Karakter tidak ditemukan: ${characterName} . Gunakan "Baca Karakter" untuk mengonfirmasi nama.` };
     const world = await resolveCharacterWorldIdByName(worldName);
-    if (!world) return { name: "移动角色到世界", success: false, error: `找不到世界卷宗：${worldName}。用「列出世界卷宗」确认名称，或先「创建世界卷宗」。` };
+    if (!world) return { name: "Pindahkan karakter ke dunia", success: false, error: `Arsip dunia tidak ditemukan: ${worldName} . Gunakan "Daftar Berkas Dunia" untuk mengonfirmasi nama, atau "Buat Berkas Dunia" terlebih dahulu.` };
     moveCharacterToWorld(character.id, world.id);
-    return { name: "移动角色到世界", success: true, data: `已将角色「${character.name}」移入世界「${world.name}」` };
+    return { name: "Pindahkan karakter ke dunia", success: true, data: `, karakter " ${character.name} " telah dipindahkan ke dunia " ${world.name}」` };
 }
 
 async function handleAddCharacterRelation(args: Record<string, unknown>): Promise<ToolResult> {
@@ -2164,35 +2164,35 @@ async function handleAddCharacterRelation(args: Record<string, unknown>): Promis
     const fromName = typeof args.fromCharacterName === "string" ? args.fromCharacterName : "";
     const toName = typeof args.toCharacterName === "string" ? args.toCharacterName : "";
     const label = typeof args.label === "string" ? args.label.trim() : "";
-    if (!label) return { name: "添加关系", success: false, error: "label 不能为空" };
+    if (!label) return { name: "Tambah hubungan", success: false, error: "label tidak boleh kosong" };
     const world = await resolveCharacterWorldIdByName(worldName);
-    if (!world) return { name: "添加关系", success: false, error: `找不到世界卷宗：${worldName}。用「列出世界卷宗」确认名称。` };
+    if (!world) return { name: "Tambah hubungan", success: false, error: `Arsip dunia tidak ditemukan: ${worldName} Gunakan "Daftar arsip dunia" untuk memastikan nama.` };
     const from = await resolveCharacterIdByName(fromName);
-    if (!from) return { name: "添加关系", success: false, error: `找不到角色：${fromName}。用「读取角色」确认名称。` };
+    if (!from) return { name: "Tambah hubungan", success: false, error: `Karakter tidak ditemukan: ${fromName} . Gunakan "Baca Karakter" untuk mengonfirmasi nama.` };
     const to = await resolveCharacterIdByName(toName);
-    if (!to) return { name: "添加关系", success: false, error: `找不到角色：${toName}。用「读取角色」确认名称。` };
-    if (from.id === to.id) return { name: "添加关系", success: false, error: "不能给角色自己建立关系" };
+    if (!to) return { name: "Tambah hubungan", success: false, error: `Karakter tidak ditemukan: ${toName} . Gunakan "Baca Karakter" untuk mengonfirmasi nama.` };
+    if (from.id === to.id) return { name: "Tambah hubungan", success: false, error: "Tidak dapat membuat hubungan karakter dengan dirinya sendiri" };
     // 存储层对非成员会静默拒绝——先查成员资格，别报假成功
     const { loadCharacterWorldGroups } = await import("./character-world-storage");
     const group = loadCharacterWorldGroups().find((g) => g.id === world.id);
     const memberSet = new Set(group?.memberIds ?? []);
     const missing = [from, to].filter((c) => !memberSet.has(c.id)).map((c) => c.name);
     if (missing.length > 0) {
-        return { name: "添加关系", success: false, error: `${missing.join("、")}不在世界「${world.name}」里。先用「移动角色到世界」把角色移进去。` };
+        return { name: "Tambah hubungan", success: false, error: `${missing.join("、")} tidak berada di dunia " ${world.name} ". Gunakan "Pindahkan Karakter ke Dunia" untuk memindahkannya terlebih dahulu.` };
     }
     addCharacterWorldRelation(world.id, from.id, to.id, label);
-    return { name: "添加关系", success: true, data: `已添加关系：${from.name} 是 ${to.name} 的${label}（世界：${world.name}）` };
+    return { name: "Tambah hubungan", success: true, data: `Hubungan telah ditambahkan: ${from.name} adalah ${to.name} dari ${label} (Dunia: ${world.name}）` };
 }
 
 async function handleDeleteCharacterRelation(args: Record<string, unknown>): Promise<ToolResult> {
     const { deleteCharacterWorldRelation } = await import("./character-world-storage");
     const worldName = typeof args.worldName === "string" ? args.worldName : "";
     const relationId = typeof args.relationId === "string" ? args.relationId : "";
-    if (!relationId) return { name: "删除关系", success: false, error: "缺少 relationId，先用「列出世界卷宗」获取" };
+    if (!relationId) return { name: "Hapus hubungan", success: false, error: "Kehilangan relationId, gunakan \"Daftar Berkas Dunia\" terlebih dahulu untuk mendapatkan" };
     const world = await resolveCharacterWorldIdByName(worldName);
-    if (!world) return { name: "删除关系", success: false, error: `找不到世界卷宗：${worldName}` };
+    if (!world) return { name: "Hapus hubungan", success: false, error: `Arsip dunia tidak ditemukan: ${worldName}` };
     deleteCharacterWorldRelation(world.id, relationId);
-    return { name: "删除关系", success: true, data: `已删除世界「${world.name}」中的关系 ${relationId}` };
+    return { name: "Hapus hubungan", success: true, data: `Hubungan dalam dunia " ${world.name} " telah dihapus ${relationId}` };
 }
 
 // ── Preset Handlers ────────────────────────────
@@ -2240,27 +2240,27 @@ function rebuildPresetPromptOrder(prompts: Prompt[], previousOrder: Array<{ iden
 async function handleListPresets(): Promise<ToolResult> {
     const { loadPresets } = await loadPresetStorage();
     const presets = loadPresets();
-    if (presets.length === 0) return { name: "列出预设", success: true, data: "（没有预设）" };
+    if (presets.length === 0) return { name: "Daftar Preset", success: true, data: "(Tidak ada prasetel)" };
     const lines = presets.map((p) => {
         const featureTag = (p.prompts || []).some((x) => (x as Record<string, unknown>).featureTag);
-        return `· ${p.name}${p.builtIn ? "（内置）" : ""} — ${featureTag ? "通用型" : "剧情型"} [id: ${p.id}]`;
+        return `· ${p.name}${p.builtIn ? "(Bawaan)" : ""} — ${featureTag ? "Tujuan Umum" : "Tujuan Cerita"} [id: ${p.id}]`;
     });
-    return { name: "列出预设", success: true, data: `共 ${presets.length} 个预设：\n${lines.join("\n")}` };
+    return { name: "Daftar Preset", success: true, data: `Total ${presets.length} prasetel: \n ${lines.join("\n")}` };
 }
 
 async function handleReadPreset(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets } = await loadPresetStorage();
     const presets = loadPresets();
     const preset = presets.find((p) => p.name === args.name || p.name.includes(args.name as string));
-    if (!preset) return { name: "读取预设", success: false, error: `找不到预设：${args.name}` };
+    if (!preset) return { name: "Baca Preset", success: false, error: `Prasetel tidak ditemukan: ${args.name}` };
     const parts: string[] = [];
     parts.push(`id: ${preset.id}`);
     parts.push(`name: ${preset.name}`);
     parts.push(`description: ${preset.description || ""}`);
     parts.push(`builtIn: ${preset.builtIn || false}`);
-    parts.push(`prompts (${preset.prompts?.length || 0} 条，仅显示摘要；查看完整内容请用「读取预设条目」)：`);
+    parts.push(`prompts (${preset.prompts?.length || 0} item, hanya menampilkan ringkasan; untuk melihat konten lengkap, gunakan "Baca Entri Prasetel"):`);
     (preset.prompts || []).forEach((p, i) => {
-        const segs: string[] = [`[${i}] ${p.name || p.identifier || "(无名)"}`];
+        const segs: string[] = [`[${i}] ${p.name || p.identifier || "(Tanpa Nama)"}`];
         if (p.marker) segs.push("(marker)");
         const tags = (p as Record<string, unknown>).tags;
         const legacyTag = (p as Record<string, unknown>).featureTag;
@@ -2275,21 +2275,21 @@ async function handleReadPreset(args: Record<string, unknown>): Promise<ToolResu
             const snippet = p.content.replace(/\s+/g, " ").slice(0, 100);
             segs.push(`— ${snippet}${p.content.length > 100 ? "..." : ""}`);
         } else if (!p.marker) {
-            segs.push("(无内容)");
+            segs.push("(Tanpa Konten)");
         }
         parts.push(segs.join(" "));
     });
-    return { name: "读取预设", success: true, data: parts.join("\n") };
+    return { name: "Baca Preset", success: true, data: parts.join("\n") };
 }
 
 async function handleReadPresetPrompt(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets } = await loadPresetStorage();
     const presets = loadPresets();
     const preset = presets.find((p) => p.id === args.presetId);
-    if (!preset) return { name: "读取预设条目", success: false, error: `找不到预设 id：${args.presetId}` };
+    if (!preset) return { name: "Baca Item Preset", success: false, error: `ID prasetel tidak ditemukan: ${args.presetId}` };
     const idx = args.promptIndex as number;
     const p = preset.prompts?.[idx];
-    if (!p) return { name: "读取预设条目", success: false, error: `promptIndex ${idx} 越界（共 ${preset.prompts?.length || 0} 条）` };
+    if (!p) return { name: "Baca Item Preset", success: false, error: `promptIndex ${idx} Di luar batas (total ${preset.prompts?.length || 0} pesan)` };
     const parts: string[] = [];
     parts.push(`promptIndex: ${idx}`);
     parts.push(`identifier: ${p.identifier}`);
@@ -2301,16 +2301,16 @@ async function handleReadPresetPrompt(args: Record<string, unknown>): Promise<To
     if (Array.isArray(tags) && tags.length > 0) {
         parts.push(`tags: [${tags.join(", ")}]`);
     } else if (legacyTag) {
-        parts.push(`featureTag: ${legacyTag}（旧字段）`);
+        parts.push(`featureTag: ${legacyTag} (Kolom Lama)`);
     }
-    parts.push(`content:\n${p.content || "(空)"}`);
-    return { name: "读取预设条目", success: true, data: parts.join("\n") };
+    parts.push(`content:\n${p.content || "(batal)"}`);
+    return { name: "Baca Item Preset", success: true, data: parts.join("\n") };
 }
 
 async function handleCreateStoryPreset(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets, savePresetsAsync, createPreset } = await loadPresetStorage();
     const presets = loadPresets();
-    if (presets.find((p) => p.name === args.name)) return { name: "创建剧情预设", success: false, error: "已存在同名预设" };
+    if (presets.find((p) => p.name === args.name)) return { name: "Buat prasetel cerita", success: false, error: "Prasetel dengan nama yang sama sudah ada" };
 
     const promptInputs = (args.prompts as Array<Record<string, unknown>>) || [];
     // 用现成的 createPreset 拿带默认采样参数（temperature/top_p 等）的骨架，避免缺字段
@@ -2346,16 +2346,16 @@ async function handleCreateStoryPreset(args: Record<string, unknown>): Promise<T
 
     presets.push(newPreset);
     await savePresetsAsync(presets);
-    return { name: "创建剧情预设", success: true, data: `已创建剧情预设 ${newPreset.name} (${newPreset.id})，含 ${newPreset.prompts.length} 条 prompt` };
+    return { name: "Buat prasetel cerita", success: true, data: `Prasetel cerita telah dibuat ${newPreset.name} (${newPreset.id} ), berisi ${newPreset.prompts.length} item prompt` };
 }
 
 async function handleCloneBuiltinPreset(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets, savePresetsAsync } = await loadPresetStorage();
     const presets = loadPresets();
-    if (presets.find((p) => p.name === args.name)) return { name: "克隆内置预设", success: false, error: "已存在同名预设" };
+    if (presets.find((p) => p.name === args.name)) return { name: "Klon prasetel bawaan", success: false, error: "Prasetel dengan nama yang sama sudah ada" };
 
     const builtIn = presets.find((p) => p.builtIn);
-    if (!builtIn) return { name: "克隆内置预设", success: false, error: "系统里没有内置预设，无法克隆" };
+    if (!builtIn) return { name: "Klon prasetel bawaan", success: false, error: "Tidak ada prasetel bawaan dalam sistem, tidak dapat dikloning" };
 
     const copy = JSON.parse(JSON.stringify(builtIn)) as typeof builtIn;
     copy.id = `preset_${Date.now()}`;
@@ -2367,16 +2367,16 @@ async function handleCloneBuiltinPreset(args: Record<string, unknown>): Promise<
     copy.updatedAt = Date.now();
     presets.push(copy);
     await savePresetsAsync(presets);
-    return { name: "克隆内置预设", success: true, data: `已克隆内置预设为「${copy.name}」(${copy.id})，含 ${copy.prompts.length} 条 prompt。后续按需用「更新预设条目」改` };
+    return { name: "Klon prasetel bawaan", success: true, data: `Prasetel bawaan telah dikloning menjadi " ${copy.name}」(${copy.id} ), berisi ${copy.prompts.length} item prompt. Gunakan "Perbarui Entri Prasetel" seperlunya nanti` };
 }
 
 async function handleDuplicatePreset(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets, savePresetsAsync } = await loadPresetStorage();
     const presets = loadPresets();
     const source = presets.find((p) => p.name === args.sourceName || p.name.includes(args.sourceName as string));
-    if (!source) return { name: "复制预设", success: false, error: `找不到源预设：${args.sourceName}` };
+    if (!source) return { name: "Salin prasetel", success: false, error: `Prasetel sumber tidak ditemukan: ${args.sourceName}` };
     const newName = args.newName as string;
-    if (presets.find((p) => p.name === newName)) return { name: "复制预设", success: false, error: `已存在同名预设：${newName}` };
+    if (presets.find((p) => p.name === newName)) return { name: "Salin prasetel", success: false, error: `Prasetel dengan nama yang sama sudah ada: ${newName}` };
     const copy = JSON.parse(JSON.stringify(source)) as typeof source;
     copy.id = `preset_${Date.now()}`;
     copy.name = newName;
@@ -2387,17 +2387,17 @@ async function handleDuplicatePreset(args: Record<string, unknown>): Promise<Too
     copy.updatedAt = Date.now();
     presets.push(copy);
     await savePresetsAsync(presets);
-    return { name: "复制预设", success: true, data: `已基于「${source.name}」创建副本「${copy.name}」(${copy.id})，含 ${copy.prompts.length} 条 prompt` };
+    return { name: "Salin prasetel", success: true, data: `Sudah membuat salinan " ${source.name} " berdasarkan " ${copy.name}」(${copy.id} ), berisi ${copy.prompts.length} item prompt` };
 }
 
 async function handleAddPresetPrompt(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets, savePresetsAsync } = await loadPresetStorage();
     const presets = loadPresets();
     const idx = presets.findIndex((p) => p.id === args.presetId);
-    if (idx < 0) return { name: "添加预设条目", success: false, error: `找不到预设 id：${args.presetId}` };
+    if (idx < 0) return { name: "Tambah entri prasetel", success: false, error: `ID prasetel tidak ditemukan: ${args.presetId}` };
 
     const name = typeof args.name === "string" ? args.name.trim() : "";
-    if (!name) return { name: "添加预设条目", success: false, error: "name 不能为空" };
+    if (!name) return { name: "Tambah entri prasetel", success: false, error: "Nama tidak boleh kosong" };
 
     const preset = { ...presets[idx], prompts: [...(presets[idx].prompts || [])] };
     const existingIds = new Set(preset.prompts.map((prompt) => prompt.identifier).filter(Boolean));
@@ -2437,17 +2437,17 @@ async function handleAddPresetPrompt(args: Record<string, unknown>): Promise<Too
     await savePresetsAsync(presets);
 
     const promptIndex = preset.prompts.findIndex((item) => item.identifier === prompt.identifier);
-    return { name: "添加预设条目", success: true, data: `已添加 prompt[${promptIndex}]「${prompt.name}」(${prompt.identifier})` };
+    return { name: "Tambah entri prasetel", success: true, data: `", prompt[ ${promptIndex}]「${prompt.name}」(${prompt.identifier})` };
 }
 
 async function handleUpdatePresetPrompt(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets, savePresetsAsync } = await loadPresetStorage();
     const presets = loadPresets();
     const idx = presets.findIndex((p) => p.id === args.presetId);
-    if (idx < 0) return { name: "更新预设条目", success: false, error: `找不到预设 id：${args.presetId}` };
+    if (idx < 0) return { name: "Perbarui entri prasetel", success: false, error: `ID prasetel tidak ditemukan: ${args.presetId}` };
     const preset = { ...presets[idx], prompts: [...presets[idx].prompts] };
     const promptIdx = args.promptIndex as number;
-    if (promptIdx < 0 || promptIdx >= preset.prompts.length) return { name: "更新预设条目", success: false, error: `promptIndex 越界（共 ${preset.prompts.length} 条）` };
+    if (promptIdx < 0 || promptIdx >= preset.prompts.length) return { name: "Perbarui entri prasetel", success: false, error: `ditambahkan (total ${preset.prompts.length} pesan)` };
     const prompt = { ...preset.prompts[promptIdx] };
     const field = args.field as string;
     const value = args.value as string;
@@ -2455,26 +2455,26 @@ async function handleUpdatePresetPrompt(args: Record<string, unknown>): Promise<
     else if (field === "role") prompt.role = value as "system" | "user" | "assistant";
     else if (field === "content") prompt.content = value;
     else if (field === "identifier") prompt.identifier = value;
-    else return { name: "更新预设条目", success: false, error: `不支持的字段：${field}` };
+    else return { name: "Perbarui entri prasetel", success: false, error: `Field tidak didukung: ${field}` };
     preset.prompts[promptIdx] = prompt;
     preset.updatedAt = Date.now();
     presets[idx] = preset;
     await savePresetsAsync(presets);
-    return { name: "更新预设条目", success: true, data: `已更新 prompt[${promptIdx}] 的 ${field}` };
+    return { name: "Perbarui entri prasetel", success: true, data: `], prompt[ ${promptIdx} Diperbarui ${field}` };
 }
 
 async function handleUpdatePresetInfo(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadPresets, savePresetsAsync } = await loadPresetStorage();
     const presets = loadPresets();
     const idx = presets.findIndex((p) => p.id === args.presetId);
-    if (idx < 0) return { name: "更新预设信息", success: false, error: `找不到预设 id：${args.presetId}` };
+    if (idx < 0) return { name: "Perbarui info prasetel", success: false, error: `ID prasetel tidak ditemukan: ${args.presetId}` };
     const preset = { ...presets[idx] };
     if (args.name !== undefined) preset.name = args.name as string;
     if (args.description !== undefined) preset.description = args.description as string;
     preset.updatedAt = Date.now();
     presets[idx] = preset;
     await savePresetsAsync(presets);
-    return { name: "更新预设信息", success: true, data: `已更新预设 ${preset.name}` };
+    return { name: "Perbarui info prasetel", success: true, data: `Preset diperbarui ${preset.name}` };
 }
 
 // ── Regex Handlers ────────────────────────────
@@ -2482,16 +2482,16 @@ async function handleUpdatePresetInfo(args: Record<string, unknown>): Promise<To
 async function handleListRegexGroups(): Promise<ToolResult> {
     const { loadRegexes } = await import("./settings-storage");
     const groups = loadRegexes();
-    if (groups.length === 0) return { name: "列出正则组", success: true, data: "（没有正则组）" };
-    const lines = groups.map((g) => `· ${g.name}（${g.rules?.length || 0} 条规则）[id: ${g.id}]`);
-    return { name: "列出正则组", success: true, data: `共 ${groups.length} 个正则组：\n${lines.join("\n")}` };
+    if (groups.length === 0) return { name: "Daftar Grup RegEx", success: true, data: "(tidak ada grup regex)" };
+    const lines = groups.map((g) => `· ${g.name}（${g.rules?.length || 0} aturan] [id: ${g.id}]`);
+    return { name: "Daftar Grup RegEx", success: true, data: `Total ${groups.length} grup regex:\n ${lines.join("\n")}` };
 }
 
 async function handleReadRegexGroup(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadRegexes } = await import("./settings-storage");
     const groups = loadRegexes();
     const group = groups.find((g) => g.name === args.name || g.name.includes(args.name as string));
-    if (!group) return { name: "读取正则组", success: false, error: `找不到正则组：${args.name}` };
+    if (!group) return { name: "Baca Grup RegEx", success: false, error: `Grup regex tidak ditemukan: ${args.name}` };
     const lines: string[] = [`id: ${group.id}`, `name: ${group.name}`, `rules:`];
     (group.rules || []).forEach((r) => {
         lines.push(`  [${r.id}] ${r.disabled ? "❌" : "✅"} ${r.scriptName}`);
@@ -2500,9 +2500,9 @@ async function handleReadRegexGroup(args: Record<string, unknown>): Promise<Tool
         lines.push(`    tags: ${JSON.stringify(r.tags || ["chat", "text"])}`);
         lines.push(`    placement: ${JSON.stringify(r.placement)}`);
         lines.push(`    markdownOnly: ${r.markdownOnly ? "true" : "false"} / promptOnly: ${r.promptOnly ? "true" : "false"} / historyOnly: ${r.historyOnly ? "true" : "false"} / substituteRegex: ${r.substituteRegex ?? 0}`);
-        lines.push(`    minDepth: ${r.minDepth != null ? r.minDepth : "不限"} / maxDepth: ${r.maxDepth != null ? r.maxDepth : "不限"}`);
+        lines.push(`    minDepth: ${r.minDepth != null ? r.minDepth : "Tanpa batas"} / maxDepth: ${r.maxDepth != null ? r.maxDepth : "Tanpa batas"}`);
     });
-    return { name: "读取正则组", success: true, data: lines.join("\n") };
+    return { name: "Baca Grup RegEx", success: true, data: lines.join("\n") };
 }
 
 function normalizeMascotRegexRuleTags(tags: unknown): string[] {
@@ -2513,9 +2513,9 @@ function normalizeMascotRegexRuleTags(tags: unknown): string[] {
             : [];
     const has = (value: string) => values.includes(value);
 
-    if (has("group_chat") || has("群聊")) return ["group_chat", "text"];
-    if (has("story") || has("剧情") || has("故事") || has("故事模式")) return ["story"];
-    if (has("offline") || has("线下")) return ["offline"];
+    if (has("group_chat") || has("obrolan grup")) return ["group_chat", "text"];
+    if (has("story") || has("Cerita") || has("Cerita") || has("Mode Cerita")) return ["story"];
+    if (has("offline") || has("Offline")) return ["offline"];
     return ["chat", "text"];
 }
 
@@ -2552,37 +2552,37 @@ function normalizeRegexDepth(value: unknown): number | undefined {
 async function handleCreateRegexGroup(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadRegexes, saveRegexes, createRegexGroup } = await import("./settings-storage");
     const groups = loadRegexes();
-    if (groups.find((g) => g.name === args.name)) return { name: "创建正则组", success: false, error: "已存在同名正则组" };
+    if (groups.find((g) => g.name === args.name)) return { name: "Buat Grup RegEx", success: false, error: "Grup regex dengan nama yang sama sudah ada" };
     const newGroup = createRegexGroup(args.name as string);
     const rules = (args.rules as Array<Record<string, unknown>>) || [];
     newGroup.rules = rules.map(normalizeRule) as typeof newGroup.rules;
     groups.push(newGroup);
     saveRegexes(groups);
-    return { name: "创建正则组", success: true, data: `已创建正则组 ${newGroup.name} (${newGroup.id})，含 ${newGroup.rules.length} 条规则` };
+    return { name: "Buat Grup RegEx", success: true, data: `Grup regex dibuat ${newGroup.name} (${newGroup.id} ), berisi ${newGroup.rules.length} aturan` };
 }
 
 async function handleAddRegexRule(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadRegexes, saveRegexes } = await import("./settings-storage");
     const groups = loadRegexes();
     const idx = groups.findIndex((g) => g.name === args.groupName);
-    if (idx < 0) return { name: "添加正则规则", success: false, error: `找不到正则组：${args.groupName}` };
+    if (idx < 0) return { name: "Tambah Aturan RegEx", success: false, error: `Grup regex tidak ditemukan: ${args.groupName}` };
     const group = { ...groups[idx], rules: [...(groups[idx].rules || [])] };
     const newRule = normalizeRule(args.rule as Record<string, unknown>);
     group.rules.push(newRule as typeof group.rules[number]);
     group.updatedAt = Date.now();
     groups[idx] = group;
     saveRegexes(groups);
-    return { name: "添加正则规则", success: true, data: `已向 ${args.groupName} 添加规则 ${newRule.id}` };
+    return { name: "Tambah Aturan RegEx", success: true, data: `Telah mengajukan permintaan ${args.groupName} Tambah aturan ${newRule.id}` };
 }
 
 async function handleUpdateRegexRule(args: Record<string, unknown>): Promise<ToolResult> {
     const { loadRegexes, saveRegexes } = await import("./settings-storage");
     const groups = loadRegexes();
     const idx = groups.findIndex((g) => g.name === args.groupName);
-    if (idx < 0) return { name: "更新正则规则", success: false, error: `找不到正则组：${args.groupName}` };
+    if (idx < 0) return { name: "Perbarui Aturan RegEx", success: false, error: `Grup regex tidak ditemukan: ${args.groupName}` };
     const group = { ...groups[idx], rules: [...(groups[idx].rules || [])] };
     const ruleIdx = group.rules.findIndex((r) => r.id === args.ruleId);
-    if (ruleIdx < 0) return { name: "更新正则规则", success: false, error: `找不到规则 id：${args.ruleId}` };
+    if (ruleIdx < 0) return { name: "Perbarui Aturan RegEx", success: false, error: `ID aturan tidak ditemukan: ${args.ruleId}` };
     const updates = { ...(args.updates as Record<string, unknown>) };
     if ("substituteRegex" in updates) updates.substituteRegex = numberOption(updates.substituteRegex, 0);
     if ("tags" in updates) updates.tags = normalizeMascotRegexRuleTags(updates.tags);
@@ -2592,7 +2592,7 @@ async function handleUpdateRegexRule(args: Record<string, unknown>): Promise<Too
     group.updatedAt = Date.now();
     groups[idx] = group;
     saveRegexes(groups);
-    return { name: "更新正则规则", success: true, data: `已更新规则 ${args.ruleId}` };
+    return { name: "Perbarui Aturan RegEx", success: true, data: `Aturan diperbarui ${args.ruleId}` };
 }
 
 // ── 桌面组件 Handlers ─────────────────────────
@@ -2639,7 +2639,7 @@ function resolveWidgetSpot(
     const sizeKey = size as keyof typeof deps.types.WIDGET_SIZE_CELLS;
     if (typeof row === "number" && typeof col === "number") {
         if (!deps.storage.canPlaceWidget(grid, sizeKey, row, col)) {
-            return { ok: false, error: `第 ${page} 页 行${row}列${col} 放不下 ${size}（越界或被占用）。可用「查看桌面布局」找空位。` };
+            return { ok: false, error: `Bab ${page} Hal. Baris ${row} Kolom ${col} Tidak muat ${size} (di luar batas atau terisi). Gunakan "Lihat Tata Letak Layar" untuk mencari ruang kosong.` };
         }
         return { ok: true, row, col };
     }
@@ -2648,70 +2648,70 @@ function resolveWidgetSpot(
             if (deps.storage.canPlaceWidget(grid, sizeKey, r, c)) return { ok: true, row: r, col: c };
         }
     }
-    return { ok: false, error: `第 ${page} 页没有能放下 ${size} 的空位。可换一页，或先移除/挪动一些内容。` };
+    return { ok: false, error: `Bab ${page} Halaman tidak dapat memuat ${size} ruang kosong. Ganti halaman, atau hapus/pindah beberapa konten.` };
 }
 
 function diyTemplateDisplay(t: { id: string; name: string; size: string; mode: string }): string {
-    return `· [DIY] ${t.name}（${t.size}，${t.mode === "code" ? "代码" : "图片"}模式）[templateId: ${t.id}]`;
+    return `· [DIY] ${t.name}（${t.size}，${t.mode === "code" ? "Kode" : "gambar"} mode) [templateId: ${t.id}]`;
 }
 
 async function handleListWidgetCatalog(): Promise<ToolResult> {
     const deps = await widgetToolDeps();
     const lines: string[] = [];
-    lines.push("内置组件（type → 名称/尺寸）：");
+    lines.push("Komponen bawaan (tipe → nama/ukuran):");
     for (const entry of deps.types.WIDGET_CATALOG) {
-        lines.push(`· ${entry.type} — ${entry.name}（${entry.size}${entry.track === "freestyle" ? "，自由艺术" : ""}）`);
+        lines.push(`· ${entry.type} — ${entry.name}（${entry.size}${entry.track === "freestyle" ? ", seni bebas" : ""}）`);
     }
     const templates = deps.storage.loadDIYTemplates();
     lines.push("");
     if (templates.length === 0) {
-        lines.push("DIY 组件模板：（暂无）");
+        lines.push("Templat Komponen DIY: (Tidak ada)");
     } else {
-        lines.push("DIY 组件模板：");
+        lines.push("Templat Komponen DIY:");
         for (const t of templates) lines.push(diyTemplateDisplay(t));
     }
-    return { name: "列出组件目录", success: true, data: lines.join("\n") };
+    return { name: "Daftar Direktori Widget", success: true, data: lines.join("\n") };
 }
 
 async function handleReadDesktopLayout(args: Record<string, unknown>): Promise<ToolResult> {
     const deps = await widgetToolDeps();
     const page = numberOption(args.page, 1);
-    if (page < 1 || page > 9) return { name: "查看桌面布局", success: false, error: `页码不合法：${page}` };
+    if (page < 1 || page > 9) return { name: "Lihat Tata Letak Layar Utama", success: false, error: `Nomor halaman tidak valid: ${page}` };
     const widgets = deps.storage.loadWidgets();
     const grid = deps.storage.buildOccupancyGrid(desktopPageIcons(deps, page), widgets, page);
     const lines: string[] = [];
-    lines.push(`第 ${page} 页 6x4 占用（W=组件 I=图标 ·=空）：`);
+    lines.push(`Bab ${page} Hal 6x4 terisi (W=Komponen I=Ikon ·=Kosong):`);
     grid.forEach((rowCells, r) => {
         const cells = rowCells.map((cell) => (cell === null ? "·" : cell.startsWith("widget:") ? "W" : "I"));
-        lines.push(`行${r + 1}  ${cells.join(" ")}`);
+        lines.push(`Baris ${r + 1}  ${cells.join(" ")}`);
     });
     const pageWidgets = widgets.filter((w) => w.page === page);
     lines.push("");
     if (pageWidgets.length === 0) {
-        lines.push("本页组件实例：（无）");
+        lines.push("Instance komponen di halaman ini: (Tidak ada)");
     } else {
         const templates = deps.storage.loadDIYTemplates();
-        lines.push("本页组件实例：");
+        lines.push("Instance komponen di halaman ini:");
         for (const w of pageWidgets) {
             const diy = templates.find((t) => t.id === w.type);
             const builtin = deps.types.WIDGET_CATALOG.find((e) => e.type === w.type);
             const label = diy ? `${diy.name}（DIY）` : builtin ? builtin.name : w.type;
-            lines.push(`· ${label} ${w.size} @行${w.row}列${w.col} [实例 id: ${w.id}]`);
+            lines.push(`· ${label} ${w.size} @Baris ${w.row} Kolom ${w.col} [ID instance: ${w.id}]`);
         }
     }
     const otherPages = Array.from(new Set(widgets.map((w) => w.page))).filter((p) => p !== page).sort();
-    if (otherPages.length > 0) lines.push(`（其他页也有组件：第 ${otherPages.join("、")} 页）`);
-    return { name: "查看桌面布局", success: true, data: lines.join("\n") };
+    if (otherPages.length > 0) lines.push(`(Komponen juga ada di halaman lain: Hal. ${otherPages.join("、")} halaman)`);
+    return { name: "Lihat Tata Letak Layar Utama", success: true, data: lines.join("\n") };
 }
 
 async function handleCreateDiyWidget(args: Record<string, unknown>): Promise<ToolResult> {
     const name = typeof args.name === "string" ? args.name.trim() : "";
     const size = typeof args.size === "string" ? args.size : "";
     const htmlString = typeof args.htmlString === "string" ? args.htmlString : "";
-    if (!name) return { name: "创建DIY组件", success: false, error: "name 不能为空" };
-    if (!WIDGET_SIZE_ENUM.includes(size)) return { name: "创建DIY组件", success: false, error: `尺寸不合法：${size}。可用：${WIDGET_SIZE_ENUM.join("/")}` };
-    if (!htmlString.trim()) return { name: "创建DIY组件", success: false, error: "htmlString 不能为空" };
-    if (htmlString.length > DIY_HTML_MAX_LENGTH) return { name: "创建DIY组件", success: false, error: `htmlString 过长（${htmlString.length} 字符，上限 ${DIY_HTML_MAX_LENGTH}）` };
+    if (!name) return { name: "Buat Widget DIY", success: false, error: "Nama tidak boleh kosong" };
+    if (!WIDGET_SIZE_ENUM.includes(size)) return { name: "Buat Widget DIY", success: false, error: `Ukuran tidak valid: ${size} Tersedia: ${WIDGET_SIZE_ENUM.join("/")}` };
+    if (!htmlString.trim()) return { name: "Buat Widget DIY", success: false, error: "htmlString tidak boleh kosong" };
+    if (htmlString.length > DIY_HTML_MAX_LENGTH) return { name: "Buat Widget DIY", success: false, error: `htmlString terlalu panjang ( ${htmlString.length} karakter, batas ${DIY_HTML_MAX_LENGTH}）` };
 
     const deps = await widgetToolDeps();
     const templates = deps.storage.loadDIYTemplates();
@@ -2720,7 +2720,7 @@ async function handleCreateDiyWidget(args: Record<string, unknown>): Promise<Too
     deps.storage.saveDIYTemplates(templates);
 
     const autoPlace = args.autoPlace !== false;
-    let placement = "未上桌（autoPlace=false）。之后可用「摆放组件」摆上桌面。";
+    let placement = "Belum di meja (autoPlace=false). Nanti bisa ditaruh di meja pakai 「Tempatkan Komponen」.";
     if (autoPlace) {
         const page = numberOption(args.page, 1);
         const spot = resolveWidgetSpot(deps, size, page);
@@ -2729,36 +2729,36 @@ async function handleCreateDiyWidget(args: Record<string, unknown>): Promise<Too
                 type: id, size: size as never, page, row: spot.row, col: spot.col,
             });
             deps.storage.saveWidgets(widgets);
-            placement = `已自动摆到第 ${page} 页 行${spot.row}列${spot.col}，桌面已刷新。`;
+            placement = `Sudah otomatis ditaruh di halaman ${page} Hal. Baris ${spot.row} Kolom ${spot.col} , meja telah diperbarui.`;
         } else {
-            placement = `模板已创建，但${spot.error}`;
+            placement = `Templat dibuat, tetapi ${spot.error}`;
         }
     }
     deps.events.notifyDesktopWidgetsChanged();
-    return { name: "创建DIY组件", success: true, data: `DIY 组件「${name}」已创建 [templateId: ${id}]。${placement}` };
+    return { name: "Buat Widget DIY", success: true, data: `Komponen DIY 「 ${name} 」 telah dibuat [templateId: ${id}]。${placement}` };
 }
 
 async function handleUpdateDiyWidget(args: Record<string, unknown>): Promise<ToolResult> {
     const templateId = typeof args.templateId === "string" ? args.templateId : "";
-    if (!templateId) return { name: "更新DIY组件", success: false, error: "缺少 templateId" };
+    if (!templateId) return { name: "Perbarui Widget DIY", success: false, error: "Kurang templateId" };
     const deps = await widgetToolDeps();
     const templates = deps.storage.loadDIYTemplates();
     const idx = templates.findIndex((t) => t.id === templateId);
-    if (idx < 0) return { name: "更新DIY组件", success: false, error: `找不到模板：${templateId}。用「列出组件目录」确认 id。` };
+    if (idx < 0) return { name: "Perbarui Widget DIY", success: false, error: `Templat tidak ditemukan: ${templateId} . Gunakan 「Daftar Katalog Komponen」 untuk konfirmasi id.` };
 
     const target = { ...templates[idx] };
     const changed: string[] = [];
-    if (typeof args.name === "string" && args.name.trim()) { target.name = args.name.trim(); changed.push("名称"); }
+    if (typeof args.name === "string" && args.name.trim()) { target.name = args.name.trim(); changed.push("nama"); }
     if (typeof args.htmlString === "string" && args.htmlString.trim()) {
-        if (args.htmlString.length > DIY_HTML_MAX_LENGTH) return { name: "更新DIY组件", success: false, error: `htmlString 过长（上限 ${DIY_HTML_MAX_LENGTH}）` };
+        if (args.htmlString.length > DIY_HTML_MAX_LENGTH) return { name: "Perbarui Widget DIY", success: false, error: `htmlString terlalu panjang (batas ${DIY_HTML_MAX_LENGTH}）` };
         target.htmlString = args.htmlString;
         changed.push("HTML");
     }
     const newSize = typeof args.size === "string" ? args.size : "";
     const sizeChanged = Boolean(newSize && newSize !== target.size);
-    if (newSize && !WIDGET_SIZE_ENUM.includes(newSize)) return { name: "更新DIY组件", success: false, error: `尺寸不合法：${newSize}` };
-    if (sizeChanged) { target.size = newSize as never; changed.push("尺寸"); }
-    if (changed.length === 0) return { name: "更新DIY组件", success: false, error: "没有可更新的字段（name/size/htmlString 至少传一个）" };
+    if (newSize && !WIDGET_SIZE_ENUM.includes(newSize)) return { name: "Perbarui Widget DIY", success: false, error: `Ukuran tidak valid: ${newSize}` };
+    if (sizeChanged) { target.size = newSize as never; changed.push("Ukuran"); }
+    if (changed.length === 0) return { name: "Perbarui Widget DIY", success: false, error: "Tidak ada field yang bisa diperbarui (name/size/htmlString minimal satu)" };
 
     templates[idx] = target;
     deps.storage.saveDIYTemplates(templates);
@@ -2780,45 +2780,45 @@ async function handleUpdateDiyWidget(args: Record<string, unknown>): Promise<Too
         }
         deps.storage.saveWidgets(kept);
         instanceNote = dropped > 0
-            ? ` 有 ${dropped} 个桌面实例原位置放不下新尺寸，已移下桌面（模板还在，可用「摆放组件」重新摆）。`
-            : " 桌面实例已按新尺寸原位更新。";
+            ? ` Ada ${dropped} instance meja tidak muat ukuran baru di posisi asal, telah diturunkan dari meja (templat masih ada, bisa dipasang lagi dengan 「Tempatkan Komponen」).`
+            : " Instance meja telah diperbarui di posisi asal dengan ukuran baru.";
     }
     deps.events.notifyDesktopWidgetsChanged();
-    return { name: "更新DIY组件", success: true, data: `模板「${target.name}」已更新（${changed.join("/")}），桌面实时生效。${instanceNote}` };
+    return { name: "Perbarui Widget DIY", success: true, data: `Templat 「 ${target.name} 」 telah diperbarui ( ${changed.join("/")} ), berlaku real-time di meja. ${instanceNote}` };
 }
 
 async function handlePreviewDiyWidget(args: Record<string, unknown>): Promise<ToolResult> {
     const templateId = typeof args.templateId === "string" ? args.templateId : "";
-    if (!templateId) return { name: "预览DIY组件", success: false, error: "缺少 templateId" };
+    if (!templateId) return { name: "Pratinjau Widget DIY", success: false, error: "Kurang templateId" };
     const deps = await widgetToolDeps();
     const template = deps.storage.loadDIYTemplates().find((t) => t.id === templateId);
-    if (!template) return { name: "预览DIY组件", success: false, error: `找不到模板：${templateId}` };
-    if (template.mode !== "code" || !template.htmlString) return { name: "预览DIY组件", success: false, error: "该模板不是代码模式，暂不支持弹窗预览" };
+    if (!template) return { name: "Pratinjau Widget DIY", success: false, error: `Templat tidak ditemukan: ${templateId}` };
+    if (template.mode !== "code" || !template.htmlString) return { name: "Pratinjau Widget DIY", success: false, error: "Templat ini bukan mode kode, pratinjau pop-up belum didukung" };
     const handled = deps.events.requestDiyWidgetPreview({
         templateId: template.id,
         name: template.name,
         size: template.size,
         htmlString: template.htmlString,
     });
-    if (!handled) return { name: "预览DIY组件", success: false, error: "预览弹窗当前不可用（桌宠界面未挂载）" };
-    return { name: "预览DIY组件", success: true, data: `已弹出「${template.name}」的预览，用户可直接查看效果。` };
+    if (!handled) return { name: "Pratinjau Widget DIY", success: false, error: "Pratinjau pop-up saat ini tidak tersedia (antarmuka peliharaan belum dimuat)" };
+    return { name: "Pratinjau Widget DIY", success: true, data: `Pratinjau status bar " ${template.name} 」 pratinjau, pengguna dapat langsung melihat efeknya.` };
 }
 
 async function handlePlaceWidget(args: Record<string, unknown>): Promise<ToolResult> {
     const type = typeof args.type === "string" ? args.type.trim() : "";
-    if (!type) return { name: "摆放组件", success: false, error: "缺少 type" };
+    if (!type) return { name: "Tempatkan Widget", success: false, error: "Kurang type" };
     const deps = await widgetToolDeps();
 
     let size: string | null = null;
     let label = type;
     if (type.startsWith("diy-")) {
         const template = deps.storage.loadDIYTemplates().find((t) => t.id === type);
-        if (!template) return { name: "摆放组件", success: false, error: `找不到 DIY 模板：${type}` };
+        if (!template) return { name: "Tempatkan Widget", success: false, error: `Templat DIY tidak ditemukan: ${type}` };
         size = template.size;
         label = template.name;
     } else {
         const entry = deps.types.WIDGET_CATALOG.find((e) => e.type === type);
-        if (!entry) return { name: "摆放组件", success: false, error: `未知组件类型：${type}。用「列出组件目录」查看可用类型。` };
+        if (!entry) return { name: "Tempatkan Widget", success: false, error: `Tipe komponen tidak dikenal: ${type} . Gunakan 「Daftar Katalog Komponen」 untuk melihat tipe yang tersedia.` };
         size = entry.size;
         label = entry.name;
     }
@@ -2827,36 +2827,36 @@ async function handlePlaceWidget(args: Record<string, unknown>): Promise<ToolRes
     const row = typeof args.row === "number" ? args.row : undefined;
     const col = typeof args.col === "number" ? args.col : undefined;
     const spot = resolveWidgetSpot(deps, size, page, row, col);
-    if (!spot.ok) return { name: "摆放组件", success: false, error: spot.error };
+    if (!spot.ok) return { name: "Tempatkan Widget", success: false, error: spot.error };
 
     const widgets = deps.storage.placeWidget(deps.storage.loadWidgets(), {
         type, size: size as never, page, row: spot.row, col: spot.col,
     });
     deps.storage.saveWidgets(widgets);
     deps.events.notifyDesktopWidgetsChanged();
-    return { name: "摆放组件", success: true, data: `「${label}」已摆到第 ${page} 页 行${spot.row}列${spot.col}，桌面已刷新。` };
+    return { name: "Tempatkan Widget", success: true, data: `「${label} 」 telah ditempatkan di ${page} Hal. Baris ${spot.row} Kolom ${spot.col} , meja telah diperbarui.` };
 }
 
 async function handleRemoveDiyWidget(args: Record<string, unknown>): Promise<ToolResult> {
     const widgetId = typeof args.widgetId === "string" ? args.widgetId.trim() : "";
     const templateId = typeof args.templateId === "string" ? args.templateId.trim() : "";
-    if (!widgetId && !templateId) return { name: "移除DIY组件", success: false, error: "widgetId 和 templateId 至少传一个" };
+    if (!widgetId && !templateId) return { name: "Hapus Widget DIY", success: false, error: "widgetId dan templateId minimal satu" };
     const deps = await widgetToolDeps();
 
     if (widgetId) {
         const widgets = deps.storage.loadWidgets();
         const target = widgets.find((w) => w.id === widgetId);
-        if (!target) return { name: "移除DIY组件", success: false, error: `找不到组件实例：${widgetId}` };
-        if (!target.type.startsWith("diy-")) return { name: "移除DIY组件", success: false, error: "只允许移除 DIY 组件实例；内置组件请让用户自己长按整理。" };
+        if (!target) return { name: "Hapus Widget DIY", success: false, error: `Instance komponen tidak ditemukan: ${widgetId}` };
+        if (!target.type.startsWith("diy-")) return { name: "Hapus Widget DIY", success: false, error: "Hanya mengizinkan penghapusan instance komponen DIY; komponen bawaan silakan atur sendiri dengan tekan lama." };
         deps.storage.saveWidgets(deps.storage.removeWidget(widgets, widgetId));
         deps.events.notifyDesktopWidgetsChanged();
-        return { name: "移除DIY组件", success: true, data: `实例 ${widgetId} 已移下桌面（模板保留）。` };
+        return { name: "Hapus Widget DIY", success: true, data: `Instance ${widgetId} telah diturunkan dari meja (templat disimpan).` };
     }
 
-    if (!templateId.startsWith("diy-")) return { name: "移除DIY组件", success: false, error: "templateId 必须是 diy- 开头的 DIY 模板 id" };
+    if (!templateId.startsWith("diy-")) return { name: "Hapus Widget DIY", success: false, error: "templateId harus berupa id templat DIY yang diawali diy-" };
     const templates = deps.storage.loadDIYTemplates();
     const idx = templates.findIndex((t) => t.id === templateId);
-    if (idx < 0) return { name: "移除DIY组件", success: false, error: `找不到模板：${templateId}` };
+    if (idx < 0) return { name: "Hapus Widget DIY", success: false, error: `Templat tidak ditemukan: ${templateId}` };
     const [removed] = templates.splice(idx, 1);
     deps.storage.saveDIYTemplates(templates);
     const widgets = deps.storage.loadWidgets();
@@ -2864,7 +2864,7 @@ async function handleRemoveDiyWidget(args: Record<string, unknown>): Promise<Too
     const removedInstances = widgets.length - remaining.length;
     deps.storage.saveWidgets(remaining);
     deps.events.notifyDesktopWidgetsChanged();
-    return { name: "移除DIY组件", success: true, data: `模板「${removed.name}」已删除，同时移除了 ${removedInstances} 个桌面实例。` };
+    return { name: "Hapus Widget DIY", success: true, data: `Templat 「 ${removed.name} 」 telah dihapus, dan juga menghapus ${removedInstances} instance meja.` };
 }
 
 // ── Navigation ────────────────────────────────
@@ -2874,7 +2874,7 @@ async function handleNavigate(args: Record<string, unknown>): Promise<ToolResult
     const subpage = args.subpage as string | undefined;
     const { mascotNavigate } = await import("./mascot-events");
     mascotNavigate(page, subpage);
-    return { name: "导航", success: true, data: `已跳转到 ${page}${subpage ? `:${subpage}` : ""}` };
+    return { name: "Navigasi", success: true, data: `Telah melompat ke ${page}${subpage ? `:${subpage}` : ""}` };
 }
 
 // ── 套件展开管理 ─────────────────────────────

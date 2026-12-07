@@ -179,7 +179,7 @@ export function normalizeNoteWallBoard(raw: unknown): NoteWallBoard {
   const record = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   return {
     id: cleanText(record.id ?? NOTE_WALL_BOARD_ID, 80) || NOTE_WALL_BOARD_ID,
-    title: cleanText(record.title ?? "便签墙", 80) || "便签墙",
+    title: cleanText(record.title ?? "Dinding memo", 80) || "Dinding memo",
     width: clampNumber(record.width, 800, 20000, DEFAULT_NOTE_WALL_BOARD.width),
     height: clampNumber(record.height, 800, 20000, DEFAULT_NOTE_WALL_BOARD.height),
     createdAt: typeof record.created_at === "string" ? record.created_at : undefined,
@@ -199,9 +199,9 @@ export function normalizeNoteWallNote(raw: unknown): NoteWallNote | null {
     boardId: cleanText(record.board_id ?? NOTE_WALL_BOARD_ID, 80) || NOTE_WALL_BOARD_ID,
     authorType: record.author_type === "character" ? "character" : "user",
     authorId: cleanText(record.author_id, 120) || "unknown",
-    authorName: record.is_anonymous ? "匿名" : cleanText(record.author_name, 80) || "匿名",
+    authorName: record.is_anonymous ? "Anonim" : cleanText(record.author_name, 80) || "Anonim",
     isAnonymous: Boolean(record.is_anonymous),
-    summary: cleanText(record.summary, 180) || "想在这里留一张便签",
+    summary: cleanText(record.summary, 180) || "Ingin meninggalkan catatan di sini",
     body: cleanText(record.body, 5000),
     x: clampNumber(record.x, 0, 20000, 24),
     y: clampNumber(record.y, 0, 20000, 24),
@@ -232,8 +232,8 @@ export function buildNoteWallInsertPayload(input: NoteWallNoteInput): Record<str
     board_id: cleanText(input.boardId ?? NOTE_WALL_BOARD_ID, 80) || NOTE_WALL_BOARD_ID,
     author_type: input.authorType === "character" ? "character" : "user",
     author_id: cleanText(input.authorId, 120) || "unknown",
-    author_name: cleanText(input.authorName, 80) || "匿名",
-    summary: summary || body.slice(0, 48) || "想在这里留一张便签",
+    author_name: cleanText(input.authorName, 80) || "Anonim",
+    summary: summary || body.slice(0, 48) || "Ingin meninggalkan catatan di sini",
     body: body || summary || "……",
     x: clampNumber(input.x, 0, 20000, 24),
     y: clampNumber(input.y, 0, 20000, 24),
@@ -255,7 +255,7 @@ export function buildNoteWallPatchPayload(input: NoteWallNotePatch): Record<stri
   const patch: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
   };
-  if (input.summary !== undefined) patch.summary = cleanText(input.summary, 180) || "想在这里留一张便签";
+  if (input.summary !== undefined) patch.summary = cleanText(input.summary, 180) || "Ingin meninggalkan catatan di sini";
   if (input.body !== undefined) patch.body = cleanText(input.body, 5000) || "……";
   if (input.x !== undefined) patch.x = clampNumber(input.x, 0, 20000, 24);
   if (input.y !== undefined) patch.y = clampNumber(input.y, 0, 20000, 24);
@@ -288,7 +288,7 @@ export function normalizeNoteWallComment(raw: unknown): NoteWallComment | null {
     id,
     noteId,
     authorId: cleanText(record.author_id, 120) || "unknown",
-    authorName: record.is_anonymous ? "匿名" : cleanText(record.author_name, 80) || "匿名",
+    authorName: record.is_anonymous ? "Anonim" : cleanText(record.author_name, 80) || "Anonim",
     body: cleanText(record.body, 1200),
     isAnonymous: Boolean(record.is_anonymous),
     createdBy: typeof record.created_by === "string" ? record.created_by : undefined,
@@ -303,7 +303,7 @@ export function buildNoteWallCommentInsertPayload(input: NoteWallCommentInput): 
   return {
     note_id: cleanText(input.noteId, 80),
     author_id: cleanText(input.authorId, 120) || "unknown",
-    author_name: cleanText(input.authorName, 80) || "匿名",
+    author_name: cleanText(input.authorName, 80) || "Anonim",
     body: cleanText(input.body, 1200),
     is_anonymous: Boolean(input.isAnonymous),
     created_by: cleanText(input.actorId ?? input.authorId, 120) || "unknown",
@@ -413,14 +413,14 @@ function parseNoteWallToolCalls(content: string, expectedName: string): Record<s
 
 export function parseNoteWallActionContent(content: string): ParsedNoteWallAction {
   const trimmed = content.trim();
-  const noteToolCall = parseNoteWallToolCalls(trimmed, "发送便签")[0];
+  const noteToolCall = parseNoteWallToolCalls(trimmed, "Kirim catatan")[0];
   const parsed = noteToolCall ?? parseJsonLike(trimmed);
 
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     const [first, ...rest] = trimmed.split(/\n+/);
     return {
       authorName: "",
-      summary: cleanText(first, 80) || "想在这里留一张便签",
+      summary: cleanText(first, 80) || "Ingin meninggalkan catatan di sini",
       body: cleanMultilineText(rest.join("\n").trim() || trimmed, 3000),
       size: "medium",
       paper: "plain",
@@ -436,7 +436,7 @@ export function parseNoteWallActionContent(content: string): ParsedNoteWallActio
   const summary = cleanText(record.summary ?? record.title ?? record.heading ?? body.slice(0, 48), 80);
   return {
     authorName: cleanText(record.authorName ?? record.author_name ?? record.signature ?? record.name, 80),
-    summary: summary || "想在这里留一张便签",
+    summary: summary || "Ingin meninggalkan catatan di sini",
     body: body || summary || "……",
     size: normalizeNoteWallSize(record.size),
     paper: normalizeNoteWallPaper(record.paper),
@@ -456,7 +456,7 @@ export type ParsedNoteWallReply = {
 
 export function parseNoteWallReplyContent(content: string, allowedNoteIds: readonly string[]): ParsedNoteWallReply[] {
   const allowed = new Set(allowedNoteIds);
-  const commentToolCalls = parseNoteWallToolCalls(content, "发送便签评论");
+  const commentToolCalls = parseNoteWallToolCalls(content, "Kirim komentar catatan");
   const parsed = commentToolCalls.length > 0 ? commentToolCalls : parseJsonLike(content);
   let rawReplies: unknown[] = [];
 

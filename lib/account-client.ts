@@ -65,7 +65,7 @@ export async function fetchCurrentAccount(): Promise<AccountResponse> {
     return { ok: false, account: null, error: ACCOUNT_NETWORK_ERROR };
   }
   const data = await response.json().catch(() => ({})) as AccountResponse;
-  if (!response.ok) return { ok: false, account: null, error: data.error || "账号状态读取失败。" };
+  if (!response.ok) return { ok: false, account: null, error: data.error || "Gagal membaca status akun." };
   return { ok: true, account: data.account ?? null };
 }
 
@@ -81,7 +81,7 @@ export async function loginAccount(input: {
     body: JSON.stringify(input),
   });
   const data = await response.json().catch(() => ({})) as AccountResponse;
-  if (!response.ok || !data.ok) return { ok: false, account: null, error: data.error || "登录失败。" };
+  if (!response.ok || !data.ok) return { ok: false, account: null, error: data.error || "Gagal masuk." };
   return { ok: true, account: data.account ?? null };
 }
 
@@ -95,9 +95,9 @@ export async function changeAccountPassword(input: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   }).catch(() => null);
-  if (!response) return { ok: false, error: "网络异常，请稍后再试。" };
+  if (!response) return { ok: false, error: "Karingan tidak normal, silakan coba lagi nanti." };
   const data = await response.json().catch(() => ({})) as { ok?: boolean; error?: string };
-  if (!response.ok || !data.ok) return { ok: false, error: data.error || "修改失败。" };
+  if (!response.ok || !data.ok) return { ok: false, error: data.error || "Gagal mengubah." };
   return { ok: true };
 }
 

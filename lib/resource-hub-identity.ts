@@ -42,7 +42,7 @@ export function peekIdentityKey(): string {
 
 export function setIdentityKey(key: string): void {
     const clean = key.trim().toLowerCase();
-    if (!KEY_RE.test(clean)) throw new Error("钥匙格式不对（应为 48 位字母数字）");
+    if (!KEY_RE.test(clean)) throw new Error("Format kunci salah (harus 48 karakter alfanumerik)");
     kvSet(IDENTITY_KEY, clean);
 }
 
@@ -84,14 +84,14 @@ export type ImportResult = { identity: string; legacy: MyUploadRecord[] };
 export function parseKeyBundle(text: string): ImportResult {
     const clean = text.trim();
     if (KEY_RE.test(clean)) return { identity: clean.toLowerCase(), legacy: [] };
-    if (!clean.startsWith(EXPORT_PREFIX)) throw new Error("这不是一串有效的摊主钥匙");
+    if (!clean.startsWith(EXPORT_PREFIX)) throw new Error("Ini bukan kunci pemilik stan yang valid");
     let bundle: KeyBundle;
     try {
         bundle = JSON.parse(decodeURIComponent(escape(atob(clean.slice(EXPORT_PREFIX.length))))) as KeyBundle;
     } catch {
-        throw new Error("钥匙内容已损坏，请重新复制");
+        throw new Error("Konten kunci rusak, silakan salin ulang");
     }
-    if (!bundle || !KEY_RE.test(bundle.id || "")) throw new Error("钥匙内容不完整");
+    if (!bundle || !KEY_RE.test(bundle.id || "")) throw new Error("Konten kunci tidak lengkap");
     const legacy = Array.isArray(bundle.legacy) ? bundle.legacy : [];
     return {
         identity: bundle.id.toLowerCase(),

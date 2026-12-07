@@ -16,35 +16,35 @@ import type { Character } from "./character-types";
 /** 按传入的角色资料（可以是编辑器里未保存的表单态）生成简量人设文本。失败抛错（含用户可读信息）。 */
 export async function generateBriefPersonaText(character: Character): Promise<string> {
     if (!character.persona?.trim() && !character.personality?.trim()) {
-        throw new Error("角色还没有设定内容，先填写人设再生成简介。");
+        throw new Error("Karakter belum diatur. Harap isi profil terlebih dahulu sebelum menghasilkan ringkasan.");
     }
 
     const bindings = loadBindingConfig();
     const slot = resolveBinding(bindings, character.id, "chat");
-    if (!slot.apiConfigId) throw new Error("尚未绑定 API 配置，请先在绑定设置中配置。");
+    if (!slot.apiConfigId) throw new Error("Konfigurasi API belum ditautkan. Harap konfigurasikan di pengaturan tautan terlebih dahulu.");
     const apiConfig = loadApiConfigs().find(c => c.id === slot.apiConfigId);
-    if (!apiConfig) throw new Error("绑定的 API 配置不存在。");
+    if (!apiConfig) throw new Error("Konfigurasi API yang ditautkan tidak ada.");
 
-    const name = character.name?.trim() || "该角色";
+    const name = character.name?.trim() || "Karakter ini";
     const systemPrompt = [
-        `你是角色档案助手。以下是角色「${name}」的完整设定，请为TA写一段「简量版人设」。`,
-        "它会被注入到同一世界观中与TA有关系的其他角色的上下文里，帮助他们在提及、转述或与TA互动时保持TA的人设一致。",
+        `Kamu adalah asisten arsip karakter. Berikut adalah pengaturan lengkap untuk karakter 〈 ${name} 〉. Tolong buatkan "Versi Ringkas Profil" untuknya.`,
+        "Ini akan dimasukkan ke dalam konteks karakter lain dalam worldview yang sama yang memiliki hubungan dengannya, membantu mereka menjaga konsistensi karakternya saat menyebutkan, menceritakan kembali, atau berinteraksi dengannya.",
         "",
-        `【角色设定】\n${character.persona?.trim() || "（暂无）"}`,
-        ...(character.personality?.trim() ? ["", `【性格】\n${character.personality.trim()}`] : []),
+        `【Pengaturan Karakter】\n ${character.persona?.trim() || "(Belum ada)"}`,
+        ...(character.personality?.trim() ? ["", `【Kepribadian】\n ${character.personality.trim()}`] : []),
         "",
-        "要求：",
-        "- 第三人称，100~200 字",
-        "- 概括：身份背景、性格核心、说话方式与外在气质、与人相处时的显著特征",
-        "- 只写别人可感知的信息；不要泄露只有TA自己知道的秘密设定、内心隐情或剧情伏笔",
-        "- 只输出简介正文，不要标题、引号或任何额外说明",
+        "Persyaratan:",
+        "- Sudut pandang orang ketiga, 100~200 kata",
+        "- Ringkasan: latar belakang identitas, inti kepribadian, cara bicara dan aura eksternal, ciri khas saat bergaul dengan orang lain",
+        "- Hanya tulis informasi yang dapat dirasakan orang lain; jangan membocorkan pengaturan rahasia, rahasia batin, atau bayangan plot yang hanya diketahui olehnya sendiri",
+        "- Hanya keluarkan isi ringkasan, tanpa judul, tanda kutip, atau penjelasan tambahan apa pun",
     ].join("\n");
 
     const result = await simpleLLMCall(
         apiConfig,
         [
             { role: "system", content: systemPrompt },
-            { role: "user", content: `请为「${name}」生成简量版人设。` },
+            { role: "user", content: `Tolong buatkan versi ringkas profil untuk 〈 ${name} 〉.` },
         ],
         // 思考模型（gemini-pro/deepseek-reasoner 等）会先烧隐藏思考 token 再写正文，
         // 上限给小了会 finishReason=length 且正文为空——给足余量
@@ -52,10 +52,10 @@ export async function generateBriefPersonaText(character: Character): Promise<st
     );
 
     if (result.error || !result.content) {
-        throw new Error(result.error || "模型返回了空内容，请重试。");
+        throw new Error(result.error || "Model mengembalikan konten kosong, silakan coba lagi.");
     }
     const brief = result.content.trim();
-    if (!brief) throw new Error("模型返回了空内容，请重试。");
+    if (!brief) throw new Error("Model mengembalikan konten kosong, silakan coba lagi.");
     return brief;
 }
 

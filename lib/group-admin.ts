@@ -55,16 +55,16 @@ export function isGroupMuted(session: ChatSession, key: string, now?: number): b
 }
 
 export function formatMuteDurationLabel(minutes: number): string {
-    if (minutes % 1440 === 0 && minutes >= 1440) return `${minutes / 1440}天`;
-    if (minutes % 60 === 0 && minutes >= 60) return `${minutes / 60}小时`;
-    return `${minutes}分钟`;
+    if (minutes % 1440 === 0 && minutes >= 1440) return `${minutes / 1440} langit`;
+    if (minutes % 60 === 0 && minutes >= 60) return `${minutes / 60} Jam`;
+    return `${minutes} menit`;
 }
 
 export function formatMuteRemainingLabel(ms: number): string {
     const totalMinutes = Math.ceil(ms / 60000);
-    if (totalMinutes >= 1440) return `${Math.ceil(totalMinutes / 1440)}天`;
-    if (totalMinutes >= 60) return `${Math.ceil(totalMinutes / 60)}小时`;
-    return `${Math.max(totalMinutes, 1)}分钟`;
+    if (totalMinutes >= 1440) return `${Math.ceil(totalMinutes / 1440)} langit`;
+    if (totalMinutes >= 60) return `${Math.ceil(totalMinutes / 60)} Jam`;
+    return `${Math.max(totalMinutes, 1)} menit`;
 }
 
 // ── Permission matrix ──────────────────────────────────
@@ -159,7 +159,7 @@ export function resolveGroupMemberKeyByName(
 export function getGroupMemberDisplayName(key: string, userName: string): string {
     if (key === GROUP_SELF_KEY) return userName;
     const char = loadCharacters().find(c => c.id === key);
-    return char?.name || "未知";
+    return char?.name || "tidak dikenal";
 }
 
 // ── Notice text (third person; the UI converts the user's name to 你) ──
@@ -172,14 +172,14 @@ export function buildGroupAdminNoticeText(
 ): string {
     switch (action) {
         case "transfer_owner":
-            if (actorName === targetName) return `${actorName}收回了群主身份`;
-            return `${actorName}将群主转让给了${targetName}`;
-        case "set_admin": return `${actorName}将${targetName}设为了管理员`;
-        case "unset_admin": return `${actorName}取消了${targetName}的管理员`;
-        case "kick": return `${actorName}将${targetName}移出了群聊`;
-        case "invite": return `${actorName}邀请${targetName}加入了群聊`;
-        case "mute": return `${actorName}将${targetName}禁言${formatMuteDurationLabel(muteMinutes || 10)}`;
-        case "unmute": return `${actorName}解除了${targetName}的禁言`;
+            if (actorName === targetName) return `${actorName} Mencabut identitas ketua kelompok`;
+            return `${actorName} Telah mengalihkan kepemilikan grup ke ${targetName}`;
+        case "set_admin": return `${actorName} Telah ${targetName} mengatur sebagai admin`;
+        case "unset_admin": return `${actorName} dibatalkan ${targetName} admin`;
+        case "kick": return `${actorName} Telah ${targetName} mengeluarkan dari obrolan grup`;
+        case "invite": return `${actorName} mengundang ${targetName} Bergabung dengan obrolan grup`;
+        case "mute": return `${actorName} Telah ${targetName} Melarang ${formatMuteDurationLabel(muteMinutes || 10)}`;
+        case "unmute": return `${actorName} Membatalkan ${targetName} bisu`;
     }
 }
 
@@ -197,14 +197,14 @@ export function buildGroupAdminBracketText(
     switch (action) {
         case "transfer_owner":
             // 上帝按钮收回群主：非协议动作，写成事实陈述即可
-            if (actorName === targetName) return `[${actorName}收回了群主身份]`;
-            return `[${actorName}将群主转让给了${targetName}]`;
-        case "set_admin": return `[${actorName}将${targetName}设为了管理员]`;
-        case "unset_admin": return `[${actorName}取消了${targetName}的管理员]`;
-        case "kick": return `[${actorName}将${targetName}移出了群聊]`;
-        case "invite": return `[${actorName}邀请${targetName}加入了群聊]`;
-        case "mute": return `[${actorName}禁言了${targetName}:${formatMuteDurationLabel(muteMinutes || 10)}]`;
-        case "unmute": return `[${actorName}解除了${targetName}的禁言]`;
+            if (actorName === targetName) return `[${actorName} Mencabut status pemilik grup`;
+            return `[${actorName} Telah mengalihkan kepemilikan grup ke ${targetName}]`;
+        case "set_admin": return `[${actorName} Telah ${targetName} mengatur sebagai admin]`;
+        case "unset_admin": return `[${actorName} dibatalkan ${targetName} admin]`;
+        case "kick": return `[${actorName} Telah ${targetName} mengeluarkan dari obrolan grup]`;
+        case "invite": return `[${actorName} mengundang ${targetName} bergabung ke obrolan grup]`;
+        case "mute": return `[${actorName} telah membisukan ${targetName}:${formatMuteDurationLabel(muteMinutes || 10)}]`;
+        case "unmute": return `[${actorName} Membatalkan ${targetName} bisu]`;
     }
 }
 
@@ -315,8 +315,8 @@ export function buildGroupRosterMacro(
 ): string {
     pruneExpiredGroupMutes(session);
     const nameOf = (key: string): string => {
-        if (key === GROUP_SELF_KEY) return `${userName}（用户本人）`;
-        return memberNames.find(m => m.id === key)?.name || "未知";
+        if (key === GROUP_SELF_KEY) return `${userName} (Pengguna sendiri)`;
+        return memberNames.find(m => m.id === key)?.name || "tidak dikenal";
     };
     const ownerKey = getGroupOwnerKey(session);
     const adminKeys = (session.groupAdminIds || []).filter(key => key !== ownerKey && isGroupMemberKey(session, key));
@@ -327,18 +327,18 @@ export function buildGroupRosterMacro(
     const plainKeys = allKeys.filter(key => key !== ownerKey && !adminKeys.includes(key));
 
     const lines: string[] = ["<group_roster>"];
-    lines.push(`群主：${nameOf(ownerKey)}`);
-    if (adminKeys.length > 0) lines.push(`管理员：${adminKeys.map(nameOf).join("、")}`);
-    if (plainKeys.length > 0) lines.push(`普通成员：${plainKeys.map(nameOf).join("、")}`);
+    lines.push(`Pemilik grup: ${nameOf(ownerKey)}`);
+    if (adminKeys.length > 0) lines.push(`Admin: ${adminKeys.map(nameOf).join("、")}`);
+    if (plainKeys.length > 0) lines.push(`Anggota biasa: ${plainKeys.map(nameOf).join("、")}`);
     const mutedEntries = Object.keys(session.groupMutes || {})
         .filter(key => isGroupMemberKey(session, key))
         .map(key => {
             const ms = getGroupMuteRemainingMs(session, key);
-            return ms > 0 ? `${nameOf(key)}（剩余${formatMuteRemainingLabel(ms)}）` : "";
+            return ms > 0 ? `${nameOf(key)} (Tersisa ${formatMuteRemainingLabel(ms)}）` : "";
         })
         .filter(Boolean);
     if (mutedEntries.length > 0) {
-        lines.push(`禁言中：${mutedEntries.join("、")}（被禁言者在解除前不得发出任何群消息，线下场景不受影响）`);
+        lines.push(`Dibisukan: ${mutedEntries.join("、")} (Anggota yang dibisukan tidak dapat mengirim pesan grup apa pun sebelum dicabut, skenario offline tidak terpengaruh)`);
     }
     lines.push("</group_roster>");
     return lines.join("\n");
