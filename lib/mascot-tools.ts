@@ -1059,10 +1059,9 @@ export const MASCOT_TOOL_PACKAGES: MascotToolPackage[] = [
 ];
 
 // 导航是独立工具（不在套件里），直接暴露
-export const MASCOT_NAVIGATE_TOOL: MascotSubTool = {
-    name: "Navigasi",
-    description: "Beralih ke halaman tertentu di ponsel. subpage hanya berlaku ketika page=settings.",
-    parameterSchema: NAVIGATE_SCHEMA,
+const MASCOT_NATIVE_TOOL_NAMES: Record<string, string> = {
+    "导航": "mascot_navigate",
+    "Navigasi": "mascot_navigate",
 };
 
 // ── 文本协议下的工具列表渲染 ─────────────────────────────
