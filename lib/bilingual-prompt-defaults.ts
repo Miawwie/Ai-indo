@@ -8,7 +8,7 @@ export const DEFAULT_XIAOHONGSHU_BILINGUAL_PROMPT = [
   "- Jangan menghasilkan karakter Mandarin atau terjemahan Mandarin.",
   "- Nama orang, nama akun, dan merek boleh dipertahankan jika merupakan nama khusus.",
   "- Jangan mengubah struktur tag, format data, nama field, atau protokol keluaran.",
-].join(\"\\n\");
+].join("\n");
 
 export const DEFAULT_CHAT_BILINGUAL_PROMPT = [
   "【Aturan Bahasa Indonesia untuk Chat】",
