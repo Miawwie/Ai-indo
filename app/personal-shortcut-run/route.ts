@@ -8,7 +8,7 @@ const PERSONAL_RUN_URL_PATTERN =
 export async function GET(request: Request) {
   const to = new URL(request.url).searchParams.get("to") || "";
   if (!PERSONAL_RUN_URL_PATTERN.test(to)) {
-    return new Response("链接无效或已过期。", {
+    return new Response("Tautan tidak valid atau kedaluwarsa.", {
       status: 400,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     });

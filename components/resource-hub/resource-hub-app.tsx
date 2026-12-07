@@ -261,13 +261,13 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
 
     // 颜色/字号/加粗都是"选中文字再操作"：没选中就提示
     const wrapTag = useCallback((tag: string, field: RichField) => {
-        if (!editorRefFor(field).current?.applyTag(tag)) showToast("先选中要排版的文字，再点按钮");
+        if (!editorRefFor(field).current?.applyTag(tag)) showToast("Pilih teks yang akan diformat terlebih dahulu, lalu klik tombol");
     }, [editorRefFor, showToast]);
 
     // 颜色和字号都只能「加」不能「减」：调色盘里没有黑、字号只有大和小，
     // 套错了就退不回默认。这里统一给一个「清除」把选区还原成普通文字。
     const clearFormat = useCallback((field: RichField) => {
-        if (!editorRefFor(field).current?.clearFormat()) showToast("先选中要还原的文字，再点清除");
+        if (!editorRefFor(field).current?.clearFormat()) showToast("Pilih teks yang akan dipulihkan terlebih dahulu, lalu klik bersihkan");
     }, [editorRefFor, showToast]);
 
     // 换弹窗时把面板收掉，免得残留的目标指向另一个弹窗里的编辑器
@@ -386,7 +386,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
         // 一个谁都匹配不上的游离会话，CSS 写进去等于扔了。
         return loadChatContacts().map(contact => ({
             contactId: contact.characterId,
-            name: contact.nickname || characters.find(c => c.id === contact.characterId)?.name || "未知角色",
+            name: contact.nickname || characters.find(c => c.id === contact.characterId)?.name || "peran yang tidak diketahui",
         }));
     }, [pickCharacterFor]);
 
@@ -395,8 +395,8 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
         if (!silent) setSendingFlower(true);
         try {
             const sent = await sendFlower(loadUploadConfig().endpoint, entryPath);
-            if (sent) showToast("已送出一朵花 🌸");
-            else if (!silent) showToast("今天已经给它送过花啦");
+            if (sent) showToast("Telah mengirim satu bunga 🌸");
+            else if (!silent) showToast("Sudah mengirim bunga padanya hari ini");
         } finally {
             if (!silent) setSendingFlower(false);
         }
@@ -409,7 +409,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             // 下载成功默认送出一朵花（今天送过则静默跳过，失败不影响下载）
             if (activeEntry) void handleSendFlower(activeEntry.path, true);
         } catch (err) {
-            onNotice?.(`下载失败：${err instanceof Error ? err.message : String(err)}`);
+            onNotice?.(`Unduhan gagal: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setBusyFile(null);
         }
@@ -429,7 +429,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             });
             onNotice?.(message);
         } catch (err) {
-            onNotice?.(`导入失败：${err instanceof Error ? err.message : String(err)}`);
+            onNotice?.(`Impor gagal: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setBusyFile(null);
             setImportingTo(null);
@@ -447,7 +447,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             onNotice?.(message);
             setEntryImport(null);
         } catch (err) {
-            onNotice?.(`导入失败：${err instanceof Error ? err.message : String(err)}`);
+            onNotice?.(`Impor gagal: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setEntryBusy(false);
         }
@@ -486,7 +486,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                     setEntryImport({ prompt, mode: null, preset: null });
                     setImportFile(null);
                 })
-                .catch(err => onNotice?.(`导入失败：${err instanceof Error ? err.message : String(err)}`))
+                .catch(err => onNotice?.(`Impor gagal: ${err instanceof Error ? err.message : String(err)}`))
                 .finally(() => setImportingTo(null));
             return;
         }
@@ -495,7 +495,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
 
     const openEdit = useCallback((entry: ShareIndexEntry) => {
         const record = myRecordFor(entry.path);
-        if (!record) { showToast("只有发布者本人可以编辑"); return; }
+        if (!record) { showToast("Hanya penerbit yang dapat mengedit"); return; }
         closeRichPickers();
         setEditRecord(record);
         setEditEntry(entry);
@@ -510,7 +510,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
     const handleSaveEdit = useCallback(async () => {
         if (!editEntry || !editRecord) return;
         const title = editTitle.trim();
-        if (!title) { showToast("标题不能为空"); return; }
+        if (!title) { showToast("Judul tidak boleh kosong"); return; }
         setSavingEdit(true);
         try {
             // 与上传一致：「资源文件」里的图片要标成资源本体（PNG 角色卡、表情包），
@@ -544,9 +544,9 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             setEditEntry(null);
             closeRichPickers();
             setEditRecord(null);
-            onNotice?.("已保存，索引刷新后所有人都能看到新内容");
+            onNotice?.("Disimpan, setelah indeks disegarkan semua orang dapat melihat konten baru");
         } catch (err) {
-            onNotice?.(`保存失败：${err instanceof Error ? err.message : String(err)}`);
+            onNotice?.(`Simpan gagal: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setSavingEdit(false);
         }
@@ -558,9 +558,9 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             const next = { ...profile, avatarDataUrl: dataUrl };
             setProfile(next);
             saveHubProfile(next);
-            showToast("头像已更新（发布新资源时同步）");
+            showToast("Avatar telah diperbarui (disinkronkan saat mempublikasikan sumber daya baru)");
         } catch {
-            showToast("这张图片处理失败，换一张试试");
+            showToast("Gagal memproses gambar ini, coba yang lain");
         }
     }, [profile, showToast]);
 
@@ -586,9 +586,9 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 entries: current.entries.filter(e => e.path !== entry.path),
                 folders: current.folders.map(f => f.name === entry.folder ? { ...f, count: Math.max(0, f.count - 1) } : f),
             } : current);
-            onNotice?.(`「${entry.name}」已下架`);
+            onNotice?.(`「${entry.name} ' telah dihapus`);
         } catch (err) {
-            onNotice?.(`删除失败：${err instanceof Error ? err.message : String(err)}`);
+            onNotice?.(`Hapus gagal: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setDeleting(false);
         }
@@ -596,9 +596,9 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
 
     const handleSubmitClaim = useCallback(async () => {
         const entry = index?.entries.find(e => e.path === claimPath);
-        if (!entry) { showToast("请选择要找回的作品"); return; }
-        if (claimFiles.length === 0) { showToast("请上传证明文件"); return; }
-        if (!identityHash) { showToast("摊主钥匙尚未就绪，稍等两秒再试"); return; }
+        if (!entry) { showToast("Silakan pilih karya yang ingin dipulihkan"); return; }
+        if (claimFiles.length === 0) { showToast("Unggah dokumen pendukung"); return; }
+        if (!identityHash) { showToast("Kunci pemilik stan belum siap, tunggu dua detik dan coba lagi"); return; }
         setClaimSubmitting(true);
         try {
             const files = await Promise.all(claimFiles.map(file => fileToUploadEntry(file)));
@@ -607,15 +607,15 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 path: entry.path,
                 name: entry.name,
                 ownerHash: identityHash,
-                nickname: profile.nickname || "匿名",
+                nickname: profile.nickname || "Anonim",
                 note: claimNote.trim(),
                 files,
             });
             setShowClaim(false);
             setClaimPath(""); setClaimFiles([]); setClaimNote("");
-            onNotice?.("找回申请已提交。管理员核实证明后，作品所有权会自动绑定到这台设备的钥匙上");
+            onNotice?.("Permohonan pemulihan telah diajukan. Setelah administrator memverifikasi buktinya, kepemilikan karya akan otomatis terikat ke kunci perangkat ini.");
         } catch (err) {
-            onNotice?.(`提交失败：${err instanceof Error ? err.message : String(err)}`);
+            onNotice?.(`Gagal mengirimkan: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setClaimSubmitting(false);
         }
@@ -624,7 +624,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
     const handleUploadSubmit = useCallback(async () => {
         const folder = (uploadFolder === CUSTOM_FOLDER ? uploadFolderCustom : uploadFolder).trim();
         const name = uploadName.trim();
-        if (!folder || !name) { onNotice?.("请填写分类和资源名称"); return; }
+        if (!folder || !name) { onNotice?.("Harap isi kategori dan nama sumber daya."); return; }
         // 文件不再是必须的：资源文件、配图都可以没有，纯说明文字也能发帖。
         // 只有分类和名称仍然必填（它们决定资源在仓库里的落点）。
         setUploading(true);
@@ -648,15 +648,15 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             uploadNameRef.current?.setMarkup(""); uploadDescRef.current?.setMarkup("");
             setUploadFiles([]); setUploadImages([]); setUploadFolderCustom("");
             onNotice?.(result.merged
-                ? `「${name}」已上架（CDN 缓存刷新后可见）`
-                : `「${name}」已提交，等待管理员审核上架`);
+                ? `「${name} 」telah terdaftar (terlihat setelah cache CDN diperbarui)`
+                : `「${name} 」telah diajukan, menunggu peninjauan administrator untuk diterbitkan`);
             // 没确认备份过摊主钥匙的，发布完强制提醒一次（直到确认为止）
             if (kvGet(KEY_BACKUP_DONE_KEY) !== "1") {
                 setKeyBackupTouched(false);
                 setShowKeyBackup(true);
             }
         } catch (err) {
-            onNotice?.(`上传失败：${err instanceof Error ? err.message : String(err)}`);
+            onNotice?.(`Gagal mengunggah: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
             setUploading(false);
         }
@@ -686,17 +686,17 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
     /** 标题那种单行输入只给贴纸；说明是整条工具栏 */
     const renderStickerButton = (field: RichField) => (
         <button type="button" className="rh-fmt-btn" data-active={stickerPickerFor === field ? "1" : undefined} onPointerDown={keepSelection}
-            onClick={() => { setStickerPickerFor(current => current === field ? null : field); setColorPickerFor(null); }}>贴纸</button>
+            onClick={() => { setStickerPickerFor(current => current === field ? null : field); setColorPickerFor(null); }}>Stiker</button>
     );
     const renderFormatBar = (field: RichField) => (
         <div className="rh-fmt-bar">
             {renderStickerButton(field)}
             <button type="button" className="rh-fmt-btn" data-active={colorPickerFor === field ? "1" : undefined} onPointerDown={keepSelection}
-                onClick={() => { setColorPickerFor(current => current === field ? null : field); setStickerPickerFor(null); }}>颜色</button>
-            <button type="button" className="rh-fmt-btn" onPointerDown={keepSelection} onClick={() => wrapTag("大", field)}>大</button>
-            <button type="button" className="rh-fmt-btn" onPointerDown={keepSelection} onClick={() => wrapTag("小", field)}>小</button>
-            <button type="button" className="rh-fmt-btn rh-fmt-bold" onPointerDown={keepSelection} onClick={() => wrapTag("粗", field)}>粗</button>
-            <button type="button" className="rh-fmt-btn" onPointerDown={keepSelection} onClick={() => clearFormat(field)}>清除</button>
+                onClick={() => { setColorPickerFor(current => current === field ? null : field); setStickerPickerFor(null); }}>warna</button>
+            <button type="button" className="rh-fmt-btn" onPointerDown={keepSelection} onClick={() => wrapTag("Besar", field)}>Besar</button>
+            <button type="button" className="rh-fmt-btn" onPointerDown={keepSelection} onClick={() => wrapTag("Kecil", field)}>Kecil</button>
+            <button type="button" className="rh-fmt-btn rh-fmt-bold" onPointerDown={keepSelection} onClick={() => wrapTag("Tebal", field)}>Tebal</button>
+            <button type="button" className="rh-fmt-btn" onPointerDown={keepSelection} onClick={() => clearFormat(field)}>Jernih</button>
         </div>
     );
     const renderRichPanels = (field: RichField) => (
@@ -706,7 +706,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
         </>
     );
 
-    const title = activeEntry ? activeEntry.name : activeFolder ? activeFolder : "资源集市";
+    const title = activeEntry ? activeEntry.name : activeFolder ? activeFolder : "Pasar Sumber Daya";
     const handleBack = activeEntry
         ? () => setActiveEntry(null)
         : activeFolder
@@ -737,7 +737,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                         <FileTypePixelIcon filename={file.name} size={20} />
                         <span className="rh-picked-name">{file.name}</span>
                         <span className="rh-picked-size">{formatFileSize(file.size)}</span>
-                        <button type="button" className="rh-picked-x" aria-label={`移除 ${file.name}`}
+                        <button type="button" className="rh-picked-x" aria-label={`Hapus ${file.name}`}
                             onClick={e => { e.preventDefault(); onRemove(index); }}>✕</button>
                     </div>
                 ))}
@@ -757,7 +757,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 <span className="rh-entry-title"><RichText text={entry.name} mode="sticker" /></span>
                 {entry.description && <span className="rh-entry-desc"><RichText text={entry.description} mode="inline" /></span>}
                 <span className="rh-entry-meta">
-                    {[showFolder ? entry.folder : "", formatEntryDate(entry.updatedAt), `${entry.files.length} 个文件`,
+                    {[showFolder ? entry.folder : "", formatEntryDate(entry.updatedAt), `${entry.files.length} file`,
                         flowers === undefined ? "" : `🌸 ${flowers === "loading" ? "…" : flowers}`].filter(Boolean).join(" · ")}
                 </span>
             </span>
@@ -770,46 +770,46 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             <div className="rh-window">
                 <div className="rh-titlebar">
                     <span className="rh-titlebar-icon">🗂️</span>
-                    <span className="rh-titlebar-text"><RichText text={title} mode="sticker" /> - 资源集市</span>
+                    <span className="rh-titlebar-text"><RichText text={title} mode="sticker" /> - Pasar Sumber Daya</span>
                     <span className="rh-titlebar-controls">
-                        <button className="rh-tb-btn" aria-label="资源仓库设置" onClick={() => { setSourceDraft(source); setShowSourceEditor(true); }}><Settings size={15} strokeWidth={2.25} /></button>
-                        <button className="rh-tb-btn" aria-label="刷新" disabled={loadState === "loading"} onClick={() => reload(source, { purge: true })}>
+                        <button className="rh-tb-btn" aria-label="Pengaturan Repositori Sumber Daya" onClick={() => { setSourceDraft(source); setShowSourceEditor(true); }}><Settings size={15} strokeWidth={2.25} /></button>
+                        <button className="rh-tb-btn" aria-label="menyegarkan" disabled={loadState === "loading"} onClick={() => reload(source, { purge: true })}>
                             {loadState === "loading" ? <PixelHourglass size={13} /> : <RotateCw size={15} strokeWidth={2.25} />}
                         </button>
-                        <button className="rh-tb-btn" aria-label="关闭" onClick={onClose}><X size={15} strokeWidth={2.75} /></button>
+                        <button className="rh-tb-btn" aria-label="penutup" onClick={onClose}><X size={15} strokeWidth={2.75} /></button>
                     </span>
                 </div>
 
                 {/* 工具条（返回/地址） */}
                 <div className="rh-toolbar">
-                    <button className="rh-btn" onClick={handleBack}>← 返回</button>
+                    <button className="rh-btn" onClick={handleBack}>← Kembali</button>
                     <span className="rh-address">
-                        地址：C:\资源集市{viewMode === "mine" ? "\\我的货摊" : viewMode === "build" ? "\\共同建设" : ""}{activeFolder ? `\\${activeFolder}` : ""}{activeEntry ? `\\${activeEntry.name}` : ""}
+                        Alamat: C:\Pusat Sumber Daya{" "}{viewMode === "mine" ? "\\Kios Saya" : viewMode === "build" ? "\\Pembangunan Bersama" : ""}{activeFolder ? `\\${activeFolder}` : ""}{activeEntry ? `\\${activeEntry.name}` : ""}
                     </span>
-                    <button className="rh-btn" onClick={() => setConfirmUpload(true)}>上传</button>
+                    <button className="rh-btn" onClick={() => setConfirmUpload(true)}>Unggah</button>
                 </div>
 
                 {/* 浏览集市 / 我的货摊 切换 */}
                 {!activeEntry && (
                     <div className="rh-tabs">
                         <button className="rh-tab" data-active={viewMode === "market" ? "1" : undefined}
-                            onClick={() => setViewMode("market")}>浏览集市</button>
+                            onClick={() => setViewMode("market")}>Jelajahi Pasar</button>
                         <button className="rh-tab" data-active={viewMode === "mine" ? "1" : undefined}
-                            onClick={() => { setViewMode("mine"); setActiveFolder(null); setSearchQuery(""); }}>我的货摊</button>
+                            onClick={() => { setViewMode("mine"); setActiveFolder(null); setSearchQuery(""); }}>Kios Saya</button>
                         <button className="rh-tab" data-active={viewMode === "build" ? "1" : undefined}
-                            onClick={enterBuildTab}>共同建设</button>
+                            onClick={enterBuildTab}>Pembangunan Bersama</button>
                     </div>
                 )}
 
                 {/* 内容区 */}
                 <div className={`rh-body${activeEntry ? " rh-body-detail" : ""}`}>
-                    {loadState === "loading" && <div className="rh-center-hint">正在读取目录，请稍候...</div>}
+                    {loadState === "loading" && <div className="rh-center-hint">Sedang membaca direktori, harap tunggu...</div>}
 
                     {loadState === "error" && (
                         <div className="rh-center-hint">
                             <div className="ts-24 mb-2">🚧</div>
-                            资源仓库暂时无法访问（{loadError}）。
-                            <br />可能是网络问题或仓库尚未就绪，可点右上角 ⟳ 重试。
+                            {" "}Repositori sumber sementara tidak dapat diakses ({" "}{loadError}）。
+                            <br />{" "}Mungkin karena masalah jaringan atau repositori belum siap, klik ⟳ di pojok kanan atas untuk coba lagi.
                         </div>
                     )}
 
@@ -819,11 +819,11 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                             <div className="rh-entry-list">
                                 {/* 摊主资料卡：头像 + 昵称 + 统计 */}
                                 <div className="rh-profile-card">
-                                    <label className="rh-profile-avatar" title="点击更换头像">
+                                    <label className="rh-profile-avatar" title="Klik untuk ganti avatar">
                                         {renderAuthorAvatar(null, 54)}
                                         <input type="file" accept="image/*" hidden
                                             onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void handlePickAvatar(f); }} />
-                                        <span className="rh-profile-avatar-hint">换头像</span>
+                                        <span className="rh-profile-avatar-hint">Ganti avatar</span>
                                     </label>
                                     <div className="rh-profile-main">
                                         <div className="rh-profile-name-row">
@@ -832,7 +832,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                                 className="rh-input rh-profile-nickname-input"
                                                 autoFocus
                                                 value={profile.nickname}
-                                                placeholder="给自己起个昵称"
+                                                placeholder="Buat nama panggilan untuk diri sendiri"
                                                 maxLength={24}
                                                 onChange={e => setProfile(current => ({ ...current, nickname: e.target.value }))}
                                                 onBlur={() => { saveHubProfile(profile); setEditingNickname(false); }}
@@ -840,26 +840,26 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                             />
                                         ) : (
                                             <button className="rh-profile-nickname" onClick={() => setEditingNickname(true)}>
-                                                {profile.nickname || "点这里起个昵称"} <span className="rh-profile-edit-hint">✎</span>
+                                                {profile.nickname || "Klik di sini untuk membuat nama panggilan"} <span className="rh-profile-edit-hint">✎</span>
                                             </button>
                                         )}
-                                            <button className="rh-key-link" onClick={() => { setClaimFolder(""); setClaimPath(""); setClaimFiles([]); setClaimNote(""); setShowClaim(true); }}>🧾 找回作品</button>
+                                            <button className="rh-key-link" onClick={() => { setClaimFolder(""); setClaimPath(""); setClaimFiles([]); setClaimNote(""); setShowClaim(true); }}>🧾 Pulihkan karya</button>
                                         </div>
                                         <div className="rh-profile-stats">
-                                            <span>已发布 <b>{myStall.published.length}</b></span>
-                                            <span>待审核 <b>{myStall.pending.length}</b></span>
-                                            <span>收到 <b>{flowerCounts
+                                            <span>Sudah dipublikasikan <b>{myStall.published.length}</b></span>
+                                            <span>Peninjauan tertunda <b>{myStall.pending.length}</b></span>
+                                            <span>Diterima <b>{flowerCounts
                                                 ? myStall.published.reduce((sum, e) => sum + (flowerCounts[e.path] ?? 0), 0)
                                                 : "…"}</b> 🌸</span>
-                                            <button className="rh-key-link" onClick={() => { setKeyImportText(""); setShowKeyDialog(true); }}>🔑 摊主钥匙</button>
+                                            <button className="rh-key-link" onClick={() => { setKeyImportText(""); setShowKeyDialog(true); }}>🔑 Kunci pemilik lapak</button>
                                         </div>
                                     </div>
                                 </div>
                                 {myStall.published.length > 0 && (
                                     <div className="rh-stall-flowers">
                                         {flowerCounts
-                                            ? `🌸 共收到 ${myStall.published.reduce((sum, e) => sum + (flowerCounts[e.path] ?? 0), 0)} 朵花`
-                                            : <><PixelHourglass size={13} /> 正在统计收到的花…</>}
+                                            ? `🌸 Total menerima ${myStall.published.reduce((sum, e) => sum + (flowerCounts[e.path] ?? 0), 0)} bunga`
+                                            : <><PixelHourglass size={13} /> Sedang menghitung bunga yang diterima…</>}
                                     </div>
                                 )}
                                 {myStall.published.map(entry => renderEntryRow(entry, true, flowerCounts ? (flowerCounts[entry.path] ?? 0) : "loading"))}
@@ -868,7 +868,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                         <span className="rh-entry-thumb rh-entry-thumb-blank">⏳</span>
                                         <span className="rh-entry-main">
                                             <span className="rh-entry-title"><RichText text={item.name} mode="sticker" /></span>
-                                            <span className="rh-entry-meta">待管理员审核，或索引尚未更新</span>
+                                            <span className="rh-entry-meta">Menunggu tinjauan admin, atau indeks belum diperbarui</span>
                                         </span>
                                     </div>
                                 ))}
@@ -876,11 +876,11 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                         ) : (
                             <>
                                 <div className="rh-profile-card">
-                                    <label className="rh-profile-avatar" title="点击更换头像">
+                                    <label className="rh-profile-avatar" title="Klik untuk ganti avatar">
                                         {renderAuthorAvatar(null, 54)}
                                         <input type="file" accept="image/*" hidden
                                             onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void handlePickAvatar(f); }} />
-                                        <span className="rh-profile-avatar-hint">换头像</span>
+                                        <span className="rh-profile-avatar-hint">Ganti avatar</span>
                                     </label>
                                     <div className="rh-profile-main">
                                         <div className="rh-profile-name-row">
@@ -889,7 +889,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                                 className="rh-input rh-profile-nickname-input"
                                                 autoFocus
                                                 value={profile.nickname}
-                                                placeholder="给自己起个昵称"
+                                                placeholder="Buat nama panggilan untuk diri sendiri"
                                                 maxLength={24}
                                                 onChange={e => setProfile(current => ({ ...current, nickname: e.target.value }))}
                                                 onBlur={() => { saveHubProfile(profile); setEditingNickname(false); }}
@@ -897,20 +897,20 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                             />
                                         ) : (
                                             <button className="rh-profile-nickname" onClick={() => setEditingNickname(true)}>
-                                                {profile.nickname || "点这里起个昵称"} <span className="rh-profile-edit-hint">✎</span>
+                                                {profile.nickname || "Klik di sini untuk membuat nama panggilan"} <span className="rh-profile-edit-hint">✎</span>
                                             </button>
                                         )}
-                                            <button className="rh-key-link" onClick={() => { setClaimFolder(""); setClaimPath(""); setClaimFiles([]); setClaimNote(""); setShowClaim(true); }}>🧾 找回作品</button>
+                                            <button className="rh-key-link" onClick={() => { setClaimFolder(""); setClaimPath(""); setClaimFiles([]); setClaimNote(""); setShowClaim(true); }}>🧾 Pulihkan karya</button>
                                         </div>
                                         <div className="rh-profile-stats">
-                                            <span>已发布 <b>0</b></span>
-                                            <span>待审核 <b>0</b></span>
-                                            <span>收到 <b>0</b> 🌸</span>
-                                            <button className="rh-key-link" onClick={() => { setKeyImportText(""); setShowKeyDialog(true); }}>🔑 摊主钥匙</button>
+                                            <span>Sudah dipublikasikan <b>0</b></span>
+                                            <span>Peninjauan tertunda <b>0</b></span>
+                                            <span>Diterima <b>0</b> 🌸</span>
+                                            <button className="rh-key-link" onClick={() => { setKeyImportText(""); setShowKeyDialog(true); }}>🔑 Kunci pemilik lapak</button>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="rh-center-hint">你还没有上传过资源，点右上角「上传」摆个摊吧</div>
+                                <div className="rh-center-hint">Anda belum mengunggah sumber, klik "Unggah" di pojok kanan atas untuk membuka lapak</div>
                             </>
                         )
                     )}
@@ -922,10 +922,10 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 className="rh-input rh-search-input"
                                 value={searchQuery}
                                 onChange={e => setSearchQuery(e.target.value)}
-                                placeholder="搜索资源名称、说明、文件名..."
+                                placeholder="Cari nama sumber, deskripsi, nama file..."
                             />
                             {searchQuery.trim() && (
-                                <button className="rh-btn" onClick={() => setSearchQuery("")}>清除</button>
+                                <button className="rh-btn" onClick={() => setSearchQuery("")}>Jernih</button>
                             )}
                         </div>
                     )}
@@ -937,7 +937,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 {searchResults.map(entry => renderEntryRow(entry, true))}
                             </div>
                         ) : (
-                            <div className="rh-center-hint">没有匹配「{searchQuery.trim()}」的资源</div>
+                            <div className="rh-center-hint">Tidak ada yang cocok dengan "{" "}{searchQuery.trim()}{" "}" dari sumber</div>
                         )
                     )}
 
@@ -946,26 +946,26 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                         <div className="rh-build">
                             <div className="rh-build-intro">
                                 <div className="rh-build-stickers">🛠️ ✨ 📱 ✨ 🧸</div>
-                                <div className="rh-build-title">一起改进小手机吧～</div>
+                                <div className="rh-build-title">Mari tingkatkan ponsel kecil bersama~</div>
                                 <p>
-                                    贡献公开仓库功能已接入<b>工坊</b>，<br />
-                                    可以<b className="rh-build-hot">让小坊将你的修改贡献到公开仓库哦～</b><br />
-                                    float 会进行飞速审核，感谢您的付出～
+                                    Fitur repositori publik telah terintegrasi{" "}<b>Bengkel</b>，<br />
+                                    {" "}Bisa{" "}<b className="rh-build-hot">Biarkan Xiaofang berkontribusi pada repositori publik~</b><br />
+                                    {" "}Float akan meninjaunya dengan cepat, terima kasih atas kontribusi Anda~
                                 </p>
-                                <div className="rh-build-note">需要自部署版本（有自己的 fork）</div>
+                                <div className="rh-build-note">Butuh versi self-deployed (punya fork sendiri)</div>
                             </div>
                             <div className="rh-build-wall-head">
                                 <span className="rh-build-wall-line" />
-                                <span className="rh-build-wall-title">🏅 贡 献 墙 🏅</span>
+                                <span className="rh-build-wall-title">🏅 DINDING KONTRIBUSI 🏅</span>
                                 <span className="rh-build-wall-line" />
                             </div>
-                            <div className="rh-build-wall-sub">每一条被采纳的改进，都会刻在这里</div>
-                            {buildWallState === "loading" && <div className="rh-center-hint">正在读取贡献墙...</div>}
+                            <div className="rh-build-wall-sub">Setiap perbaikan yang diterima akan diukir di sini</div>
+                            {buildWallState === "loading" && <div className="rh-center-hint">Memuat dinding kontribusi...</div>}
                             {buildWallState === "error" && (
-                                <div className="rh-center-hint">贡献墙暂时读取失败（网络不通或 GitHub 接口限流），稍后再来看看</div>
+                                <div className="rh-center-hint">Gagal memuat dinding kontribusi untuk sementara (jaringan bermasalah atau batasan API GitHub), coba lagi nanti</div>
                             )}
                             {buildWall && buildWall.length === 0 && (
-                                <div className="rh-center-hint">虚位以待——第一个被采纳的改进会出现在这里</div>
+                                <div className="rh-center-hint">Masih kosong — perbaikan pertama yang diterima akan muncul di sini</div>
                             )}
                             {buildWall && buildWall.length > 0 && (
                                 <div className="rh-build-wall">
@@ -976,7 +976,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                                 <div className="rh-build-card-title">{item.title}</div>
                                                 <div className="rh-build-card-meta">
                                                     <span className="rh-build-card-name">{item.contributor}</span>
-                                                    <span className="rh-build-card-date">{item.mergedAt ? new Date(item.mergedAt).toLocaleDateString("zh-CN") : ""} 采纳</span>
+                                                    <span className="rh-build-card-date">{item.mergedAt ? new Date(item.mergedAt).toLocaleDateString("zh-CN") : ""} Diterima</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -994,12 +994,12 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                     <button key={folder.name} className="rh-folder" onDoubleClick={() => setActiveFolder(folder.name)} onClick={() => setActiveFolder(folder.name)}>
                                         <span className="rh-folder-icon">📁</span>
                                         <span className="rh-folder-name">{folder.name}</span>
-                                        <span className="rh-folder-count">{folder.count} 个对象</span>
+                                        <span className="rh-folder-count">{folder.count} objek</span>
                                     </button>
                                 ))}
                             </div>
                         ) : (
-                            <div className="rh-center-hint">仓库里还没有资源文件夹</div>
+                            <div className="rh-center-hint">Belum ada folder sumber daya di repositori</div>
                         )
                     )}
 
@@ -1010,7 +1010,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 {folderEntries.map(entry => renderEntryRow(entry))}
                             </div>
                         ) : (
-                            <div className="rh-center-hint">这个文件夹还是空的</div>
+                            <div className="rh-center-hint">Folder ini masih kosong</div>
                         )
                     )}
 
@@ -1026,15 +1026,15 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                         <div className="rh-detail2-author">
                                             {activeEntry.author?.trim()
                                                 || (myRecordFor(activeEntry.path) ? profile.nickname : "")
-                                                || "匿名投稿人"}
+                                                || "Kontributor anonim"}
                                         </div>
                                         <div className="rh-detail2-time">{formatEntryDate(activeEntry.updatedAt)}</div>
                                     </div>
                                     {myRecordFor(activeEntry.path) && (
                                         <div className="rh-detail2-head-actions">
-                                            <button className="rh-icon-btn" aria-label="编辑" title="编辑"
+                                            <button className="rh-icon-btn" aria-label="sunting" title="sunting"
                                                 onClick={() => openEdit(activeEntry)}>✎</button>
-                                            <button className="rh-icon-btn rh-icon-btn-danger" aria-label="删除" title="删除"
+                                            <button className="rh-icon-btn rh-icon-btn-danger" aria-label="Hapus" title="Hapus"
                                                 onClick={() => setConfirmDeleteEntry(activeEntry)}>🗑</button>
                                         </div>
                                     )}
@@ -1044,7 +1044,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 </div>
                                 {activeEntry.description
                                     ? <div className="rh-detail2-desc"><RichText text={activeEntry.description} mode="full" /></div>
-                                    : <div className="rh-detail2-desc rh-detail2-desc-empty">（该资源没有说明文字）</div>}
+                                    : <div className="rh-detail2-desc rh-detail2-desc-empty">(Sumber daya ini tidak memiliki teks deskripsi)</div>}
                                 {activeEntry.images.map(img => {
                                     const url = resolveResourceHubAssetUrl(source, img);
                                     return (
@@ -1084,37 +1084,37 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                         })}
                                     </div>
                             ) : (
-                                <div className="rh-center-hint">该资源没有可下载的文件</div>
+                                <div className="rh-center-hint">Sumber daya ini tidak memiliki file yang dapat diunduh</div>
                             )}
                             {/* 操作行不依赖文件：纯文字/纯配图的帖子也要能送花、能被管理员下架 */}
                             <div className="rh-detail2-actions">
                                 <button
                                     className="rh-btn rh-flower-btn"
                                     disabled={sendingFlower || hasSentFlowerToday(activeEntry.path)}
-                                    title="给作者送一朵花"
+                                    title="Kirim bunga ke penulis"
                                     onClick={() => void handleSendFlower(activeEntry.path)}
                                 >
                                     {sendingFlower
-                                        ? <><PixelHourglass size={13} /> 送出中</>
-                                        : hasSentFlowerToday(activeEntry.path) ? "已送🌸" : "送花🌸"}
+                                        ? <><PixelHourglass size={13} /> Mengirim</>
+                                        : hasSentFlowerToday(activeEntry.path) ? "🌸 Terkirim" : "Kirim Bunga 🌸"}
                                 </button>
                                 {activeEntry.files.length > 0 && (
                                     <>
                                         <button className="rh-btn rh-action-half" disabled={!selectedFile || busyFile === selectedFile} onClick={() => selectedFile && handleDownload(selectedFile)}>
                                             {busyFile === selectedFile && !importingTo
-                                                ? <><PixelHourglass size={13} /> 下载中</>
-                                                : "下载"}
+                                                ? <><PixelHourglass size={13} /> Mengunduh</>
+                                                : "Unduh"}
                                         </button>
                                         <button className="rh-btn rh-btn-primary rh-action-half" disabled={!selectedFile || busyFile === selectedFile} onClick={() => selectedFile && setImportFile(selectedFile)}>
                                             {busyFile === selectedFile && importingTo
-                                                ? <><PixelHourglass size={13} /> 导入中</>
-                                                : "导入"}
+                                                ? <><PixelHourglass size={13} /> Mengimpor</>
+                                                : "Impor"}
                                         </button>
                                     </>
                                 )}
                                 {/* 作者的编辑/删除已移到顶部作者行；这里只留管理员下架入口 */}
                                 {uploadCfg.githubToken.trim() && !myRecordFor(activeEntry.path) && (
-                                    <button className="rh-btn rh-action-del" onClick={() => setConfirmDeleteEntry(activeEntry)}>下架</button>
+                                    <button className="rh-btn rh-action-del" onClick={() => setConfirmDeleteEntry(activeEntry)}>Hapus</button>
                                 )}
                             </div>
                         </div>
@@ -1126,11 +1126,11 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                     <span>
                         {loadState === "ready"
                             ? activeFolder
-                                ? `${folderEntries.length} 个对象`
-                                : `${index?.folders.length ?? 0} 个文件夹`
+                                ? `${folderEntries.length} objek`
+                                : `${index?.folders.length ?? 0} folder`
                             : "..."}
                     </span>
-                    <span>资源仓库：{source.owner}/{source.repo}</span>
+                    <span>Repositori Sumber Daya:{" "}{source.owner}/{source.repo}</span>
                 </div>
             </div>
 
@@ -1139,7 +1139,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 <div className="rh-dialog-overlay" onClick={importingTo ? undefined : () => setImportFile(null)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
                         <div className="rh-titlebar">
-                            <span className="rh-titlebar-text">导入到...</span>
+                            <span className="rh-titlebar-text">Impor ke...</span>
                             <span className="rh-titlebar-controls">
                                 <button className="rh-tb-btn" disabled={!!importingTo} onClick={() => setImportFile(null)}>✕</button>
                             </span>
@@ -1152,7 +1152,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                     disabled={!!importingTo} onClick={() => handlePickDestination(dest.key)}>
                                     {/* 正在导入的那一格换成沙漏，反馈就在刚点的位置上 */}
                                     {importingTo === dest.key ? <PixelHourglass size={34} /> : <DestPixelIcon dest={dest.key} />}
-                                    <span className="rh-dest-tile-label">{importingTo === dest.key ? "导入中…" : dest.label}</span>
+                                    <span className="rh-dest-tile-label">{importingTo === dest.key ? "Mengimpor..." : dest.label}</span>
                                 </button>
                             ))}
                         </div>
@@ -1165,7 +1165,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 <div className="rh-dialog-overlay" onClick={importingTo ? undefined : () => setPickCharacterFor(null)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
                         <div className="rh-titlebar">
-                            <span className="rh-titlebar-text">应用到哪个角色的聊天室？</span>
+                            <span className="rh-titlebar-text">Terapkan ke ruang obrolan karakter mana?</span>
                             <span className="rh-titlebar-controls">
                                 <button className="rh-tb-btn" disabled={!!importingTo} onClick={() => setPickCharacterFor(null)}>✕</button>
                             </span>
@@ -1180,7 +1180,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                     </span>
                                 </button>
                             )) : (
-                                <div className="rh-center-hint">还没有聊天联系人，先去聊天里添加角色吧</div>
+                                <div className="rh-center-hint">Belum ada kontak obrolan, tambahkan karakter di obrolan dulu</div>
                             )}
                         </div>
                     </div>
@@ -1191,15 +1191,15 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {confirmDeleteEntry && (
                 <div className="rh-dialog-overlay" onClick={deleting ? undefined : () => setConfirmDeleteEntry(null)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">下架资源</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Hapus dari rak</span></div>
                         <div className="rh-dialog-body">
                             <span className="rh-dialog-icon">🗑️</span>
-                            确认删除「{confirmDeleteEntry.name}」？将从资源仓库移除其全部文件，此操作对所有用户生效。
+                            {" "}Konfirmasi hapus "{" "}{confirmDeleteEntry.name}{" "}"? Semua file akan dihapus dari repositori sumber daya, tindakan ini berlaku untuk semua pengguna.
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" disabled={deleting} onClick={() => setConfirmDeleteEntry(null)}>取消</button>
+                            <button className="rh-btn" disabled={deleting} onClick={() => setConfirmDeleteEntry(null)}>Batal</button>
                             <button className="rh-btn rh-action-del" disabled={deleting} onClick={() => void handleDeleteEntry(confirmDeleteEntry)}>
-                                {deleting ? <><PixelHourglass size={13} /> 删除中…</> : "确认删除"}
+                                {deleting ? <><PixelHourglass size={13} /> Menghapus...</> : "Konfirmasikan penghapusan"}
                             </button>
                         </div>
                     </div>
@@ -1211,34 +1211,32 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 <div className="rh-dialog-overlay" onClick={() => setShowKeyDialog(false)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
                         <div className="rh-titlebar">
-                            <span className="rh-titlebar-text">摊主钥匙</span>
+                            <span className="rh-titlebar-text">Kunci Pemilik</span>
                             <span className="rh-titlebar-controls">
                                 <button className="rh-tb-btn" onClick={() => setShowKeyDialog(false)}>✕</button>
                             </span>
                         </div>
                         <div className="rh-dialog-body rh-form">
                             <div className="rh-key-warning">
-                                🔑 这串码就是你对自己所有发布的所有权证明。<b>换手机/重装前请存好</b>，
-                                在新设备粘贴它，货摊和编辑权限就都回来了。<b>不要发给任何人</b>——
-                                拿到的人能改能删你的全部资源。
+                                🔑 Kode ini adalah bukti kepemilikan atas semua yang Anda publikasikan.{" "}<b>Simpan sebelum ganti HP/instal ulang</b>{" "}di perangkat baru untuk memulihkan toko dan hak edit Anda.{" "}<b>Jangan berikan kepada siapa pun</b>{" "}— Siapa pun yang mendapatkannya dapat mengubah dan menghapus semua sumber daya Anda.
                             </div>
                             <div className="rh-form-field">
-                                <span>我的钥匙（长按可复制）</span>
+                                <span>Kunci Saya (Tekan lama untuk menyalin)</span>
                                 <textarea className="rh-input rh-key-text" readOnly rows={3} value={exportKeyBundle(identityKey)}
                                     onFocus={e => e.currentTarget.select()} />
                             </div>
                             <button className="rh-btn" onClick={async () => {
                                 try {
                                     await navigator.clipboard.writeText(exportKeyBundle(identityKey));
-                                    showToast("钥匙已复制，找个安全地方存好");
+                                    showToast("Kunci berhasil disalin, simpan di tempat yang aman");
                                 } catch {
-                                    showToast("复制失败，请长按上面的文字手动复制");
+                                    showToast("Gagal menyalin, tekan lama teks di atas untuk menyalin secara manual");
                                 }
-                            }}>复制钥匙</button>
+                            }}>Salin Kunci</button>
                             <div className="rh-form-field">
-                                <span>在新设备上：粘贴钥匙并导入</span>
+                                <span>Di perangkat baru: Tempel kunci dan impor</span>
                                 <textarea className="rh-input rh-key-text" rows={3} value={keyImportText}
-                                    placeholder="粘贴从旧设备复制的钥匙…"
+                                    placeholder="Tempel kunci yang disalin dari perangkat lama..."
                                     onChange={e => setKeyImportText(e.target.value)} />
                             </div>
                             <button className="rh-btn rh-btn-primary" disabled={!keyImportText.trim()} onClick={() => {
@@ -1250,14 +1248,13 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                     void sha256Hex(parsed.identity).then(setIdentityHash);
                                     setShowKeyDialog(false);
                                     setKeyImportText("");
-                                    onNotice?.("钥匙已导入，你的发布正在认领回来");
+                                    onNotice?.("Kunci berhasil diimpor, postingan Anda sedang dipulihkan");
                                 } catch (err) {
-                                    showToast(err instanceof Error ? err.message : "导入失败");
+                                    showToast(err instanceof Error ? err.message : "Impor gagal");
                                 }
-                            }}>导入钥匙</button>
+                            }}>Impor Kunci</button>
                             <div className="rh-form-hint">
-                                导入后本机原来的钥匙会被替换。如果两台设备都发过资源，
-                                请先在另一台导出、这里导入，两边的发布才会合并到一把钥匙下管理。
+                                Setelah impor, kunci asli di perangkat ini akan diganti. Jika kedua perangkat pernah memposting sumber daya, harap ekspor dari perangkat lain terlebih dahulu lalu impor di sini, agar postingan dari kedua sisi digabung di bawah satu kunci.
                             </div>
                         </div>
                     </div>
@@ -1269,28 +1266,27 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 <div className="rh-dialog-overlay" onClick={claimSubmitting ? undefined : () => setShowClaim(false)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
                         <div className="rh-titlebar">
-                            <span className="rh-titlebar-text">找回作品</span>
+                            <span className="rh-titlebar-text">Pulihkan Karya</span>
                             <span className="rh-titlebar-controls">
                                 <button className="rh-tb-btn" disabled={claimSubmitting} onClick={() => setShowClaim(false)}>✕</button>
                             </span>
                         </div>
                         <div className="rh-dialog-body rh-form">
                             <div className="rh-form-hint">
-                                换设备或丢失摊主钥匙后，可以在这里申请找回自己发布的作品。
-                                管理员核实证明材料后，作品所有权会绑定到你现在这台设备的钥匙上。
+                                Setelah mengganti perangkat atau kehilangan kunci pemilik stan, Anda dapat meminta pemulihan karya yang Anda posting di sini. Setelah administrator memverifikasi materi bukti, kepemilikan karya akan ditautkan ke kunci perangkat Anda saat ini.
                             </div>
                             <div className="rh-form-field">
-                                <span>要找回的作品</span>
+                                <span>Karya yang Akan Dipulihkan</span>
                                 <select className="rh-input" value={claimFolder}
                                     onChange={e => { setClaimFolder(e.target.value); setClaimPath(""); }}>
-                                    <option value="">先选文件夹…</option>
+                                    <option value="">Pilih folder dulu...</option>
                                     {(index?.folders ?? []).map(folder => (
                                         <option key={folder.name} value={folder.name}>{folder.name}</option>
                                     ))}
                                 </select>
                                 <select className="rh-input" value={claimPath} disabled={!claimFolder}
                                     onChange={e => setClaimPath(e.target.value)}>
-                                    <option value="">{claimFolder ? "再选作品…" : "（先选上面的文件夹）"}</option>
+                                    <option value="">{claimFolder ? "Pilih karya dulu..." : "(Pilih folder di atas dulu)"}</option>
                                     {(index?.entries ?? [])
                                         .filter(entry => entry.folder === claimFolder && !myRecordFor(entry.path))
                                         .map(entry => (
@@ -1299,9 +1295,9 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 </select>
                             </div>
                             <div className="rh-form-field">
-                                <span>证明文件（必传，最多 6 个，共 ≤4MB）</span>
+                                <span>Dokumen bukti (wajib, maks. 6, total ≤4MB)</span>
                                 <label className="rh-btn rh-file-pick-btn">
-                                    选择证明文件…
+                                    Pilih dokumen bukti...{" "}
                                     <input type="file" multiple hidden onChange={e => {
                                         const picked = Array.from(e.target.files ?? []);
                                         setClaimFiles(current => [...current, ...picked].slice(0, 6));
@@ -1311,7 +1307,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 {claimFiles.length > 0 && (
                                     <div className="rh-claim-files">
                                         {claimFiles.map((file, i) => (
-                                            <button key={`${file.name}-${i}`} className="rh-claim-file" title="点击移除"
+                                            <button key={`${file.name}-${i}`} className="rh-claim-file" title="Ketuk untuk menghapus"
                                                 onClick={() => setClaimFiles(current => current.filter((_, idx) => idx !== i))}>
                                                 {file.name} ✕
                                             </button>
@@ -1319,22 +1315,21 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                     </div>
                                 )}
                                 <div className="rh-form-hint">
-                                    需要能<b>完整证明作品是你创作的</b>的材料：原始工程文件、创作过程截图、
-                                    带时间的草稿等。证明不足会被拒绝。
+                                    Harus dapat{" "}<b>membuktikan sepenuhnya bahwa karya tersebut adalah ciptaan Anda</b>{" "}: file proyek asli, tangkapan layar proses pembuatan, draf bertanggal, dll. Bukti yang tidak memadai akan ditolak.
                                 </div>
                             </div>
                             <div className="rh-form-field">
-                                <span>备注（选填）</span>
+                                <span>Catatan (opsional)</span>
                                 <textarea className="rh-input" rows={2} maxLength={500} value={claimNote}
-                                    placeholder="例如：换手机丢了钥匙，原昵称是……"
+                                    placeholder="Contoh: Ganti ponsel dan kehilangan kunci, nama panggilan asli adalah..."
                                     onChange={e => setClaimNote(e.target.value)} />
                             </div>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" disabled={claimSubmitting} onClick={() => setShowClaim(false)}>取消</button>
+                            <button className="rh-btn" disabled={claimSubmitting} onClick={() => setShowClaim(false)}>Batal</button>
                             <button className="rh-btn rh-btn-primary" disabled={claimSubmitting || !claimPath || claimFiles.length === 0}
                                 onClick={() => void handleSubmitClaim()}>
-                                {claimSubmitting ? <><PixelHourglass size={13} /> 提交中</> : "提交申请"}
+                                {claimSubmitting ? <><PixelHourglass size={13} /> Mengirimkan</> : "Kirim lamaran"}
                             </button>
                         </div>
                     </div>
@@ -1345,12 +1340,11 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {showKeyBackup && (
                 <div className="rh-dialog-overlay">
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">请备份你的摊主钥匙</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Harap Cadangkan Kunci Pemilik Stan Anda</span></div>
                         <div className="rh-dialog-body rh-form">
-                            <div className="rh-key-danger">⚠️ 钥匙丢失将无法找回作品所有权</div>
+                            <div className="rh-key-danger">⚠️ Kehilangan kunci berarti Anda tidak dapat memulihkan kepemilikan karya</div>
                             <div className="rh-form-hint">
-                                这串码是你对自己所有发布的唯一所有权证明，换设备、清理浏览器数据后全靠它找回。
-                                请立刻保存到文件或备忘录（只需这一次）。不要发给任何人。
+                                Kode ini adalah satu-satunya bukti kepemilikan atas semua postingan Anda, diandalkan untuk pemulihan setelah mengganti perangkat atau menghapus data browser. Harap segera simpan ke file atau catatan (hanya sekali ini). Jangan berikan kepada siapa pun.
                             </div>
                             <textarea className="rh-input rh-key-text" readOnly rows={3} value={exportKeyBundle(identityKey)}
                                 onFocus={e => e.currentTarget.select()} />
@@ -1361,31 +1355,31 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                         const url = URL.createObjectURL(blob);
                                         const anchor = document.createElement("a");
                                         anchor.href = url;
-                                        anchor.download = "小手机摊主钥匙.txt";
+                                        anchor.download = "Kunci_Pemilik_Ponsel_Kecil.txt";
                                         anchor.click();
                                         setTimeout(() => URL.revokeObjectURL(url), 4000);
                                         setKeyBackupTouched(true);
-                                        showToast("已开始保存，请确认文件存好了");
+                                        showToast("Penyimpanan dimulai, pastikan file tersimpan dengan baik");
                                     } catch {
-                                        showToast("保存失败，请用「复制钥匙」");
+                                        showToast("Gagal menyimpan, gunakan \"Salin Kunci\"");
                                     }
-                                }}>保存为文件</button>
+                                }}>Simpan sebagai file</button>
                                 <button className="rh-btn" onClick={async () => {
                                     try {
                                         await navigator.clipboard.writeText(exportKeyBundle(identityKey));
                                         setKeyBackupTouched(true);
-                                        showToast("已复制，请立刻粘贴到备忘录保存");
+                                        showToast("Berhasil disalin, segera tempel ke catatan untuk menyimpan");
                                     } catch {
-                                        showToast("复制失败，请长按上面的文字手动复制");
+                                        showToast("Gagal menyalin, tekan lama teks di atas untuk menyalin secara manual");
                                     }
-                                }}>复制钥匙</button>
+                                }}>Salin Kunci</button>
                             </div>
                         </div>
                         <div className="rh-dialog-footer">
                             <button className="rh-btn rh-btn-primary" disabled={!keyBackupTouched}
-                                title={keyBackupTouched ? undefined : "先保存或复制钥匙"}
+                                title={keyBackupTouched ? undefined : "Simpan atau salin kunci terlebih dahulu"}
                                 onClick={() => { kvSet(KEY_BACKUP_DONE_KEY, "1"); setShowKeyBackup(false); }}>
-                                我已保存好
+                                Saya sudah menyimpannya dengan baik
                             </button>
                         </div>
                     </div>
@@ -1397,34 +1391,34 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 <div className="rh-dialog-overlay" onClick={savingEdit ? undefined : () => { setEditEntry(null); closeRichPickers(); }}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
                         <div className="rh-titlebar">
-                            <span className="rh-titlebar-text">编辑资源</span>
+                            <span className="rh-titlebar-text">Edit Sumber Daya</span>
                             <span className="rh-titlebar-controls">
                                 <button className="rh-tb-btn" disabled={savingEdit} onClick={() => { setEditEntry(null); closeRichPickers(); }}>✕</button>
                             </span>
                         </div>
                         <div className="rh-dialog-body rh-form">
                             <div className="rh-form-field">
-                                <span>标题（可加像素贴纸）</span>
+                                <span>Judul (dapat menambahkan stiker piksel)</span>
                                 <div className="rh-input-row">
                                     <RichEditor ref={editTitleRef} className="rh-input rh-editor rh-editor-line"
-                                        placeholder="标题" ariaLabel="编辑标题" singleLine onChange={setEditTitle} />
+                                        placeholder="Judul" ariaLabel="Edit Judul" singleLine onChange={setEditTitle} />
                                     {renderStickerButton("editTitle")}
                                 </div>
                                 {renderRichPanels("editTitle")}
                             </div>
-                            <label>投稿人
+                            <label>Kontributor{" "}
                                 <input className="rh-input" value={editAuthor} maxLength={24}
                                     onChange={e => setEditAuthor(e.target.value)} />
                             </label>
                             <div className="rh-form-field">
-                                <span>说明文字（选中文字后点按钮排版）</span>
+                                <span>Teks deskripsi (pilih teks lalu ketuk tombol untuk memformat)</span>
                                 {renderFormatBar("editDesc")}
                                 {renderRichPanels("editDesc")}
                                 <RichEditor ref={editDescRef} className="rh-input rh-editor rh-editor-area"
-                                    placeholder="写点介绍吧～" ariaLabel="编辑说明" onChange={setEditDesc} />
+                                    placeholder="Tulis perkenalan~" ariaLabel="Edit Deskripsi" onChange={setEditDesc} />
                             </div>
                             <div className="rh-form-field">
-                                <span>现有文件（打叉即移除）</span>
+                                <span>File yang ada (ketuk silang untuk menghapus)</span>
                                 <div className="rh-edit-files">
                                     {[...editEntry.files, ...editEntry.images].map(file => {
                                         const base = stripAssetImageMark(file.split("/").pop() || file);
@@ -1434,32 +1428,32 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                             <button key={file} className="rh-edit-file" data-removed={removed ? "1" : undefined}
                                                 onClick={() => setEditRemoved(current =>
                                                     removed ? current.filter(f => f !== file) : [...current, file])}>
-                                                <span className="rh-edit-file-name">{isImage ? `${base}（配图）` : base}</span>
-                                                <span className="rh-edit-file-x">{removed ? "撤销" : "✕"}</span>
+                                                <span className="rh-edit-file-name">{isImage ? `${base} (Gambar)` : base}</span>
+                                                <span className="rh-edit-file-x">{removed ? "Batalkan" : "✕"}</span>
                                             </button>
                                         );
                                     })}
                                     {editEntry.files.length + editEntry.images.length === 0 && (
-                                        <span className="rh-form-hint">（这个资源还没有文件）</span>
+                                        <span className="rh-form-hint">(Sumber ini belum memiliki file)</span>
                                     )}
                                 </div>
                             </div>
                             <label className="rh-file-picker">
-                                <span className="rh-btn">{editAddFiles.length > 0 ? "继续添加资源文件" : "添加/替换资源文件"}</span>
+                                <span className="rh-btn">{editAddFiles.length > 0 ? "Lanjutkan menambah file sumber" : "Tambah/Ganti file sumber"}</span>
                                 <input type="file" multiple hidden onChange={e => { const picked = Array.from(e.target.files ?? []); setEditAddFiles(current => appendPickedFiles(current, picked)); e.target.value = ""; }} />
                             </label>
                             {renderPickedFiles(editAddFiles, index => setEditAddFiles(current => current.filter((_, i) => i !== index)))}
                             <label className="rh-file-picker">
-                                <span className="rh-btn">{editAddImages.length > 0 ? "继续添加配图" : "添加配图"}</span>
+                                <span className="rh-btn">{editAddImages.length > 0 ? "Lanjutkan menambah gambar" : "Tambah gambar"}</span>
                                 <input type="file" accept="image/*" multiple hidden onChange={e => { const picked = Array.from(e.target.files ?? []); setEditAddImages(current => appendPickedFiles(current, picked)); e.target.value = ""; }} />
                             </label>
                             {renderPickedFiles(editAddImages, index => setEditAddImages(current => current.filter((_, i) => i !== index)))}
-                            <div className="rh-form-hint">同名文件会被覆盖；保存后立即生效，索引刷新后所有人可见。</div>
+                            <div className="rh-form-hint">File dengan nama sama akan ditimpa; berlaku segera setelah disimpan, terlihat oleh semua orang setelah indeks diperbarui.</div>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" disabled={savingEdit} onClick={() => { setEditEntry(null); closeRichPickers(); }}>取消</button>
+                            <button className="rh-btn" disabled={savingEdit} onClick={() => { setEditEntry(null); closeRichPickers(); }}>Batal</button>
                             <button className="rh-btn rh-btn-primary" disabled={savingEdit} onClick={() => void handleSaveEdit()}>
-                                {savingEdit ? <><PixelHourglass size={13} /> 保存中…</> : "保存"}
+                                {savingEdit ? <><PixelHourglass size={13} /> Penghematan…</> : "Simpan"}
                             </button>
                         </div>
                     </div>
@@ -1471,32 +1465,32 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                 <div className="rh-dialog-overlay" onClick={uploading ? undefined : () => { setShowUpload(false); closeRichPickers(); }}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
                         <div className="rh-titlebar">
-                            <span className="rh-titlebar-text">上传资源</span>
+                            <span className="rh-titlebar-text">Unggah sumber</span>
                             <span className="rh-titlebar-controls">
                                 <button className="rh-tb-btn" disabled={uploading} onClick={() => { setShowUpload(false); closeRichPickers(); }}>✕</button>
                             </span>
                         </div>
                         <div className="rh-dialog-body rh-form">
-                            <label>分类
+                            <label>Kategori{" "}
                                 <select className="rh-input" value={uploadFolder} onChange={e => setUploadFolder(e.target.value)}>
-                                    <option value="">请选择分类...</option>
+                                    <option value="">Pilih kategori...</option>
                                     {(index?.folders ?? []).map(f => <option key={f.name} value={f.name}>{f.name}</option>)}
-                                    <option value={CUSTOM_FOLDER}>＋ 自定义新分类</option>
+                                    <option value={CUSTOM_FOLDER}>+ Kategori baru</option>
                                 </select>
                             </label>
                             {uploadFolder === CUSTOM_FOLDER && (
-                                <label>新分类名
-                                    <input className="rh-input" value={uploadFolderCustom} placeholder="例如：表情包" onChange={e => setUploadFolderCustom(e.target.value)} />
+                                <label>Nama kategori baru{" "}
+                                    <input className="rh-input" value={uploadFolderCustom} placeholder="Contoh: Stiker" onChange={e => setUploadFolderCustom(e.target.value)} />
                                 </label>
                             )}
                             <div className="rh-form-field">
-                                <span>资源名称（可加像素贴纸）</span>
+                                <span>Nama sumber (bisa ditambah stiker piksel)</span>
                                 <div className="rh-input-row">
                                     <RichEditor
                                         ref={uploadNameRef}
                                         className="rh-input rh-editor rh-editor-line"
-                                        placeholder="例如：唐簪雪"
-                                        ariaLabel="资源名称"
+                                        placeholder="Contoh: Tang Zanxue"
+                                        ariaLabel="Nama sumber"
                                         singleLine
                                         onChange={setUploadName}
                                     />
@@ -1504,41 +1498,41 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 </div>
                                 {renderRichPanels("uploadTitle")}
                             </div>
-                            <label>投稿人（可选）
+                            <label>Kontributor (opsional){" "}
                                 <input className="rh-input" value={uploadAuthor} onChange={e => setUploadAuthor(e.target.value)} />
                             </label>
                             <div className="rh-form-field">
-                                <span>说明文字（可选，会显示在列表里。选中文字后点按钮排版）</span>
+                                <span>Teks deskripsi (opsional, akan ditampilkan di daftar. Pilih teks lalu klik tombol untuk format)</span>
                                 {renderFormatBar("uploadDesc")}
                                 {renderRichPanels("uploadDesc")}
                                 <RichEditor
                                     ref={uploadDescRef}
                                     className="rh-input rh-editor rh-editor-area"
-                                    placeholder="写点介绍吧～选中文字可以改颜色、字号、加粗"
-                                    ariaLabel="说明文字"
+                                    placeholder="Tulis perkenalan~ Pilih teks untuk mengubah warna, ukuran, tebal"
+                                    ariaLabel="Teks deskripsi"
                                     onChange={setUploadDesc}
                                 />
                             </div>
                             <label className="rh-file-picker">
-                                <span className="rh-btn">{uploadFiles.length > 0 ? "继续添加文件" : "选择资源文件"}</span>
+                                <span className="rh-btn">{uploadFiles.length > 0 ? "Lanjutkan menambah file" : "Pilih file sumber"}</span>
                                 <input type="file" multiple hidden onChange={e => { const picked = Array.from(e.target.files ?? []); setUploadFiles(current => appendPickedFiles(current, picked)); e.target.value = ""; }} />
                             </label>
                             {renderPickedFiles(uploadFiles, index => setUploadFiles(current => current.filter((_, i) => i !== index)))}
                             <label className="rh-file-picker">
-                                <span className="rh-btn">{uploadImages.length > 0 ? "继续添加配图" : "选择配图（可选）"}</span>
+                                <span className="rh-btn">{uploadImages.length > 0 ? "Lanjutkan menambah gambar" : "Pilih gambar (opsional)"}</span>
                                 <input type="file" accept="image/*" multiple hidden onChange={e => { const picked = Array.from(e.target.files ?? []); setUploadImages(current => appendPickedFiles(current, picked)); e.target.value = ""; }} />
                             </label>
                             {renderPickedFiles(uploadImages, index => setUploadImages(current => current.filter((_, i) => i !== index)))}
                             <div className="rh-form-hint">
                                 {uploadCfg.githubToken
-                                    ? "将使用你的 GitHub Token 提交（有仓库权限则直接上架，否则生成待审核投稿）。"
-                                    : "将匿名提交到审核队列，管理员通过后上架。单次总量 ≤5MB。"}
+                                    ? "Akan dikirim menggunakan GitHub Token Anda (langsung diterbitkan jika memiliki izin repositori, jika tidak akan menghasilkan kiriman tertunda)."
+                                    : "Akan dikirim secara anonim ke antrean tinjauan, diterbitkan setelah disetujui admin. Total tunggal ≤5MB."}
                             </div>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" disabled={uploading} onClick={() => { setShowUpload(false); closeRichPickers(); }}>取消</button>
+                            <button className="rh-btn" disabled={uploading} onClick={() => { setShowUpload(false); closeRichPickers(); }}>Batal</button>
                             <button className="rh-btn rh-btn-primary" disabled={uploading} onClick={() => void handleUploadSubmit()}>
-                                {uploading ? <><PixelHourglass size={13} /> 提交中…</> : "提交"}
+                                {uploading ? <><PixelHourglass size={13} /> Mengirimkan…</> : "kirim"}
                             </button>
                         </div>
                     </div>
@@ -1549,22 +1543,22 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {confirmUpload && (
                 <div className="rh-dialog-overlay" onClick={() => setConfirmUpload(false)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">确认上传</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Konfirmasi unggah</span></div>
                         <div className="rh-dialog-body">
                             <span className="rh-dialog-icon">⚠️</span>
                             <span>
-                                上传文件将会上传到公开 GitHub 仓库，<b>所有人可见</b>，请确保这是你的意愿。
+                                File yang diunggah akan diunggah ke repositori GitHub publik,{" "}<b>Dapat dilihat oleh semua orang</b>{" "}, pastikan ini adalah kehendak Anda.
                             </span>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" onClick={() => setConfirmUpload(false)}>取消</button>
+                            <button className="rh-btn" onClick={() => setConfirmUpload(false)}>Batal</button>
                             <button className="rh-btn rh-btn-primary" onClick={() => {
                                 setConfirmUpload(false);
                                 setUploadFolder(activeFolder || "");
                                 setUploadAuthor(profile.nickname);
                                 setShowUpload(true);
                                 closeRichPickers();
-                            }}>确认</button>
+                            }}>mengonfirmasi</button>
                         </div>
                     </div>
                 </div>
@@ -1576,24 +1570,24 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
                         <div className="rh-titlebar">
                             <span className="rh-titlebar-text">
-                                {!entryImport.mode ? "导入预设条目"
-                                    : !entryImport.preset ? "导入到哪个预设？"
-                                        : entryImport.mode === "insert" ? "插到哪一条后面？" : "覆盖哪一条？"}
+                                {!entryImport.mode ? "Impor entri prasetel"
+                                    : !entryImport.preset ? "Impor ke prasetel mana?"
+                                        : entryImport.mode === "insert" ? "Sisipkan setelah entri mana?" : "Timpa entri mana?"}
                             </span>
                             <span className="rh-titlebar-controls">
                                 <button className="rh-tb-btn" disabled={entryBusy} onClick={() => setEntryImport(null)}>✕</button>
                             </span>
                         </div>
-                        <div className="rh-import-filename">条目：{entryImport.prompt.name || entryImport.prompt.identifier}</div>
+                        <div className="rh-import-filename">Entri:{" "}{entryImport.prompt.name || entryImport.prompt.identifier}</div>
 
                         {/* 第一步：新增还是覆盖 */}
                         {!entryImport.mode && (
                             <div className="rh-dialog-body rh-dest-list">
                                 <button className="rh-dest" onClick={() => setEntryImport(v => v && { ...v, mode: "insert" })}>
-                                    <span className="rh-dest-label">新增 —— 插入到某一条之后</span>
+                                    <span className="rh-dest-label">Baru —— Sisipkan setelah entri tertentu</span>
                                 </button>
                                 <button className="rh-dest" onClick={() => setEntryImport(v => v && { ...v, mode: "replace" })}>
-                                    <span className="rh-dest-label">覆盖 —— 替换掉某一条</span>
+                                    <span className="rh-dest-label">Timpa —— Ganti entri tertentu</span>
                                 </button>
                             </div>
                         )}
@@ -1605,9 +1599,9 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                     <button key={preset.id} className="rh-dest"
                                         onClick={() => setEntryImport(v => v && { ...v, preset })}>
                                         <span className="rh-dest-label">{preset.name}</span>
-                                        <span className="rh-dest-hint">{preset.prompts.length} 条</span>
+                                        <span className="rh-dest-hint">{preset.prompts.length} mengupas</span>
                                     </button>
-                                )) : <div className="rh-center-hint">还没有任何预设，先去设置里建一个吧</div>}
+                                )) : <div className="rh-center-hint">Belum ada prasetel, buat satu di pengaturan dulu</div>}
                             </div>
                         )}
 
@@ -1617,7 +1611,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 {entryImport.mode === "insert" && (
                                     <button className="rh-dest" disabled={entryBusy}
                                         onClick={() => void runEntryImport(null)}>
-                                        <span className="rh-dest-label">▲ 放到最前面</span>
+                                        <span className="rh-dest-label">▲ Letakkan di paling depan</span>
                                     </button>
                                 )}
                                 {displayOrderPrompts(entryImport.preset).map(p => (
@@ -1627,7 +1621,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                             {entryBusy && <><PixelHourglass size={13} /> </>}
                                             {p.name || p.identifier}
                                         </span>
-                                        <span className="rh-dest-hint">{p.marker ? "占位条目" : p.role}</span>
+                                        <span className="rh-dest-hint">{p.marker ? "Entri placeholder" : p.role}</span>
                                     </button>
                                 ))}
                             </div>
@@ -1640,21 +1634,20 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {confirmTheme && (
                 <div className="rh-dialog-overlay" onClick={importingTo ? undefined : () => setConfirmTheme(null)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">应用主题包</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Terapkan paket tema</span></div>
                         <div className="rh-dialog-body">
                             <span className="rh-dialog-icon">🎨</span>
                             <span>
-                                主题包会<b>整体覆盖你当前的外观</b>——主题色、壁纸、图标样式、桌面组件和图标位置都会换成这一套。
-                                想留住现在的样子，可以先去外观页导出一份自己的主题包。已安装的自定义 App 图标会自动排回桌面空位，不会丢。
+                                Paket Tema{" "}<b>Mengganti seluruh tampilan Anda saat ini</b>{" "}—warna tema, wallpaper, gaya ikon, widget desktop, dan tata letak ikon akan diubah ke set ini. Jika Anda ingin mempertahankan tampilan saat ini, Anda dapat mengekspor paket tema Anda sendiri di halaman Tampilan terlebih dahulu. Ikon Aplikasi kustom yang telah diinstal akan otomatis kembali ke ruang kosong desktop dan tidak akan hilang.
                             </span>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" disabled={!!importingTo} onClick={() => setConfirmTheme(null)}>取消</button>
+                            <button className="rh-btn" disabled={!!importingTo} onClick={() => setConfirmTheme(null)}>Batal</button>
                             <button className="rh-btn rh-btn-primary" disabled={!!importingTo} onClick={() => {
                                 const target = confirmTheme;
                                 setConfirmTheme(null);
                                 void runImport(target, "theme");
-                            }}>确认应用</button>
+                            }}>Konfirmasi Penerapan</button>
                         </div>
                     </div>
                 </div>
@@ -1664,18 +1657,16 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {confirmTrusted && (
                 <div className="rh-dialog-overlay">
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">这份资源里有信任模式的机括</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Sumber daya ini memiliki mekanisme mode kepercayaan</span></div>
                         <div className="rh-dialog-body">
                             <span className="rh-dialog-icon">⚠️</span>
                             <span>
-                                {confirmTrusted.names.map(n => `「${n}」`).join("、")}的代码<b>不进沙盒，直接在你的对局页面里运行</b>：
-                                它能画进正文、能自己联网，也能读写这台小手机上的数据（包括 API 配置与聊天记录）。
-                                这和安装聊天插件是同一级别的信任，只在你信任作者时入柜。
+                                {confirmTrusted.names.map(n => `「${n}」`).join("、")}{" "}dari kode{" "}<b>Tanpa sandbox, berjalan langsung di halaman pertandinganmu</b>{" "}: Ini dapat dirender ke dalam teks utama, terhubung ke internet sendiri, dan membaca serta menulis data di ponsel kecil ini (termasuk konfigurasi API dan riwayat obrolan). Ini setingkat dengan kepercayaan menginstal plugin obrolan, simpan hanya jika Anda mempercayai pembuatnya.
                             </span>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" onClick={() => { const c = confirmTrusted; setConfirmTrusted(null); c.resolve(false); }}>取消</button>
-                            <button className="rh-btn rh-btn-primary" onClick={() => { const c = confirmTrusted; setConfirmTrusted(null); c.resolve(true); }}>我知道，入柜</button>
+                            <button className="rh-btn" onClick={() => { const c = confirmTrusted; setConfirmTrusted(null); c.resolve(false); }}>Batal</button>
+                            <button className="rh-btn rh-btn-primary" onClick={() => { const c = confirmTrusted; setConfirmTrusted(null); c.resolve(true); }}>Saya mengerti, masukkan ke rak</button>
                         </div>
                     </div>
                 </div>
@@ -1685,21 +1676,20 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {confirmPlugin && (
                 <div className="rh-dialog-overlay" onClick={importingTo ? undefined : () => setConfirmPlugin(null)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">安装插件</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Instal plugin</span></div>
                         <div className="rh-dialog-body">
                             <span className="rh-dialog-icon">⚠️</span>
                             <span>
-                                插件将与应用本身拥有<b>相同的能力</b>（包括访问你的 API 配置与全部聊天数据），
-                                且安装后立即启用。这是其他用户上传的代码，请只安装你信任的来源。确认安装吗？
+                                Plugin akan memiliki{" "}<b>kemampuan yang sama</b>{" "}dengan aplikasi itu sendiri (termasuk mengakses konfigurasi API dan semua data obrolan Anda), dan segera diaktifkan setelah diinstal. Ini adalah kode yang diunggah oleh pengguna lain, harap instal hanya dari sumber yang Anda percayai. Konfirmasi instalasi?
                             </span>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" disabled={!!importingTo} onClick={() => setConfirmPlugin(null)}>取消</button>
+                            <button className="rh-btn" disabled={!!importingTo} onClick={() => setConfirmPlugin(null)}>Batal</button>
                             <button className="rh-btn rh-btn-primary" disabled={!!importingTo} onClick={() => {
                                 const target = confirmPlugin;
                                 setConfirmPlugin(null);
                                 void runImport(target, "plugin");
-                            }}>确认安装</button>
+                            }}>Konfirmasi Instal</button>
                         </div>
                     </div>
                 </div>
@@ -1709,25 +1699,24 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {showNotice && (
                 <div className="rh-dialog-overlay">
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">资源市场 APP 须知</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Catatan Aplikasi Pasar Sumber Daya</span></div>
                         <div className="rh-dialog-body rh-notice-body">
                             <p>
                                 <span className="rh-notice-no">1.</span>
-                                上传内容将会发布于公开仓库，你设置的头像、昵称、正文内容、资源文件<b>所有人可见</b>，
-                                请确保你知晓以上内容，<b>保护个人隐私</b>，并发布<b>网络允许的安全内容</b>。
+                                {" "}Konten yang diunggah akan dipublikasikan ke repositori publik, avatar, nama panggilan, konten teks utama, dan file sumber daya yang Anda tetapkan{" "}<b>Dapat dilihat oleh semua orang</b>{" "}, pastikan Anda mengetahui hal di atas,{" "}<b>lindungi privasi pribadi</b>{" "}dan publikasikan{" "}<b>konten yang aman menurut jaringan</b>。
                             </p>
                             <p>
                                 <span className="rh-notice-no">2.</span>
-                                为了保护创作者权益，从资源市场导入的他人作品，仅限于本地运行，
-                                <b>不能将他人的作品发布市场</b>。
+                                {" "}Untuk melindungi hak dan kepentingan pencipta, karya orang lain yang diimpor dari pasar sumber daya hanya terbatas untuk berjalan secara lokal,{" "}
+                                <b>tidak dapat mempublikasikan karya orang lain ke pasar</b>。
                             </p>
                         </div>
                         <div className="rh-dialog-footer">
                             <button className="rh-btn" onClick={() => {
                                 kvSet(NOTICE_DISMISSED_KEY, "1");
                                 setShowNotice(false);
-                            }}>永不显示</button>
-                            <button className="rh-btn rh-btn-primary" onClick={() => setShowNotice(false)}>确认</button>
+                            }}>Jangan tampilkan lagi</button>
+                            <button className="rh-btn rh-btn-primary" onClick={() => setShowNotice(false)}>mengonfirmasi</button>
                         </div>
                     </div>
                 </div>
@@ -1737,34 +1726,34 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {showSourceEditor && (
                 <div className="rh-dialog-overlay" onClick={() => setShowSourceEditor(false)}>
                     <div className="rh-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="rh-titlebar"><span className="rh-titlebar-text">资源仓库</span></div>
+                        <div className="rh-titlebar"><span className="rh-titlebar-text">Repositori Sumber Daya</span></div>
                         <div className="rh-dialog-body rh-form">
-                            <label>GitHub 用户/组织
+                            <label>Pengguna/Organisasi GitHub{" "}
                                 <input className="rh-input" value={sourceDraft.owner} onChange={e => setSourceDraft(prev => ({ ...prev, owner: e.target.value }))} />
                             </label>
-                            <label>仓库名
+                            <label>Nama Repositori{" "}
                                 <input className="rh-input" value={sourceDraft.repo} onChange={e => setSourceDraft(prev => ({ ...prev, repo: e.target.value }))} />
                             </label>
-                            <label>分支
+                            <label>Cabang{" "}
                                 <input className="rh-input" value={sourceDraft.branch} placeholder="main" onChange={e => setSourceDraft(prev => ({ ...prev, branch: e.target.value }))} />
                             </label>
-                            <div className="rh-form-hint">资源经 jsDelivr CDN 读取，公开仓库无需登录。除非换资源源，一般不用改。</div>
-                            <label>GitHub Token（可选，上传直传用）
-                                <input className="rh-input" type="password" value={uploadCfg.githubToken} placeholder="不填则上传走匿名审核队列" onChange={e => setUploadCfg(prev => ({ ...prev, githubToken: e.target.value }))} />
+                            <div className="rh-form-hint">Sumber daya dibaca melalui jsDelivr CDN, repositori publik tidak memerlukan login. Kecuali mengubah sumber sumber daya, biasanya tidak perlu diubah.</div>
+                            <label>GitHub Token (opsional, untuk unggahan langsung){" "}
+                                <input className="rh-input" type="password" value={uploadCfg.githubToken} placeholder="Jika dikosongkan, unggahan akan melalui antrean moderasi anonim" onChange={e => setUploadCfg(prev => ({ ...prev, githubToken: e.target.value }))} />
                             </label>
-                            <label>上传服务地址
+                            <label>Alamat Layanan Unggah{" "}
                                 <input className="rh-input" value={uploadCfg.endpoint} onChange={e => setUploadCfg(prev => ({ ...prev, endpoint: e.target.value }))} />
                             </label>
                         </div>
                         <div className="rh-dialog-footer">
-                            <button className="rh-btn" onClick={() => setShowSourceEditor(false)}>取消</button>
+                            <button className="rh-btn" onClick={() => setShowSourceEditor(false)}>Batal</button>
                             <button className="rh-btn rh-btn-primary" onClick={() => {
                                 const next: ResourceHubSource = {
                                     owner: sourceDraft.owner.trim(),
                                     repo: sourceDraft.repo.trim(),
                                     branch: sourceDraft.branch.trim() || "main",
                                 };
-                                if (!next.owner || !next.repo) { onNotice?.("仓库 owner 和名称不能为空"); return; }
+                                if (!next.owner || !next.repo) { onNotice?.("Pemilik dan nama repositori tidak boleh kosong"); return; }
                                 saveResourceHubSource(next);
                                 saveUploadConfig(uploadCfg);
                                 setUploadCfg(loadUploadConfig());
@@ -1772,7 +1761,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
                                 setActiveFolder(null);
                                 setActiveEntry(null);
                                 setShowSourceEditor(false);
-                            }}>保存</button>
+                            }}>Simpan</button>
                         </div>
                     </div>
                 </div>
@@ -1785,7 +1774,7 @@ export function ResourceHubApp({ onClose, onNotice }: { onClose: () => void; onN
             {previewImage && (
                 <MediaPreviewOverlay
                     imageUrl={previewImage}
-                    saveFilename={(previewImage.split("/").pop() || "图片").split("?")[0]}
+                    saveFilename={(previewImage.split("/").pop() || "gambar").split("?")[0]}
                     onClose={() => setPreviewImage(null)}
                 />
             )}

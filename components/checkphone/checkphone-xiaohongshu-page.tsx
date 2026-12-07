@@ -27,14 +27,14 @@ type CheckPhoneXiaohongshuPageProps = {
 type XiaohongshuTabId = "home" | "video" | "publish" | "messages" | "profile";
 
 const XHS_TABS: Array<{ id: XiaohongshuTabId; label: string; icon?: typeof House }> = [
-  { id: "home", label: "首页" },
-  { id: "video", label: "视频" },
-  { id: "publish", label: "发布" }, // 特殊处理
-  { id: "messages", label: "消息" },
-  { id: "profile", label: "我" },
+  { id: "home", label: "Beranda" },
+  { id: "video", label: "Video" },
+  { id: "publish", label: "melepaskan" }, // 特殊处理
+  { id: "messages", label: "informasi" },
+  { id: "profile", label: "SAYA" },
 ];
 
-const XHS_DECOR_CATEGORIES = ["推荐", "视频", "直播", "短剧", "穿搭", "彩妆"] as const;
+const XHS_DECOR_CATEGORIES = ["Rekomendasi", "Video", "Siaran langsung", "Drama pendek", "OOTD", "Makeup"] as const;
 const XHS_READ_THREADS_STORAGE_PREFIX = "checkphone:xiaohongshu:readThreads";
 
 function getReadThreadsStorageKey(characterId: string, snapshotUpdatedAt: string): string {
@@ -57,7 +57,7 @@ function saveReadThreadIds(characterId: string, snapshotUpdatedAt: string, ids: 
 }
 
 function formatCount(count: number): string {
-  if (count >= 10000) return `${(count / 10000).toFixed(count >= 100000 ? 0 : 1).replace(/\.0$/, "")}万`;
+  if (count >= 10000) return `${(count / 10000).toFixed(count >= 100000 ? 0 : 1).replace(/\.0$/, "")} ribu`;
   if (count >= 1000) return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k`;
   return String(count);
 }
@@ -97,10 +97,10 @@ function getVisibleEngagementCounts(note: CheckPhoneXiaohongshuNote): {
 }
 
 function formatXiaohongshuRelativeTime(ageMinutes: number): string {
-  if (ageMinutes < 60) return `${Math.max(1, ageMinutes)}分钟前`;
-  if (ageMinutes < 1440) return `${Math.max(1, Math.round(ageMinutes / 60))}小时前`;
-  if (ageMinutes < 43200) return `${Math.max(1, Math.round(ageMinutes / 1440))}天前`;
-  return `${Math.max(1, Math.round(ageMinutes / 43200))}个月前`;
+  if (ageMinutes < 60) return `${Math.max(1, ageMinutes)} beberapa menit yang lalu`;
+  if (ageMinutes < 1440) return `${Math.max(1, Math.round(ageMinutes / 60))} beberapa jam yang lalu`;
+  if (ageMinutes < 43200) return `${Math.max(1, Math.round(ageMinutes / 1440))} beberapa hari yang lalu`;
+  return `${Math.max(1, Math.round(ageMinutes / 43200))} bulan lalu`;
 }
 
 function makeXiaohongshuNoteTimeLabel(note: CheckPhoneXiaohongshuNote): string {
@@ -118,7 +118,7 @@ function makeXiaohongshuNoteTimeLabel(note: CheckPhoneXiaohongshuNote): string {
     engagementScore >= 80 ? pickAge(180, 1440) :
     pickAge(20, 480);
 
-  return `发布于 ${formatXiaohongshuRelativeTime(ageMinutes)}`;
+  return `Diposting di ${formatXiaohongshuRelativeTime(ageMinutes)}`;
 }
 
 function makeXiaohongshuNumericId(seed: string): string {
@@ -282,7 +282,7 @@ function getCommentReplyTargetName(
 
 function XiaohongshuCommentList({ comments }: { comments: CheckPhoneXiaohongshuNote["comments"] }) {
   if (comments.length === 0) {
-    return <div className="cp-xhs-mini-empty">还没有人评论，快来抢沙发~</div>;
+    return <div className="cp-xhs-mini-empty">Belum ada komentar, jadilah yang pertama berkomentar~</div>;
   }
 
   const orderedComments = orderCommentsForDisplay(comments);
@@ -301,7 +301,7 @@ function XiaohongshuCommentList({ comments }: { comments: CheckPhoneXiaohongshuN
                 {comment.authorName}
                 {replyTargetName ? (
                   <>
-                    <span className="cp-xhs-comment-reply-label">回复</span>
+                    <span className="cp-xhs-comment-reply-label">membalas</span>
                     {replyTargetName}
                   </>
                 ) : null}
@@ -594,7 +594,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
       while (left <= right) {
         const middle = Math.floor((left + right) / 2);
         const candidate = activeVideoCaption.slice(0, middle).trimEnd();
-        measureNode.textContent = `${candidate}...  展开`;
+        measureNode.textContent = `${candidate} ...  Selengkapnya`;
         if (measureNode.scrollHeight <= maxHeight) {
           best = candidate;
           left = middle + 1;
@@ -800,7 +800,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
             <div className="cp-xhs-video-author-row">
               <div className="cp-xhs-video-author-avatar">{note.authorName.slice(0, 1)}</div>
               <strong>{note.authorName}</strong>
-              <button type="button">关注</button>
+              <button type="button">fokus pada</button>
               <time>{makeXiaohongshuNoteTimeLabel(note).replace(/^发布于\s*/, "")}</time>
             </div>
             <h3><CheckPhoneBilingualText text={note.title} tone="light" /></h3>
@@ -832,7 +832,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                       onTouchStart={(event) => event.stopPropagation()}
                       onTouchEnd={(event) => event.stopPropagation()}
                     >
-                      {videoCaptionExpanded ? "收起" : "展开"}
+                      {videoCaptionExpanded ? "Tutup" : "Luaskan"}
                     </button>
                   </>
                 ) : null}
@@ -859,16 +859,16 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
           <div className="cp-xhs-header-stack">
             {!activeNote && !activeThread && selectedTab === "home" ? (
               <>
-                <div className="cp-xhs-header-title">关注</div>
-                <div className="cp-xhs-header-title is-active">发现</div>
-                <div className="cp-xhs-header-title">附近</div>
+                <div className="cp-xhs-header-title">fokus pada</div>
+                <div className="cp-xhs-header-title is-active">Menemukan</div>
+                <div className="cp-xhs-header-title">Terdekat</div>
               </>
             ) : !activeThread && selectedTab === "messages" ? (
-              <div className="cp-xhs-header-title is-active">消息</div>
+              <div className="cp-xhs-header-title is-active">informasi</div>
             ) : selectedTab === "video" ? (
-              <div className="cp-xhs-header-title is-active">视频</div>
+              <div className="cp-xhs-header-title is-active">Video</div>
             ) : (
-              <div className="cp-xhs-header-title is-active">{payload?.headerTitle || "小红书"}</div>
+              <div className="cp-xhs-header-title is-active">{payload?.headerTitle || "Xiaohongshu"}</div>
             )}
           </div>
           {renderRootActions()}
@@ -877,7 +877,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
 
       {loading && (
         <div className="cp-refresh-indicator cp-refresh-indicator--floating" aria-live="polite">
-          <span className="cp-refresh-indicator-text">正在刷新小红书</span>
+          <span className="cp-refresh-indicator-text">Menyegarkan Xiaohongshu</span>
           <span className="cp-refresh-indicator-dots" aria-hidden="true">
             <i></i><i></i><i></i>
           </span>
@@ -889,14 +889,14 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
 
         {loaded && !payload && !loading && (
           <div className="cp-xhs-status cp-empty-copy">
-            <p>暂无小红书内容</p>
-            <span className="cp-xhs-hint">点刷新同步推荐视频消息和个人主页</span>
+            <p>Tidak ada konten Xiaohongshu</p>
+            <span className="cp-xhs-hint">Ketuk segarkan untuk menyinkronkan pesan video rekomendasi dan profil</span>
           </div>
         )}
 
         {error ? (
           <CheckPhoneDebugErrorCard
-            title="暂时无法解析小红书内容。"
+            title="Gagal mengurai konten Xiaohongshu untuk sementara."
             error={error}
             debugParseMode={debugParseMode}
             debugParseError={debugParseError}
@@ -960,7 +960,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                           <span className="cp-xhs-overview-badge">{formatBadgeCount(payload.messageOverview.likesAndSavesCount)}</span>
                         ) : null}
                       </div>
-                      <span>赞和收藏</span>
+                      <span>Suka & Favorit</span>
                     </div>
                     <div className="cp-xhs-overview-card">
                       <div className="cp-xhs-overview-icon-wrapper">
@@ -969,7 +969,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                           <span className="cp-xhs-overview-badge">{formatBadgeCount(payload.messageOverview.newFollowersCount)}</span>
                         ) : null}
                       </div>
-                      <span>新增关注</span>
+                      <span>Pengikut baru</span>
                     </div>
                     <div className="cp-xhs-overview-card">
                       <div className="cp-xhs-overview-icon-wrapper">
@@ -978,7 +978,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                           <span className="cp-xhs-overview-badge">{formatBadgeCount(payload.messageOverview.commentsAndMentionsCount)}</span>
                         ) : null}
                       </div>
-                      <span>评论和@</span>
+                      <span>Komentar & @</span>
                     </div>
                   </div>
                   <div className="cp-xhs-thread-list">
@@ -992,7 +992,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                           onClick={() => handleThreadOpen(thread)}
                         >
                           <div className={`cp-xhs-thread-avatar cp-xhs-thread-avatar--tone-${(index % 6) + 1}`}>
-                            {thread.type === "group" ? "群" : thread.name.slice(0, 1)}
+                            {thread.type === "group" ? "kelompok" : thread.name.slice(0, 1)}
                           </div>
                           <div className="cp-xhs-thread-meta">
                             <div className="cp-xhs-thread-text">
@@ -1026,8 +1026,8 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                       </div>
                       <div className="cp-xhs-profile-meta">
                         <h3>{payload.profile.name}<ChevronDown size={16} strokeWidth={2.3} /></h3>
-                        <span>小红书号：{xiaohongshuNumericId}</span>
-                        <span>IP 属地：未知</span>
+                        <span>ID Xiaohongshu:{" "}{xiaohongshuNumericId}</span>
+                        <span>Lokasi IP: Tidak diketahui</span>
                       </div>
                     </div>
                     <div className="cp-xhs-profile-bio">
@@ -1036,32 +1036,32 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                     </div>
                     <div className="cp-xhs-profile-actions">
                       <div className="cp-xhs-profile-stats">
-                        <div><strong>{formatCount(payload.profile.followingCount)}</strong><span>关注</span></div>
-                        <div><strong>{formatCount(payload.profile.followerCount)}</strong><span>粉丝</span></div>
-                        <div><strong>{formatCount(payload.profile.likedAndSavedCount)}</strong><span>获赞与收藏</span></div>
+                        <div><strong>{formatCount(payload.profile.followingCount)}</strong><span>fokus pada</span></div>
+                        <div><strong>{formatCount(payload.profile.followerCount)}</strong><span>penggemar</span></div>
+                        <div><strong>{formatCount(payload.profile.likedAndSavedCount)}</strong><span>Suka dan favorit</span></div>
                       </div>
-                      <button type="button" className="cp-xhs-profile-edit">编辑资料</button>
+                      <button type="button" className="cp-xhs-profile-edit">Edit profil</button>
                       <button type="button" className="cp-xhs-profile-settings" aria-label="Profile settings"><Settings size={20} strokeWidth={2.2} /></button>
                     </div>
                     <div className="cp-xhs-profile-tools">
-                      <div><strong>创作灵感</strong><span>学创作找灵感</span></div>
-                      <div><strong>RED 创作大赛</strong><span>为新生代好作品助力</span></div>
-                      <div><strong>浏览记录</strong><span>看过的笔记</span></div>
+                      <div><strong>Inspirasi kreasi</strong><span>Cari inspirasi kreatif</span></div>
+                      <div><strong>Kompetisi Kreasi RED</strong><span>Mendukung karya bagus generasi baru</span></div>
+                      <div><strong>Riwayat penelusuran</strong><span>Catatan yang dilihat</span></div>
                     </div>
                   </div>
                   <div className="cp-xhs-profile-content">
                     <div className="cp-xhs-profile-tabs">
-                      <span className="is-active">笔记</span>
-                      <span>评论</span>
-                      <span>收藏</span>
-                      <span>赞过</span>
+                      <span className="is-active">Catatan</span>
+                      <span>Komentar</span>
+                      <span>Favorit</span>
+                      <span>Disukai</span>
                       <Search size={20} strokeWidth={2.3} />
                     </div>
                     <div className="cp-xhs-profile-promo">
                       <div>RED</div>
-                      <strong>欢迎热爱创作的你来投稿</strong>
-                      <span>百亿流量助力，快来参与吧</span>
-                      <button type="button">去投稿</button>
+                      <strong>Selamat datang para kreator untuk mengirimkan karya</strong>
+                      <span>Dukungan traffic miliaran, ayo gabung sekarang</span>
+                      <button type="button">Kirim karya</button>
                     </div>
                     <div className="cp-xhs-waterfall-grid">
                       <div className="cp-xhs-waterfall-column">
@@ -1080,7 +1080,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
               )}
             </div>
 
-            <nav className="cp-xhs-tabbar" aria-label="小红书导航">
+            <nav className="cp-xhs-tabbar" aria-label="Navigasi Xiaohongshu">
               {XHS_TABS.map((tab) => {
                 const active = selectedTab === tab.id;
                 if (tab.id === "publish") {
@@ -1089,7 +1089,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                       key={tab.id}
                       type="button"
                       className="cp-xhs-tab-publish"
-                      aria-label="发布"
+                      aria-label="melepaskan"
                     >
                       <div className="cp-xhs-tab-publish-inner">
                         <Plus size={20} strokeWidth={3} />
@@ -1145,7 +1145,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
             {renderVideoMovingLayer(activeNote, videoMovableStyle)}
 
             <footer className="cp-xhs-video-actions">
-              <div className="cp-xhs-video-input">说点什么...</div>
+              <div className="cp-xhs-video-input">Katakan sesuatu...</div>
               <button type="button" className={`cp-xhs-video-action ${activeNote.liked ? "is-active" : ""}`} aria-label="Like">
                 <Heart size={24} strokeWidth={2.1} fill={activeNote.liked ? "currentColor" : "none"} />
                 <span>{formatCount(activeNoteEngagementCounts?.likeCount ?? activeNote.likeCount)}</span>
@@ -1165,7 +1165,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                 <section className="cp-xhs-video-comments-sheet" onClick={(event) => event.stopPropagation()}>
                   <div className="cp-xhs-video-comments-handle" aria-hidden="true" />
                   <header>
-                    <strong>评论 {formatCount(activeNoteEngagementCounts?.commentCount ?? activeNote.commentCount)}</strong>
+                    <strong>Komentar {formatCount(activeNoteEngagementCounts?.commentCount ?? activeNote.commentCount)}</strong>
                     <button type="button" onClick={() => setVideoCommentsOpen(false)} aria-label="Close comments">×</button>
                   </header>
                   <div className="cp-xhs-comment-list">
@@ -1187,7 +1187,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                 <div className="cp-xhs-detail-avatar">{activeNote.authorName.slice(0, 1)}</div>
                 <span className="cp-xhs-detail-name">{activeNote.authorName}</span>
               </div>
-              <button className="cp-xhs-detail-follow">关注</button>
+              <button className="cp-xhs-detail-follow">fokus pada</button>
               <button className="cp-xhs-detail-share">
                 <Share size={20} strokeWidth={2} />
               </button>
@@ -1204,7 +1204,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
               </div>
 
               <div className="cp-xhs-comment-section">
-                <div className="cp-xhs-comment-count">共 {formatCount(activeNoteEngagementCounts?.commentCount ?? activeNote.commentCount)} 条评论</div>
+                <div className="cp-xhs-comment-count">umum {formatCount(activeNoteEngagementCounts?.commentCount ?? activeNote.commentCount)} komentar</div>
                 <div className="cp-xhs-comment-list">
                   <XiaohongshuCommentList comments={activeNote.comments} />
                 </div>
@@ -1215,7 +1215,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
             <div className="cp-xhs-detail-bottom-bar">
               <div className="cp-xhs-input-box">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                说点什么...
+                {" "}Katakan sesuatu...
               </div>
               <div className="cp-xhs-action-icons">
                 <button className={`cp-xhs-action-btn ${activeNote.liked ? "is-liked" : ""}`}>
@@ -1243,7 +1243,7 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
                 <ChevronLeft size={28} strokeWidth={2.4} />
               </button>
               <div className="cp-xhs-thread-title-block">
-                <div className="cp-xhs-thread-avatar cp-xhs-thread-avatar--header">{activeThread.type === "group" ? "群" : activeThread.name.slice(0, 1)}</div>
+                <div className="cp-xhs-thread-avatar cp-xhs-thread-avatar--header">{activeThread.type === "group" ? "kelompok" : activeThread.name.slice(0, 1)}</div>
                 <strong>{activeThread.name}</strong>
               </div>
               <button type="button" className="cp-xhs-thread-nav-button" aria-label="More">
@@ -1254,8 +1254,8 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
             <div className="cp-xhs-thread-messages">
               {activeThread.type === "direct" ? (
                 <div className="cp-xhs-thread-follow-card">
-                  <span>对方已关注你，回关方便联系</span>
-                  <button type="button">回关</button>
+                  <span>Pengguna ini mengikuti Anda, ikuti balik agar mudah dihubungi</span>
+                  <button type="button">Ikuti balik</button>
                   <i aria-hidden="true">×</i>
                 </div>
               ) : null}
@@ -1285,11 +1285,11 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
 
             <div className="cp-xhs-thread-composer">
               <div className="cp-xhs-thread-quick-replies" aria-hidden="true">
-                {["hello", "谢谢宝", "嗯", "在干嘛", "喜欢"].map((item) => <span key={item}>{item}</span>)}
+                {["hello", "Terima kasih ya", "Hmm", "Lagi apa", "Suka"].map((item) => <span key={item}>{item}</span>)}
               </div>
               <div className="cp-xhs-thread-inputbar">
                 <button type="button" aria-label="Voice"><Mic size={24} strokeWidth={2.4} /></button>
-                <div className="cp-xhs-thread-input-placeholder">发消息...</div>
+                <div className="cp-xhs-thread-input-placeholder">Kirim pesan...</div>
                 <button type="button" aria-label="Emoji"><Smile size={24} strokeWidth={2.4} /></button>
                 <button type="button" aria-label="More"><CirclePlus size={25} strokeWidth={2.4} /></button>
               </div>
@@ -1300,11 +1300,11 @@ export function CheckPhoneXiaohongshuPage({ character, onBack }: CheckPhoneXiaoh
 
       {confirmClearOpen && (
         <ConfirmDialog
-          title="清空小红书内容？"
-          message="确认后会清空当前小红书缓存。之后重新刷新时，不会再带入旧小红书内容。"
+          title="Hapus konten Xiaohongshu?"
+          message="Setelah dikonfirmasi, cache Xiaohongshu saat ini akan dihapus. Saat dimuat ulang nanti, konten lama tidak akan dimuat lagi."
           variant="danger"
-          confirmLabel="确认清空"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Pengosongan"
+          cancelLabel="Batal"
           onConfirm={handleClear}
           onCancel={() => setConfirmClearOpen(false)}
         />

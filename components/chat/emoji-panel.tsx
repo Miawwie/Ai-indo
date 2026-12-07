@@ -8,7 +8,7 @@ import { BUILTIN_SCREEN_EFFECTS, loadBuiltinScreenEffectSettings } from "@/lib/c
 
 const EMOJI_CATEGORIES: { name: string; emojis: string[] }[] = [
     {
-        name: "常用",
+        name: "Biasa digunakan",
         emojis: [
             "😀", "😂", "🤣", "😊", "😍", "🥰", "😘", "😜", "🤔", "😏",
             "😅", "😭", "😤", "🥺", "😳", "🤗", "😴", "🤮", "👍", "👎",
@@ -16,7 +16,7 @@ const EMOJI_CATEGORIES: { name: string; emojis: string[] }[] = [
         ],
     },
     {
-        name: "表情",
+        name: "ekspresi",
         emojis: [
             "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "😉",
             "😊", "😇", "🥰", "😍", "🤩", "😘", "😗", "😚", "😋", "😛",
@@ -27,7 +27,7 @@ const EMOJI_CATEGORIES: { name: string; emojis: string[] }[] = [
         ],
     },
     {
-        name: "手势",
+        name: "sikap",
         emojis: [
             "👋", "🤚", "✋", "🖖", "👌", "🤌", "🤏", "✌️", "🤞", "🫰",
             "🤟", "🤘", "🤙", "👈", "👉", "👆", "👇", "☝️", "👍", "👎",
@@ -36,14 +36,14 @@ const EMOJI_CATEGORIES: { name: string; emojis: string[] }[] = [
         ],
     },
     {
-        name: "爱心",
+        name: "Cinta",
         emojis: [
             "❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💕",
             "💞", "💓", "💗", "💖", "💘", "💝", "💔", "❤️‍🔥", "💋", "🫀",
         ],
     },
     {
-        name: "动物",
+        name: "hewan",
         emojis: [
             "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯",
             "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🦄", "🐝",
@@ -51,7 +51,7 @@ const EMOJI_CATEGORIES: { name: string; emojis: string[] }[] = [
         ],
     },
     {
-        name: "食物",
+        name: "makanan",
         emojis: [
             "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🫐", "🍑",
             "🍒", "🥝", "🍅", "🥑", "🍕", "🍔", "🍟", "🌭", "🍿", "🧁",
@@ -87,7 +87,7 @@ export function EmojiPanel({ onSelect, onEffectSend }: EmojiPanelProps) {
                         onClick={() => setEmojiCategory(effectCategoryIndex)}
                         className="emoji-category-pill"
                         {...(emojiCategory === effectCategoryIndex ? { "data-active": "" } : {})}
-                    >特效</button>
+                    >efek khusus</button>
                 )}
                 {EMOJI_CATEGORIES.map((cat, i) => (
                     <button
@@ -186,7 +186,7 @@ export function StickerPanel({ onSend, characterId, characterIds }: StickerPanel
             <div className="flex-1 overflow-auto p-2 grid grid-cols-5 gap-1 content-start hide-scrollbar">
                 {!activePack && (
                     <div className="col-span-5 flex items-center justify-center text-[var(--c-text-muted)] ts-12 py-8">
-                        暂无表情包，请在角色设置里上传或绑定。
+                        Paket emoticon belum ada, silakan upload atau ikat di pengaturan karakter.
                     </div>
                 )}
                 {activePack?.stickers.map(sticker => {

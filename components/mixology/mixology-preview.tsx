@@ -22,10 +22,10 @@ import { MIX_KIND_LABELS, mixEncoreRenderHtml, type MixDialogueButton, type MixF
 
 /** 装饰预览用的样例正文：覆盖五种正文标记，方便作者一眼看全 */
 const GARNISH_SAMPLE = [
-    "【便利店 · 打烊前十分钟】",
-    "他把最后一排关东煮的竹签码齐，抬眼看见你还站在门口没走。",
-    "「伞带了吗。」不是问句，是陈述。*每次都这样，明知故问。*",
-    "外头的雨把整条街敲得发亮，~只剩这一盏灯还醒着~。",
+    "[Minimarket · Sepuluh menit sebelum tutup]",
+    "Ia merapikan tusuk sikut oden baris terakhir, mendongak dan melihatmu masih berdiri di pintu dan belum pergi.",
+    "\"Bawa payudara?\" Bukan kalimat tanya, tapi pernyataan. *Setiap kali selalu seperti ini, pura-pura tidak tahu padahal tahu.*",
+    "Hujan di luar membuat seluruh jalan basah berkilau, ~hanya lampu ini yang masih terjaga~.",
 ].join("\n");
 
 export type MixPreviewTarget =
@@ -47,75 +47,75 @@ function MixPreviewBody({ target, guide = true }: { target: MixPreviewTarget; gu
         {target.kind === "ticket" ? (
             target.raw.trim() ? (
                 <>
-                    <div className="mix-detail-label">用「预览示例数据」渲染的效果</div>
+                    <div className="mix-detail-label">Efek render dengan "Pratinjau Data Contoh"</div>
                     <div className="mix-ticket-wrap" style={{ marginTop: 8 }}>
                         <MixTicketFrame html={target.html} raw={target.raw} />
                     </div>
                 </>
             ) : guide ? (
                 <div className="mix-comment-empty">
-                    先在「预览示例数据」里写几行示例，
+                    Tulis beberapa baris contoh di "Pratinjau Data Contoh" terlebih dahulu,{" "}
                     <br />
-                    这里就能看到小票渲染成什么样。
+                    {" "}kamu bisa melihat bagaimana struk dirender di sini.
                 </div>
             ) : (
-                <div className="mix-comment-empty">作者没留预览示例数据，这张小票要进对局才看得到效果。</div>
+                <div className="mix-comment-empty">Pembuat tidak meninggalkan pratinjau data contoh, struk ini hanya dapat dilihat efeknya setelah masuk ke dalam permainan.</div>
             )
         ) : null}
 
         {target.kind === "garnish" ? (
             <>
-                <div className="mix-detail-label">套在样例对局上的效果</div>
+                <div className="mix-detail-label">Efek yang diterapkan pada contoh permainan</div>
                 {/* 试穿也走同一套收口，所见即对局里的实际效果。舞台带标题栏与输入栏——
                     外观管的是整个对局画面，只摆正文会让人以为部件类不生效 */}
                 <div className="mix-garnish-stage mix-garnish-scope">
                     <style>{scopeMixCss(target.css)}</style>
                     <div className="mix-game-header" style={{ marginTop: 0 }}>
                         <span className="mix-icon-btn" aria-hidden="true"><ChevronLeft size={18} /></span>
-                        <div className="mix-game-title">试穿舞台</div>
+                        <div className="mix-game-title">Coba panggung</div>
                         <span className="mix-icon-btn" aria-hidden="true"><Play size={14} /></span>
                     </div>
                     <MixProseView text={GARNISH_SAMPLE} />
                     <div className="mix-user-turn">
-                        <div className="mix-user-bubble">我把伞递过去，「一起走？」</div>
+                        <div className="mix-user-bubble">Aku mengulurkan payung, "Pulang bersama?"</div>
                     </div>
                     <div className="mix-game-inputbar" style={{ pointerEvents: "none" }}>
-                        <div className="mix-game-input" style={{ opacity: 0.75 }}>发送消息…</div>
+                        <div className="mix-game-input" style={{ opacity: 0.75 }}>Kirim pesan...</div>
                         <span className="mix-send-btn"><Play size={14} /></span>
                     </div>
                 </div>
                 {guide ? <>
-                <div className="mix-detail-label" style={{ marginTop: 14 }}>可用的官方类名</div>
+                <div className="mix-detail-label" style={{ marginTop: 14 }}>Nama kelas resmi yang tersedia</div>
                 <div className="mix-detail-value" data-code="true">
                     {[
-                        "── 正文语义类 ──",
-                        ".mix-prose    正文容器（默认 14px / 行高 1.75）",
-                        ".mix-para     普通段落（默认首行缩进 2em，不想缩写 text-indent: 0）",
-                        ".mix-scene    场景过场行（【】）",
-                        ".mix-dialogue 对白（「」）",
-                        ".mix-thought  心声（* *）",
-                        ".mix-accent   强调（~ ~）",
-                        ".mix-narration 叙述",
+                        "── Kelas Semantik Teks ──",
+                        ".mix-prose    Wadah teks (default 14px / tinggi baris 1.75)",
+                        ".mix-para     Paragraf biasa (default indentasi baris pertama 2em, jika tidak ingin indentasi gunakan text-indent: 0)",
+                        ".mix-scene    Baris transisi adegan ([])",
+                        ".mix-dialogue Dialog (「」)",
+                        ".mix-thought  Suara hati (* *)",
+                        ".mix-accent   Penekanan (~ ~)",
+                        ".mix-narration Narasi",
                         "",
-                        "── 界面部件类 ──",
-                        ".mix-game        对局画面根（body / html / :root 也等同于它）",
-                        ".mix-game-bg     封面背景层",
-                        ".mix-game-header 顶部标题栏（可换装不可藏：返回按钮在里面）",
-                        ".mix-game-title  标题文字",
-                        ".mix-icon-btn    图标按钮（标题栏与输入栏两侧）",
-                        ".mix-game-scroll 对话滚动区",
-                        ".mix-user-turn / .mix-user-bubble  玩家轮 / 玩家气泡",
-                        ".mix-assistant-turn 每轮 AI 回复的容器",
-                        ".mix-turn-act    消息角落的复制/回溯/编辑小按钮",
-                        ".mix-game-inputbar 底部输入栏",
-                        ".mix-game-input  输入框",
-                        ".mix-send-btn    发送按钮",
-                        ".mix-state-bar / .mix-state-chip  记住值状态条 / 小芯片",
-                        ".mix-ticket-wrap 状态栏卡片外框",
-                        ".mix-encore-inline 小剧场容器",
-                        ".mix-game-thinking 生成中指示",
+                        ",── Kelas Komponen Antarmuka ──",
+                        ".mix-game        Akar layar permainan (body / html / :root juga setara dengannya)",
+                        ".mix-game-bg     Lapisan latar belakang sampul",
+                        ".mix-game-header Bilah judul atas (bisa ganti baju tidak bisa disembunyikan: tombol kembali ada di dalamnya)",
+                        ".mix-game-title  Teks judul",
+                        ".mix-icon-btn    Tombol ikon (di kedua sisi bilah judul dan bilah input)",
+                        ".mix-game-scroll Area gulir dialog",
+                        ".mix-user-turn / .mix-user-bubble  Giliran pemain / gelembung pemain",
+                        ".mix-assistant-turn Wadah balasan AI setiap giliran",
+                        ".mix-turn-act    Tombol kecil salin/urung/edit di sudut pesan",
+                        ".mix-game-inputbar Bilah input bawah",
+                        ".mix-game-input  Kotak input",
+                        ".mix-send-btn    Tombol kirim",
+                        ".mix-state-bar / .mix-state-chip Bar status / Chip memori nilai",
+                        ".mix-ticket-wrap Wadah kartu bilah status",
+                        ".mix-encore-inline Wadah teater mini",
+                        ".mix-game-thinking Indikator sedang menghasilkan",
                         "",
-                        "样式只在对局画面内生效，改不到应用的其他页面",
+                        "Gaya hanya berlaku di dalam layar pertandingan, tidak memengaruhi halaman lain aplikasi",
                     ].join("\n")}
                 </div>
                 </> : null}
@@ -126,7 +126,7 @@ function MixPreviewBody({ target, guide = true }: { target: MixPreviewTarget; gu
 
         {target.kind === "canvas" ? (
             <>
-                <div className="mix-detail-label">铺在封面蒙版上的效果</div>
+                <div className="mix-detail-label">Efek yang diletakkan di atas kedok sampul</div>
                 <div
                     className="mix-canvas-stage"
                     style={target.cover ? { backgroundImage: `url(${target.cover})` } : undefined}
@@ -142,7 +142,7 @@ function MixPreviewBody({ target, guide = true }: { target: MixPreviewTarget; gu
 
         {target.kind === "encore" ? (
             <>
-                <div className="mix-detail-label">{target.raw?.trim() ? "用「预览示例数据」渲染的效果" : "静态小品的运行效果"}</div>
+                <div className="mix-detail-label">{target.raw?.trim() ? "Efek render dengan \"Pratinjau Data Contoh\"" : "Efek berjalan dari sketsa statis"}</div>
                 <div style={{ marginTop: 8, borderRadius: 12, overflow: "hidden", background: "rgba(255,255,255,0.03)" }}>
                     <MixTicketFrame html={target.html} raw={target.raw ?? ""} />
                 </div>
@@ -154,7 +154,7 @@ function MixPreviewBody({ target, guide = true }: { target: MixPreviewTarget; gu
 
 
 /** 滤网试洗的默认样文：星号加长破折号，最常见的两类清洗对象 */
-const FILTER_SAMPLE = "**他顿了顿**——「嗯……今天也加班？」";
+const FILTER_SAMPLE = "**Dia berhenti sejenak**——「Hmm... Lembur juga hari ini?」";
 
 /**
  * 滤网试洗：贴一段样文，即时看全部规则跑完的结果。
@@ -168,29 +168,29 @@ function MixFilterStage({ rules }: { rules: MixFilterRule[] }) {
     );
     return (
         <>
-            <div className="mix-detail-label">贴一段样文，看规则跑完的结果</div>
+            <div className="mix-detail-label">Tempelkan contoh teks untuk melihat hasil setelah aturan dijalankan</div>
             <textarea
                 className="mix-textarea"
                 style={{ minHeight: 72, marginTop: 8 }}
                 value={sample}
                 onChange={(e) => setSample(e.target.value)}
             />
-            {sample ? <div className="mix-filter-result">{result || "（全部被清空了）"}</div> : null}
+            {sample ? <div className="mix-filter-result">{result || "(Semua telah dikosongkan)"}</div> : null}
         </>
     );
 }
 
 /** 机括试摆用的假对局：正文与角色名都写死，只是给面板一个真实比例的舞台 */
 const MECH_SAMPLE = [
-    "【打烊后的吧台】",
-    "他把最后一只杯子倒扣在架上，没有回头。",
-    "「你今天话很少。」",
+    "【Bar setelah jam tutup】",
+    "Dia meletakkan cangkir terakhir secara terbalik di rak tanpa menoleh.",
+    "「Hari ini kamu sedikit bicara。」",
 ].join("\n");
-const MECH_CHAR = "程既白";
-const MECH_USER = "阿澜";
+const MECH_CHAR = "Cheng Jibai";
+const MECH_USER = "Alan";
 /** 试跑钩子时喂进去的示例文本 */
-const MECH_SAY = "我把杯子推回去，「今天不想说话。」";
-const MECH_REPLY = "【吧台】\n他没接话，只是把灯调暗了两档。\n「那就坐着。」";
+const MECH_SAY = "Aku mendorong cangkir itu kembali, 「Hari ini aku tidak ingin bicara。」";
+const MECH_REPLY = "【Bar】\nDia tidak menjawab, hanya meredupkan lampu dua tingkat.\n「Kalau begitu, duduk saja。」";
 /** 试摆用的假对局 id：与真对局的沙盒互不相干 */
 const MECH_SESSION = "mixpreview";
 const MECH_MATERIAL = "mixpreview-mech";
@@ -265,26 +265,26 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
             charName: MECH_CHAR,
             userName: MECH_USER,
             text: hook === "beforeSend" ? MECH_SAY : hook === "afterReply" ? MECH_REPLY : undefined,
-            raw: hook === "rawReply" ? `[状态栏]\n好感度：61\n地点：吧台\n[/状态栏]\n\n${MECH_REPLY}` : undefined,
+            raw: hook === "rawReply" ? `[Bilah Status]\nKepercayaan: 61\nLokasi: Bar\n[/Bilah Status]\n\n ${MECH_REPLY}` : undefined,
             lastReply: hook === "beforeSend" ? MECH_REPLY : undefined,
-            ticketRaw: hook === "afterReply" ? "好感度：61\n地点：吧台" : undefined,
+            ticketRaw: hook === "afterReply" ? "Kepercayaan: 61\nLokasi: Bar" : undefined,
             encoreRaw: undefined,
         };
         const out = target.trusted
             ? await runMixTrustedHook(MECH_SESSION, MECH_MATERIAL, hook, payload)
             : await runMixHook(MECH_SESSION, MECH_MATERIAL, target.script, hook, payload);
         const lines: string[] = [];
-        if (typeof out.text === "string") lines.push(`正文改写\n${short(out.text, 400)}`);
-        if (typeof out.raw === "string") lines.push(`原文改写（剥块前）\n${short(out.raw, 400)}`);
-        if (typeof out.lastReply === "string") lines.push(`最近一条 assistant 改写\n${short(out.lastReply, 400)}`);
-        if (out.note) lines.push(`临时提示 · ${out.note.length} 字\n${short(out.note, 600)}`);
-        if (out.state) lines.push(`记住的值 · ${Object.entries(out.state).map(([k, v]) => `${k}=${v}`).join("、")}`);
+        if (typeof out.text === "string") lines.push(`Penulisan ulang teks utama\n ${short(out.text, 400)}`);
+        if (typeof out.raw === "string") lines.push(`Penulisan ulang teks asli (sebelum pemecahan)\n ${short(out.raw, 400)}`);
+        if (typeof out.lastReply === "string") lines.push(`Penulisan ulang assistant terakhir\n ${short(out.lastReply, 400)}`);
+        if (out.note) lines.push(`Pemberitahuan sementara · ${out.note.length} Karakter\n ${short(out.note, 600)}`);
+        if (out.state) lines.push(`Nilai yang diingat · ${Object.entries(out.state).map(([k, v]) => `${k}=${v}`).join("、")}`);
         if (out.store) {
-            lines.push(`存储 · ${Object.entries(out.store).map(([k, v]) => `${k}（${v.length} 字）`).join("、") || "已清空"}`);
+            lines.push(`Penyimpanan · ${Object.entries(out.store).map(([k, v]) => `${k}（${v.length} karakter)`).join("、") || "Telah dikosongkan"}`);
             setStore(out.store);
         }
         if (out.state) setState((prev) => ({ ...prev, ...out.state }));
-        if (!lines.length) lines.push("没有返回。");
+        if (!lines.length) lines.push("Tidak ada respons.");
         setResult({ hook, lines });
         setRunning("");
         if (hook === "afterReply") setTurn((n) => n + 1);
@@ -308,8 +308,8 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
         toast: pushToast,
         mark: (_id, id, st) => setMarks((prev) => { const key = `${MECH_MATERIAL}|${id}`; const next = { ...prev }; if (st) next[key] = st; else delete next[key]; return next; }),
         dialogueButton: (_id, button) => setRuntimeButton(button),
-        call: async () => { throw new Error("试摆里不调连接器，进对局再试。"); },
-        play: () => pushToast("试摆里不播放音频，进对局再试。"),
+        call: async () => { throw new Error("Jangan sesuaikan konektor di uji tata letak, coba lagi saat masuk ke pertandingan."); },
+        play: () => pushToast("Jangan putar audio di uji tata letak, coba lagi saat masuk ke pertandingan."),
         stop: () => undefined,
         charName: () => MECH_CHAR,
         userName: () => MECH_USER,
@@ -317,7 +317,7 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
     useEffect(() => {
         if (!trusted) return;
         ensureMixTrusted(MECH_SESSION, {
-            id: MECH_MATERIAL, kind: "mechanism", name: target.name || "机括", script: target.script,
+            id: MECH_MATERIAL, kind: "mechanism", name: target.name || "Mekanisme", script: target.script,
             connectors: target.connectors, dialogueButton: target.dialogueButton, trusted: true,
             createdAt: 0, updatedAt: Date.now(),
         }, trustedHost);
@@ -328,7 +328,7 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
         <>
             {hasPanel ? (
             <>
-            <div className="mix-detail-label">界面</div>
+            <div className="mix-detail-label">Antarmuka</div>
             <div className="mix-mech-stage" ref={shellRef} style={{ aspectRatio: ratio }}>
                 <div className="mix-mech-bar">{MECH_CHAR}</div>
                 <div className="mix-mech-prose" data-turn="preview">
@@ -351,7 +351,7 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
                         <div hidden aria-hidden="true">
                             <MixMechanismInline
                                 materialId={MECH_MATERIAL}
-                                name={target.name || "机括"}
+                                name={target.name || "Mekanisme"}
                                 html={target.html}
                                 state={state}
                                 store={store}
@@ -373,7 +373,7 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
                     {target.html.trim() && !headless ? (
                         <MixMechanismPanel
                             materialId={MECH_MATERIAL}
-                            name={target.name || "机括"}
+                            name={target.name || "Mekanisme"}
                             layout={layout}
                             html={target.html}
                             state={state}
@@ -397,16 +397,16 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
             </div>
             {box ? (
                 <div className="mix-mech-hint">
-                    已拖动过 · <button type="button" className="mix-mech-reset" onClick={() => setBox(null)}>归位</button>
+                    Telah digeser · <button type="button" className="mix-mech-reset" onClick={() => setBox(null)}>Kembalikan</button>
                 </div>
             ) : null}
-            {headless ? <div className="mix-mech-hint">无界面机括：面板不画，点示例对白后面的按钮可试它的反应</div> : null}
-            {trusted ? <div className="mix-mech-hint">信任模式：代码已在这块舞台上执行，坑位挂在示例正文上；连接器与音频要进对局才真调</div> : null}
-            {toasts.length ? <div className="mix-mech-hint">机括提示：{toasts[toasts.length - 1]}</div> : null}
+            {headless ? <div className="mix-mech-hint">Mekanisme tanpa antarmuka: Panel tidak digambar, klik tombol di belakang dialog contoh untuk menguji reaksinya</div> : null}
+            {trusted ? <div className="mix-mech-hint">Mode kepercayaan: Kode telah dieksekusi di panggung ini, slot tergantung pada teks utama contoh; konektor dan audio baru benar-benar dipanggil saat masuk pertandingan</div> : null}
+            {toasts.length ? <div className="mix-mech-hint">Petunjuk mekanisme:{" "}{toasts[toasts.length - 1]}</div> : null}
             </>
             ) : null}
 
-            <div className="mix-detail-label" style={hasPanel ? { marginTop: 14 } : undefined}>钩子 · 第 {turn} 轮</div>
+            <div className="mix-detail-label" style={hasPanel ? { marginTop: 14 } : undefined}>Kait · Ke- {turn} Putaran</div>
             <div className="mix-dock-row">
                 {(Object.keys(MIX_HOOK_LABELS) as MixHook[]).map((hook) => (
                     <button
@@ -417,14 +417,14 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
                         data-on={result?.hook === hook ? "true" : undefined}
                         onClick={() => void fire(hook)}
                     >
-                        {running === hook ? "跑…" : MIX_HOOK_LABELS[hook]}
+                        {running === hook ? "Menjalankan..." : MIX_HOOK_LABELS[hook]}
                     </button>
                 ))}
                 <button type="button" className="mix-dock-chip" onClick={() => { setStore({}); setState({}); setSaid([]); setTurn(0); setResult(null); }}>
-                    重置
+                    Setel Ulang
                 </button>
             </div>
-            {!target.script.trim() ? <div className="mix-mech-hint">没写钩子逻辑。</div> : null}
+            {!target.script.trim() ? <div className="mix-mech-hint">Logika pengait belum ditulis.</div> : null}
             {result ? (
                 <div className="mix-detail-value" data-code="true">
                     {result.lines.join("\n\n")}
@@ -433,12 +433,12 @@ function MixMechanismStage({ target }: { target: Extract<MixPreviewTarget, { kin
 
             {Object.keys(store).length || Object.keys(state).length || said.length ? (
                 <>
-                    <div className="mix-detail-label" style={{ marginTop: 14 }}>现在的状态</div>
+                    <div className="mix-detail-label" style={{ marginTop: 14 }}>Status saat ini</div>
                     <div className="mix-detail-value" data-code="true">
                         {[
-                            `存储 · ${Object.keys(store).length ? Object.entries(store).map(([k, v]) => `${k} = ${short(v, 90)}`).join("\n     ") : "空"}`,
-                            `记住的值 · ${Object.keys(state).length ? Object.entries(state).map(([k, v]) => `${k}=${v}`).join("、") : "空"}`,
-                            said.length ? `界面说过 · ${said.map((t) => short(t, 90)).join("\n     ")}` : "",
+                            `Penyimpanan · ${Object.keys(store).length ? Object.entries(store).map(([k, v]) => `${k} = ${short(v, 90)}`).join("\n     ") : "Kosong"}`,
+                            `Nilai yang diingat · ${Object.keys(state).length ? Object.entries(state).map(([k, v]) => `${k}=${v}`).join("、") : "Kosong"}`,
+                            said.length ? `Disebutkan di antarmuka · ${said.map((t) => short(t, 90)).join("\n     ")}` : "",
                         ].filter(Boolean).join("\n")}
                     </div>
                 </>
@@ -533,17 +533,17 @@ export function MixPreviewInline({
 // 让作者知道自己写的东西最终落在提示词的哪一段、和别的材料怎么排队。
 
 const STRUCTURE_ROWS: { section: string; from: string; kind?: string }[] = [
-    { section: "（开场说明）", from: "序言材料（一局一件），声明这是角色扮演、越靠后优先级越高；没配则没有这一段（官方出厂件在槽位候选里可选）", kind: "preface" },
-    { section: "# 扮演总纲", from: "基底（叠多件时每件一个 ##，标题取材料名）", kind: "base" },
-    { section: "# 角色资料", from: "角色卡。分框填写时每个框一个 ##：角色名 / 基础信息 / 性格 / 外貌 / 背景；一框式时 ## 角色名 + 「角色资料」框的原文", kind: "character" },
-    { section: "# 用户资料", from: "面具，每个框一个 ##：名字 / 用户人设（写了才有这一段）", kind: "persona" },
-    { section: "# 世界与剧情", from: "角色卡。分框填写时每个框一个 ##：世界观 / 对{{user}}的初始认知 / 关系与身份 / 当前剧情 / 附加设定；一框式时是「世界与剧情」框的原文", kind: "character" },
-    { section: "# 文风", from: "风味（叠多件时每件一个 ##，标题取材料名）", kind: "flavor" },
-    { section: "# 正文输出要求", from: "两个 ##：内置的正文标记规则（在前）+ 杯型内容（在后）", kind: "glass" },
-    { section: "# 状态栏", from: "格式说明在前，小票的「输出契约」是一个 ##，壳为 [状态栏]...[/状态栏]", kind: "ticket" },
-    { section: "# 小剧场", from: "格式说明在前，尾调的「输出契约」是一个 ##，壳为 [小剧场]...[/小剧场]", kind: "encore" },
-    { section: "# 示例对话", from: "角色卡：示例对话", kind: "character" },
-    { section: "# 输出格式检查", from: "核对材料（叠多件按顺序拼）；没装则没有这一段（官方出厂件在槽位候选里可选）", kind: "checklist" },
+    { section: "(Deskripsi pembuka)", from: "Materi prakata (satu per babak), menyatakan bahwa ini adalah permainan peran, makin ke belakang makin tinggi prioritasnya; jika tidak diatur, bagian ini tidak ada (item resmi pabrik dapat dipilih di kandidat slot)", kind: "preface" },
+    { section: "# Kerangka Utama Peran", from: "Basis (satu ## untuk setiap item saat menumpuk beberapa, judul menggunakan nama materi)", kind: "base" },
+    { section: "# Informasi Karakter", from: "Kartu karakter. Saat mengisi per kotak, satu ## untuk setiap kotak: Nama karakter / Informasi dasar / Kepribadian / Penampilan / Latar belakang; Saat satu kotak, ## Nama karakter + teks asli dari kotak \"Informasi Karakter\"", kind: "character" },
+    { section: "# Profil Pengguna", from: "Topeng, satu ## untuk setiap kotak: Nama / Persona pengguna (bagian ini ada jika diisi)", kind: "persona" },
+    { section: "# Dunia & Alur", from: "Kartu karakter. Saat mengisi per kotak, satu ## untuk setiap kotak: Pandangan dunia / Pemahaman awal tentang {{user}} / Hubungan & identitas / Alur saat ini / Pengaturan tambahan; Saat satu kotak, ini adalah teks asli dari kotak \"Dunia & Alur\"", kind: "character" },
+    { section: "# Gaya Penulisan", from: "Rasa (satu ## untuk setiap item saat menumpuk beberapa, judul menggunakan nama materi)", kind: "flavor" },
+    { section: "# Persyaratan Output Teks", from: "Dua ##: Aturan markup teks bawaan (di depan) + konten cangkir (di belakang)", kind: "glass" },
+    { section: "# Bilah Status", from: "Penjelasan format di depan, \"Kontrak Output\" dari tiket kecil adalah satu ##, cangkangnya adalah [Bilah Status]...[/Bilic Status]", kind: "ticket" },
+    { section: "# Teater Mini", from: "Penjelasan format di depan, \"Kontrak Output\" dari nada penutup adalah satu ##, cangkangnya adalah [Teater Mini]...[/Teater Mini]", kind: "encore" },
+    { section: "# Contoh Percakapan", from: "Kartu karakter: Contoh percakapan", kind: "character" },
+    { section: "# Pemeriksaan Format Output", from: "Periksa materi (gabungkan secara berurutan jika menumpuk beberapa); jika tidak dipasang, bagian ini tidak ada (item resmi pabrik dapat dipilih di kandidat slot)", kind: "checklist" },
 ];
 
 export function MixStructureSheet({ highlight, onClose }: { highlight?: string; onClose: () => void }) {
@@ -551,17 +551,15 @@ export function MixStructureSheet({ highlight, onClose }: { highlight?: string; 
         <div className="mix-sheet-mask" onClick={onClose}>
             <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                 <div className="mix-sheet-head">
-                    <div className="mix-sheet-title">提示词结构</div>
-                    <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="关闭"><X size={18} /></button>
+                    <div className="mix-sheet-title">Struktur Prompt</div>
+                    <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="penutup"><X size={18} /></button>
                 </div>
                 <div className="mix-sheet-body">
                     <div className="mix-struct-note">
-                        <b>编辑器里的框标题，就是提示词里的标题。</b>没填的框整段消失；
-                        文本里的 <code>{"{{char}}"}</code> / <code>{"{{user}}"}</code> 会换成角色名和你填的名字。
-                        下方各段的 # 标题可在序言材料的「自定义分段标题」里整套改写（交叉引用跟着换），这里展示的是默认标题。
+                        <b>Judul kotak di editor adalah judul di prompt.</b>{" "}Kotak yang tidak diisi akan hilang seluruhnya; teks di dalam <code>{"{{char}}"}</code> / <code>{"{{user}}"}</code> akan diganti dengan nama karakter dan nama yang Anda isi. Judul # di berbagai bagian di bawah dapat ditulis ulang seluruhnya di "Judul Bagian Kustom" dari materi prakata (referensi silang ikut berubah), yang ditampilkan di sini adalah judul default.
                     </div>
 
-                    <div className="mix-detail-label" style={{ marginTop: 14 }}>系统提示词（对话历史之前）</div>
+                    <div className="mix-detail-label" style={{ marginTop: 14 }}>Prompt sistem (sebelum riwayat percakapan)</div>
                     <div className="mix-struct-list">
                         {STRUCTURE_ROWS.map((row) => (
                             <div className="mix-struct-row" data-on={highlight && row.kind === highlight ? "true" : undefined} key={row.section}>
@@ -571,21 +569,20 @@ export function MixStructureSheet({ highlight, onClose }: { highlight?: string; 
                         ))}
                     </div>
 
-                    <div className="mix-struct-divider">［ 对话历史 ］</div>
+                    <div className="mix-struct-divider">［ Riwayat Percakapan ］</div>
 
                     <div className="mix-struct-list">
                         <div className="mix-struct-row" data-on={highlight === "strength" ? "true" : undefined}>
-                            <div className="mix-struct-section">【最高优先级要求】</div>
-                            <div className="mix-struct-from">← 苦精（唯一放在历史之后的部分，离生成最近、最难被忘）</div>
+                            <div className="mix-struct-section">【Persyaratan Prioritas Tertinggi】</div>
+                            <div className="mix-struct-from">← Angostura (satu-satunya bagian yang diletakkan setelah riwayat, paling dekat dengan generasi, paling sulit dilupakan)</div>
                         </div>
                     </div>
 
-                    <div className="mix-struct-divider">［ 本轮生成 ］</div>
+                    <div className="mix-struct-divider">［ Generasi Babak Ini ］</div>
 
-                    <div className="mix-detail-label" style={{ marginTop: 16 }}>不进提示词的部分</div>
+                    <div className="mix-detail-label" style={{ marginTop: 16 }}>Bagian yang tidak masuk ke prompt</div>
                     <div className="mix-struct-note" data-on={highlight === "filter" ? "true" : undefined}>
-                        <b>外观</b>的 CSS、<b>小票与尾调</b>的渲染代码、<b>开场画布</b>、<b>滤网</b>的规则都只在界面里执行，
-                        写多长都不占上下文。<b>开场白</b>作为对局的第一条角色消息单独送出，也不在系统提示词里。
+                        <b>Tampilan</b>{" "}CSS, kode render untuk{" "}<b>tiket kecil & nada penutup,</b>{" "}dari{" "}<b>Kanvas Pembuka</b>、<b>Filter</b>{" "}Aturan hanya berlaku di antarmuka, sepanjang apa pun tidak memakan konteks.{" "}<b>Dialog Pembuka</b>{" "}Dikirim terpisah sebagai pesan karakter pertama dalam game, tidak ada di prompt sistem.
                     </div>
                 </div>
             </div>
@@ -622,17 +619,16 @@ export function MixCraftSheet({ kind, onClose }: { kind: MixMaterialKind; onClos
         <div className="mix-sheet-mask" onClick={onClose}>
             <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                 <div className="mix-sheet-head">
-                    <div className="mix-sheet-title">发给 AI 的制作说明 · {MIX_KIND_LABELS[kind]}</div>
-                    <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="关闭"><X size={18} /></button>
+                    <div className="mix-sheet-title">Instruksi pembuatan untuk AI · {MIX_KIND_LABELS[kind]}</div>
+                    <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="penutup"><X size={18} /></button>
                 </div>
                 <div className="mix-sheet-body">
                     <div className="mix-struct-note">
-                        下面是一份写好的<b>委托词</b>：整段复制发给任意 AI（豆包、DeepSeek、ChatGPT 都行），
-                        在末尾<b>【我的想法】</b>处补上你的点子，AI 就会按编辑器的框逐段产出内容，逐框贴回来即可。
+                        Berikut adalah{" "}<b>instruksi</b>{" "}yang sudah dibuat: Salin seluruh bagian dan kirim ke AI mana pun (Doubao, DeepSeek, ChatGPT), tambahkan ide Anda di bagian akhir{" "}<b>[Ide Saya]</b>{" "}dan AI akan menghasilkan konten per bagian sesuai kotak editor, cukup salin kembali per kotak.
                     </div>
                     <button type="button" className="mix-craft-copy" data-done={copied ? "true" : undefined} onClick={() => void copy()}>
                         {copied ? <Check size={14} /> : <Copy size={14} />}
-                        {copied ? "已复制，去发给 AI 吧" : "复制委托词"}
+                        {copied ? "Berhasil disalin, kirim ke AI sekarang" : "Salin Instruksi"}
                     </button>
                     <div className="mix-craft-text">{prompt}</div>
                 </div>

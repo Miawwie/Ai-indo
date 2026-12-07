@@ -67,7 +67,7 @@ function isLikelyImageFile(file: File): boolean {
 function fileToDataUrl(file: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error("图片读取失败"));
+        reader.onerror = () => reject(new Error("Pembacaan gambar gagal"));
         reader.onload = () => resolve(String(reader.result || ""));
         reader.readAsDataURL(file);
     });
@@ -162,7 +162,7 @@ function MascotInfoPanel({
             updateMascotSettings({ [field]: id });
         } catch (error) {
             console.error("[MascotInfo] save image failed:", error);
-            alert("图片保存失败，请重试");
+            alert("Gagal menyimpan gambar, coba lagi");
         }
     };
 
@@ -172,20 +172,20 @@ function MascotInfoPanel({
         setShowConfirmClearTools(false);
         window.dispatchEvent(new CustomEvent("global-notice", {
             detail: result.deletedMessages + result.cleanedMessages > 0
-                ? `已清理 ${result.deletedMessages} 条工具记录，整理 ${result.cleanedMessages} 条消息。`
-                : "没有可清理的工具调用历史。",
+                ? `Dibersihkan ${result.deletedMessages} Catatan alat, terorganisir ${result.cleanedMessages} pesan.`
+                : "Tidak ada riwayat panggilan alat yang perlu dibersihkan.",
         }));
     };
 
     return (
-        <PageShell title="AI助手信息" onBack={onClose} className="absolute inset-0 z-[100]">
+        <PageShell title="Informasi asisten AI" onBack={onClose} className="absolute inset-0 z-[100]">
             <div className="page-menu chat-info-menu">
                 <div className="menu-group">
                     <label className="menu-item">
                         <MascotInfoIcon color="var(--c-icon-active)"><ImageIcon size={22} strokeWidth={1.75} /></MascotInfoIcon>
                         <div className="menu-label-group">
-                            <span className="menu-label">修改形象</span>
-                            <span className="menu-desc">用于桌面小组件、悬浮窗和聊天头像</span>
+                            <span className="menu-label">Ubah gambar</span>
+                            <span className="menu-desc">Digunakan untuk widget desktop, jendela mengambang, dan avatar obrolan</span>
                         </div>
                         <div className="menu-right">
                             {hasCustomAvatar ? (
@@ -198,7 +198,7 @@ function MascotInfoPanel({
                                         updateMascotSettings({ avatarImage: DEFAULT_MASCOT_AVATAR });
                                     }}
                                 >
-                                    清除
+                                    Jernih
                                 </button>
                             ) : null}
                             <span className="w-9 h-9 rounded-full overflow-hidden bg-white flex items-center justify-center">
@@ -218,14 +218,14 @@ function MascotInfoPanel({
                     </label>
                     <button className="menu-item" onClick={() => setEditingName(true)}>
                         <MascotInfoIcon color="var(--c-action-blue,#246bfd)"><MessageSquare size={22} strokeWidth={1.75} /></MascotInfoIcon>
-                        <div className="menu-label-group"><span className="menu-label">修改昵称</span></div>
+                        <div className="menu-label-group"><span className="menu-label">Ubah nama panggilan</span></div>
                         <div className="menu-right"><span className="menu-desc mr-1">{settings.nickname}</span></div>
                     </button>
                     <button className="menu-item" onClick={() => setEditingPersona(true)}>
                         <MascotInfoIcon color="var(--c-icon-active)"><UserRound size={22} strokeWidth={1.75} /></MascotInfoIcon>
                         <div className="menu-label-group">
-                            <span className="menu-label">主人格提示词</span>
-                            <span className="menu-desc">完整替换 AI助手的人格底层提示词</span>
+                            <span className="menu-label">Kata-kata cepat untuk kepribadian subjek</span>
+                            <span className="menu-desc">Gantikan sepenuhnya kata-kata cepat kepribadian yang mendasari asisten AI</span>
                         </div>
                     </button>
                 </div>
@@ -233,7 +233,7 @@ function MascotInfoPanel({
                 <div className="menu-group">
                     <label className="menu-item">
                         <MascotInfoIcon color="var(--c-action-blue,#246bfd)"><ImageIcon size={22} strokeWidth={1.75} /></MascotInfoIcon>
-                        <div className="menu-label-group"><span className="menu-label">聊天背景</span></div>
+                        <div className="menu-label-group"><span className="menu-label">Latar belakang obrolan</span></div>
                         <div className="menu-right">
                             {settings.chatBackgroundImage ? (
                                 <button
@@ -244,7 +244,7 @@ function MascotInfoPanel({
                                         updateMascotSettings({ chatBackgroundImage: "" });
                                     }}
                                 >
-                                    清除
+                                    Jernih
                                 </button>
                             ) : null}
                         </div>
@@ -261,8 +261,8 @@ function MascotInfoPanel({
                     </label>
                     <button className="menu-item" onClick={() => setEditingCSS(true)}>
                         <MascotInfoIcon color="var(--c-icon-active)"><Code size={22} strokeWidth={1.75} /></MascotInfoIcon>
-                        <div className="menu-label-group"><span className="menu-label">自定义 CSS 样式</span></div>
-                        <div className="menu-right">{settings.chatCustomCSS ? <span className="menu-desc mr-1">已设置</span> : null}</div>
+                        <div className="menu-label-group"><span className="menu-label">Gaya CSS khusus</span></div>
+                        <div className="menu-right">{settings.chatCustomCSS ? <span className="menu-desc mr-1">Sudah disetel</span> : null}</div>
                     </button>
                 </div>
 
@@ -277,9 +277,9 @@ function MascotInfoPanel({
                     >
                         <MascotInfoIcon color="var(--c-danger)"><Code size={22} strokeWidth={1.75} /></MascotInfoIcon>
                         <div className="menu-label-group">
-                            <span className="menu-label menu-label-danger">清理原生tool调用历史——防报错</span>
+                            <span className="menu-label menu-label-danger">Bersihkan riwayat panggilan alat asli - cegah pelaporan kesalahan</span>
                             <span className="menu-desc">
-                                {chat.isThinking ? "AI助手执行中，完成后再清理" : "切换到文本协议 API 前使用"}
+                                {chat.isThinking ? "Asisten AI sedang mengeksekusi dan akan dibersihkan setelah selesai." : "Digunakan sebelum beralih ke API protokol teks"}
                             </span>
                         </div>
                     </button>
@@ -294,8 +294,8 @@ function MascotInfoPanel({
                     >
                         <MascotInfoIcon color="var(--c-icon-active)"><RotateCcw size={22} strokeWidth={1.75} /></MascotInfoIcon>
                         <div className="menu-label-group">
-                            <span className="menu-label">开启新对话</span>
-                            <span className="menu-desc">保留当前记录，创建一段独立对话</span>
+                            <span className="menu-label">Mulailah percakapan baru</span>
+                            <span className="menu-desc">Simpan catatan terkini dan buat percakapan terpisah</span>
                         </div>
                     </button>
                     {chat.sessions.map((session) => {
@@ -314,7 +314,7 @@ function MascotInfoPanel({
                                     }}
                                     style={{ opacity: chat.isThinking ? 0.55 : 1 }}
                                 >
-                                    <span className="menu-label truncate">{session.title}{active ? "（当前）" : ""}</span>
+                                    <span className="menu-label truncate">{session.title}{active ? "(saat ini)" : ""}</span>
                                     <span className="menu-desc">{new Date(session.updatedAt).toLocaleString()}</span>
                                 </button>
                                 <button
@@ -322,28 +322,28 @@ function MascotInfoPanel({
                                     className="menu-desc shrink-0"
                                     disabled={chat.isThinking}
                                     onClick={() => {
-                                        const title = window.prompt("重命名对话", session.title);
+                                        const title = window.prompt("Ganti nama percakapan", session.title);
                                         if (title !== null) renameMascotSession(session.id, title);
                                     }}
-                                >改名</button>
+                                >Ganti nama</button>
                                 <button
                                     type="button"
                                     className="menu-desc shrink-0 text-[var(--c-danger)]"
                                     disabled={chat.isThinking}
                                     onClick={() => {
-                                        if (window.confirm(`确定删除对话“${session.title}”吗？此操作不会删除角色卡，但无法恢复这段聊天记录。`)) {
+                                        if (window.confirm(`Konfirmasikan untuk menghapus percakapan" ${session.title} "? Operasi ini tidak akan menghapus kartu karakter, tetapi riwayat obrolan tidak dapat dipulihkan.`)) {
                                             deleteMascotSession(session.id);
                                         }
                                     }}
-                                >删除</button>
+                                >Hapus</button>
                             </div>
                         );
                     })}
                     <button className="menu-item" onClick={() => setShowConfirmDelete(true)}>
                         <MascotInfoIcon color="var(--c-danger)"><Trash2 size={22} strokeWidth={1.75} /></MascotInfoIcon>
                         <div className="menu-label-group">
-                            <span className="menu-label menu-label-danger">从聊天中删除 AI助手</span>
-                            <span className="menu-desc">删除后可在添加好友里重新添加，不会触发打招呼</span>
+                            <span className="menu-label menu-label-danger">Hapus asisten AI dari obrolan</span>
+                            <span className="menu-desc">Setelah dihapus, Anda dapat menambahkannya lagi di Tambah Teman, dan itu tidak akan memicu salam.</span>
                         </div>
                     </button>
                 </div>
@@ -352,18 +352,18 @@ function MascotInfoPanel({
             {editingName && (
                 <div className="modal-overlay">
                     <div className="modal-dialog">
-                        <div className="ts-17 font-semibold text-center text-[var(--c-text)]">修改昵称</div>
-                        <Input value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} placeholder="AI助手" />
+                        <div className="ts-17 font-semibold text-center text-[var(--c-text)]">Ubah nama panggilan</div>
+                        <Input value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} placeholder="asisten AI" />
                         <div className="flex gap-3 w-full">
-                            <button className="ui-btn ui-btn-ghost flex-1" onClick={() => setEditingName(false)}>取消</button>
+                            <button className="ui-btn ui-btn-ghost flex-1" onClick={() => setEditingName(false)}>Batal</button>
                             <button
                                 className="ui-btn ui-btn-success flex-1"
                                 onClick={() => {
-                                    updateMascotSettings({ nickname: nameDraft.trim() || "AI助手" });
+                                    updateMascotSettings({ nickname: nameDraft.trim() || "asisten AI" });
                                     setEditingName(false);
                                 }}
                             >
-                                保存
+                                Simpan
                             </button>
                         </div>
                     </div>
@@ -373,7 +373,7 @@ function MascotInfoPanel({
             {editingPersona && (
                 <div style={{ position: "absolute", inset: 0, zIndex: 9999, background: "#ffffff" }}>
                 <div style={{ position: "absolute", inset: 0, background: "var(--c-page-body-bg)" }}>
-                    <PageShell title="主人格提示词" onBack={() => setEditingPersona(false)}>
+                    <PageShell title="Kata-kata cepat untuk kepribadian subjek" onBack={() => setEditingPersona(false)}>
                         <div className="theme-section-page">
                             <textarea
                                 className="ui-textarea font-mono ts-13 leading-relaxed flex-1"
@@ -383,9 +383,9 @@ function MascotInfoPanel({
                                 spellCheck={false}
                             />
                             <div className="flex gap-2 mt-3">
-                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setPersonaDraft(DEFAULT_MASCOT_SETTINGS.personaPrompt)}>默认</button>
-                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setPersonaDraft("")}>清空</button>
-                                <button type="button" className="ui-btn ui-btn-soft-action flex-1" onClick={() => { updateMascotSettings({ personaPrompt: personaDraft }); setEditingPersona(false); }}>保存</button>
+                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setPersonaDraft(DEFAULT_MASCOT_SETTINGS.personaPrompt)}>bawaan</button>
+                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setPersonaDraft("")}>Jernih</button>
+                                <button type="button" className="ui-btn ui-btn-soft-action flex-1" onClick={() => { updateMascotSettings({ personaPrompt: personaDraft }); setEditingPersona(false); }}>Simpan</button>
                             </div>
                         </div>
                     </PageShell>
@@ -396,10 +396,10 @@ function MascotInfoPanel({
             {editingCSS && (
                 <div style={{ position: "absolute", inset: 0, zIndex: 9999, background: "#ffffff" }}>
                 <div style={{ position: "absolute", inset: 0, background: "var(--c-page-body-bg)" }}>
-                    <PageShell title="自定义 CSS" onBack={() => setEditingCSS(false)}>
+                    <PageShell title="CSS khusus" onBack={() => setEditingCSS(false)}>
                         <div className="theme-section-page">
                             <p className="ts-13 text-[var(--c-text)] mb-3 leading-relaxed">
-                                支持 :root 变量和选择器，仅作用于 AI助手聊天室。CSS 方案与普通聊天室共用。
+                                Mendukung :variabel root dan penyeleksi, hanya berfungsi di ruang obrolan asisten AI. Skema CSS dibagikan dengan ruang obrolan biasa.
                             </p>
                             <textarea
                                 className="ui-textarea font-mono ts-13 leading-relaxed flex-1"
@@ -411,9 +411,9 @@ function MascotInfoPanel({
                             />
                             <div className="flex gap-2 mt-3 items-center">
                                 <CSSSchemeBar target="chat_session" currentCSS={cssDraft} onLoad={setCssDraft} />
-                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setCssDraft(CHAT_SESSION_CSS_EXAMPLE)}>示例</button>
-                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setCssDraft("")}>清除</button>
-                                <button type="button" className="ui-btn ui-btn-soft-action flex-1" onClick={() => { updateMascotSettings({ chatCustomCSS: cssDraft }); setEditingCSS(false); }}>应用</button>
+                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setCssDraft(CHAT_SESSION_CSS_EXAMPLE)}>Contoh</button>
+                                <button type="button" className="ui-btn ui-btn-outline flex-1" onClick={() => setCssDraft("")}>Jernih</button>
+                                <button type="button" className="ui-btn ui-btn-soft-action flex-1" onClick={() => { updateMascotSettings({ chatCustomCSS: cssDraft }); setEditingCSS(false); }}>aplikasi</button>
                             </div>
                         </div>
                     </PageShell>
@@ -423,12 +423,12 @@ function MascotInfoPanel({
 
             {showConfirmClearTools && (
                 <ConfirmDialog
-                    title="清理工具调用历史？"
-                    message="将移除 AI助手会话中的工具调用记录、工具结果记录，并清除助手消息里的原生工具调用元数据。普通对话内容不会删除。"
+                    title="Bersihkan riwayat panggilan alat?"
+                    message="Catatan panggilan alat dan catatan hasil alat dalam sesi asisten AI akan dihapus, dan metadata panggilan alat asli dalam pesan asisten akan dihapus. Konten percakapan biasa tidak akan dihapus."
                     icon={AlertCircle}
                     variant="danger"
-                    confirmLabel="清理"
-                    cancelLabel="取消"
+                    confirmLabel="membersihkan"
+                    cancelLabel="Batal"
                     onConfirm={handleClearToolHistory}
                     onCancel={() => setShowConfirmClearTools(false)}
                 />
@@ -436,12 +436,12 @@ function MascotInfoPanel({
 
             {showConfirmDelete && (
                 <ConfirmDialog
-                    title="从聊天中删除 AI助手？"
-                    message="删除后它不会出现在聊天列表和联系人中。之后可在添加好友页面重新添加，不会触发打招呼或自动回复。"
+                    title="Hapus asisten AI dari obrolan?"
+                    message="Setelah dihapus, tidak akan muncul di daftar chat dan kontak. Anda dapat menambahkannya lagi di halaman tambahkan teman nanti, dan tidak ada salam atau balasan otomatis yang akan terpicu."
                     icon={AlertCircle}
                     variant="danger"
-                    confirmLabel="删除"
-                    cancelLabel="取消"
+                    confirmLabel="Hapus"
+                    cancelLabel="Batal"
                     onConfirm={() => {
                         updateMascotSettings({ chatEnabled: false });
                         setShowConfirmDelete(false);
@@ -818,14 +818,14 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
     const handleCopyMascotMessage = useCallback((rawIndex: number) => {
         const msg = chat.messages[rawIndex];
         if (!msg) return;
-        const text = getMascotMessageText(msg).trim() || (msg.images?.length ? "[图片]" : "");
+        const text = getMascotMessageText(msg).trim() || (msg.images?.length ? "[gambar]" : "");
         if (text) copyTextToClipboard(text);
         closeMascotContextMenu();
     }, [chat.messages, closeMascotContextMenu]);
 
     const handleDeleteMascotMessage = useCallback((rawIndex: number) => {
         if (chat.isThinking) {
-            window.dispatchEvent(new CustomEvent("global-notice", { detail: "AI助手正在回复，完成后再删除消息。" }));
+            window.dispatchEvent(new CustomEvent("global-notice", { detail: "Asisten AI sedang membalas dan akan menghapus pesan tersebut jika sudah selesai." }));
             closeMascotContextMenu();
             return;
         }
@@ -846,8 +846,8 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                 className="ctx-menu chat-floating-ctx-menu flex py-[6px] px-0"
                 data-role={role === "user" ? "user" : "assistant"}
             >
-                <button type="button" onClick={() => handleCopyMascotMessage(rawIndex)} className="ctx-menu-btn">复制</button>
-                <button type="button" onClick={() => handleDeleteMascotMessage(rawIndex)} className="ctx-menu-btn ctx-menu-btn-danger">删除</button>
+                <button type="button" onClick={() => handleCopyMascotMessage(rawIndex)} className="ctx-menu-btn">menyalin</button>
+                <button type="button" onClick={() => handleDeleteMascotMessage(rawIndex)} className="ctx-menu-btn ctx-menu-btn-danger">Hapus</button>
                 <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
             </div>
         );
@@ -992,19 +992,19 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
             <header className="page-header chat-room-main-pane" data-ui="header">
                 <div className="page-header-safe-area" />
                 <div className="page-header-content">
-                    <button className="page-back-btn" type="button" onClick={onBack} aria-label="返回">
+                    <button className="page-back-btn" type="button" onClick={onBack} aria-label="kembali">
                         <ChevronLeft size={24} strokeWidth={1.5} />
                     </button>
                     <span className="page-title" style={{ position: "relative" }}>
-                        {settings.nickname || "AI助手"}
+                        {settings.nickname || "asisten AI"}
                         {chat.isThinking && (
                             <span className="chat-typing-indicator">
-                                正在思考<span className="chat-typing-dots"><i/><i/><i/></span>
+                                pemikiran{" "}<span className="chat-typing-dots"><i/><i/><i/></span>
                             </span>
                         )}
                     </span>
                     <span className="page-header-right">
-                        <button className="page-back-btn" type="button" onClick={() => setShowInfo(true)} aria-label="更多">
+                        <button className="page-back-btn" type="button" onClick={() => setShowInfo(true)} aria-label="Lagi">
                             <MoreHorizontal size={22} strokeWidth={1.5} />
                         </button>
                     </span>
@@ -1026,7 +1026,7 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                         className="chat-sys-msg chat-load-more-button"
                         onClick={handleLoadMoreMascotMessages}
                     >
-                        <span>查看更多消息</span>
+                        <span>Lihat berita lainnya</span>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="18 15 12 9 6 15" />
                         </svg>
@@ -1034,11 +1034,11 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                 )}
                 {visibleMessageEntries.map(({ msg, rawIndex }) => {
                     if (msg.role === "tool") {
-                        const label = msg.displayText || msg.text || msg.toolDisplayName || msg.toolName || "工具";
-                        const shownName = msg.toolDisplayName || msg.toolName || "工具";
+                        const label = msg.displayText || msg.text || msg.toolDisplayName || msg.toolName || "alat";
+                        const shownName = msg.toolDisplayName || msg.toolName || "alat";
                         const running = msg.toolSuccess === undefined;
                         const toolSummary = running
-                            ? `正在调用 ${shownName}…`
+                            ? `Panggilan ${shownName}…`
                             : `${shownName}${label && label !== shownName ? `：${label.slice(0, 80)}${label.length > 80 ? "…" : ""}` : ""}`;
                         return (
                             <div key={`${rawIndex}-${msg.createdAt || ""}`} className="chat-msg-wrapper" data-role="system">
@@ -1068,7 +1068,7 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                     const isUser = msg.role === "user";
                     return (
                         <div key={`${rawIndex}-${msg.createdAt || ""}`} className="chat-msg-wrapper" data-role={isUser ? "user" : "assistant"}>
-                            {!isUser && <MascotAvatar src={avatarUrl} alt={settings.nickname || "AI助手"} />}
+                            {!isUser && <MascotAvatar src={avatarUrl} alt={settings.nickname || "asisten AI"} />}
                             <div className="chat-msg-content-wrap flex flex-col min-w-0 max-w-[70%]">
                                 <div
                                     className={`${isUser ? "chat-bubble-role-user" : "chat-bubble-role-assistant chat-bubble-role-mascot"} rounded-md break-words relative cursor-pointer select-none`}
@@ -1098,9 +1098,9 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                 })}
                 {chat.isThinking && (
                     <div className="chat-msg-wrapper" data-role="assistant">
-                        <MascotAvatar src={avatarUrl} alt={settings.nickname || "AI助手"} />
+                        <MascotAvatar src={avatarUrl} alt={settings.nickname || "asisten AI"} />
                         <div className="chat-bubble-role-assistant chat-bubble-role-mascot rounded-md mascot-thinking">
-                            思考中<span className="mascot-dot"></span><span className="mascot-dot"></span><span className="mascot-dot"></span>
+                            Pemikiran{" "}<span className="mascot-dot"></span><span className="mascot-dot"></span><span className="mascot-dot"></span>
                         </div>
                     </div>
                 )}
@@ -1147,7 +1147,7 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                     }}
                     enterKeyHint={enterToSendEnabled ? "send" : "enter"}
                     className="chat-input-textarea"
-                    placeholder={`跟${settings.nickname || "AI助手"}聊聊...`}
+                    placeholder={`Dan ${settings.nickname || "asisten AI"} Mari kita bicara...`}
                     /* 思考中不再 disable：禁用聚焦中的元素会强制失焦收键盘且不走正常 blur 事件序列，
                        在 iOS PWA 上与键盘收起的 viewport 复原竞态，偶发把底部输入栏卡在屏幕外
                        （表现为发送后整条输入栏消失，退出重进恢复）。对齐普通聊天室：生成中可继续打字，
@@ -1157,7 +1157,7 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                     <label
                         className="ui-bare-btn text-[var(--c-text)]"
                         aria-disabled={chat.isThinking || pendingImages.length >= 4}
-                        title={pendingImages.length >= 4 ? "最多 4 张图" : "添加图片"}
+                        title={pendingImages.length >= 4 ? "Maksimal 4 gambar" : "tambahkan gambar"}
                         onClick={(event) => {
                             if (chat.isThinking || pendingImages.length >= 4) event.preventDefault();
                         }}
@@ -1179,7 +1179,7 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                         type="button"
                         onClick={() => setShowEmojiPanel((prev) => !prev)}
                         className="ui-bare-btn text-[var(--c-text)]"
-                        aria-label="表情"
+                        aria-label="ekspresi"
                     >
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></svg>
                     </button>
@@ -1188,7 +1188,7 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                         onClick={() => void handleSend()}
                         disabled={!chat.isThinking && !inputText.trim() && pendingImages.length === 0}
                         className="ui-bare-btn text-[var(--c-text)]"
-                        aria-label={chat.isThinking ? "停止生成" : "发送"}
+                        aria-label={chat.isThinking ? "Berhenti menghasilkan" : "mengirim"}
                     >
                         {chat.isThinking ? (
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1204,8 +1204,8 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
                         onClick={() => void handleGenerateReply()}
                         disabled={!canGenerateReply}
                         className="ui-bare-btn text-[var(--c-text)]"
-                        aria-label="重新生成回复"
-                        title="生成回复（发送后未生成或删除回复后使用）"
+                        aria-label="Buat ulang balasan"
+                        title="Hasilkan balasan (digunakan setelah mengirim tanpa membuat balasan atau menghapus balasan)"
                     >
                         <Sparkles size={24} strokeWidth={1.5} />
                     </button>
@@ -1230,7 +1230,7 @@ export function MascotChatRoom({ onBack, onDeleted }: MascotChatRoomProps) {
             {previewImageUrl && (
                 <MediaPreviewOverlay
                     imageUrl={previewImageUrl}
-                    saveFilename="小卷图片.png"
+                    saveFilename="Gambar gulungan kecil.png"
                     onClose={() => setPreviewImageUrl(null)}
                 />
             )}

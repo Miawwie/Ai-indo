@@ -67,24 +67,24 @@ async function closeStaleRooms(): Promise<void> {
 export async function POST(request: NextRequest) {
   try {
     if (isSelfHostedModeEnabled()) {
-      return NextResponse.json({ ok: false, error: "联机房间需要账号系统（联机模式），单机模式暂不支持。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Ruang online memerlukan sistem akun (mode online), dan mode mandiri belum didukung." }, { status: 400 });
     }
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "服务端未配置 Supabase。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Supabase tidak dikonfigurasi di server." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "请先登录账号再使用联机功能。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda sebelum menggunakan fungsi online." }, { status: 401 });
     }
     if (account.status === "disabled") {
-      return NextResponse.json({ ok: false, error: "当前账号已被停用。" }, { status: 403 });
+      return NextResponse.json({ ok: false, error: "Akun saat ini telah dinonaktifkan." }, { status: 403 });
     }
 
     const body = await request.json().catch(() => ({})) as Record<string, unknown>;
     const action = String(body.action ?? "").trim();
     const namespace = normalizeNamespace(body.namespace);
     if (!namespace) {
-      return NextResponse.json({ ok: false, error: "namespace 无效。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "ruang nama tidak valid." }, { status: 400 });
     }
 
     if (action === "create") {
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       const title = String(body.title ?? "").slice(0, 80);
       const meta = body.meta && typeof body.meta === "object" && !Array.isArray(body.meta) ? body.meta as Record<string, unknown> : {};
       if (JSON.stringify(meta).length > 4000) {
-        return NextResponse.json({ ok: false, error: "meta 过大（上限 4000 字符）。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "meta terlalu besar (maksimum 4000 karakter)." }, { status: 400 });
       }
 
       for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -131,37 +131,37 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ ok: false, error: insert.error }, { status: 500 });
         }
       }
-      return NextResponse.json({ ok: false, error: "房号分配失败，请重试。" }, { status: 500 });
+      return NextResponse.json({ ok: false, error: "Alokasi nomor kamar gagal, silakan coba lagi." }, { status: 500 });
     }
 
     if (action === "join") {
       const code = String(body.code ?? "").trim().toUpperCase();
       if (!/^[A-Z0-9]{4}$/.test(code)) {
-        return NextResponse.json({ ok: false, error: "房号格式不对（4 位字母数字）。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Nomor kamar dalam format yang salah (4 digit alfanumerik)." }, { status: 400 });
       }
       const found = await supabaseRestFetch<RoomRow[]>(
         `online_rooms?namespace=eq.${encodeSupabaseFilter(namespace)}&code=eq.${encodeSupabaseFilter(code)}&status=eq.open&select=${ROOM_COLUMNS}&limit=1`,
       );
       if (!found.ok) return NextResponse.json({ ok: false, error: found.error }, { status: 500 });
       const room = found.data[0];
-      if (!room) return NextResponse.json({ ok: false, error: "房间不存在或已关闭。" }, { status: 404 });
+      if (!room) return NextResponse.json({ ok: false, error: "Kamarnya tidak ada atau tertutup." }, { status: 404 });
       if ((room.banned_user_ids ?? []).includes(account.id)) {
-        return NextResponse.json({ ok: false, error: "你已被房主移出该房间。" }, { status: 403 });
+        return NextResponse.json({ ok: false, error: "Anda telah dikeluarkan dari kamar oleh pemiliknya." }, { status: 403 });
       }
       return NextResponse.json({ ok: true, room: publicRoom(room, account.id) });
     }
 
     if (action === "close" || action === "kick") {
       const roomId = String(body.roomId ?? "").trim();
-      if (!roomId) return NextResponse.json({ ok: false, error: "缺少 roomId。" }, { status: 400 });
+      if (!roomId) return NextResponse.json({ ok: false, error: "roomId tidak ada." }, { status: 400 });
       const found = await supabaseRestFetch<RoomRow[]>(
         `online_rooms?id=eq.${encodeSupabaseFilter(roomId)}&namespace=eq.${encodeSupabaseFilter(namespace)}&select=${ROOM_COLUMNS}&limit=1`,
       );
       if (!found.ok) return NextResponse.json({ ok: false, error: found.error }, { status: 500 });
       const room = found.data[0];
-      if (!room) return NextResponse.json({ ok: false, error: "房间不存在。" }, { status: 404 });
+      if (!room) return NextResponse.json({ ok: false, error: "Kamarnya tidak ada." }, { status: 404 });
       if (room.host_user_id !== account.id) {
-        return NextResponse.json({ ok: false, error: "只有房主可以执行该操作。" }, { status: 403 });
+        return NextResponse.json({ ok: false, error: "Hanya pemilik rumah yang dapat melakukan tindakan ini." }, { status: 403 });
       }
 
       if (action === "close") {
@@ -174,7 +174,7 @@ export async function POST(request: NextRequest) {
 
       const targetId = String(body.userId ?? "").trim();
       if (!targetId || targetId === account.id) {
-        return NextResponse.json({ ok: false, error: "userId 无效。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "ID pengguna tidak valid." }, { status: 400 });
       }
       const banned = Array.from(new Set([...(room.banned_user_ids ?? []), targetId])).slice(0, 200);
       await supabaseRestFetch(`online_rooms?id=eq.${encodeSupabaseFilter(roomId)}`, {
@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    return NextResponse.json({ ok: false, error: "未知 action。" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Tindakan tidak diketahui." }, { status: 400 });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: formatSupabaseRestError(err) },

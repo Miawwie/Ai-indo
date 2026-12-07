@@ -33,16 +33,16 @@ export class ChatPluginPageBoundary extends Component<ChatPluginPageBoundaryProp
 
     componentDidCatch(error: unknown, info: ErrorInfo): void {
         const message = error instanceof Error ? error.message : String(error);
-        console.warn(`[ChatPluginPage] ${this.props.page} 页面崩溃：${message}`, info.componentStack);
+        console.warn(`[ChatPluginPage] ${this.props.page} Halaman mogok: ${message}`, info.componentStack);
         this.setState({ componentStack: info.componentStack ?? undefined });
     }
 
     private buildDiagnostics(): string {
         return [
-            `页面：${this.props.page}`,
-            `时间：${new Date().toISOString()}`,
-            `错误：${this.state.error}`,
-            this.state.componentStack ? `组件栈：${this.state.componentStack}` : "",
+            `halaman: ${this.props.page}`,
+            `waktu: ${new Date().toISOString()}`,
+            `kesalahan: ${this.state.error}`,
+            this.state.componentStack ? `Tumpukan komponen: ${this.state.componentStack}` : "",
         ].filter(Boolean).join("\n");
     }
 
@@ -50,7 +50,7 @@ export class ChatPluginPageBoundary extends Component<ChatPluginPageBoundaryProp
         const text = this.buildDiagnostics();
         void navigator.clipboard?.writeText(text)
             .then(() => this.setState({ copied: true }))
-            .catch(() => { window.prompt("复制失败，请手动复制：", text); });
+            .catch(() => { window.prompt("Gagal menyalin, harap salin secara manual:", text); });
     };
 
     private enterSafeMode = (): void => {
@@ -72,24 +72,23 @@ export class ChatPluginPageBoundary extends Component<ChatPluginPageBoundaryProp
         return (
             <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 12, maxWidth: 420, margin: "0 auto" }}>
                 <div className="menu-group" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
-                    <span className="menu-label" style={{ fontWeight: 600 }}>「{this.props.page}」页面出错了</span>
+                    <span className="menu-label" style={{ fontWeight: 600 }}>「{this.props.page}{" "}“Ada kesalahan pada halaman</span>
                     <span className="menu-desc">
-                        页面渲染崩溃，通常由某个已导入插件的损坏数据引起。可先复制错误详情反馈，
-                        再用下面的按钮自救：安全模式会跳过全部插件加载；仍无法进入时可清空已导入插件（不可恢复）。
+                        Render halaman mogok, biasanya disebabkan oleh data yang rusak dari salah satu plugin yang diimpor. Anda dapat menyalin umpan balik detail kesalahan terlebih dahulu, lalu menggunakan tombol di bawah ini untuk menyelamatkan diri Anda: mode aman akan melewatkan pemuatan semua plugin; jika Anda masih tidak bisa masuk, Anda dapat menghapus plug-in yang diimpor (tidak dapat dipulihkan).
                     </span>
                     <span className="menu-desc" style={{ wordBreak: "break-all", opacity: 0.75 }}>{this.state.error}</span>
                 </div>
                 <button className="ui-btn ui-btn-outline" onClick={this.copyDiagnostics}>
-                    {this.state.copied ? "已复制，可粘贴到反馈里" : "复制错误详情"}
+                    {this.state.copied ? "Disalin dan dapat ditempelkan ke umpan balik" : "Salin detail kesalahan"}
                 </button>
                 <button className="ui-btn ui-btn-primary" onClick={this.enterSafeMode}>
-                    进入插件安全模式并刷新
+                    Masuk ke mode aman plugin dan segarkan
                 </button>
                 <button className="ui-btn ui-btn-outline" style={{ color: "var(--c-danger)" }} onClick={this.clearPlugins}>
-                    {this.state.confirmClear ? "再点一次确认：清空全部已导入插件" : "清空已导入插件（不可恢复）"}
+                    {this.state.confirmClear ? "Klik lagi untuk mengonfirmasi: hapus semua plugin yang diimpor" : "Hapus plug-in yang diimpor (tidak dapat dipulihkan)"}
                 </button>
                 {this.props.onClose && (
-                    <button className="ui-btn ui-btn-ghost" onClick={this.props.onClose}>返回</button>
+                    <button className="ui-btn ui-btn-ghost" onClick={this.props.onClose}>kembali</button>
                 )}
             </div>
         );

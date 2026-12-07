@@ -18,7 +18,7 @@ import { hasPendingMcpOAuthCallback } from "@/lib/tool-executor";
 import { shouldRequestPwaFullscreen } from "@/lib/pwa-display-mode";
 
 const TEXT = {
-  loading: "\u52A0\u8F7D\u4E2D...",
+  loading: "memuat...",
 };
 
 const BUILTIN_FONT_URLS = [
@@ -289,17 +289,17 @@ export function MainApp() {
     return (
       <main className="app-root" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100dvh", padding: "0 28px", background: "#0c0c12", color: "#e8e8ef" }}>
         <div style={{ maxWidth: 340, textAlign: "center" }}>
-          <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>本机数据暂时读取失败</div>
+          <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>Gagal membaca data perangkat untuk sementara</div>
           <div style={{ fontSize: 13, lineHeight: 1.8, opacity: 0.75, marginBottom: 20 }}>
-            浏览器的本地数据库（IndexedDB）没能打开。数据本身还在，为了避免在读不到数据的状态下继续使用把历史记录覆盖掉，应用先暂停进入。
-            <br />可以先重试；仍然不行的话，试试关掉本站的其他标签页、重启浏览器，或确认没有开无痕/隐私模式。
+            Database lokal browser (IndexedDB) gagal dibuka. Data masih ada, untuk menghindari penimpaan riwayat saat data tidak terbaca, aplikasi dijeda sementara.{" "}
+            <br />{" "}Anda dapat mencoba lagi; jika masih gagal, tutup tab lain dari situs ini, restart browser, atau pastikan tidak menggunakan mode penyamaran/privasi.
           </div>
           <button
             type="button"
             onClick={() => { setKvHydrateFailed(false); setInitAttempt((n) => n + 1); }}
             style={{ padding: "10px 32px", borderRadius: 20, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.08)", color: "#fff", fontSize: 14, cursor: "pointer" }}
           >
-            重试
+            Coba lagi
           </button>
         </div>
       </main>

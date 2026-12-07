@@ -116,26 +116,26 @@ function isAbortLikeError(error: unknown): boolean {
 function formatStoryTime(iso: string): string {
   const date = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getMonth() + 1}月${date.getDate()}日 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${date.getMonth() + 1} bulan ${date.getDate()} Hari ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 const CSS_EXAMPLE = STORY_CSS_EXAMPLE;
 const STORY_THEMES = [
-  { id: "paper", color: "#94a3b8", name: "纸白" },
-  { id: "warm", color: "#b89870", name: "手账" },
-  { id: "night", color: "#3a4560", name: "夜读" },
-  { id: "ink", color: "#1a1a1a", name: "水墨" },
-  { id: "rose", color: "#d4889a", name: "玫瑰" },
-  { id: "sage", color: "#7a9a6a", name: "青苔" },
+  { id: "paper", color: "#94a3b8", name: "Putih" },
+  { id: "warm", color: "#b89870", name: "Jurnal" },
+  { id: "night", color: "#3a4560", name: "Baca Malam" },
+  { id: "ink", color: "#1a1a1a", name: "Tinta" },
+  { id: "rose", color: "#d4889a", name: "Mawar" },
+  { id: "sage", color: "#7a9a6a", name: "Lumut" },
 ] as const;
 
 function getStoryPreview(messages: StoryMessage[]): string {
   const last = messages[messages.length - 1];
-  if (!last) return "从这里开始新的剧情。";
+  if (!last) return "Mulai alur cerita baru dari sini.";
   const source = last.renderedContent || last.rawContent || "";
   // Strip HTML tags and collapse whitespace for preview text
   const text = source.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  return text.slice(0, 60) || "继续上次的场景。";
+  return text.slice(0, 60) || "Lanjutkan adegan sebelumnya.";
 }
 
 function resizeStoryComposerTextarea(el: HTMLTextAreaElement) {
@@ -148,7 +148,7 @@ type StoryComposerAppendRequest = {
   text: string;
 };
 
-const STORY_GENERATION_STATUS = ["整理场景", "续写剧情", "打磨对白", "写入故事"];
+const STORY_GENERATION_STATUS = ["Atur adegan", "Lanjutkan cerita", "Haluskan dialog", "Tulis ke cerita"];
 const STORY_INITIAL_LOAD = 10;
 const STORY_LOAD_MORE_COUNT = 10;
 
@@ -181,7 +181,7 @@ function StoryGeneratingIndicator({
         </div>
       </div>
       <div className="story-bubble-wrap">
-        <div className="story-bubble story-generating-bubble" aria-label="正在生成剧情">
+        <div className="story-bubble story-generating-bubble" aria-label="Sedang membuat cerita">
           <span className="story-generating-copy">{status}</span>
           <span className="story-generating-dots" aria-hidden="true">
             <i />
@@ -255,13 +255,13 @@ const StoryComposer = memo(function StoryComposer({
             submit();
           }
         }}
-        placeholder={`以你和“${characterName}”为主角继续这一段剧情……`}
+        placeholder={`Lanjutkan cerita ini dengan Anda dan " ${characterName} " sebagai pemeran utama...`}
       />
       <button
         className={`story-send-btn${isGenerating ? " is-generating" : ""}`}
         onClick={submit}
-        aria-label={isGenerating ? "停止剧情生成" : "发送剧情输入"}
-        title={isGenerating ? "停止剧情生成" : "发送剧情输入"}
+        aria-label={isGenerating ? "Hentikan pembuatan cerita" : "Kirim masukan cerita"}
+        title={isGenerating ? "Hentikan pembuatan cerita" : "Kirim masukan cerita"}
         disabled={!isGenerating && !draft.trim()}
       >
         {isGenerating ? <StopIcon width={17} height={17} /> : <PaperAirplaneIcon width={17} height={17} className="story-send-icon" />}
@@ -663,7 +663,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
       }
     } catch (error) {
       if (!isCurrentGeneration() || isAbortLikeError(error)) return;
-      const errText = error instanceof Error ? error.message : "剧情生成失败，请稍后再试。";
+      const errText = error instanceof Error ? error.message : "Pembuatan cerita gagal, silakan coba lagi nanti.";
       const systemMessage = pushStoryMessage({
         sessionId,
         role: "system",
@@ -782,7 +782,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
     try {
       const { regexes } = getStoryRenderSignature(activeCharacterId);
       if (regexes.length > 0) {
-        const macroEngine = new MacroEngine(currentCharacter?.name ?? "", userIdentity?.name ?? "用户");
+        const macroEngine = new MacroEngine(currentCharacter?.name ?? "", userIdentity?.name ?? "pengguna");
         newRawContent = applyEditOutputRegex(newRawContent, regexes, { macroEngine, activeTags: ["story"] });
       }
     } catch {
@@ -851,7 +851,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
       setStorageVersion(v => v + 1);
     } catch (error) {
       if (!isCurrentGeneration() || isAbortLikeError(error)) return;
-      const errText = error instanceof Error ? error.message : "重试失败，请稍后再试。";
+      const errText = error instanceof Error ? error.message : "Percobaan ulang gagal, silakan coba lagi nanti.";
       const systemMessage = pushStoryMessage({ sessionId, role: "system", rawContent: errText, renderedContent: errText });
       if (activeSessionIdRef.current === sessionId) setMessages(loadStoryMessages(sessionId));
       setStorageVersion(v => v + 1);
@@ -872,7 +872,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
             <div className="story-header-safe-area" />
             <div className="story-header-content">
               <div className="story-header-left">
-                <button className="story-top-btn" onClick={onClose} aria-label="关闭剧情模式">
+                <button className="story-top-btn" onClick={onClose} aria-label="Tutup mode cerita">
                   <SolidBackIcon size={16} />
                 </button>
               </div>
@@ -886,11 +886,11 @@ export function StoryApp({ onClose }: StoryAppProps) {
               <div className="story-empty story-empty-panel">
                 <BookOpenIcon width={30} height={30} opacity={0.45} />
                 <div>
-                  <div className="story-empty-title">还没有角色卡</div>
-                  <div className="story-empty-desc">请先创建或导入角色卡，再进入剧情 APP 开始故事。</div>
+                  <div className="story-empty-title">Belum ada kartu karakter</div>
+                  <div className="story-empty-desc">Buat atau impor kartu karakter terlebih dahulu, lalu masuk ke aplikasi cerita untuk memulai.</div>
                 </div>
                 <button className="story-empty-action" onClick={onClose}>
-                  返回
+                  kembali
                 </button>
               </div>
             </div>
@@ -926,7 +926,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
       {drawerOpen ? <div className="story-drawer-overlay" onClick={() => setDrawerOpen(false)} /> : null}
       <aside className="story-drawer" style={{ transform: drawerOpen ? "translateX(0)" : "translateX(106%)", transition: "transform 220ms ease" }}>
         <div className="story-drawer-section">
-          <div className="story-drawer-eyebrow">剧情角色</div>
+          <div className="story-drawer-eyebrow">Karakter cerita</div>
           <div className="story-character-list">
             {characters.map((character) => (
               <button
@@ -946,10 +946,10 @@ export function StoryApp({ onClose }: StoryAppProps) {
         </div>
 
         <div className="story-drawer-section">
-          <div className="story-drawer-eyebrow">显示选项</div>
+          <div className="story-drawer-eyebrow">Tampilkan opsi</div>
           <div style={{ padding: "10px 0", borderBottom: "1px solid var(--c-story-drawer-border, rgba(124, 104, 68, 0.08))" }}>
             <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-story-sub, rgba(95, 82, 61, 0.72))", display: "block", marginBottom: 6 }}>
-              折叠标签
+              Ciutkan label
             </label>
             <input
               type="text"
@@ -967,12 +967,12 @@ export function StoryApp({ onClose }: StoryAppProps) {
               }}
             />
             <div style={{ fontSize: "calc(11px*var(--app-text-scale,1))", marginTop: 4, color: "var(--c-story-sub, rgba(95, 82, 61, 0.72))" }}>
-              逗号分隔标签名，如 think,thinking,reasoning
+              Pisahkan nama label dengan koma, misal think,thinking,reasoning
             </div>
           </div>
           <div style={{ padding: "10px 0", borderBottom: "1px solid var(--c-story-drawer-border, rgba(124, 104, 68, 0.08))" }}>
             <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-story-sub, rgba(95, 82, 61, 0.72))", display: "block", marginBottom: 6 }}>
-              不进上下文标签
+              Label tanpa konteks
             </label>
             <input
               type="text"
@@ -990,13 +990,13 @@ export function StoryApp({ onClose }: StoryAppProps) {
               }}
             />
             <div style={{ fontSize: "calc(11px*var(--app-text-scale,1))", marginTop: 4, color: "var(--c-story-sub, rgba(95, 82, 61, 0.72))" }}>
-              默认 think,thinking；影响后续生成上下文，不影响显示与保存
+              Default think,thinking; memengaruhi konteks generasi berikutnya, tidak memengaruhi tampilan & penyimpanan
             </div>
           </div>
         </div>
 
         <div className="story-drawer-section">
-          <div className="story-drawer-eyebrow">工具</div>
+          <div className="story-drawer-eyebrow">alat</div>
           <button
             className="story-tool-btn"
             onClick={() => {
@@ -1004,13 +1004,13 @@ export function StoryApp({ onClose }: StoryAppProps) {
                 const rebuilt = rebuildStorySessionRenderCache(activeCharacterId, currentSession.id, { sessionFoldTags: currentSession.foldTags });
                 setMessages(rebuilt);
                 setStorageVersion((value) => value + 1);
-                alert(`缓存重建完成，${rebuilt.length} 条消息已更新`);
+                alert(`Rekonstruksi cache selesai, ${rebuilt.length} pesan telah diperbarui`);
               } catch (error) {
-                alert(error instanceof Error ? error.message : "缓存重建失败，请检查 API 绑定配置");
+                alert(error instanceof Error ? error.message : "Rekonstruksi cache gagal, periksa konfig ikatan API");
               }
             }}
           >
-            重建渲染缓存
+            Rekonstruksi cache render
           </button>
         </div>
       </aside>
@@ -1022,16 +1022,16 @@ export function StoryApp({ onClose }: StoryAppProps) {
           <div className="story-header-safe-area" />
           <div className="story-header-content">
             <div className="story-header-left">
-              <button className="story-top-btn" onClick={onClose} aria-label="关闭剧情模式">
+              <button className="story-top-btn" onClick={onClose} aria-label="Tutup mode cerita">
                 <SolidBackIcon size={16} />
               </button>
             </div>
             <div className="story-header-center">Story</div>
             <div className="story-header-right" style={{ gap: 8 }}>
-              <button className="story-top-btn" onClick={() => setCssModalOpen(true)} aria-label="页面样式">
+              <button className="story-top-btn" onClick={() => setCssModalOpen(true)} aria-label="Gaya halaman">
                 <PaintBrushIcon width={16} height={16} />
               </button>
-              <button className="story-top-btn" onClick={() => setDrawerOpen(true)} aria-label="打开剧情侧栏">
+              <button className="story-top-btn" onClick={() => setDrawerOpen(true)} aria-label="Buka bilah samping cerita">
                 <SolidMenuIcon size={16} />
               </button>
             </div>
@@ -1058,20 +1058,20 @@ export function StoryApp({ onClose }: StoryAppProps) {
                     <img src={currentCharacter.avatar} alt="cover" />
                   ) : (
                     <div className="story-meta-cover-fallback" aria-hidden="true">
-                      <span className="story-meta-cover-char">{currentCharacter.name.trim().charAt(0) || "书"}</span>
+                      <span className="story-meta-cover-char">{currentCharacter.name.trim().charAt(0) || "Buku"}</span>
                       <span className="story-meta-cover-line" />
                       <span className="story-meta-cover-sub">STORY</span>
                     </div>
                   )}
                 </div>
                 <div className="story-meta-body">
-                  <div className="story-meta-title">本次阅读：《 {currentCharacter.name} 》</div>
+                  <div className="story-meta-title">Bacaan saat ini: {currentCharacter.name} 》</div>
                   <div className="story-meta-tags">
-                    {userIdentity?.name || "我"} x {currentCharacter.name}
+                    {userIdentity?.name || "SAYA"} x {currentCharacter.name}
                   </div>
                   <div className="story-meta-desc">
                     {/* Character type might not have description, so we use a stylized default text */}
-                    “有些故事，在开始之前就已经写好了结局。”
+                    {" "}"Beberapa cerita, bahkan sebelum dimulai, telah menuliskan akhirnya."
                   </div>
                 </div>
               </div>
@@ -1081,8 +1081,8 @@ export function StoryApp({ onClose }: StoryAppProps) {
               <div className="story-empty">
                 <BookOpenIcon width={28} height={28} opacity={0.45} />
                 <div>
-                  <div className="text-[calc(14px*var(--app-text-scale,1))] font-medium text-[var(--c-story-heading,#1e293b)] mb-1">故事从这里开始</div>
-                  <div className="text-[calc(12px*var(--app-text-scale,1))] opacity-70">从底部输入一段引导，剧情会继续展开。</div>
+                  <div className="text-[calc(14px*var(--app-text-scale,1))] font-medium text-[var(--c-story-heading,#1e293b)] mb-1">Cerita dimulai dari sini</div>
+                  <div className="text-[calc(12px*var(--app-text-scale,1))] opacity-70">Masukkan panduan dari bawah, dan cerita akan terus berkembang.</div>
                 </div>
               </div>
             ) : (
@@ -1093,7 +1093,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
                     className="story-load-more-btn"
                     onClick={loadMoreMessages}
                   >
-                    <span>查看更多消息</span>
+                    <span>Lihat berita lainnya</span>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <polyline points="18 15 12 9 6 15" />
                     </svg>
@@ -1101,10 +1101,10 @@ export function StoryApp({ onClose }: StoryAppProps) {
                 ) : null}
                 {visibleMessages.map((message) => {
                   const speakerName = message.role === "user"
-                    ? (userIdentity?.name?.trim() || "我")
+                    ? (userIdentity?.name?.trim() || "SAYA")
                     : message.role === "assistant"
                       ? currentCharacter.name
-                      : "系统";
+                      : "Sistem";
                   const avatarUrl = message.role === "user"
                     ? (userIdentity?.avatarUrl || undefined)
                     : message.role === "assistant"
@@ -1157,8 +1157,8 @@ export function StoryApp({ onClose }: StoryAppProps) {
                                 />
                               </div>
                               <div className="story-inline-edit-actions">
-                                <button onClick={() => { setEditingMessageId(null); setEditingContent(""); }} className="story-inline-edit-btn">取消</button>
-                                <button onClick={handleStoryEditSave} className="story-inline-edit-btn story-inline-edit-btn-save">保存</button>
+                                <button onClick={() => { setEditingMessageId(null); setEditingContent(""); }} className="story-inline-edit-btn">Batal</button>
+                                <button onClick={handleStoryEditSave} className="story-inline-edit-btn story-inline-edit-btn-save">Simpan</button>
                               </div>
                             </div>
                           ) : (
@@ -1178,15 +1178,15 @@ export function StoryApp({ onClose }: StoryAppProps) {
                               onPointerDown={(e) => e.stopPropagation()}
                             >
                               <div style={{ display: "flex" }}>
-                                <button onClick={() => handleStoryCopy(message.rawContent)} className="story-ctx-btn">复制</button>
-                                <button onClick={() => handleStoryEditStart(message)} className="story-ctx-btn">编辑</button>
+                                <button onClick={() => handleStoryCopy(message.rawContent)} className="story-ctx-btn">menyalin</button>
+                                <button onClick={() => handleStoryEditStart(message)} className="story-ctx-btn">sunting</button>
                                 {(message.role === "assistant" || message.role === "user") && (
-                                  <button onClick={() => { void handleStoryRetry(message.id); }} className="story-ctx-btn story-ctx-btn-danger">重试</button>
+                                  <button onClick={() => { void handleStoryRetry(message.id); }} className="story-ctx-btn story-ctx-btn-danger">Coba lagi</button>
                                 )}
                               </div>
                               <div style={{ display: "flex" }}>
-                                <button onClick={() => handleStoryDelete(message.id)} className="story-ctx-btn story-ctx-btn-danger">删除</button>
-                                <button onClick={() => handleStoryDeleteFrom(message.id)} className="story-ctx-btn story-ctx-btn-danger">删除以下</button>
+                                <button onClick={() => handleStoryDelete(message.id)} className="story-ctx-btn story-ctx-btn-danger">Hapus</button>
+                                <button onClick={() => handleStoryDeleteFrom(message.id)} className="story-ctx-btn story-ctx-btn-danger">Hapus yang berikut ini</button>
                               </div>
                               <div className="story-ctx-triangle" />
                             </div>
@@ -1230,7 +1230,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
             borderBottom: "1px solid rgba(0,0,0,0.04)",
           }}>
             <span style={{ fontSize: "calc(13px*var(--app-text-scale,1))", letterSpacing: "0.08em", textTransform: "uppercase" as const, fontWeight: 500, color: "var(--c-story-sub, #94a3b8)" }}>
-              页面样式
+              Gaya halaman
             </span>
             <button className="story-top-btn" onClick={() => setCssModalOpen(false)}>
               <XMarkIcon width={17} height={17} />
@@ -1245,7 +1245,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
                     <button
                       key={t.id}
                       type="button"
-                      aria-label={`切换到${t.name}主题`}
+                      aria-label={`Beralih ke ${t.name} tema`}
                       aria-pressed={active}
                       onClick={() => applySessionUpdates({ uiPrefs: { ...uiPrefs, theme: t.id } })}
                       style={{
@@ -1284,7 +1284,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
               className="story-css-box"
               value={customCssDraft}
               onChange={(event) => setCustomCssDraft(event.target.value)}
-              placeholder={`/* 这里写剧情模式的 session CSS */\n.story-bubble { border-radius: 30px; }\n.story-composer { backdrop-filter: blur(24px); }`}
+              placeholder={`/* Di sini tulis CSS session mode cerita */\n.story-bubble { border-radius: 30px; }\n.story-composer { backdrop-filter: blur(24px); }`}
               style={{ flex: 1, minHeight: 280 }}
             />
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -1312,7 +1312,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
                   fontSize: "calc(12px*var(--app-text-scale,1))", fontWeight: 500, cursor: "pointer",
                 }}
               >
-                加载示例
+                Muat contoh
               </button>
               <button
                 onClick={() => setCustomCssDraft("")}
@@ -1323,7 +1323,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
                   fontSize: "calc(12px*var(--app-text-scale,1))", fontWeight: 500, cursor: "pointer",
                 }}
               >
-                清除
+                Jernih
               </button>
               <button
                 onClick={() => { applySessionUpdates({ customCSS: customCssDraft }); setCssModalOpen(false); }}
@@ -1333,7 +1333,7 @@ export function StoryApp({ onClose }: StoryAppProps) {
                   fontSize: "calc(12px*var(--app-text-scale,1))", fontWeight: 500, cursor: "pointer",
                 }}
               >
-                应用
+                aplikasi
               </button>
             </div>
           </div>

@@ -310,7 +310,7 @@ export function PhoneCharacterApp({ onClose, onNotice }: PhoneCharacterAppProps)
               const existing = view.id ? characters.find((c) => c.id === view.id) : null;
               if (existing) {
                 const nextVersion = createVersion
-                  ? backupCharacterVersion(existing, "manual", "手动编辑前备份")
+                  ? backupCharacterVersion(existing, "manual", "Cadangkan sebelum mengedit manual")
                   : overwriteCharacterVersion(existing.id);
                 const updated: Character = {
                   ...existing,
@@ -320,14 +320,14 @@ export function PhoneCharacterApp({ onClose, onNotice }: PhoneCharacterAppProps)
                 updateChars(characters.map((c) => (c.id === existing.id ? updated : c)));
                 setView({ type: "detail", id: existing.id, isEditing: false });
                 onNotice(createVersion
-                  ? `已备份旧卡，当前为 V${nextVersion}`
-                  : `已覆盖旧版本，当前为 V${nextVersion}`);
+                  ? `Kartu lama dicadangkan, sekarang V ${nextVersion}`
+                  : `Versi lama telah ditimpa, sekarang V ${nextVersion}`);
               } else {
                 const newChar = createCharacter(data);
                 newChar.polaroidStyle = pendingPolaroidStyle;
                 setPendingPlacementChar(newChar);
                 setView({ type: "list", id: null, isEditing: false });
-                onNotice("点击画布放置角色");
+                onNotice("Klik kanvas untuk menempatkan karakter");
               }
             }}
             onRestoreVersion={(version) => {
@@ -342,7 +342,7 @@ export function PhoneCharacterApp({ onClose, onNotice }: PhoneCharacterAppProps)
               };
               updateChars(characters.map((c) => (c.id === existing.id ? restored : c)));
               setView({ type: "detail", id: existing.id, isEditing: false });
-              onNotice(`已切换到 V${activeVersion}，未创建新版本`);
+              onNotice(`Beralih ke V ${activeVersion} , versi baru tidak dibuat`);
             }}
             onDelete={async () => {
               const characterId = view.id;
@@ -352,7 +352,7 @@ export function PhoneCharacterApp({ onClose, onNotice }: PhoneCharacterAppProps)
                 updateChars(characters.filter((c) => c.id !== characterId));
               }
               setView({ type: "list", id: null, isEditing: false });
-              onNotice("已删除档案");
+              onNotice("Arsip telah dihapus");
             }}
             onExportJson={() => {
               const c = view.id ? characters.find(x => x.id === view.id) : null;
@@ -362,7 +362,7 @@ export function PhoneCharacterApp({ onClose, onNotice }: PhoneCharacterAppProps)
               const c = view.id ? characters.find(x => x.id === view.id) : null;
               if (c) {
                 await exportCharacterAsPng(c);
-                onNotice("导出成功");
+                onNotice("Berhasil mengekspor");
               }
             }}
             onNotice={onNotice}
@@ -515,7 +515,7 @@ function CharListView({
   const worldCharacters = characters.filter(c => memberSet.has(c.id));
   const worldBgItems = (bgItems || []).filter(item => (item.worldId ?? DEFAULT_CHARACTER_WORLD_ID) === currentWorldId);
   const memberCounts = new Map(worldGroups.map(g => [g.id, g.memberIds.length]));
-  const nameById = new Map(characters.map(c => [c.id, c.name || "未命名"]));
+  const nameById = new Map(characters.map(c => [c.id, c.name || "Tanpa nama"]));
   // 连线与世界观关系同步：同一对角色的多条关系合并为一条线
   const relationLines: CanvasRelationLine[] = (() => {
     const pairs = new Map<string, CanvasRelationLine>();
@@ -587,7 +587,7 @@ function CharListView({
       : c
     ));
     moveCharacterToWorld(charId, worldId);
-    onNotice(`已归入卷宗「${targetGroup.name}」`);
+    onNotice(`Dimasukkan ke dalam berkas " ${targetGroup.name}」`);
     return true;
   }
 
@@ -599,7 +599,7 @@ function CharListView({
     // materialize 直接写存储；这里回读刷新 React 态（onUpdateChars 会再存一次同数据，无害）
     onUpdateChars(loadCharacters());
     setShowNpcGen(false);
-    onNotice(`已生成配角：${newChars.map(c => `「${c.name}」`).join("")}`);
+    onNotice(`Karakter pendukung dibuat: ${newChars.map(c => `「${c.name}」`).join("")}`);
   }
 
   useEffect(() => {
@@ -708,7 +708,7 @@ function CharListView({
     }
     setPan(next);
     try { kvSet(worldPanKey(currentWorldId), JSON.stringify(next)); } catch { }
-    onNotice("已恢复视角");
+    onNotice("Sudut pandang dipulihkan");
   }
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string, type: 'char' | 'bg' } | null>(null);
   const [deleteConfirmReady, setDeleteConfirmReady] = useState(false);
@@ -770,7 +770,7 @@ function CharListView({
         };
         onUpdateChars([...characters, charWithCoords]);
         onPlacementDone(charWithCoords);
-        onNotice("已放置角色");
+        onNotice("Karakter ditempatkan");
       } else if (pendingBgType) {
         const newId = `bg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const newItem: CanvasBgItem = {
@@ -784,7 +784,7 @@ function CharListView({
         };
         onUpdateBgItems([...(bgItems || []), newItem]);
         setPendingBgType(null);
-        onNotice("已放置道具");
+        onNotice("Item ditempatkan");
       }
       return;
     }
@@ -920,7 +920,7 @@ function CharListView({
   function handleAddBgItem(type: CanvasBgItem['type']) {
     setPendingBgType(type);
     setIsPropsMenuOpen(false);
-    onNotice("点击画布放置道具");
+    onNotice("Klik kanvas untuk menempatkan item");
   }
 
   async function handleImportFile(file: File) {
@@ -929,15 +929,15 @@ function CharListView({
       if (file.type === "application/json" || file.name.endsWith(".json")) {
         const text = await file.text();
         const data = parseCharacterFromJson(text);
-        if (!data) return onNotice("解析失败，请检查文件格式");
+        if (!data) return onNotice("Gagal mengurai, periksa format file");
         const c = createCharacter(data);
         c.polaroidStyle = styleIdx;
         onStartCharPlacement(c);
-        onNotice("点击画布放置角色");
+        onNotice("Klik kanvas untuk menempatkan karakter");
       } else if (file.type === "image/png" || file.name.endsWith(".png")) {
         const buffer = await file.arrayBuffer();
         const data = parseCharacterFromPng(buffer);
-        if (!data) return onNotice("未在 PNG 中找到角色数据");
+        if (!data) return onNotice("Data karakter tidak ditemukan dalam PNG");
         let avatar = "";
         try {
           avatar = await fileToDataUrl(file);
@@ -950,15 +950,15 @@ function CharListView({
         const c = createCharacter({ ...data, avatar });
         c.polaroidStyle = styleIdx;
         onStartCharPlacement(c);
-        onNotice("点击画布放置角色");
+        onNotice("Klik kanvas untuk menempatkan karakter");
       } else {
-        onNotice("请选择 .json 或 .png 文件");
+        onNotice("Silakan pilih file .json atau .png");
       }
     } catch (e) {
       if (e instanceof Error && e.message === CHAR_BLOCKED_FIELDS) {
-        setImportError("不支持包含开场白、场景或示例对话的角色卡");
+        setImportError("Kartu karakter dengan salam, latar belakang, atau contoh dialog tidak didukung");
       } else {
-        onNotice("解析失败，请检查文件格式");
+        onNotice("Gagal mengurai, periksa format file");
       }
     }
   }
@@ -1066,7 +1066,7 @@ function CharListView({
           <button
             className="flex items-center justify-center w-[34px] h-[34px] rounded-full bg-black/5 text-[#666] hover:bg-black/10 transition-colors"
             onClick={onClose}
-            aria-label="返回桌面"
+            aria-label="Kembali ke desktop"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
@@ -1078,8 +1078,8 @@ function CharListView({
               <button
                 className="flex items-center justify-center w-[34px] h-[34px] rounded-full bg-black/5 text-[#666] hover:bg-black/10 transition-colors"
                 onClick={() => resetViewToFit()}
-                aria-label="恢复视角"
-                title="恢复视角"
+                aria-label="Pulihkan sudut pandang"
+                title="Pulihkan sudut pandang"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
               </button>
@@ -1091,7 +1091,7 @@ function CharListView({
                   : 'bg-black/5 text-[#666] hover:bg-black/10'
               }`}
               onClick={() => toggleEditing()}
-              aria-label="编辑排版"
+              aria-label="Edit tata letak"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             </button>
@@ -1158,7 +1158,7 @@ function CharListView({
         {/* 拉线进行中的提示纸条 */}
         {linkFromId && (
           <div className="wt-link-hint">
-            正在从 <strong>{nameById.get(linkFromId) ?? "?"}</strong> 拉线 · 点另一张照片牵上关系，点空白处取消
+            Mengambil dari <strong>{nameById.get(linkFromId) ?? "?"}</strong> Tarik garis · Ketuk foto lain untuk menghubungkan, ketuk area kosong untuk membatalkan
           </div>
         )}
         {worldCharacters.length === 0 && worldBgItems.length === 0 ? (
@@ -1166,8 +1166,8 @@ function CharListView({
             <div className="char-empty-icon">
               <IconCamera size={44} />
             </div>
-            <p className="char-empty-text">这份卷宗还是空的</p>
-            <p className="char-empty-sub">CREATE 建人 · NPC 生成配角 · 或从别的卷宗拖人进来</p>
+            <p className="char-empty-text">Berkas ini masih kosong</p>
+            <p className="char-empty-sub">CREATE · Buat NPC Pendukung · Atau tarik karakter dari berkas lain</p>
           </div>
         ) : (
           <div className="char-infinite-container absolute w-0 h-0 origin-top-left" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${pan.zoom})` }}>
@@ -1244,7 +1244,7 @@ function CharListView({
                     <button
                       className="char-polaroid-menu-btn absolute top-1 right-1 w-6 h-6 bg-black/20 text-white rounded-full flex items-center justify-center cursor-pointer hover:bg-black/40 transition-colors z-10"
                       onClick={(e) => { e.stopPropagation(); setActiveMoveChar(char); }}
-                      aria-label="转移世界"
+                      aria-label="Pindahkan dunia"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
                     </button>
@@ -1342,7 +1342,7 @@ function CharListView({
         {placementActive && (
           <div className="char-placement-hint" style={{ zIndex: 999999 }}>
             <span className="char-placement-hint-finger" aria-hidden="true">👆</span>
-            <span>点击画布放置 · ESC 取消</span>
+            <span>Klik kanvas untuk menempatkan · ESC untuk membatalkan</span>
           </div>
         )}
 
@@ -1372,10 +1372,10 @@ function CharListView({
           }}
         >
           <div className="char-punched-hole-note" onClick={(e) => e.stopPropagation()}>
-            <h3>销毁确认</h3>
+            <h3>Konfirmasi pemusnahan</h3>
             <p>{deleteConfirm.type === "char"
-              ? "角色档案、联系人及与该角色的单聊记录将一并删除；角色会从群聊成员中移除，但群聊和群聊历史会保留。此操作无法恢复。"
-              : "您确定要丢弃该物件吗？此操作将永远无法恢复。"}</p>
+              ? "Arsip karakter, kontak, dan riwayat obrolan pribadi dengan karakter ini akan dihapus; karakter akan dihapus dari anggota obrolan grup, tetapi grup dan riwayat obrolan grup akan tetap disimpan. Tindakan ini tidak dapat dipulihkan."
+              : "Anda yakin ingin membuang item ini? Tindakan ini tidak akan pernah dapat dipulihkan."}</p>
             <div className="char-punched-hole-btn-group">
               <button
                 className="char-punched-hole-btn"
@@ -1383,7 +1383,7 @@ function CharListView({
                 onClick={() => {
                   if (deleteConfirmReady && !deleteBusy) setDeleteConfirm(null);
                 }}
-              >驳回申请</button>
+              >Tolak permohonan</button>
               <button className="char-punched-hole-btn danger" disabled={!deleteConfirmReady || deleteBusy} onClick={async () => {
                 if (!deleteConfirmReady || deleteBusy) return;
                 const target = deleteConfirm;
@@ -1393,18 +1393,18 @@ function CharListView({
                     await removeCharacterChatReferences(target.id);
                     clearCharacterVersions(target.id);
                     onUpdateChars(characters.filter(c => c.id !== target.id));
-                    onNotice?.("已销毁调查档案");
+                    onNotice?.("Arsiran investigasi telah dimusnahkan");
                   } else {
                     onUpdateBgItems((bgItems || []).filter(b => b.id !== target.id));
-                    onNotice?.("已销毁散落物件");
+                    onNotice?.("Item yang berserakan telah dimusnahkan");
                   }
                   setDeleteConfirm(null);
                 } catch (error) {
                   console.error("[Character] delete failed:", error);
                   setDeleteBusy(false);
-                  onNotice?.("删除失败，请重试");
+                  onNotice?.("Gagal menghapus, silakan coba lagi");
                 }
-              }}>{deleteBusy ? "销毁中…" : "批准销毁"}</button>
+              }}>{deleteBusy ? "Memusnahkan..." : "Setujui pemusnahan"}</button>
             </div>
           </div>
         </div>
@@ -1412,11 +1412,11 @@ function CharListView({
 
       {importError && (
         <ConfirmDialog
-          title="导入失败"
+          title="Impor gagal"
           message={importError}
           icon={AlertCircle}
           variant="danger"
-          confirmLabel="知道了"
+          confirmLabel="tahu"
           cancelLabel=""
           onConfirm={() => setImportError(null)}
           onCancel={() => setImportError(null)}
@@ -1442,7 +1442,7 @@ function CharListView({
             deleteCharacterWorldGroup(currentGroup.id);
             setShowWorldEditor(false);
             selectWorld(DEFAULT_CHARACTER_WORLD_ID);
-            onNotice("卷宗已删除，角色并回默认世界");
+            onNotice("Berkas dihapus, karakter digabungkan ke dunia default");
           }}
           onClose={() => setShowWorldEditor(false)}
         />
@@ -1455,7 +1455,7 @@ function CharListView({
             const group = createCharacterWorldGroup(name);
             setShowNewWorld(false);
             selectWorld(group.id);
-            onNotice(`已建立卷宗「${group.name}」`);
+            onNotice(`Berkas dibuat " ${group.name}」`);
           }}
           onClose={() => setShowNewWorld(false)}
         />
@@ -1519,9 +1519,9 @@ function CharListView({
               <div className="text-center ts-12 font-bold text-[#4a3f2f] mb-3 tracking-[1px] uppercase">Select Format</div>
               <div className="flex gap-1.5 justify-center">
                 {[
-                  { label: '正方', cls: 'ratio-square' },
-                  { label: '竖版', cls: 'ratio-portrait' },
-                  { label: '横版', cls: 'ratio-landscape' },
+                  { label: 'Pro', cls: 'ratio-square' },
+                  { label: 'Potret', cls: 'ratio-portrait' },
+                  { label: 'Lanskap', cls: 'ratio-landscape' },
                   { label: '16:9', cls: 'ratio-16-9' },
                   { label: '9:16', cls: 'ratio-9-16' },
                 ].map((style, idx) => (
@@ -1589,12 +1589,12 @@ function CharListView({
               <div className="text-center ts-12 font-bold text-[#4a3f2f] mb-3 tracking-[1px] uppercase">Add Props</div>
               <div className="flex gap-1.5 justify-center flex-wrap">
                 {([
-                  { type: 'a4' as const, label: '档案', w: 200, h: 280, scale: 0.16 },
-                  { type: 'yellow-note' as const, label: '便签', w: 110, h: 80, scale: 0.28 },
-                  { type: 'blue-note' as const, label: '传票', w: 120, h: 90, scale: 0.26 },
-                  { type: 'torn' as const, label: '碎片', w: 130, h: 70, scale: 0.24 },
-                  { type: 'grid' as const, label: '网格', w: 150, h: 100, scale: 0.21 },
-                  { type: 'scrap' as const, label: '烧纸', w: 140, h: 50, scale: 0.24 },
+                  { type: 'a4' as const, label: 'Profil', w: 200, h: 280, scale: 0.16 },
+                  { type: 'yellow-note' as const, label: 'Memo', w: 110, h: 80, scale: 0.28 },
+                  { type: 'blue-note' as const, label: 'Surat panggilan', w: 120, h: 90, scale: 0.26 },
+                  { type: 'torn' as const, label: 'Serpihan', w: 130, h: 70, scale: 0.24 },
+                  { type: 'grid' as const, label: 'Kisi', w: 150, h: 100, scale: 0.21 },
+                  { type: 'scrap' as const, label: 'Membakar Kertas', w: 140, h: 50, scale: 0.24 },
                 ]).map((item) => (
                   <button
                     key={item.type}
@@ -1638,7 +1638,7 @@ function CharListView({
         <div className="modal-overlay" data-ui="modal" onPointerDown={() => setActiveMoveChar(null)}>
           <div className="modal-dialog" data-ui="modal-dialog" onPointerDown={(e) => e.stopPropagation()} style={{ padding: 0, overflow: 'hidden' }}>
             <div className="modal-header" data-ui="modal-header" style={{ padding: '20px 20px 10px' }}>
-              <h3 className="modal-title" style={{ margin: 0, fontSize: '16px' }}>转移到其他卷宗</h3>
+              <h3 className="modal-title" style={{ margin: 0, fontSize: '16px' }}>Pindah ke berkas lain</h3>
             </div>
             <div role="listbox" style={{ maxHeight: '40dvh', padding: '10px 16px', overflowY: 'auto' }}>
               {worldGroups.filter(g => g.id !== currentWorldId).map(group => (
@@ -1656,11 +1656,11 @@ function CharListView({
                 </button>
               ))}
               {worldGroups.filter(g => g.id !== currentWorldId).length === 0 && (
-                <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>没有其他卷宗可供转移</div>
+                <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>Tidak ada berkas lain untuk dipindah</div>
               )}
             </div>
             <div className="modal-footer" data-ui="modal-footer" style={{ padding: '10px 20px 20px' }}>
-              <button className="ui-btn ui-btn-outline" style={{ width: '100%' }} onClick={() => setActiveMoveChar(null)}>取消</button>
+              <button className="ui-btn ui-btn-outline" style={{ width: '100%' }} onClick={() => setActiveMoveChar(null)}>Batal</button>
             </div>
           </div>
         </div>
@@ -1930,7 +1930,7 @@ function CharArchiveView({
     notifyMascotPageContext({
       page: "character",
       mode: isEditing ? "editing" : "viewing",
-      label: `角色编辑 · ${name || "新角色"}`,
+      label: `Edit Karakter · ${name || "Karakter Baru"}`,
       fields: {
         _characterId: char.id || "",
         name,
@@ -1960,7 +1960,7 @@ function CharArchiveView({
   // Reset mascot context on unmount
   useEffect(() => {
     return () => {
-      notifyMascotPageContext({ page: "desktop", mode: "idle", label: "桌面", fields: {} });
+      notifyMascotPageContext({ page: "desktop", mode: "idle", label: "Beranda", fields: {} });
     };
   }, []);
 
@@ -2028,7 +2028,7 @@ function CharArchiveView({
       setAvatar(url);
     } catch (error) {
       console.error("Failed to optimize character avatar", error);
-      onNotice(error instanceof Error ? error.message : "图片处理失败，请更换图片");
+      onNotice(error instanceof Error ? error.message : "Gagal memproses gambar, harap ganti");
     } finally {
       setAvatarBusy(false);
     }
@@ -2103,7 +2103,7 @@ function CharArchiveView({
     try {
       const text = await generateBriefPersonaText({
         ...char,
-        name: name.trim() || char.name || "未命名角色",
+        name: name.trim() || char.name || "Karakter Tanpa Nama",
         persona,
         personality: personality.trim() || undefined,
       });
@@ -2400,10 +2400,10 @@ function CharArchiveView({
                 <div className="char-wall-settings-label">CARD SIZE</div>
                 <div className="char-wall-settings-row">
                   {([
-                    ["random", "随机"],
-                    ["small", "小"],
-                    ["medium", "中"],
-                    ["large", "大"],
+                    ["random", "Acak"],
+                    ["small", "Kecil"],
+                    ["medium", "Sedang"],
+                    ["large", "Besar"],
                   ] as const).map(([value, label]) => (
                     <button
                       key={value}
@@ -2424,14 +2424,14 @@ function CharArchiveView({
               onPointerMove={handlePreviewPointerMove}
               onPointerUp={handlePreviewPointerUp}
               onPointerCancel={handlePreviewPointerUp}
-              aria-label="照片墙头像取景预览，可拖动或双指缩放"
+              aria-label="Pratinjau bingkai foto dinding, bisa digeser atau dicubit untuk zoom"
             >
               {avatar ? (
                 <img
                   ref={previewImageRef}
                   key={`${char.id}-${avatar}-${polaroidStyle}`}
                   src={avatar}
-                  alt="照片墙头像预览"
+                  alt="Pratinjau foto dinding"
                   draggable={false}
                   onLoad={(event) => {
                     setPreviewImageNaturalSize({
@@ -2506,27 +2506,27 @@ function CharArchiveView({
           {(isEditing || briefPersona.trim()) && (
             <div className="char-log-entry mb-4 border-t border-dashed border-[#999] pt-3">
               <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                <span className="char-log-entry-header !mb-0">BRIEF PERSONA / 简量人设</span>
+                <span className="char-log-entry-header !mb-0">BRIEF PERSONA / Persona Singkat</span>
                 {isEditing && (
                   <button
                     className="ts-10 px-3 py-1 bg-[#111111] text-white border-none rounded-full cursor-pointer disabled:opacity-50 hover:bg-[#222222] transition-colors"
                     disabled={briefBusy}
                     onClick={handleGenerateBrief}
                   >
-                    {briefBusy ? "生成中…" : briefPersona.trim() ? "重新生成" : "AI 生成"}
+                    {briefBusy ? "Menghasilkan…" : briefPersona.trim() ? "Diperbarui" : "Pembuatan AI"}
                   </button>
                 )}
               </div>
               <p className="ts-10 opacity-60 mt-1">
-                会注入给同世界与 TA 有关系的角色，帮助对方提到 TA 时不 OOC。
-                {!isEditing && isBriefPersonaStale(char) ? " ⚠ 设定已更新，建议重新生成简介。" : ""}
+                Akan dimasukkan ke karakter terkait di dunia yang sama untuk mencegah OOC saat mereka menyebutnya.{" "}
+                {!isEditing && isBriefPersonaStale(char) ? " ⚠ Pengaturan diperbarui, disarankan untuk menghasilkan ulang ringkasan." : ""}
               </p>
               {briefError && <p className="ts-10 mt-1" style={{ color: "#b4233b" }}>{briefError}</p>}
               {isEditing ? (
                 <AutoResizingTextarea
                   value={briefPersona}
                   onChange={setBriefPersona}
-                  placeholder="点「AI 生成」自动压缩人设，或手写 100~200 字简介…"
+                  placeholder="Ketuk &quot;Pembuatan AI&quot; untuk mengompres persona otomatis, atau tulis ringkasan 100~200 kata..."
                   minHeight={60}
                   style={{
                     width: "100%", background: "color-mix(in srgb, var(--c-input) 50%, transparent)",
@@ -2554,7 +2554,7 @@ function CharArchiveView({
                 } catch (error) {
                   console.error("[Character] delete failed:", error);
                   setDeleteBusy(false);
-                  onNotice?.("删除失败，请重试");
+                  onNotice?.("Gagal menghapus, silakan coba lagi");
                 }
               }}>{deleteBusy ? "..." : "YES"}</button>
               <button className="char-confirm-no" disabled={deleteBusy} onClick={() => setConfirmDelete(false)}>NO</button>
@@ -2596,13 +2596,13 @@ function CharArchiveView({
             <button
               className="char-action-btn"
               onClick={openVersionHistory}
-              aria-label="角色卡历史版本"
-              title="历史版本"
+              aria-label="Versi riwayat kartu karakter"
+              title="Versi Riwayat"
             >
               <History size={19} />
             </button>
           )}
-          <button className="char-action-btn" onClick={onEdit} aria-label="编辑角色卡">
+          <button className="char-action-btn" onClick={onEdit} aria-label="Edit Kartu Karakter">
             <IconEdit />
           </button>
         </div>
@@ -2611,11 +2611,11 @@ function CharArchiveView({
       {archiveFrame}
 
       {showSaveVersionConfirm && (
-        <div className="fixed inset-0 z-[10020] flex items-center justify-center bg-black/45 px-5" role="dialog" aria-modal="true" aria-label="保存角色卡">
+        <div className="fixed inset-0 z-[10020] flex items-center justify-center bg-black/45 px-5" role="dialog" aria-modal="true" aria-label="Simpan Kartu Karakter">
           <div className="w-full max-w-sm rounded-2xl border border-[var(--c-panel-border)] bg-[var(--c-page-body-bg)] p-5 text-[var(--c-text)] shadow-2xl">
-            <div className="text-base font-bold">保存角色卡</div>
+            <div className="text-base font-bold">Simpan Kartu Karakter</div>
             <p className="mt-2 ts-12 leading-relaxed opacity-75">
-              当前是 V{getCharacterCurrentVersion(char.id)}。你可以先保存修改前的旧卡，也可以覆盖当前版本。
+              Saat ini adalah V{" "}{getCharacterCurrentVersion(char.id)}{" "}. Anda dapat menyimpan kartu lama sebelum diubah, atau menimpa versi saat ini.
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <button
@@ -2626,7 +2626,7 @@ function CharArchiveView({
                   commitSave(true);
                 }}
               >
-                备份旧卡并保存为 V{getCharacterNextVersion(char.id)}
+                Cadangkan kartu lama dan simpan sebagai V{" "}{getCharacterNextVersion(char.id)}
               </button>
               <button
                 type="button"
@@ -2636,14 +2636,14 @@ function CharArchiveView({
                   commitSave(false);
                 }}
               >
-                覆盖当前版本
+                Timpa versi saat ini
               </button>
               <button
                 type="button"
                 className="px-4 py-2 opacity-65"
                 onClick={() => setShowSaveVersionConfirm(false)}
               >
-                取消
+                Batal
               </button>
             </div>
           </div>
@@ -2655,7 +2655,7 @@ function CharArchiveView({
           className="fixed inset-0 z-[10020] flex items-end justify-center bg-black/45 sm:items-center sm:px-5"
           role="dialog"
           aria-modal="true"
-          aria-label="角色卡历史版本"
+          aria-label="Versi riwayat kartu karakter"
           onPointerDown={(event) => {
             if (event.target === event.currentTarget) setShowVersions(false);
           }}
@@ -2663,14 +2663,14 @@ function CharArchiveView({
           <div className="max-h-[78vh] w-full max-w-md overflow-hidden rounded-t-2xl border border-[var(--c-panel-border)] bg-[var(--c-page-body-bg)] text-[var(--c-text)] shadow-2xl sm:rounded-2xl">
             <div className="flex items-center justify-between border-b border-[var(--c-panel-border)] px-5 py-4">
               <div>
-                <div className="font-bold">历史版本</div>
-                <div className="mt-0.5 ts-10 opacity-60">当前生效：V{getCharacterCurrentVersion(char.id)}</div>
+                <div className="font-bold">Versi Riwayat</div>
+                <div className="mt-0.5 ts-10 opacity-60">Aktif saat ini: V{" "}{getCharacterCurrentVersion(char.id)}</div>
               </div>
-              <button type="button" className="px-2 py-1 font-semibold" onClick={() => setShowVersions(false)}>关闭</button>
+              <button type="button" className="px-2 py-1 font-semibold" onClick={() => setShowVersions(false)}>penutup</button>
             </div>
             <div className="max-h-[62vh] overflow-y-auto p-4">
               {versions.length === 0 ? (
-                <div className="py-10 text-center ts-12 opacity-60">还没有历史版本。编辑保存或由小卷修改后会自动生成。</div>
+                <div className="py-10 text-center ts-12 opacity-60">Belum ada versi riwayat. Akan dibuat otomatis setelah diedit/disimpan atau diubah oleh Xiaojuan.</div>
               ) : (
                 <div className="flex flex-col gap-3">
                   {versions.map((version) => (
@@ -2682,13 +2682,13 @@ function CharArchiveView({
                           <div className="mt-1 ts-10 opacity-50">{new Date(version.createdAt).toLocaleString()}</div>
                         </div>
                         {getCharacterCurrentVersion(char.id) === version.version && (
-                          <span className="shrink-0 rounded-full border border-[var(--c-panel-border)] px-2 py-1 ts-10">当前</span>
+                          <span className="shrink-0 rounded-full border border-[var(--c-panel-border)] px-2 py-1 ts-10">Saat ini</span>
                         )}
                       </div>
                       <div className="mt-3 rounded-lg bg-black/5 p-3 ts-11 dark:bg-white/5">
-                        <div className="font-semibold">{version.data.name || "未命名角色"}</div>
+                        <div className="font-semibold">{version.data.name || "Karakter Tanpa Nama"}</div>
                         <div className="mt-1 line-clamp-3 whitespace-pre-wrap opacity-65">
-                          {version.data.persona || version.data.personality || "（无角色设定）"}
+                          {version.data.persona || version.data.personality || "(Tanpa pengaturan karakter)"}
                         </div>
                       </div>
                       <div className="mt-3 flex gap-2">
@@ -2701,14 +2701,14 @@ function CharArchiveView({
                             setRestoreTarget(version);
                           }}
                         >
-                          切换到 V{version.version}
+                          Beralih ke V{" "}{version.version}
                         </button>
                         <button
                           type="button"
                           className="rounded-lg border border-red-400/60 px-3 py-2 ts-12 text-red-600"
                           onClick={() => setDeleteVersionTarget(version)}
                         >
-                          删除
+                          Hapus
                         </button>
                       </div>
                     </div>
@@ -2722,11 +2722,11 @@ function CharArchiveView({
 
       {restoreTarget && (
         <ConfirmDialog
-          title={`切换到 V${restoreTarget.version}？`}
-          message="当前角色卡会切换为该快照。切走前会同步保存当前版本，切换本身不会创建新版本号。"
+          title={`Beralih ke V ${restoreTarget.version}？`}
+          message="Kartu karakter saat ini akan beralih ke snapshot ini. Versi saat ini akan disimpan sebelum beralih, dan peralihan itu sendiri tidak akan membuat nomor versi baru."
           icon={History}
-          confirmLabel="确认切换"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Peralihan"
+          cancelLabel="Batal"
           onConfirm={() => {
             const target = restoreTarget;
             setRestoreTarget(null);
@@ -2739,12 +2739,12 @@ function CharArchiveView({
 
       {deleteVersionTarget && (
         <ConfirmDialog
-          title={`删除 V${deleteVersionTarget.version}？`}
-          message="此历史快照删除后无法恢复，不会删除当前角色卡。"
+          title={`Hapus V ${deleteVersionTarget.version}？`}
+          message="Snapshot riwayat ini tidak dapat dipulihkan setelah dihapus, dan kartu karakter saat ini tidak akan dihapus."
           icon={AlertCircle}
           variant="danger"
-          confirmLabel="删除版本"
-          cancelLabel="取消"
+          confirmLabel="Hapus Versi"
+          cancelLabel="Batal"
           onConfirm={() => removeVersion(deleteVersionTarget)}
           onCancel={() => setDeleteVersionTarget(null)}
         />
@@ -2815,12 +2815,12 @@ function CharArchiveView({
       {/* Unsaved changes confirmation dialog */}
       {showUnsavedConfirm && (
         <ConfirmDialog
-          title="确定要放弃编辑吗？"
-          message="当前编辑内容尚未保存，离开后所有更改将丢失。"
+          title="Yakin ingin membatalkan pengeditan?"
+          message="Perubahan saat ini belum disimpan, semua perubahan akan hilang jika Anda keluar."
           icon={AlertCircle}
           variant="danger"
-          confirmLabel="放弃更改"
-          cancelLabel="继续编辑"
+          confirmLabel="Batalkan Perubahan"
+          cancelLabel="Lanjutkan mengedit"
           onConfirm={() => {
             const action = showUnsavedConfirm;
             setShowUnsavedConfirm(null);
@@ -2917,7 +2917,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(reader.error || new Error("读取图片失败"));
+    reader.onerror = () => reject(reader.error || new Error("Gagal membaca gambar"));
     reader.readAsDataURL(file);
   });
 }
@@ -2926,7 +2926,7 @@ function loadDataUrlImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("无法解析图片，请更换图片"));
+    img.onerror = () => reject(new Error("Tidak dapat mengurai gambar, harap ganti"));
     img.src = dataUrl;
   });
 }
@@ -2934,7 +2934,7 @@ function loadDataUrlImage(dataUrl: string): Promise<HTMLImageElement> {
 function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      blob => blob ? resolve(blob) : reject(new Error("图片编码失败，请更换图片")),
+      blob => blob ? resolve(blob) : reject(new Error("Gagal mengodekan gambar, silakan ganti gambar")),
       "image/webp",
       quality,
     );
@@ -2945,7 +2945,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(reader.error || new Error("读取压缩图片失败"));
+    reader.onerror = () => reject(reader.error || new Error("Gagal membaca gambar terkompresi"));
     reader.readAsDataURL(blob);
   });
 }
@@ -2978,7 +2978,7 @@ async function fileToDataUrl(
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("当前浏览器无法处理图片，请更换图片");
+      if (!ctx) throw new Error("Peramban saat ini tidak dapat memproses gambar, silakan ganti gambar");
       ctx.drawImage(img, 0, 0, width, height);
 
       const blob = await canvasToBlob(canvas, attempt.quality);
@@ -2987,7 +2987,7 @@ async function fileToDataUrl(
       }
     }
 
-    throw new Error(`图片压缩后仍超过 ${Math.ceil((options.maxBytes ?? 0) / 1024)}KB，请更换图片`);
+    throw new Error(`Setelah dikompres, gambar masih melebihi ${Math.ceil((options.maxBytes ?? 0) / 1024)} KB, silakan ganti gambar`);
   } catch (error) {
     // 旧调用未要求体积上限时维持原有兼容兜底；角色头像的受限链路绝不保存原始大图。
     if (!options.maxBytes) return sourceDataUrl;
@@ -3082,7 +3082,7 @@ function NpcGeneratorSheet({ characters, onClose, onConfirm }: {
       const generated = await generateSupportingCharacters(targetId, hint, count);
       setResults(generated);
       if (generated.length < count) {
-        setError(`本次只成功解析出 ${generated.length} 位配角，可直接使用或重新生成。`);
+        setError(`Hanya berhasil mengurai ${generated.length} karakter pendukung kali ini, dapat langsung digunakan atau dibuat ulang.`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -3121,13 +3121,13 @@ function NpcGeneratorSheet({ characters, onClose, onConfirm }: {
 
         {!results ? (
           <div className="flex flex-col">
-            <label className="wt-paper-label">为哪位角色生成配角</label>
+            <label className="wt-paper-label">Buat karakter pendukung untuk siapa</label>
             <select className="wt-paper-input" value={targetId} onChange={e => setTargetId(e.target.value)}>
               {characters.map(c => (
-                <option key={c.id} value={c.id}>{c.name || "未命名角色"}</option>
+                <option key={c.id} value={c.id}>{c.name || "Karakter Tanpa Nama"}</option>
               ))}
             </select>
-            <label className="wt-paper-label mt-2">生成数量</label>
+            <label className="wt-paper-label mt-2">Jumlah pembuatan</label>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map(n => (
                 <button
@@ -3140,28 +3140,28 @@ function NpcGeneratorSheet({ characters, onClose, onConfirm }: {
                 </button>
               ))}
             </div>
-            <label className="wt-paper-label mt-2">补充要求（可选）</label>
+            <label className="wt-paper-label mt-2">Persyaratan tambahan (opsional)</label>
             <textarea
               className="wt-paper-textarea"
               style={{ minHeight: 64 }}
-              placeholder="例如：生成一个损友 / 她的亲妹妹 / 暗恋她的学长…"
+              placeholder="Misalnya: Buat teman toxic / adik perempuannya / senior yang menyukainya..."
               value={hint}
               onChange={e => setHint(e.target.value)}
             />
-            <p className="wt-paper-hint mt-1">会带上 TA 的核心记忆与相关长期记忆——记忆里提过的人是最好的配角素材。</p>
+            <p className="wt-paper-hint mt-1">Akan menyertakan memori inti & memori jangka panjang terkait TA — orang yang disebutkan dalam memori adalah bahan karakter pendukung terbaik.</p>
             {error && <p className="wt-paper-confirm mt-2">{error}</p>}
 
             <div className="wt-paper-actions mt-4">
-              <button className="wt-btn flex-1" onClick={onClose} disabled={busy}>取消</button>
+              <button className="wt-btn flex-1" onClick={onClose} disabled={busy}>Batal</button>
               <button
                 className="wt-btn wt-btn-primary flex-1"
                 onClick={handleGenerate}
                 disabled={busy || !targetId}
               >
-                {busy ? "生成中…" : "生成"}
+                {busy ? "Menghasilkan…" : "menghasilkan"}
               </button>
             </div>
-            {characters.length === 0 && <p className="wt-paper-hint mt-2">还没有角色，先创建一位主角。</p>}
+            {characters.length === 0 && <p className="wt-paper-hint mt-2">Belum ada karakter, buat karakter utama terlebih dahulu.</p>}
           </div>
         ) : (
           <div className="flex flex-col">
@@ -3172,15 +3172,15 @@ function NpcGeneratorSheet({ characters, onClose, onConfirm }: {
                   <span className="wt-paper-spacer" />
                   {results.length > 1 && (
                     <button type="button" className="wt-btn wt-btn-danger wt-btn-small" onClick={() => removeAt(index)}>
-                      移除
+                      Menghapus
                     </button>
                   )}
                 </div>
 
-                <label className="wt-paper-label mt-2">名字</label>
+                <label className="wt-paper-label mt-2">Nama</label>
                 <input className="wt-paper-input" value={result.name} onChange={e => patchAt(index, { name: e.target.value })} />
 
-                <label className="wt-paper-label mt-2">人设（完整角色卡）</label>
+                <label className="wt-paper-label mt-2">Desain karakter (kartu karakter lengkap)</label>
                 <textarea
                   className="wt-paper-textarea"
                   style={{ minHeight: 120 }}
@@ -3188,10 +3188,10 @@ function NpcGeneratorSheet({ characters, onClose, onConfirm }: {
                   onChange={e => patchAt(index, { persona: e.target.value })}
                 />
 
-                <label className="wt-paper-label mt-2">性格</label>
+                <label className="wt-paper-label mt-2">karakter</label>
                 <input className="wt-paper-input" value={result.personality} onChange={e => patchAt(index, { personality: e.target.value })} />
 
-                <label className="wt-paper-label mt-2">简量人设（注入给同世界角色）</label>
+                <label className="wt-paper-label mt-2">Desain karakter sederhana (disuntikkan ke karakter di dunia yang sama)</label>
                 <textarea
                   className="wt-paper-textarea"
                   style={{ minHeight: 64 }}
@@ -3201,11 +3201,11 @@ function NpcGeneratorSheet({ characters, onClose, onConfirm }: {
 
                 <div className="flex gap-2 mt-2">
                   <div className="flex-1 flex flex-col">
-                    <label className="wt-paper-label">TA 是{targetName}的</label>
+                    <label className="wt-paper-label">TA adalah{" "}{targetName}{" "}dari</label>
                     <input className="wt-paper-input" value={result.relationLabel} onChange={e => patchAt(index, { relationLabel: e.target.value })} />
                   </div>
                   <div className="flex-1 flex flex-col">
-                    <label className="wt-paper-label">{targetName}是 TA 的</label>
+                    <label className="wt-paper-label">{targetName}{" "}Itu TA</label>
                     <input className="wt-paper-input" value={result.reverseRelationLabel} onChange={e => patchAt(index, { reverseRelationLabel: e.target.value })} />
                   </div>
                 </div>
@@ -3214,26 +3214,26 @@ function NpcGeneratorSheet({ characters, onClose, onConfirm }: {
 
             <label className="flex items-center gap-2 mt-3 wt-paper-label" style={{ fontWeight: 'normal' }}>
               <input type="checkbox" checked={allowAutoPost} onChange={e => setAllowAutoPost(e.target.checked)} />
-              加好友后允许自动发朋友圈（本批全部生效）
+              {" "}Izinkan pengiriman otomatis Moments setelah menambahkan teman (berlaku untuk semua batch ini)
             </label>
 
             {error && <p className="wt-paper-confirm mt-2">{error}</p>}
 
             <div className="wt-paper-actions mt-4">
               <button className="wt-btn flex-1" onClick={handleGenerate} disabled={busy}>
-                {busy ? "生成中…" : "重新生成"}
+                {busy ? "Menghasilkan…" : "Diperbarui"}
               </button>
               <button
                 className="wt-btn wt-btn-primary flex-1"
                 disabled={confirmDisabled}
                 onClick={() => results && onConfirm(results, targetId, allowAutoPost)}
               >
-                {results.length > 1 ? `确认创建 ${results.length} 位` : "确认创建"}
+                {results.length > 1 ? `Konfirmasi pembuatan ${results.length} 位` : "Konfirmasi pembuatan"}
               </button>
             </div>
 
             <div className="flex mt-2">
-              <button className="wt-btn flex-1" onClick={onClose} disabled={busy}>取消</button>
+              <button className="wt-btn flex-1" onClick={onClose} disabled={busy}>Batal</button>
             </div>
           </div>
         )}

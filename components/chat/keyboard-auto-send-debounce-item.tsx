@@ -38,8 +38,8 @@ export function KeyboardAutoSendDebounceItem({ sessionId }: { sessionId: string 
                     <KeyboardOff size={22} strokeWidth={1.75} />
                 </span>
                 <div className="menu-label-group">
-                    <span className="menu-label">收起键盘后自动回复</span>
-                    <span className="menu-desc">打完字收起键盘，TA 就会开始回；不用再点「触发回复」（只对本聊天生效）</span>
+                    <span className="menu-label">Balasan otomatis setelah menutup keyboard</span>
+                    <span className="menu-desc">Setelah mengetik, simpan keyboardnya, dan TA akan mulai membalas; tidak perlu klik "Trigger Reply" (hanya berlaku untuk chat ini)</span>
                 </div>
                 <div className="menu-right">
                     <Toggle
@@ -56,8 +56,8 @@ export function KeyboardAutoSendDebounceItem({ sessionId }: { sessionId: string 
                 这行就会落到外来行的下面去 */}
             <label className="menu-item" style={enabled ? undefined : { display: "none" }}>
                 <div className="menu-label-group" style={{ paddingLeft: 48 }}>
-                    <span className="menu-label">收起后等几秒再回</span>
-                    <span className="menu-desc">这几秒内又点回输入框，就当你还没说完，先不回</span>
+                    <span className="menu-label">Kumpulkan dan tunggu beberapa detik sebelum kembali.</span>
+                    <span className="menu-desc">Jika Anda mengklik kembali ke kotak masukan dalam beberapa detik, ini akan dianggap seolah-olah Anda belum selesai berbicara dan belum membalas.</span>
                 </div>
                 <div className="menu-right">
                     <input

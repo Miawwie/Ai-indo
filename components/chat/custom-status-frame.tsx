@@ -59,7 +59,7 @@ export function CustomStatusFrame({ html, raw }: { html: string; raw: string }) 
     return (
         <iframe
             ref={iframeRef}
-            title="自定义状态栏"
+            title="Bilah status khusus"
             sandbox="allow-scripts"
             scrolling="no"
             srcDoc={srcDoc}

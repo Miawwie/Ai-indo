@@ -63,12 +63,12 @@ function canvasToBlob(canvas: HTMLCanvasElement | OffscreenCanvas, type: string,
 export async function optimizeModelBlob(blob: Blob, options: OptimizeOptions = {}): Promise<Blob> {
   const { ratio, textureSize = 512, hasAnimation = false, onProgress } = options;
   try {
-    onProgress?.("解析模型…");
+    onProgress?.("Mengurai model…");
     const io = new WebIO().registerExtensions(ALL_EXTENSIONS);
     const doc = await io.readBinary(new Uint8Array(await blob.arrayBuffer()));
 
     if (!hasAnimation && ratio && ratio > 0 && ratio < 1) {
-      onProgress?.("减面中…");
+      onProgress?.("Mengurangi polygon…");
       await MeshoptSimplifier.ready;
       await doc.transform(
         weld(),
@@ -77,11 +77,11 @@ export async function optimizeModelBlob(blob: Blob, options: OptimizeOptions = {
     }
 
     if (textureSize > 0) {
-      onProgress?.("压缩贴图…");
+      onProgress?.("Mengompresi tekstur…");
       await resizeTextures(doc, textureSize);
     }
 
-    onProgress?.("打包…");
+    onProgress?.("Memaketkan…");
     const out = await io.writeBinary(doc);
     // ArrayBuffer 拷贝，避免 SharedArrayBuffer 类型边界问题
     return new Blob([out.slice().buffer], { type: "model/gltf-binary" });

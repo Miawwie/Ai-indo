@@ -70,7 +70,7 @@ export function MediaPreviewOverlay({
                         }}
                         style={ACTION_BUTTON_STYLE}
                     >
-                        {saving ? "保存中…" : "保存图片"}
+                        {saving ? "Penghematan…" : "menyimpan gambar"}
                     </button>
                 )}
                 {onRegenerate && (
@@ -83,7 +83,7 @@ export function MediaPreviewOverlay({
                         }}
                         style={ACTION_BUTTON_STYLE}
                     >
-                        {regenerating ? "生成中..." : "重新生成"}
+                        {regenerating ? "Menghasilkan..." : "Diperbarui"}
                     </button>
                 )}
             </div>

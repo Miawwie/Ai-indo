@@ -13,8 +13,8 @@ const BASE = "https://api.tripo3d.ai/v2/openapi";
 export async function POST(req: NextRequest) {
   try {
     const { mode, taskId, apiKey, animation } = await req.json();
-    if (!taskId) return NextResponse.json({ error: "缺少 taskId" }, { status: 400 });
-    if (!apiKey) return NextResponse.json({ error: "缺少 API Key" }, { status: 400 });
+    if (!taskId) return NextResponse.json({ error: "ID tugas tidak ada" }, { status: 400 });
+    if (!apiKey) return NextResponse.json({ error: "Kunci API tidak ada" }, { status: 400 });
 
     let taskBody: Record<string, unknown>;
     if (mode === "rig") {
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
         out_format: "glb",
       };
     } else {
-      return NextResponse.json({ error: "未知 mode" }, { status: 400 });
+      return NextResponse.json({ error: "Modus tidak diketahui" }, { status: 400 });
     }
 
     const res = await tripoFetch(`${BASE}/task`, {
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     const data = await res.json();
     if (!data.data?.task_id) {
       return NextResponse.json(
-        { error: data.message ? `动画任务创建失败：${data.message}` : "动画任务创建失败", detail: data },
+        { error: data.message ? `Pembuatan tugas animasi gagal: ${data.message}` : "Pembuatan tugas animasi gagal", detail: data },
         { status: 502 },
       );
     }

@@ -60,7 +60,7 @@ function normalizeImportedCSS(value: string): string {
     ? fencedBlocks.map((match) => match[1].trim()).filter(Boolean).join("\n\n")
     : normalized;
 
-  if (!css) throw new Error("文件中没有可导入的 CSS 内容");
+  if (!css) throw new Error("Tidak ada konten CSS yang dapat diimpor dalam file");
   return css;
 }
 
@@ -68,7 +68,7 @@ async function readDocxText(file: File): Promise<string> {
   const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const documentXml = await zip.file("word/document.xml")?.async("string");
-  if (!documentXml) throw new Error("无法读取该 DOCX 文件");
+  if (!documentXml) throw new Error("Gagal membaca file DOCX");
 
   return decodeXmlText(documentXml
     .replace(/<w:tab\b[^>]*\/>/g, "\t")
@@ -81,12 +81,12 @@ async function readCSSImportFile(file: File): Promise<string> {
   const extension = getExtension(file.name);
   if (!SUPPORTED_EXTENSIONS.has(extension)) {
     if (extension === "doc") {
-      throw new Error("暂不支持旧版 .doc，请另存为 .docx 或 .txt 后导入");
+      throw new Error("Format .doc lama belum didukung, simpan sebagai .docx atau .txt lalu impor");
     }
-    throw new Error("仅支持 .css、.txt 和 .docx 文件");
+    throw new Error("Hanya mendukung file .css, .txt, dan .docx");
   }
   if (file.size > MAX_CSS_IMPORT_SIZE) {
-    throw new Error("文件不能超过 512 KB");
+    throw new Error("File tidak boleh melebihi 512 KB");
   }
 
   const content = extension === "docx" ? await readDocxText(file) : await file.text();
@@ -136,7 +136,7 @@ export function CSSImportButton({ onImport, buttonStyle }: CSSImportButtonProps)
       setPendingImport({ fileName: file.name, css });
     } catch (error) {
       console.error("[CSSImport] import failed:", error);
-      showNotice(error instanceof Error ? error.message : "CSS 文件读取失败");
+      showNotice(error instanceof Error ? error.message : "Gagal membaca file CSS");
     }
   }, []);
 
@@ -144,7 +144,7 @@ export function CSSImportButton({ onImport, buttonStyle }: CSSImportButtonProps)
     if (!pendingImport) return;
     onImport(pendingImport.css);
     setPendingImport(null);
-    showNotice("CSS 已导入，请检查后点击「应用」");
+    showNotice("CSS berhasil diimpor, periksa lalu klik \"Terapkan\"");
   }, [onImport, pendingImport]);
 
   const renderButton = (inHeader: boolean) => (
@@ -152,8 +152,8 @@ export function CSSImportButton({ onImport, buttonStyle }: CSSImportButtonProps)
       type="button"
       data-css-import-button=""
       className={inHeader ? "page-back-btn" : undefined}
-      aria-label="导入 CSS 文件"
-      title="导入 CSS 文件"
+      aria-label="Impor file CSS"
+      title="Impor file CSS"
       style={inHeader ? undefined : { ...defaultButtonStyle, ...buttonStyle }}
       onClick={() => fileInputRef.current?.click()}
     >
@@ -175,12 +175,12 @@ export function CSSImportButton({ onImport, buttonStyle }: CSSImportButtonProps)
       {headerSlot ? createPortal(renderButton(true), headerSlot) : null}
       {pendingImport && portalTarget ? createPortal(
         <ConfirmDialog
-          title="导入 CSS"
-          message={`将导入「${pendingImport.fileName}」，并覆盖输入框中的现有内容。是否继续？`}
+          title="Impor CSS"
+          message={`Akan mengimpor " ${pendingImport.fileName} ", dan menimpa konten yang ada di kotak input. Lanjutkan?`}
           icon={Upload}
           variant="action"
-          confirmLabel="确认导入"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Impor"
+          cancelLabel="Batal"
           onConfirm={confirmImport}
           onCancel={() => setPendingImport(null)}
         />,

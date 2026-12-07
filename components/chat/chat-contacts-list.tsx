@@ -197,7 +197,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                             setAddQuery("");
                             setAddResult(undefined);
                             setIsSendingAdd(false);
-                            setGreetingText(identity?.name ? `我是${identity.name}` : "你好");
+                            setGreetingText(identity?.name ? `Saya ${identity.name}` : "Halo");
                         }}
                     >
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v8M8 12h8" /></svg>
@@ -252,8 +252,8 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                 <span className="minimal-online-dot" />
                             </div>
                             <div className="flex-1 overflow-hidden h-[48px] flex flex-col justify-center gap-1">
-                                <div className="ts-16 font-medium text-[var(--c-text-title)] truncate">{mascotSettings.nickname || "AI助手"}</div>
-                                <div className="ts-13 text-[var(--c-text)] opacity-80 truncate font-normal">内置创作助手</div>
+                                <div className="ts-16 font-medium text-[var(--c-text-title)] truncate">{mascotSettings.nickname || "asisten AI"}</div>
+                                <div className="ts-13 text-[var(--c-text)] opacity-80 truncate font-normal">Asisten kreatif bawaan</div>
                             </div>
                         </div>
                     </div>
@@ -262,7 +262,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                 {/* Contacts list grouped by pinyin initial */}
                 {contacts.length === 0 ? (
                     <div className="ui-empty">
-                        <span className="menu-desc">暂无联系人，去消息页右上角添加吧</span>
+                        <span className="menu-desc">Belum ada kontak. Pergi ke sudut kanan atas halaman pesan untuk menambahkannya.</span>
                     </div>
                 ) : (
                     <div className="flex flex-col gap-1">
@@ -292,7 +292,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                                     {char.name || "UNNAMED"}
                                                 </div>
                                                 <div className="ts-13 text-[var(--c-text)] opacity-80 truncate font-normal">
-                                                    {latestPost[char.id] || "暂无动态"}
+                                                    {latestPost[char.id] || "Belum ada berita"}
                                                 </div>
                                             </div>
                                         </div>
@@ -326,11 +326,11 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                 <div className="modal-overlay" onClick={() => setShowRequestList(false)}>
                     <div className="modal-dialog freq-dialog" onClick={e => e.stopPropagation()}>
                         <div className="ts-17 font-semibold text-center text-[var(--c-text-title)]">
-                            新的朋友
+                            teman baru
                         </div>
                         {pendingRequests.length === 0 ? (
                             <div className="py-6 text-center text-[var(--c-text)] ts-14">
-                                暂无好友申请
+                                Belum ada permintaan pertemanan
                             </div>
                         ) : (
                             <div className="freq-list">
@@ -353,7 +353,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                             </div>
                                             <div className="flex-1 overflow-hidden">
                                                 <div className="menu-label font-medium truncate">
-                                                    {char?.name || "未知角色"}
+                                                    {char?.name || "peran yang tidak diketahui"}
                                                 </div>
                                                 <div className="ts-12 text-[var(--c-text)] truncate mt-[2px]">
                                                     {req.message}
@@ -368,7 +368,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                             onClick={() => setShowRequestList(false)}
                             className="ui-btn ui-btn-ghost w-full"
                         >
-                            关闭
+                            penutup
                         </button>
                     </div>
                 </div>
@@ -393,7 +393,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
 
                             {/* Name */}
                             <div className="ts-17 font-semibold text-center text-[var(--c-text)]">
-                                {char?.name || "未知角色"}
+                                {char?.name || "peran yang tidak diketahui"}
                             </div>
 
                             {/* Message */}
@@ -408,14 +408,14 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                     disabled={isProcessing}
                                     className="ui-btn ui-btn-ghost flex-1"
                                 >
-                                    拒绝
+                                    menolak
                                 </button>
                                 <button
                                     onClick={() => handleAccept(selectedRequest)}
                                     disabled={isProcessing}
                                     className="ui-btn ui-btn-success flex-1"
                                 >
-                                    {isProcessing ? "处理中..." : "接受"}
+                                    {isProcessing ? "Pengolahan..." : "menerima"}
                                 </button>
                             </div>
                         </div>
@@ -429,7 +429,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
             {isAddFriendOpen && (
                 <div style={{ position: 'absolute', inset: 0, zIndex: 9999, background: '#ffffff' }}>
                 <div style={{ position: 'absolute', inset: 0, background: 'var(--c-page-body-bg)' }}>
-                <PageShell title="添加朋友" onBack={() => { setIsAddFriendOpen(false); if (addFromCardRef.current) { addFromCardRef.current = false; onPendingAddContactBack?.(); } }}>
+                <PageShell title="menambahkan teman" onBack={() => { setIsAddFriendOpen(false); if (addFromCardRef.current) { addFromCardRef.current = false; onPendingAddContactBack?.(); } }}>
                     {!addResult && addResult !== null && (
                         <div className="page-menu">
                             <div className="menu-group">
@@ -437,7 +437,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-icon)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                                     <input
                                         autoFocus
-                                        placeholder="微信号/手机号"
+                                        placeholder="ID WeChat/Nomor ponsel"
                                         value={addQuery}
                                         onChange={(e) => { setAddQuery(e.target.value); setAddResult(undefined); }}
                                         className="ui-input ui-input-inline"
@@ -460,7 +460,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                                         </div>
                                         <div className="menu-label-group">
-                                            <span className="menu-label">搜索：<span className="text-[var(--c-success)]">{addQuery}</span></span>
+                                            <span className="menu-label">mencari:{" "}<span className="text-[var(--c-success)]">{addQuery}</span></span>
                                         </div>
                                     </button>
                                 )}
@@ -468,7 +468,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                             {!mascotSettings.chatEnabled && (
                                 <div className="menu-group" style={{ marginTop: 12 }}>
                                     <div className="menu-item" style={{ pointerEvents: "none" }}>
-                                        <span className="menu-desc">可添加的内置助手</span>
+                                        <span className="menu-desc">Pembantu bawaan yang dapat ditambahkan</span>
                                     </div>
                                     <button
                                         className="menu-item"
@@ -486,8 +486,8 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                             <img src={mascotAvatarUrl} className="w-full h-full object-contain p-[2px]" alt="" />
                                         </div>
                                         <div className="menu-label-group" style={{ minWidth: 0 }}>
-                                            <span className="menu-label">AI助手</span>
-                                            <span className="menu-desc">重新添加后不会自动打招呼</span>
+                                            <span className="menu-label">asisten AI</span>
+                                            <span className="menu-desc">Tidak akan menyapa secara otomatis setelah menambahkan kembali</span>
                                         </div>
                                     </button>
                                 </div>
@@ -495,7 +495,7 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                         </div>
                     )}
                     {addResult === null && (
-                        <div className="ui-empty"><span className="menu-desc">该用户不存在</span></div>
+                        <div className="ui-empty"><span className="menu-desc">Pengguna ini tidak ada</span></div>
                     )}
                     {addResult && !isSendingAdd && (
                         <div className="page-menu">
@@ -510,24 +510,24 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                     </div>
                                     <div className="menu-label-group">
                                         <div className="ts-18 font-bold text-[var(--c-text-title)] mb-1">{addResult.name || "UNNAMED"}</div>
-                                        <div className="menu-desc">微信号: {addResult.wechatID || "N/A"}</div>
-                                        <div className="menu-desc">个性签名: {addResult.persona ? addResult.persona.slice(0, 30) + (addResult.persona.length > 30 ? "..." : "") : "暂无"}</div>
+                                        <div className="menu-desc">ID WeChat: {addResult.wechatID || "N/A"}</div>
+                                        <div className="menu-desc">Tanda tangan yang dipersonalisasi: {addResult.persona ? addResult.persona.slice(0, 30) + (addResult.persona.length > 30 ? "..." : "") : "Belum ada"}</div>
                                     </div>
                                 </div>
                             </div>
-                            <button onClick={() => setIsSendingAdd(true)} className="ui-btn ui-btn-success w-full">添加到通讯录</button>
+                            <button onClick={() => setIsSendingAdd(true)} className="ui-btn ui-btn-success w-full">Tambahkan ke buku alamat</button>
                         </div>
                     )}
                     {isSendingAdd && addResult && (
                         <div className="page-menu">
-                            <p className="menu-group-desc mx-0">发送添加朋友申请</p>
+                            <p className="menu-group-desc mx-0">Kirim permintaan pertemanan</p>
                             <div className="menu-group">
                                 <div className="menu-item !items-start">
                                     <textarea
                                         autoFocus
                                         value={greetingText}
                                         onChange={e => setGreetingText(e.target.value)}
-                                        placeholder="输入打招呼信息..."
+                                        placeholder="Masukkan pesan ucapan Anda..."
                                         className="ui-textarea ui-input-inline min-h-[60px]"
                                     />
                                     <button onClick={() => setGreetingText("")} className="ui-bare-btn text-[var(--c-icon)]">
@@ -544,13 +544,13 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                         const newSession = createOrGetSession(addResult.id);
                                         const isReAdd = loadChatMessages(newSession.id).length > 0;
                                         const charIdentity = resolveUserIdentity(addResult.id, "chat");
-                                        const userName = charIdentity?.name || identity?.name || "你";
+                                        const userName = charIdentity?.name || identity?.name || "Anda";
                                         if (isReAdd) {
-                                            const charName = addResult.name || "用户";
-                                            pushChatMessage({ sessionId: newSession.id, role: "system", content: `${userName}向${charName}发起了好友申请\n${charName}通过了好友申请`, status: "sent" });
+                                            const charName = addResult.name || "pengguna";
+                                            pushChatMessage({ sessionId: newSession.id, role: "system", content: `${userName} Terhadap ${charName} Memulai permintaan pertemanan\n ${charName} Melewati permintaan pertemanan`, status: "sent" });
                                             kvSet(PENDING_REPLY_PREFIX + newSession.id, "1");
                                         } else {
-                                            pushChatMessage({ sessionId: newSession.id, role: "system", content: `${userName}已添加了${addResult.name || "用户"}，现在可以开始聊天了。`, status: "sent" });
+                                            pushChatMessage({ sessionId: newSession.id, role: "system", content: `${userName} Sudah ditambahkan ${addResult.name || "pengguna"} , sekarang Anda dapat mulai mengobrol.`, status: "sent" });
                                         }
                                         if (greetingText.trim()) {
                                             pushChatMessage({ sessionId: newSession.id, role: "user", content: greetingText.trim(), status: "sent" });
@@ -561,8 +561,8 @@ export function ChatContactsList({ onCloseApp, onSelectSession, onSelectMascot, 
                                         setIsAddFriendOpen(false);
                                     }}
                                     className="ui-btn ui-btn-success w-full"
-                                >发送</button>
-                                <button onClick={() => setIsSendingAdd(false)} className="ui-btn ui-btn-ghost w-full">取消</button>
+                                >mengirim</button>
+                                <button onClick={() => setIsSendingAdd(false)} className="ui-btn ui-btn-ghost w-full">Batal</button>
                             </div>
                         </div>
                     )}

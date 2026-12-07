@@ -7,8 +7,8 @@ import type { MenstrualDayState } from "@/lib/menstrual-storage";
 import { formatIsoDate, parseIsoDate, timeToMinutes } from "@/lib/calendar-utils";
 import { getLunarInfoByIso } from "@/lib/lunar";
 
-const WEEKDAY_CN = ["日", "一", "二", "三", "四", "五", "六"];
-const WEEK_LABEL = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const WEEKDAY_CN = ["hari", "satu", "dua", "tiga", "Empat", "lima", "enam"];
+const WEEK_LABEL = ["Minggu", "pada hari Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const HOUR_H = 48;
 const DAY_MS = 86400000;
 const STRIP_RADIUS = 8;   // 周条 ±8 周
@@ -313,7 +313,7 @@ export function CalendarDetailPage({
   };
 
   const selectedDate = parseIsoDate(selectedIso);
-  const backLabel = `${selectedDate.getMonth() + 1}月`;
+  const backLabel = `${selectedDate.getMonth() + 1} bulan`;
 
   return (
     <div className="calendar-page calendar-page-detail">
@@ -322,11 +322,11 @@ export function CalendarDetailPage({
           <span aria-hidden="true">‹</span> {backLabel}
         </button>
         <span className="calendar-topbar-space" />
-        <button type="button" className="calendar-icon-btn" onClick={onOpenDaysPicker} aria-label="每页天数">
+        <button type="button" className="calendar-icon-btn" onClick={onOpenDaysPicker} aria-label="hari per halaman">
           <Columns2 size={17} />
         </button>
         {onOpenCycleSettings ? (
-          <button type="button" className="calendar-icon-btn" onClick={onOpenCycleSettings} aria-label="周期设置">
+          <button type="button" className="calendar-icon-btn" onClick={onOpenCycleSettings} aria-label="Pengaturan periode">
             <Settings2 size={17} />
           </button>
         ) : null}
@@ -356,7 +356,7 @@ export function CalendarDetailPage({
                   data-date={iso}
                   data-today={iso === todayIso ? "true" : undefined}
                   onClick={() => applySelection(iso, { fromStrip: true })}
-                  aria-label={`${d.getMonth() + 1}月${d.getDate()}日`}
+                  aria-label={`${d.getMonth() + 1} bulan ${d.getDate()} hari`}
                 >
                   <span className="calendar-strip-num">{d.getDate()}</span>
                   <span className="calendar-strip-lunar">{lunar?.cellLabel ?? ""}</span>
@@ -385,12 +385,12 @@ export function CalendarDetailPage({
               <div key={iso} className="calendar-tl-day-head" data-today={iso === todayIso ? "true" : undefined}>
                 {daysPerPage >= 5 ? (
                   <>
-                    <b>{d.getDate()}日</b>
+                    <b>{d.getDate()}{" "}hari</b>
                     <span>{WEEK_LABEL[d.getDay()]}</span>
                   </>
                 ) : (
                   <>
-                    <b>{d.getMonth() + 1}月{d.getDate()}日 – {WEEK_LABEL[d.getDay()]}</b>
+                    <b>{d.getMonth() + 1}{" "}bulan{" "}{d.getDate()}{" "}hari - {WEEK_LABEL[d.getDay()]}</b>
                     <span>{lunar ? `${lunar.monthLabel}${lunar.isFirstDay ? "" : lunar.dayLabel}` : ""}</span>
                   </>
                 )}
@@ -455,7 +455,7 @@ export function CalendarDetailPage({
 
       <div className="calendar-float-bar">
         <button type="button" className="calendar-pill-btn" onClick={gotoToday}>
-          今天
+          Hari ini
         </button>
       </div>
     </div>

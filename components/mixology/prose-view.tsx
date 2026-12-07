@@ -99,7 +99,7 @@ function renderParagraph(paragraph: MixProseParagraph, key: number, dialogue?: M
                                 className="mix-say-btn"
                                 key={action.key}
                                 title={action.title}
-                                aria-label={action.title || "对白按钮"}
+                                aria-label={action.title || "Tombol Dialog"}
                                 data-state={dialogue.states?.[`${action.key}|${segmentId}`] || undefined}
                                 onClick={() => dialogue.onTap(action.key, segmentId, said)}
                             >

@@ -1,0 +1,401 @@
+
+01685	Jam
+01687	Batas waktu tunggu posting otomatis
+01688	Komentar pertama tertunda
+01691	Waktu tunggu antar komentar berturut-turut
+01692	Probabilitas komentar
+01693	Probabilitas karakter memberikan komentar setelah melihat unggahan tersebut.
+01694	Seperti probabilitas
+01695	Probabilitas bahwa suatu karakter akan menyukai postingan tersebut setelah melihatnya.
+01696	penundaan interaksi NPC
+01697	Penundaan interaksi NPC dengan Moments
+01698	Balasan karakter terhadap komentar NPC tertunda.
+01699	Waktu tunggu sebelum karakter membalas komentar NPC.
+01700	Terjemahan dwibahasa untuk WeChat Moments
+01701	Postingan, komentar, dan balasan dalam bahasa asing akan secara otomatis disertai dengan terjemahan bahasa Mandarin.
+01702	Petunjuk dwibahasa untuk Momen WeChat
+01703	Peran posting otomatis
+01704	Tertutup
+01705	Posting otomatis untuk setiap karakter
+01706	Semua karakter teman akan secara otomatis memposting secara berkala.
+01707	Belum ada karakter teman.
+01708	Posting sekarang
+01709	Proses posting sedang berlangsung...
+01710	Pilih karakter dan langsung posting pesan di WeChat Moments.
+01711	Pos (
+01712	Tugas berbasis cloud telah dimulai.
+01713	Tugas cloud telah dinonaktifkan dan tidak menggunakan kuota; cukup buka kembali untuk mengaktifkannya.
+01714	Memulai...
+01715	Fitur ini sudah diaktifkan. Anda dapat mengklik "Uji" untuk memverifikasi apakah saluran terhubung.
+01716	Proses startup gagal.
+01717	Notifikasi push offline kini dinonaktifkan dan perangkat ini tidak akan lagi menerimanya.
+01718	Notifikasi push uji coba telah dijadwalkan: Hentikan proses latar belakang sekarang, pengiriman akan dilakukan dalam waktu sekitar 6 detik.
+01719	Pengiriman gagal.
+01720	Silakan pilih sebuah karakter.
+01721	Silakan masukkan durasi keheningan yang valid.
+01722	Batas waktu diam minimal adalah 1 menit.
+01723	Maksimal 72 jam.
+01724	Aturan lokal telah disimpan; notifikasi push offline sedang dijadwalkan...
+01725	Dibuat: Lebih dari
+01726	Jika tidak ada kabar, mereka akan secara proaktif menghubungi Anda; notifikasi push offline dari sisi server dijadwalkan.
+01727	Aturan lokal telah dibuat, tetapi notifikasi push offline tidak berhasil dijadwalkan.
+01728	Silakan masukkan rentang waktu yang valid.
+01729	Setidaknya harus ada jeda 1 menit.
+01730	Interval maksimumnya adalah 7 hari.
+01731	Ambil inisiatif untuk menghubungi
+01732	Pengatur waktu lokal tersimpan, menjadwalkan notifikasi push offline...
+01733	Dibuat:
+01734	Mereka kemudian akan menghubungi Anda secara proaktif; pemberitahuan push offline dari server telah dijadwalkan.
+01735	Notifikasi push terjadwal lokal telah dibuat, tetapi notifikasi push offline tidak berhasil dijadwalkan.
+01736	Ratu
+01737	Jam
+01738	Beberapa menit kemudian
+01739	Dorongan offline
+01740	Lokasi lari
+01741	Sebarkan ke Supabase saya
+01742	Pemesanan, pembuatan, dan pengembalian secara offline menggunakan Supabase Anda sendiri.
+01743	Dikerahkan
+01744	Tidak dikerahkan
+01745	Memindahkan
+01746	Menyebarkan
+01747	Tugas Awan
+01748	Reservasi offline hanya akan diterbitkan saat aplikasi diaktifkan; konsumsi tanpa kuota akan dinonaktifkan saat aplikasi dimatikan.
+01749	Dorongan sistem
+01750	Meskipun proses latar belakang telah ditutup, notifikasi sistem (untuk perangkat ini) akan tetap dikirimkan.
+01751	tes
+01752	Periode tenang
+01753	Selama periode waktu yang ditentukan, jika karakter tersebut tidak secara proaktif mengirimkan notifikasi, balasan Anda tidak akan terpengaruh.
+01754	Periode waktu
+01755	Versi aplikasi ini memiliki saluran notifikasi push bawaan dan secara otomatis mengambil alih notifikasi push offline; cukup aktifkan izin notifikasi sistem, dan Anda dapat mengklik "Uji" untuk memverifikasi.
+01756	Fitur ini tidak didukung di lingkungan saat ini. Untuk iOS, harap tambahkan terlebih dahulu ke layar beranda Anda, lalu buka dari layar beranda sebelum meluncurkannya.
+01757	Pesan proaktif terjadwal
+01758	Metode pemicu
+01759	Jika tidak ada kabar dalam waktu lama (bisa terulang)
+01760	Setelah waktu tertentu (sekali)
+01761	Peran
+01762	Pilih karakter...
+01763	Berapa lama setelahnya?
+01764	Keheningan melampaui
+01765	Membuat...
+01766	Jika Anda tidak mengirim pesan dalam waktu lama, mereka akan berinisiatif menghubungi Anda; jika Anda tidak membalas, paling banyak mereka hanya akan mengirim beberapa pesan.
+01767	Setiap kali, hitungan dimulai ulang setelah balasan. Satu aturan per peran.
+01768	Hanya satu instance dari setiap karakter yang disimpan pada satu waktu; membuat karakter baru akan menggantikan karakter lama. Proses latar belakang ditutup, dan server mengambil alih pembuatan dan pengiriman (pengiriman offline harus diaktifkan).
+01769	Terjadwal
+01770	0 menit
+01771	Keheningan melampaui
+01772	(Penembakan terus menerus)
+01773	Mereka berinisiatif menghubungi Anda ketika sudah lama tidak ada kabar.
+01774	Mereka akan datang menemui Anda pada waktu yang telah ditentukan.
+01775	Lingkungan saat ini tidak mendukung kamera.
+01776	Tidak dapat mengakses kamera
+01777	Harap nyalakan kamera Anda terlebih dahulu.
+01778	Tidak dapat mengganti kamera
+01779	Saya untuk
+01780	Memulai panggilan video
+01781	Selama panggilan video
+01782	Saya mengakhiri panggilan video tersebut.
+01783	Kembali dan
+01784	panggilan video
+01785	Klik untuk kembali ke panggilan.
+01786	mempersempit panggilan
+01787	Ubah ukuran layar
+01788	Klik untuk mengubah ukuran layar
+01789	Mintalah pihak lain untuk menjawab lagi.
+01790	Mengenali...
+01791	Matikan kamera.
+01792	Nyalakan kamera
+01793	Kamera menyala
+01794	Kamera mati
+01795	Beralih antara kamera depan dan belakang
+01796	Kamera harus dinyalakan terlebih dahulu.
+01797	Aktifkan mikrofon
+01798	Matikan mikrofon
+01799	Mikrofon dimatikan.
+01800	Mikrofon menyala
+01801	Aktifkan suara speaker.
+01802	Pembicara senyap
+01803	Speaker dimatikan.
+01804	Pembicara tentang
+01805	Saya menolak panggilan video tersebut.
+01806	Saya membatalkan panggilan video tersebut.
+01807	Memulai panggilan suara
+01808	Saya menutup panggilan suara tersebut.
+01809	panggilan suara
+01810	Tekan dan tahan mikrofon di bawah untuk berbicara.
+01811	Saya menolak panggilan suara tersebut.
+01812	Saya membatalkan panggilan suara tersebut.
+01813	emas hitam
+01814	grafit
+01815	abu-abu perak
+01816	kartu tabungan
+01817	Transfer ke rekening gagal.
+01818	Transfer keluar dari rekening gagal.
+01819	Transfer gagal.
+01820	Penarikan dana gagal.
+01821	Tabungan
+01822	Kartu bank ditambahkan secara manual oleh pengguna.
+01823	Penghapusan gagal.
+01824	Transfer keluar rekening
+01825	Ditransfer ke akun
+01826	Tarik tunai ke kartu bank.
+01827	Transfer saldo kartu bank
+01828	Jumlah penarikan
+01829	Jumlah yang Ditransfer
+01830	Konfirmasi Transfer
+01831	Konfirmasi Transfer
+01832	Konfirmasi penarikan
+01833	Manajemen Keseimbangan
+01834	Amplop merah, transfer, dan pembayaran saldo menggunakan metode ini secara default.
+01835	Sungai kecil
+01836	Transfer
+01837	Penarikan
+01838	kartu bank
+01839	Kartu Baru
+01840	Saldo kartu bank saat ini
+01841	Air mengalir
+01842	Saldo, informasi kartu bank, dan pembayaran belanja disinkronkan secara real time.
+01843	Belum ada riwayat transaksi.
+01844	Tetap
+01845	Kartu Saat Ini
+01846	Keseimbangan
+01847	Kartu bank saat ini
+01848	Pilih kartu bank
+01849	Kartu bank baru
+01850	Saldo tidak mungkin negatif.
+01851	Nama Kartu
+01852	Angka terakhir
+01853	Saldo awal
+01854	Tambahkan kartu bank
+01855	Hapus kartu bank ini?
+01856	Setelah penghapusan, saldo kartu dan riwayat transaksi akan dihapus dari manajemen saldo.
+01857	Rantai Pikiran Tersembunyi
+01858	Setelah diaktifkan, titik masuk ke rantai pemikiran akan sepenuhnya disembunyikan.
+01859	Teks bahasa asing secara otomatis menyertakan terjemahan bahasa Mandarin.
+01860	Lipat Cina
+01861	Edit petunjuk dwibahasa
+01862	Menyegarkan desktop
+01863	Hapus tampilan desktop saat ini?
+01864	Setelah konfirmasi, latar belakang desktop yang tersimpan dalam cache untuk karakter ini akan dihapus. Penyegaran berikutnya tidak akan memuat konten desktop lama.
+01865	Konfirmasi jelas
+01866	Pencarian Editor untuk Prompt Dwibahasa di Ponsel
+01867	Hal ini hanya memengaruhi pembuatan teks dwibahasa pada halaman pencarian di ponsel.
+01868	Periksa catatan telepon
+01869	Memeriksa catatan telepon akan memasukkan ingatan jangka pendek karakter yang bersangkutan.
+01870	Hapus catatan ini
+01871	Hapus riwayat pencarian telepon karakter ini?
+01872	Setelah dihapus, catatan-catatan ini tidak akan lagi dimasukkan ke dalam memori jangka pendek karakter dan tidak dapat dipulihkan. Lanjutkan?
+01873	mengalir
+01874	menginvestasikan
+01875	Kredit
+01876	Hari ini
+01877	Akun dan Perubahan Terbaru
+01878	Memperbarui aset
+01879	Tidak ada aset yang tersedia.
+01880	Klik untuk menyegarkan dan menyinkronkan catatan aset.
+01881	aktiva
+01882	Perubahan hari ini
+01883	Kartu Aset
+01884	Pembayaran
+01885	Detail
+01886	Keamanan
+01887	Air mengalir
+01888	Perubahan Terbaru
+01889	Akun Terkait
+01890	Akun
+01891	Nomor transaksi
+01892	Deskripsi catatan
+01893	Apakah informasi aset sudah jelas?
+01894	Setelah konfirmasi, cache aset saat ini akan dihapus. Pembaruan selanjutnya tidak akan menyertakan konten aset lama.
+01895	Kemarin
+01896	hari
+01897	10.000 tayangan
+01898	Bermain
+01899	Catatan sejarah
+01900	mengumpulkan
+01901	Menyegarkan Bilibili
+01902	Menyinkronkan aktivitas Bilibili...
+01903	Tidak ada konten Bilibili yang tersedia.
+01904	Segarkan halaman untuk menyinkronkan riwayat tontonan dan favorit.
+01905	Saat ini tidak dapat memproses konten Bilibili.
+01906	101.000 pengikut, 240 video
+01907	Pada waktu itu
+01908	Alasan mengoleksi
+01909	Perasaan batin
+01910	Hapus konten Bilibili?
+01911	Setelah konfirmasi, cache Bilibili saat ini akan dihapus. Penyegaran selanjutnya tidak akan mengembalikan konten Bilibili yang lama.
+01912	Browser
+01913	Sejarah dan Favorit
+01914	Menyegarkan peramban
+01915	Tidak ada konten yang tersedia untuk dilihat.
+01916	Segarkan untuk menyinkronkan riwayat dan favorit
+01917	Saat ini tidak dapat memproses konten browser.
+01918	Favorit
+01919	Tidak ada riwayat
+01920	Tidak ada catatan koleksi.
+01921	Konteks
+01922	jantung
+01923	Hapus konten browser?
+01924	Setelah konfirmasi, cache browser saat ini akan dihapus. Penyegaran berikutnya tidak akan memuat konten penjelajahan lama.
+01925	rakyat
+01926	Minggu
+01927	Senin
+01928	Selasa
+01929	Rabu
+01930	Kamis
+01931	Jumat
+01932	Sabtu
+01933	Aktif baru-baru ini
+01934	Aktif baru-baru ini
+01935	Percakapan, obrolan grup, dan Momen
+01936	Obrolan yang menyegarkan
+01937	Tidak ada konten obrolan yang tersedia.
+01938	Segarkan halaman untuk menyinkronkan percakapan, obrolan grup, Momen, dan kontak.
+01939	Disematkan
+01940	Bisu
+01941	Hapus isi obrolan?
+01942	Konfirmasi akan menghapus cache obrolan saat ini. Penyegaran berikutnya tidak akan memuat konten obrolan lama.
+01943	pesan kesalahan:
+01944	Output AI asli:
+01945	Ups, maaf~ Sinkronisasi data gagal~
+01946	Periksa penyebabnya
+01947	Output mentah AI
+01948	Buku, film, dan musik
+01949	Album Foto
+01950	Sepuluh ribu
+01951	kacang
+01952	Tanggapan
+01953	Komentar
+01954	Douban
+01955	Douban yang menyegarkan
+01956	Sinkronisasi dengan Douban...
+01957	Tidak ada konten Douban yang tersedia.
+01958	Segarkan halaman untuk menyinkronkan profil dan umpan aktivitas Anda.
+01959	Saat ini tidak dapat memproses konten Douban.
+01960	Waktu pendaftaran
+01961	Perhatian
+01962	Ingin melihat
+01963	Ingin membaca
+01964	halaman depan
+01965	kelompok
+01966	pasar
+01967	milikku
+01968	Konten Douban jelas?
+01969	Setelah konfirmasi, cache Douban saat ini akan dihapus. Penyegaran selanjutnya tidak akan memuat konten Douban lama.
+tahun 1970	bekerja
+01971	menyukai
+01972	Pesanan Saya
+01973	Janji temu saya
+01974	Menyaksikan sejarah
+01975	Pusat Kreator
+tahun 1976	Semua fitur
+Tahun 1977	ID Douyin:
+Tahun 1978	... Memperluas
+Tahun 1979	membagikan
+Tahun 1980	Runtuh
+Tahun 1981	Memperluas
+Tahun 1982	Soundtrack asli
+Tahun 1983	TikTok
+Tahun 1984	Karya, koleksi, dan kesukaan
+01985	Menyegarkan Douyin
+Tahun 1986	Menyinkronkan halaman beranda...
+Tahun 1987	Tidak ada konten Douyin yang tersedia.
+Tahun 1988	Segarkan halaman untuk menyinkronkan halaman beranda Anda, simpan karya favorit Anda, dan sukai karya tersebut.
+01989	Dipuji
+Tahun 1990	Saling Mengikuti
+Tahun 1991	Edit Beranda
+tahun 1992	Tidak ada konten yang tersedia.
+Tahun 1993	Orang-orang sedang melihat-lihat
+Tahun 1994	Jelajahi
+Tahun 1995	Analisis video
+tahun 1996	Saya menantikan komentar Anda.
+Tahun 1997	Lanjutkan ke Harian
+tahun 1998	Komentar layar penuh
+Tahun 1999	Kolom komentar telah ditutup.
+02000	1 komentar
+Tahun 2001	Saya suka berkomentar
+Tahun 2002	Belum ada komentar.
+Tahun 2003	Konten TikTok yang jelas?
+Tahun 2004	Setelah konfirmasi, cache Douyin saat ini akan dihapus. Penyegaran selanjutnya tidak akan memuat konten Douyin lama.
+Tahun 2005	Cari email
+Tahun 2006	Segarkan Email
+Tahun 2007	Hapus cache
+Tahun 2008	utama
+Tahun 2009	Menyegarkan...
+Tahun 2010	Tidak ada konten email yang tersedia.
+Tahun 2011	Klik refresh untuk menyinkronkan kotak masuk dan riwayat email.
+Tahun 2012	Tulis email
+Tahun 2013	Kotak Masuk
+Tahun 2014	Kirimkan kepada saya
+Tahun 2015	Maju
+Tahun 2016	Isi email yang jelas?
+Tahun 2017	Setelah konfirmasi, cache email saat ini akan dihapus. Penyegaran berikutnya tidak akan memuat konten email lama.
+Tahun 2018	Instagram yang diperbarui
+Tahun 2019	Belum ada konten Instagram.
+Tahun 2020	Segarkan halaman untuk menyinkronkan halaman beranda dan postingan.
+Tahun 2021	Konten Instagram saat ini tidak dapat diuraikan.
+Tahun 2022	Konten Instagram yang jelas?
+Tahun 2023	Setelah konfirmasi, cache Instagram saat ini akan dihapus. Penyegaran berikutnya tidak akan menampilkan kembali konten Instagram lama.
+Tahun 2024	Kode verifikasi
+02025	Pengingat pembayaran
+02026	Pemberitahuan Logistik
+02027	Pesan Layanan
+02028	Notifikasi dan SMS
+02029	Informasi yang menyegarkan
+02030	Cari SMS dan Notifikasi
+02031	Tidak ada informasi yang tersedia.
+02032	Klik untuk menyegarkan dan menyinkronkan SMS dan notifikasi.
+02033	Konten informasi tersebut tidak dapat diuraikan saat ini.
+02034	Belum dibaca
+02035	Isi pesan jelas?
+02036	Setelah konfirmasi, cache informasi saat ini akan dihapus. Penyegaran berikutnya tidak akan membawa informasi lama.
+02037	Baru-baru ini dimainkan
+02038	Daftar Putar
+02039	Riwayat pemutaran, lagu favorit, dan ringkasan daftar putar.
+02040	menunjukkan"
+02041	Dunia batin dari 》
+02042	kepala
+02043	Musik yang menyegarkan
+02044	Tidak ada musik yang tersedia.
+02045	Segarkan halaman untuk menyinkronkan daftar putar yang baru saja Anda putar dan halaman mendengarkan pribadi Anda.
+02046	Daftar Putar Unggulan
+02047	Saya mendengarkan bulan ini
+02048	Preferensi terkini:
+02049	Favoritku
+02050	Navigasi Musik
+02051	kepala·
+02052	Sudah tersimpan
+02053	Tutup pikiran batinmu
+02054	Konten musik yang jernih?
+02055	Setelah konfirmasi, cache musik saat ini akan dihapus. Penyegaran berikutnya tidak akan memuat musik lama.
+02056	Memo penyegaran
+02057	Tidak ada isi memo yang tersedia.
+02058	Segarkan Sinkronisasi Memo
+02059	✓ Disematkan
+02060	Hapus memo itu?
+02061	Konfirmasi akan menghapus cache memo saat ini. Penyegaran berikutnya tidak akan membawa konten memo lama.
+02062	terkini
+02063	pesan suara
+02064	panggilan masuk
+02065	Panggilan keluar
+02066	Tidak terjawab
+02067	Kontak Terbaru dan Panggilan Tak Terjawab
+02068	Daftar Kontak dan Berkas Agen
+02069	Arsip Pesan Suara
+02070	Menyegarkan ponsel
+02071	Tidak ada konten panggilan telepon yang tersedia.
+02072	Segarkan halaman untuk menyinkronkan panggilan dan pesan suara terbaru.
+02073	Konten panggilan tidak dapat diuraikan saat ini.
+02074	Cari kontak atau nomor telepon
+02075	Penyimpanan
+02076	Navigasi Telepon
+02077	Apakah isi panggilan sudah jelas?
+02078	Setelah konfirmasi, cache telepon saat ini akan dihapus. Penyegaran selanjutnya tidak akan memuat informasi panggilan telepon lama.
+02079	Album foto dan kenangan
+02080	Album yang menyegarkan
+02081	Tidak ada foto yang tersedia.
+02082	Segarkan halaman untuk menyinkronkan album dan foto terbaru.
+02083	Album
+02084	Foto
+02085	Bagian Album Foto
+02086	Terpilih
+02087	Album Foto

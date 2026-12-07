@@ -7,8 +7,8 @@ import type { MenstrualDayState } from "@/lib/menstrual-storage";
 import { formatIsoDate } from "@/lib/calendar-utils";
 import { getLunarInfoByIso } from "@/lib/lunar";
 
-const MONTH_CN = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
-const WEEKDAY_CN = ["日", "一", "二", "三", "四", "五", "六"];
+const MONTH_CN = ["Januari", "Februari", "Berbaris", "April", "Mungkin", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const WEEKDAY_CN = ["hari", "satu", "dua", "tiga", "Empat", "lima", "enam"];
 
 type MonthCell = {
   iso: string;
@@ -147,7 +147,7 @@ export function CalendarMonthPage({
               className="calendar-month-label"
               style={{ "--label-offset": `${(block.firstWeekday / 7) * 100}%` } as CSSProperties}
             >
-              <strong data-current={block.ym === todayYm ? "true" : undefined}>{block.month + 1}月</strong>
+              <strong data-current={block.ym === todayYm ? "true" : undefined}>{block.month + 1}{" "}bulan</strong>
             </div>
             {block.weeks.map((week, wi) => (
               <div key={wi} className="calendar-month-week">
@@ -161,7 +161,7 @@ export function CalendarMonthPage({
                       className="calendar-month-cell"
                       data-today={cell.iso === todayIso ? "true" : undefined}
                       style={{ gridColumnStart: cell.weekday + 1 }}
-                      aria-label={`${block.month + 1}月${cell.day}日${items?.length ? `，${items.length}个日程` : ""}`}
+                      aria-label={`${block.month + 1} bulan ${cell.day} hari ${items?.length ? `，${items.length} jadwal` : ""}`}
                       onClick={() => onPickDay(cell.iso)}
                     >
                       <span className="calendar-month-num">{cell.day}</span>
@@ -182,12 +182,12 @@ export function CalendarMonthPage({
       {/* 顶部玻璃悬浮层：周几及以上区域，日历内容从下方透出 */}
       <div className="calendar-month-header" ref={headerRef}>
         <div className="calendar-apple-topbar">
-          <button type="button" className="calendar-pill-btn calendar-back-btn" onClick={onClose} aria-label="返回桌面">
+          <button type="button" className="calendar-pill-btn calendar-back-btn" onClick={onClose} aria-label="Kembali ke desktop">
             <ChevronLeft size={19} />
-            {titleYear}年
+            {titleYear}{" "}Tahun
           </button>
           <span className="calendar-topbar-space" />
-          <button type="button" className="calendar-icon-btn" onClick={onOpenTheme} aria-label="主题与自定义">
+          <button type="button" className="calendar-icon-btn" onClick={onOpenTheme} aria-label="Tema dan penyesuaian">
             <Palette size={17} />
           </button>
         </div>
@@ -209,7 +209,7 @@ export function CalendarMonthPage({
 
       <div className="calendar-float-bar">
         <button type="button" className="calendar-pill-btn" onClick={() => scrollToYm(todayYm, true)}>
-          今天
+          Hari ini
         </button>
       </div>
     </div>

@@ -102,23 +102,23 @@ async function claimDeliverySlot(userId: string): Promise<boolean> {
 
 export async function POST(request: Request) {
     try {
-        if (!getSupabaseServerConfig()) return fail("Supabase 环境变量未配置。", 503);
+        if (!getSupabaseServerConfig()) return fail("Variabel lingkungan Supabase tidak dikonfigurasi.", 503);
 
         const body = await request.json().catch(() => ({})) as Record<string, unknown>;
         const token = cleanAccountText(body.token, 100);
-        if (!token) return fail("缺少 token。", 400);
+        if (!token) return fail("Tokennya hilang.", 400);
 
         const actionId = cleanAccountText(body.actionId, 100);
         const actionName = cleanAccountText(body.actionName, 60);
         const commandId = cleanAccountText(body.commandId, 100);
         const resultUrl = cleanAccountText(body.resultUrl, 600);
-        if (!actionId || !actionName || !commandId || !resultUrl) return fail("快捷动作参数不完整。", 400);
-        if (!SHORTCUT_COMMAND_ID_PATTERN.test(commandId)) return fail("命令 ID 无效。", 400);
+        if (!actionId || !actionName || !commandId || !resultUrl) return fail("Parameter tindakan pintasan tidak lengkap.", 400);
+        if (!SHORTCUT_COMMAND_ID_PATTERN.test(commandId)) return fail("ID perintah tidak valid.", 400);
 
         const args = body.arguments && typeof body.arguments === "object" && !Array.isArray(body.arguments)
             ? body.arguments as Record<string, unknown>
             : {};
-        if (JSON.stringify(args).length > MAX_ARGS_BYTES) return fail("快捷动作参数过大。", 413);
+        if (JSON.stringify(args).length > MAX_ARGS_BYTES) return fail("Parameter tindakan pintasan terlalu besar.", 413);
 
         const config = await supabaseRestFetch<BridgeConfigRow[]>(
             `push_bridge_config?bridge_token=eq.${encodeSupabaseFilter(token)}`
@@ -127,13 +127,13 @@ export async function POST(request: Request) {
         // 这是公开路由：库的原始报错只写日志，不回给调用方
         if (!config.ok) {
             console.warn("[DeliverEmail] bridge config lookup failed:", config.error);
-            return fail("服务暂时不可用。", 500);
+            return fail("Layanan ini untuk sementara tidak tersedia.", 500);
         }
         const row = config.data[0];
-        if (!row?.user_id) return fail("令牌无效。", 403);
+        if (!row?.user_id) return fail("Tokennya tidak valid.", 403);
 
         if (!resultUrlAllowed(resultUrl, row.cloud_origin)) {
-            return fail("结果回传地址不在该账号登记的个人云源站上。", 403);
+            return fail("Akibatnya, alamat pengirim tidak ada di stasiun Yunyuan pribadi yang didaftarkan untuk akun tersebut.", 403);
         }
 
         // 只放行客户端登记过的邮件动作。站点看不到个人云的命令表，没有这道白名单
@@ -141,13 +141,13 @@ export async function POST(request: Request) {
         // 快捷指令——而快捷指令是用户自己登记的，不能假定它一定无害。
         const allowedActionIds = Array.isArray(row.email_action_ids) ? row.email_action_ids : [];
         if (!allowedActionIds.includes(actionId)) {
-            return fail("该动作不在此账号登记的云端代发白名单内。", 403);
+            return fail("Tindakan ini tidak ada dalam daftar putih pengiriman cloud yang terdaftar untuk akun ini.", 403);
         }
 
         const recipient = await getVerifiedShortcutEmailRecipient(row.user_id);
-        if (!recipient) return fail("请先验证接收邮箱。", 409);
+        if (!recipient) return fail("Harap verifikasi alamat email penerima terlebih dahulu.", 409);
 
-        if (!await claimDeliverySlot(row.user_id)) return fail("云端代发邮件过于频繁，请稍后再试。", 429);
+        if (!await claimDeliverySlot(row.user_id)) return fail("Cloud terlalu sering mengirim email, coba lagi nanti.", 429);
 
         // 正文与前台同构：iOS 自动化按主题里的动作标签分流，按 JSON 取参数与回传地址。
         await sendShortcutEmail({
@@ -164,7 +164,7 @@ export async function POST(request: Request) {
         // 其余错误可能带库结构细节，公开路由上一律收敛成一句话。
         const configurationIssue = /尚未配置|收件邮箱/.test(message);
         return NextResponse.json(
-            { ok: false, delivered: false, error: configurationIssue ? message : "代发邮件失败。" },
+            { ok: false, delivered: false, error: configurationIssue ? message : "Gagal mengirim email atas nama Anda." },
             { status: configurationIssue ? 503 : 500 },
         );
     }

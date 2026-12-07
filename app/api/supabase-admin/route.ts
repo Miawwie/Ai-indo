@@ -75,21 +75,21 @@ async function upstreamMessage(response: Response, operation: string): Promise<s
 
   let guidance: string;
   if (response.status === 401) {
-    guidance = "Supabase 未接受这个 Access Token。请确认粘贴的是令牌页生成的完整 Token，且令牌尚未过期。";
+    guidance = "Supabase tidak menerima Token Akses ini. Harap konfirmasi bahwa Token lengkap yang dihasilkan oleh halaman token telah ditempel, dan token belum kedaluwarsa.";
   } else if (response.status === 403) {
-    guidance = `Access Token 已被识别，但缺少“${operation}”所需权限。请检查令牌的组织/项目范围与授权权限。`;
+    guidance = `Token Akses dikenali tetapi hilang " ${operation} "Izin yang diperlukan. Silakan periksa ruang lingkup organisasi/proyek dan izin otorisasi token.`;
   } else if (response.status === 429) {
-    guidance = "Supabase 请求过于频繁，请稍候一分钟再试。";
+    guidance = "Permintaan Supabase terlalu sering, harap tunggu sebentar dan coba lagi.";
   } else if (response.status >= 500) {
-    guidance = "Supabase 管理服务暂时异常，请稍后再试。";
+    guidance = "Layanan manajemen Supabase untuk sementara tidak normal, silakan coba lagi nanti.";
   } else {
-    guidance = `Supabase 未能完成“${operation}”。`;
+    guidance = `Supabase gagal diselesaikan" ${operation}”。`;
   }
 
   return [
     guidance,
-    `失败步骤：${operation}（HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}）`,
-    detail ? `Supabase 原始提示：${detail}` : "Supabase 没有返回更多错误信息。",
+    `Langkah-langkah kegagalan: ${operation}（HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}）`,
+    detail ? `Tip asli Supabase: ${detail}` : "Supabase tidak mengembalikan pesan kesalahan lebih lanjut.",
   ].join("\n");
 }
 
@@ -107,7 +107,7 @@ async function managementFetch(token: string, path: string, init?: RequestInit):
 async function handleOrganizations(token: string): Promise<NextResponse> {
   const response = await managementFetch(token, "/organizations");
   if (!response.ok) {
-    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "读取组织列表") }, { status: response.status });
+    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "Baca daftar organisasi") }, { status: response.status });
   }
   const data = await response.json() as Array<{ id?: unknown; slug?: unknown; name?: unknown }>;
   const organizations = (Array.isArray(data) ? data : [])
@@ -138,12 +138,12 @@ async function handleCreateProject(
     }),
   });
   if (!response.ok) {
-    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "创建个人云项目") }, { status: response.status });
+    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "Buat proyek cloud pribadi") }, { status: response.status });
   }
   const data = await response.json() as { id?: unknown; ref?: unknown; status?: unknown };
   const projectRef = typeof data.ref === "string" ? data.ref : typeof data.id === "string" ? data.id : "";
   if (!cleanProjectRef(projectRef)) {
-    return NextResponse.json({ ok: false, error: "Supabase 已创建项目，但没有返回有效的项目标识。" }, { status: 502 });
+    return NextResponse.json({ ok: false, error: "Supabase membuat proyek tetapi tidak mengembalikan ID proyek yang valid." }, { status: 502 });
   }
   return NextResponse.json({
     ok: true,
@@ -155,7 +155,7 @@ async function handleCreateProject(
 async function handleProjectStatus(token: string, projectRef: string): Promise<NextResponse> {
   const response = await managementFetch(token, `/projects/${projectRef}`);
   if (!response.ok) {
-    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "查询个人云项目状态") }, { status: response.status });
+    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "Kueri status proyek cloud pribadi") }, { status: response.status });
   }
   const data = await response.json() as { status?: unknown };
   return NextResponse.json({ ok: true, status: typeof data.status === "string" ? data.status : "" });
@@ -183,7 +183,7 @@ async function handleAssertDedicatedProject(token: string, projectRef: string): 
     }),
   });
   if (!response.ok) {
-    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "检查目标数据库") }, { status: response.status });
+    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "Periksa basis data target") }, { status: response.status });
   }
   const rows = await response.json().catch(() => null) as Array<{ deployment_guard?: unknown }> | null;
   const guard = Array.isArray(rows) && typeof rows[0]?.deployment_guard === "string"
@@ -191,12 +191,12 @@ async function handleAssertDedicatedProject(token: string, projectRef: string): 
     : "";
   if (guard === "shared-project-blocked") {
     return NextResponse.json(
-      { ok: false, error: "检测到该项目包含其他业务表，已中止个人云部署。请使用新建的独立 Supabase 项目。" },
+      { ok: false, error: "Terdeteksi bahwa proyek tersebut berisi tabel bisnis lain dan penerapan cloud pribadi telah dibatalkan. Silakan gunakan proyek Supabase mandiri yang baru." },
       { status: 409 },
     );
   }
   if (guard !== "personal-cloud-safe-v2") {
-    return NextResponse.json({ ok: false, error: "无法确认目标项目为独立个人云，已中止部署。" }, { status: 502 });
+    return NextResponse.json({ ok: false, error: "Tidak dapat memastikan bahwa proyek target adalah cloud pribadi independen, penerapan telah dibatalkan." }, { status: 502 });
   }
   return NextResponse.json({ ok: true });
 }
@@ -204,7 +204,7 @@ async function handleAssertDedicatedProject(token: string, projectRef: string): 
 async function handleApiKeys(token: string, projectRef: string): Promise<NextResponse> {
   const response = await managementFetch(token, `/projects/${projectRef}/api-keys?reveal=true`);
   if (!response.ok) {
-    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "读取项目密钥") }, { status: response.status });
+    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "Baca kunci proyek") }, { status: response.status });
   }
   const data = await response.json() as Array<{ name?: unknown; api_key?: unknown; type?: unknown }>;
   const rows = Array.isArray(data) ? data : [];
@@ -216,7 +216,7 @@ async function handleApiKeys(token: string, projectRef: string): Promise<NextRes
   const serviceRoleKey = pick((row) => row.name === "service_role") || pick((row) => row.type === "secret");
   if (!serviceRoleKey) {
     return NextResponse.json(
-      { ok: false, error: "该项目没有可用的 service_role/secret key，请改用手动填写。" },
+      { ok: false, error: "Tidak ada kunci service_role/rahasia yang tersedia untuk proyek ini, harap isi secara manual." },
       { status: 404 },
     );
   }
@@ -229,7 +229,7 @@ async function handleRunSql(token: string, projectRef: string, sql: string): Pro
     body: JSON.stringify({ query: sql, read_only: false }),
   });
   if (!response.ok) {
-    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "执行个人云初始化 SQL") }, { status: response.status });
+    return NextResponse.json({ ok: false, error: await upstreamMessage(response, "Jalankan inisialisasi cloud pribadi SQL") }, { status: response.status });
   }
   return NextResponse.json({ ok: true });
 }
@@ -239,40 +239,40 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     payload = await request.json() as AdminPayload;
   } catch {
-    return NextResponse.json({ ok: false, error: "请求体不是合法 JSON。" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Isi permintaan bukan JSON yang valid." }, { status: 400 });
   }
 
   const token = cleanToken(payload.token);
-  if (!token) return NextResponse.json({ ok: false, error: "缺少 Access Token。" }, { status: 400 });
+  if (!token) return NextResponse.json({ ok: false, error: "Token Akses tidak ada." }, { status: 400 });
 
   try {
     if (payload.action === "organizations") return await handleOrganizations(token);
     if (payload.action === "create_project") {
       const organizationSlug = cleanOrganizationSlug(payload.organizationSlug);
-      if (!organizationSlug) return NextResponse.json({ ok: false, error: "组织标识不合法。" }, { status: 400 });
+      if (!organizationSlug) return NextResponse.json({ ok: false, error: "ID organisasi adalah ilegal." }, { status: 400 });
       return await handleCreateProject(token, organizationSlug, cleanRegionCode(payload.regionCode));
     }
 
     const projectRef = cleanProjectRef(payload.projectRef);
-    if (!projectRef) return NextResponse.json({ ok: false, error: "项目标识不合法。" }, { status: 400 });
+    if (!projectRef) return NextResponse.json({ ok: false, error: "ID proyek adalah ilegal." }, { status: 400 });
 
     if (payload.action === "project_status") return await handleProjectStatus(token, projectRef);
     if (payload.action === "assert_dedicated_project") return await handleAssertDedicatedProject(token, projectRef);
     if (payload.action === "api_keys") return await handleApiKeys(token, projectRef);
     if (payload.action === "run_sql") {
       const sql = typeof payload.sql === "string" ? payload.sql : "";
-      if (!sql.trim()) return NextResponse.json({ ok: false, error: "缺少要执行的 SQL。" }, { status: 400 });
-      if (sql.length > 100_000) return NextResponse.json({ ok: false, error: "SQL 过长。" }, { status: 400 });
+      if (!sql.trim()) return NextResponse.json({ ok: false, error: "SQL tidak ada untuk dieksekusi." }, { status: 400 });
+      if (sql.length > 100_000) return NextResponse.json({ ok: false, error: "SQL terlalu panjang." }, { status: 400 });
       return await handleRunSql(token, projectRef, sql);
     }
-    return NextResponse.json({ ok: false, error: "未知操作。" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Operasi tidak diketahui." }, { status: 400 });
   } catch (error) {
     const detail = safeErrorText(error instanceof Error ? error.message : String(error));
     return NextResponse.json({
       ok: false,
       error: [
-        "暂时无法连接 Supabase 管理接口，请检查网络后重试。",
-        detail ? `本地连接提示：${detail}` : "没有可用的连接错误详情。",
+        "Untuk sementara tidak dapat terhubung ke antarmuka manajemen Supabase, silakan periksa jaringan dan coba lagi.",
+        detail ? `Kiat koneksi lokal: ${detail}` : "Tidak ada detail kesalahan koneksi yang tersedia.",
       ].join("\n"),
     }, { status: 502 });
   }

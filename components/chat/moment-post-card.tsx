@@ -101,7 +101,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
     const userIdentity = resolveUserIdentity(contextCharId, "chat");
 
     const getCharName = (charId: string): string => {
-        return chars.find(c => c.id === charId)?.name ?? "未知";
+        return chars.find(c => c.id === charId)?.name ?? "tidak dikenal";
     };
 
     const getCharAvatar = (charId: string): string | null => {
@@ -110,7 +110,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
 
     const getAuthorName = (authorType: "user" | "character" | "npc", authorId: string, authorName?: string): string => {
         if (authorType === "npc") return authorName!;
-        return authorType === "user" ? (userIdentity?.name ?? "我") : getCharName(authorId);
+        return authorType === "user" ? (userIdentity?.name ?? "SAYA") : getCharName(authorId);
     };
 
     const getAuthorAvatar = (authorType: "user" | "character" | "npc", authorId: string): string | null => {
@@ -270,7 +270,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
     const handleRegeneratePhotoWithPrompt = useCallback(() => {
         const nextDescription = photoPromptDraft.trim();
         if (!nextDescription) {
-            setPhotoRetryError("提示词不能为空");
+            setPhotoRetryError("Kata cepat tidak boleh kosong");
             return;
         }
         const latestHasRef = hasCharacterReferenceImage(characterId);
@@ -322,8 +322,8 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                     ref={postActionsBtnRef}
                     className="feed-post-more-btn p-1 text-[var(--c-icon)] opacity-70"
                     type="button"
-                    aria-label="更多操作"
-                    title="更多操作"
+                    aria-label="Lebih banyak tindakan"
+                    title="Lebih banyak tindakan"
                     onClick={(event) => {
                         event.stopPropagation();
                         setShowPostActions(prev => !prev);
@@ -335,7 +335,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                     <div ref={postActionsRef} className="feed-post-action-menu" onClick={event => event.stopPropagation()}>
                         <button type="button" onClick={openPostEditor}>
                             <Pencil size={14} strokeWidth={1.75} />
-                            <span>编辑动态</span>
+                            <span>Sunting pembaruan</span>
                         </button>
                         {onRequestDelete && (
                             <button
@@ -347,7 +347,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                 }}
                             >
                                 <Trash2 size={14} strokeWidth={1.75} />
-                                <span>删除动态</span>
+                                <span>Hapus pembaruan</span>
                             </button>
                         )}
                     </div>
@@ -389,7 +389,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                     />
                 )}
                 {resolvedPhotoUrl && photoRegenerating && (
-                    <div className="ts-12 text-[var(--c-icon)] opacity-80">图片重新生成中…</div>
+                    <div className="ts-12 text-[var(--c-icon)] opacity-80">Gambar sedang dibuat ulang...</div>
                 )}
                 {fallbackPhotoDescription && (
                     <div className="feed-post-photo-retry-stack">
@@ -403,7 +403,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                             </div>
                         </div>
                         {post.photoGenerationStatus === "pending" && (
-                            <div className="ts-12 text-[var(--c-icon)] opacity-80">图片生成中…</div>
+                            <div className="ts-12 text-[var(--c-icon)] opacity-80">Gambar sedang dibuat…</div>
                         )}
                     </div>
                 )}
@@ -421,14 +421,14 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                 <div className="modal-overlay" data-ui="modal" onClick={() => setShowPhotoPromptEditor(false)}>
                     <div className="modal-dialog feed-post-photo-prompt-dialog" data-ui="modal-dialog" onClick={e => e.stopPropagation()}>
                         <div className="modal-header" data-ui="modal-header">
-                            <h3 className="modal-title">重新生成图片</h3>
+                            <h3 className="modal-title">Regenerasi gambar</h3>
                         </div>
                         <div className="modal-body feed-post-photo-prompt-body" data-ui="modal-body">
                             <textarea
                                 className="ui-textarea feed-post-photo-prompt-textarea"
                                 value={photoPromptDraft}
                                 onChange={e => setPhotoPromptDraft(e.target.value)}
-                                placeholder="输入图片提示词"
+                                placeholder="Masukkan kata prompt gambar"
                                 disabled={photoRegenerating}
                             />
                             {hasRef ? (
@@ -439,21 +439,21 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                         disabled={photoRegenerating}
                                         onChange={e => setPhotoUseReferenceDraft(e.target.checked)}
                                     />
-                                    <span>使用角色参考图（角色出镜）</span>
+                                    <span>Gunakan gambar referensi karakter (karakter muncul)</span>
                                 </label>
                             ) : (
-                                <div className="chat-generated-image-prompt-empty-hint">该角色未配置参考图</div>
+                                <div className="chat-generated-image-prompt-empty-hint">Tidak ada gambar referensi yang dikonfigurasi untuk peran ini</div>
                             )}
                             {photoRetryError && <div className="feed-post-photo-retry-error">{photoRetryError}</div>}
                         </div>
                         <div className="modal-footer" data-ui="modal-footer">
-                            <button className="ui-btn ui-btn-ghost" onClick={() => setShowPhotoPromptEditor(false)}>取消</button>
+                            <button className="ui-btn ui-btn-ghost" onClick={() => setShowPhotoPromptEditor(false)}>Batal</button>
                             <button
                                 className="ui-btn ui-btn-action"
                                 disabled={photoRegenerating || !photoPromptDraft.trim()}
                                 onClick={handleRegeneratePhotoWithPrompt}
                             >
-                                生成
+                                menghasilkan
                             </button>
                         </div>
                     </div>
@@ -472,25 +472,25 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                 <div className="modal-overlay" data-ui="modal" onClick={() => setEditingPostOpen(false)}>
                     <div className="modal-dialog feed-post-edit-dialog" data-ui="modal-dialog" onClick={e => e.stopPropagation()}>
                         <div className="modal-header" data-ui="modal-header">
-                            <h3 className="modal-title">编辑动态</h3>
+                            <h3 className="modal-title">Sunting pembaruan</h3>
                         </div>
                         <div className="modal-body feed-post-edit-body" data-ui="modal-body">
                             <label className="feed-post-edit-field">
-                                <span>正文</span>
+                                <span>teks</span>
                                 <textarea
                                     className="ui-textarea feed-post-edit-textarea"
                                     value={postContentDraft}
                                     onChange={e => setPostContentDraft(e.target.value)}
-                                    placeholder="输入动态正文"
+                                    placeholder="Masukkan teks dinamis"
                                 />
                             </label>
                             <label className="feed-post-edit-field">
-                                <span>图片描述</span>
+                                <span>Deskripsi gambar</span>
                                 <textarea
                                     className="ui-textarea feed-post-edit-textarea feed-post-edit-textarea-small"
                                     value={postPhotoDescDraft}
                                     onChange={e => setPostPhotoDescDraft(e.target.value)}
-                                    placeholder="不需要图片描述时留空"
+                                    placeholder="Biarkan kosong jika tidak diperlukan deskripsi gambar"
                                 />
                             </label>
                             <label className="feed-post-edit-check">
@@ -500,21 +500,21 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                     disabled={!postPhotoDescDraft.trim()}
                                     onChange={e => setPostUseReferenceDraft(e.target.checked)}
                                 />
-                                <span>图片使用角色参考图</span>
+                                <span>Gambar menggunakan gambar referensi karakter</span>
                             </label>
                             <label className="feed-post-edit-field">
-                                <span>地点</span>
+                                <span>Tempat</span>
                                 <input
                                     className="ui-input feed-post-edit-input"
                                     value={postLocationDraft}
                                     onChange={e => setPostLocationDraft(e.target.value)}
-                                    placeholder="不显示地点时留空"
+                                    placeholder="Biarkan kosong untuk tidak menampilkan lokasi"
                                 />
                             </label>
                         </div>
                         <div className="modal-footer" data-ui="modal-footer">
-                            <button className="ui-btn ui-btn-ghost" onClick={() => setEditingPostOpen(false)}>取消</button>
-                            <button className="ui-btn ui-btn-action" disabled={!postContentDraft.trim()} onClick={handlePostEditSave}>保存</button>
+                            <button className="ui-btn ui-btn-ghost" onClick={() => setEditingPostOpen(false)}>Batal</button>
+                            <button className="ui-btn ui-btn-action" disabled={!postContentDraft.trim()} onClick={handlePostEditSave}>Simpan</button>
                         </div>
                     </div>
                 </div>,
@@ -525,16 +525,16 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                 <div className="modal-overlay" data-ui="modal" onClick={() => setEditingComment(null)}>
                     <div className="modal-dialog feed-post-edit-dialog" data-ui="modal-dialog" onClick={e => e.stopPropagation()}>
                         <div className="modal-header" data-ui="modal-header">
-                            <h3 className="modal-title">编辑评论</h3>
+                            <h3 className="modal-title">Komentar editorial</h3>
                         </div>
                         <div className="modal-body feed-post-edit-body" data-ui="modal-body">
                             <label className="feed-post-edit-field">
-                                <span>评论内容</span>
+                                <span>Konten komentar</span>
                                 <textarea
                                     className="ui-textarea feed-post-edit-textarea feed-post-edit-textarea-small"
                                     value={commentDraft}
                                     onChange={e => setCommentDraft(e.target.value)}
-                                    placeholder="输入评论内容"
+                                    placeholder="Masukkan konten komentar"
                                 />
                             </label>
                         </div>
@@ -546,9 +546,9 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                     setCommentDraft("");
                                 }}
                             >
-                                取消
+                                Batal
                             </button>
-                            <button className="ui-btn ui-btn-action" disabled={!commentDraft.trim()} onClick={handleCommentEditSave}>保存</button>
+                            <button className="ui-btn ui-btn-action" disabled={!commentDraft.trim()} onClick={handleCommentEditSave}>Simpan</button>
                         </div>
                     </div>
                 </div>,
@@ -557,17 +557,17 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
 
             {deleteCommentTarget && (
                 <ConfirmDialog
-                    title="删除这条评论？"
+                    title="Hapus komentar ini?"
                     message={(() => {
                         const descendantCount = getCommentDescendantCount(deleteCommentTarget.id);
                         return descendantCount > 0
-                            ? `这条评论下还有 ${descendantCount} 条回复，删除后会一并删除。`
-                            : "删除后无法恢复。";
+                            ? `Ada komentar lain di bawah ini ${descendantCount} Balasan akan dihapus bersamaan setelah penghapusan.`
+                            : "Itu tidak dapat dipulihkan setelah dihapus.";
                     })()}
                     icon={Trash2}
                     variant="danger"
-                    confirmLabel="删除"
-                    cancelLabel="取消"
+                    confirmLabel="Hapus"
+                    cancelLabel="Batal"
                     onConfirm={handleConfirmCommentDelete}
                     onCancel={() => setDeleteCommentTarget(null)}
                 />
@@ -606,7 +606,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                 <Heart size={15} strokeWidth={1.75} />
                             </span>
                             <span className="feed-like-summary-text opacity-90">
-                                {likeNames.join("、")}{likeNames.length > 0 ? " 赞了" : ""}
+                                {likeNames.join("、")}{likeNames.length > 0 ? " Menyukai" : ""}
                             </span>
                         </div>
                     )}
@@ -642,7 +642,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                                     <div className="feed-comment-body ts-15 leading-[1.55] text-[var(--c-text-title)]">
                                                         {rootReplyName && (
                                                             <>
-                                                                <span className="feed-comment-reply-prefix">回复 </span>
+                                                                <span className="feed-comment-reply-prefix">membalas </span>
                                                                 <span className="feed-comment-reply-target ts-14 font-normal text-[var(--c-text)] opacity-70">{rootReplyName}</span>
                                                                 <span className="feed-comment-reply-colon">：</span>
                                                             </>
@@ -659,21 +659,21 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                                     <span className="feed-comment-time whitespace-nowrap mr-4">{formatTimeAgo(root.createdAt)}</span>
                                                     <button
                                                         type="button"
-                                                        title="回复"
-                                                        aria-label="回复评论"
+                                                        title="membalas"
+                                                        aria-label="Balas komentar"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleReply(root);
                                                         }}
                                                         className="feed-comment-reply-btn"
                                                     >
-                                                        回复
+                                                        membalas
                                                     </button>
                                                     <div className="ml-auto flex items-center gap-1 -mr-[6px]">
                                                         <button
                                                             type="button"
-                                                            title="编辑"
-                                                            aria-label="编辑评论"
+                                                            title="sunting"
+                                                            aria-label="Komentar editorial"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 openCommentEditor(root);
@@ -684,8 +684,8 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            title="删除"
-                                                            aria-label="删除评论"
+                                                            title="Hapus"
+                                                            aria-label="Hapus komentar"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 setDeleteCommentTarget(root);
@@ -727,7 +727,7 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                                                     <div className="feed-comment-body ts-15 leading-[1.55] text-[var(--c-text-title)]">
                                                                         {replyTargetName && (
                                                                             <>
-                                                                                <span className="feed-comment-reply-prefix">回复 </span>
+                                                                                <span className="feed-comment-reply-prefix">membalas </span>
                                                                                 <span className="feed-comment-reply-target ts-14 font-normal text-[var(--c-text)] opacity-70">{replyTargetName}</span>
                                                                                 <span className="feed-comment-reply-colon">：</span>
                                                                             </>
@@ -744,21 +744,21 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                                                     <span className="feed-comment-time whitespace-nowrap mr-4">{formatTimeAgo(reply.createdAt)}</span>
                                                                     <button
                                                                         type="button"
-                                                                        title="回复"
-                                                                        aria-label="回复评论"
+                                                                        title="membalas"
+                                                                        aria-label="Balas komentar"
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             handleReply(reply);
                                                                         }}
                                                                         className="feed-comment-reply-btn"
                                                                     >
-                                                                        回复
+                                                                        membalas
                                                                     </button>
                                                                     <div className="ml-auto flex items-center gap-1 -mr-[6px]">
                                                                         <button
                                                                             type="button"
-                                                                            title="编辑"
-                                                                            aria-label="编辑评论"
+                                                                            title="sunting"
+                                                                            aria-label="Komentar editorial"
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 openCommentEditor(reply);
@@ -769,8 +769,8 @@ export function MomentPostCard({ post, onUpdate, onRequestDelete, onOpenCommentC
                                                                         </button>
                                                                         <button
                                                                             type="button"
-                                                                            title="删除"
-                                                                            aria-label="删除评论"
+                                                                            title="Hapus"
+                                                                            aria-label="Hapus komentar"
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 setDeleteCommentTarget(reply);
@@ -834,7 +834,7 @@ function MomentInlineBilingualText({
                 }}
                 aria-expanded={expanded}
             >
-                {expanded ? "收起中文" : "中文"}
+                {expanded ? "Tutup bahasa Cina" : "Cina"}
             </button>
             {expanded && (
                 <span className="feed-inline-translation whitespace-pre-wrap break-words" style={{ color: translationColor }}>
@@ -853,12 +853,12 @@ function formatTimeAgo(isoStr: string): string {
     const then = new Date(isoStr).getTime();
     const diff = Math.floor((now - then) / 1000);
 
-    if (diff < 60) return "刚刚";
-    if (diff < 3600) return `${Math.floor(diff / 60)}分钟前`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}小时前`;
-    if (diff < 172800) return "昨天";
-    if (diff < 604800) return `${Math.floor(diff / 86400)}天前`;
+    if (diff < 60) return "hanya";
+    if (diff < 3600) return `${Math.floor(diff / 60)} beberapa menit yang lalu`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)} beberapa jam yang lalu`;
+    if (diff < 172800) return "Kemarin";
+    if (diff < 604800) return `${Math.floor(diff / 86400)} beberapa hari yang lalu`;
 
     const d = new Date(isoStr);
-    return `${d.getMonth() + 1}月${d.getDate()}日`;
+    return `${d.getMonth() + 1} bulan ${d.getDate()} hari`;
 }

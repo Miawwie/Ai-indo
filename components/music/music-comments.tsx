@@ -24,7 +24,7 @@ type SortMode = "hot" | "new";
 
 function formatLikes(value: number): string {
     if (!Number.isFinite(value) || value <= 0) return "";
-    if (value >= 10000) return `${Math.round(value / 1000) / 10}万`;
+    if (value >= 10000) return `${Math.round(value / 1000) / 10} ribu`;
     return String(value);
 }
 
@@ -34,15 +34,15 @@ function formatCommentTime(ts: number): string {
     const now = new Date();
     const diff = now.getTime() - ts;
     const minutes = Math.floor(diff / 60000);
-    if (minutes < 1) return "刚刚";
-    if (minutes < 60) return `${minutes}分钟前`;
+    if (minutes < 1) return "hanya";
+    if (minutes < 60) return `${minutes} beberapa menit yang lalu`;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours}小时前`;
+    if (hours < 24) return `${hours} beberapa jam yang lalu`;
     const days = Math.floor(hours / 24);
-    if (days < 7) return `${days}天前`;
+    if (days < 7) return `${days} beberapa hari yang lalu`;
     const sameYear = date.getFullYear() === now.getFullYear();
-    const md = `${date.getMonth() + 1}月${date.getDate()}日`;
-    return sameYear ? md : `${date.getFullYear()}年${md}`;
+    const md = `${date.getMonth() + 1} bulan ${date.getDate()} hari`;
+    return sameYear ? md : `${date.getFullYear()} Tahun ${md}`;
 }
 
 export default function MusicCommentsPage({ songId, title, artist, coverUrl, resType = 0, onClose }: Props) {
@@ -108,7 +108,7 @@ export default function MusicCommentsPage({ songId, title, artist, coverUrl, res
             // Optimistic prepend to the latest list
             setComments(prev => [{
                 id: -Date.now(),
-                userName: "我",
+                userName: "SAYA",
                 content,
                 likedCount: 0,
                 time: Date.now(),
@@ -130,7 +130,7 @@ export default function MusicCommentsPage({ songId, title, artist, coverUrl, res
                         <path d="M15 19 8 12l7-7" />
                     </svg>
                 </button>
-                <b>评论</b>
+                <b>Komentar</b>
                 {total > 0 && <span className="mcmt-total">({total.toLocaleString()})</span>}
             </div>
 
@@ -149,27 +149,27 @@ export default function MusicCommentsPage({ songId, title, artist, coverUrl, res
 
             {/* Sort pills */}
             <div className="mcmt-sorts">
-                <button className="mcmt-sort" {...(sort === "hot" ? { "data-on": "" } : {})} onClick={() => setSort("hot")}>最热</button>
-                <button className="mcmt-sort" {...(sort === "new" ? { "data-on": "" } : {})} onClick={() => setSort("new")}>最新</button>
+                <button className="mcmt-sort" {...(sort === "hot" ? { "data-on": "" } : {})} onClick={() => setSort("hot")}>Terpopuler</button>
+                <button className="mcmt-sort" {...(sort === "new" ? { "data-on": "" } : {})} onClick={() => setSort("new")}>Terbaru</button>
             </div>
 
             {/* Comment list */}
             <div className="mcmt-list">
                 {loading ? (
-                    <div className="mcmt-hint">加载评论中...</div>
+                    <div className="mcmt-hint">Memuat komentar...</div>
                 ) : list.length === 0 ? (
-                    <div className="mcmt-hint">还没有评论，来抢沙发</div>
+                    <div className="mcmt-hint">Belum ada komentar, jadilah yang pertama</div>
                 ) : (
                     <>
                         {list.map(c => <CommentItem key={c.id} comment={c} songId={songId} resType={resType} />)}
                         {sort === "new" && hasMore && (
                             <button className="mcmt-more" onClick={loadMore} disabled={loadingMore}>
-                                {loadingMore ? "加载中..." : "加载更多评论"}
+                                {loadingMore ? "memuat..." : "Muat lebih banyak komentar"}
                             </button>
                         )}
                         {sort === "hot" && hotComments.length > 0 && (
                             <button className="mcmt-more" onClick={() => setSort("new")}>
-                                查看全部 {total.toLocaleString()} 条评论
+                                Lihat semua {total.toLocaleString()} komentar
                             </button>
                         )}
                     </>
@@ -180,14 +180,14 @@ export default function MusicCommentsPage({ songId, title, artist, coverUrl, res
             <div className="mcmt-input-bar">
                 <input
                     className="mcmt-input"
-                    placeholder="说点什么…"
+                    placeholder="Katakan sesuatu..."
                     value={draft}
                     maxLength={140}
                     onChange={e => setDraft(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && handleSend()}
                 />
                 <button className="mcmt-send" onClick={handleSend} disabled={sending || !draft.trim()}>
-                    {sending ? "…" : "发送"}
+                    {sending ? "…" : "mengirim"}
                 </button>
             </div>
 
@@ -234,16 +234,16 @@ function CommentItem({ comment, songId, resType = 0 }: { comment: NeteaseComment
                 </div>
                 {(comment.replyCount ?? 0) > 0 && (
                     <button className="mcmt-replies-toggle" onClick={toggleReplies}>
-                        {expanded ? "收起回复" : `查看 ${comment.replyCount} 条回复`}
+                        {expanded ? "Tutup balasan" : `Lihat ${comment.replyCount} balasan`}
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={expanded ? { transform: "rotate(180deg)" } : undefined}><path d="m6 9 6 6 6-6" /></svg>
                     </button>
                 )}
                 {expanded && (
                     <div className="mcmt-replies">
                         {loadingReplies ? (
-                            <div className="mcmt-hint mcmt-hint-small">加载回复...</div>
+                            <div className="mcmt-hint mcmt-hint-small">Memuat balasan...</div>
                         ) : (replies || []).length === 0 ? (
-                            <div className="mcmt-hint mcmt-hint-small">暂无回复</div>
+                            <div className="mcmt-hint mcmt-hint-small">Belum ada balasan</div>
                         ) : (replies || []).map(r => (
                             <div key={r.id} className="mcmt-reply">
                                 <b>{r.userName}：</b>{r.content}

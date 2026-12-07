@@ -52,7 +52,7 @@ export function KindGlyph({ kind, size = 26 }: { kind: MixMaterialKind; size?: n
  * 圆片里的字才不会和名字对不上。
  */
 export function AuthorAvatar({ name, avatar, size = 32 }: { name?: string; avatar?: string; size?: number }) {
-    const display = (name ?? "").trim() || "我";
+    const display = (name ?? "").trim() || "SAYA";
     if (avatar) {
         // eslint-disable-next-line @next/next/no-img-element
         return <img className="mix-avatar" src={avatar} alt={display} style={{ width: size, height: size }} />;
@@ -173,7 +173,7 @@ export function MatCard({
                     <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
                     {badge ? <span className="mix-mat-badge">{badge}</span> : null}
                     {/* 带可执行逻辑的种类：点开之前就让人看见 */}
-                    {mixKindRunsActiveCode(kind) ? <span className="mix-mat-badge" data-tone="code">含可执行逻辑</span> : null}
+                    {mixKindRunsActiveCode(kind) ? <span className="mix-mat-badge" data-tone="code">Mengandung logika yang dapat dieksekusi</span> : null}
                 </div>
                 {hook ? <div className="mix-mat-hook">{hook}</div> : null}
                 <TagLine tags={tags} className="mix-mat-tags" />
@@ -189,7 +189,7 @@ export function MatCard({
 export function MixConfirm({
     title,
     body,
-    confirmText = "确定",
+    confirmText = "OK",
     tone,
     onConfirm,
     onCancel,
@@ -207,7 +207,7 @@ export function MixConfirm({
                 <div className="mix-confirm-title">{title}</div>
                 {body ? <div className="mix-confirm-body">{body}</div> : null}
                 <div className="mix-confirm-actions">
-                    <button type="button" className="mix-confirm-btn" onClick={onCancel}>取消</button>
+                    <button type="button" className="mix-confirm-btn" onClick={onCancel}>Batal</button>
                     <button type="button" className="mix-confirm-btn" data-tone={tone ?? "primary"} onClick={onConfirm}>{confirmText}</button>
                 </div>
             </div>
@@ -233,7 +233,7 @@ export function SealedNote({ hook, canvas, charName }: { hook?: string; canvas?:
         const filled = applyMixMacros(canvas, charName ?? "", MIX_DEFAULT_USER_NAME, undefined, { escapeHtml: true });
         return <div className="mix-canvas-block"><MixRichText text={filled} /></div>;
     }
-    return <DetailField label="一句话介绍" value={hook} />;
+    return <DetailField label="Deskripsi singkat" value={hook} />;
 }
 
 export function DetailField({ label, value, code }: { label: string; value?: string; code?: boolean }) {
@@ -251,66 +251,66 @@ export function MaterialDetail({ material }: { material: MixMaterial }) {
         const card = material as MixCharacterCard;
         return (
             <>
-                <DetailField label="一句话介绍" value={card.hook} />
+                <DetailField label="Deskripsi singkat" value={card.hook} />
                 {isMixCardFreeform(card) ? (
                     // 一框式：两段正文各一块，作者自己排的 ## 小节原样展示
                     <>
-                        <DetailField label="角色资料" value={card.profileText} />
-                        <DetailField label="世界与剧情" value={card.worldText} />
+                        <DetailField label="Profil Karakter" value={card.profileText} />
+                        <DetailField label="Dunia & Alur Cerita" value={card.worldText} />
                     </>
                 ) : (
                     <>
-                        <DetailField label="基础信息" value={card.baseInfo} />
-                        <DetailField label="性格" value={card.personality} />
-                        <DetailField label="外貌" value={card.appearance} />
-                        <DetailField label="背景" value={card.background} />
-                        <DetailField label="世界观" value={card.worldview} />
-                        <DetailField label="初始认知" value={card.cognition} />
-                        <DetailField label="关系与身份" value={card.relations} />
-                        <DetailField label="当前剧情" value={card.plot} />
-                        <DetailField label="附加设定" value={card.extra} />
+                        <DetailField label="Informasi Dasar" value={card.baseInfo} />
+                        <DetailField label="karakter" value={card.personality} />
+                        <DetailField label="Penampilan" value={card.appearance} />
+                        <DetailField label="Latar Belakang" value={card.background} />
+                        <DetailField label="Pandangan Dunia" value={card.worldview} />
+                        <DetailField label="Kognisi Awal" value={card.cognition} />
+                        <DetailField label="Hubungan & Identitas" value={card.relations} />
+                        <DetailField label="Alur Cerita Saat Ini" value={card.plot} />
+                        <DetailField label="Pengaturan Tambahan" value={card.extra} />
                     </>
                 )}
-                <DetailField label="开场白" value={card.openings.map((o, i) => `${card.openings.length > 1 ? `〔${i + 1}〕` : ""}${o}`).join("\n\n")} />
+                <DetailField label="Dialog Pembuka" value={card.openings.map((o, i) => `${card.openings.length > 1 ? `〔${i + 1}〕` : ""}${o}`).join("\n\n")} />
             </>
         );
     }
     if (material.kind === "persona") {
         return (
             <>
-                <DetailField label="一句话介绍" value={material.hook} />
-                <DetailField label="你的名字" value={material.userName} />
-                <DetailField label="用户人设" value={material.content} />
+                <DetailField label="Deskripsi singkat" value={material.hook} />
+                <DetailField label="Nama Anda" value={material.userName} />
+                <DetailField label="Persona Pengguna" value={material.content} />
             </>
         );
     }
     if (material.kind === "ticket") {
         return (
             <>
-                <DetailField label="一句话介绍" value={material.hook} />
+                <DetailField label="Deskripsi singkat" value={material.hook} />
                 {/* 详情页先看效果再看字段：用作者留的示例数据就地渲染一遍 */}
                 <MixPreviewInline
-                    label="预览小票"
+                    label="Pratinjau struk"
                     guide={false}
                     target={{ kind: "ticket", html: material.renderHtml, raw: material.previewRaw ?? "" }}
                     disabled={!material.renderHtml?.trim()}
                 />
-                <DetailField label="输出契约" value={material.contract} />
-                <DetailField label="渲染代码" value={material.renderHtml} code />
+                <DetailField label="kontrak ekspor" value={material.contract} />
+                <DetailField label="Kode Render" value={material.renderHtml} code />
             </>
         );
     }
     if (material.kind === "garnish") {
         return (
             <>
-                <DetailField label="一句话介绍" value={material.hook} />
+                <DetailField label="Deskripsi singkat" value={material.hook} />
                 <MixPreviewInline
-                    label="试穿看看"
+                    label="Coba pratinjau"
                     guide={false}
                     target={{ kind: "garnish", css: material.css }}
                     disabled={!material.css?.trim()}
                 />
-                <DetailField label="外观 CSS" value={material.css} code />
+                <DetailField label="CSS Tampilan" value={material.css} code />
             </>
         );
     }
@@ -318,32 +318,32 @@ export function MaterialDetail({ material }: { material: MixMaterial }) {
         const encoreHtml = mixEncoreRenderHtml(material);
         return (
             <>
-                <DetailField label="一句话介绍" value={material.hook} />
+                <DetailField label="Deskripsi singkat" value={material.hook} />
                 <MixPreviewInline
-                    label="跑一下"
+                    label="Jalankan"
                     guide={false}
                     target={{ kind: "encore", html: encoreHtml, raw: material.previewRaw }}
                     disabled={!encoreHtml.trim()}
                 />
-                <DetailField label="输出契约" value={material.contract} />
-                <DetailField label="渲染代码" value={encoreHtml} code />
+                <DetailField label="kontrak ekspor" value={material.contract} />
+                <DetailField label="Kode Render" value={encoreHtml} code />
             </>
         );
     }
     if (material.kind === "filter") {
         return (
             <>
-                <DetailField label="一句话介绍" value={material.hook} />
+                <DetailField label="Deskripsi singkat" value={material.hook} />
                 <MixPreviewInline
-                    label="试跑规则"
+                    label="Aturan Uji Coba"
                     guide={false}
                     target={{ kind: "filter", rules: material.rules }}
                     disabled={!material.rules.length}
                 />
                 <DetailField
-                    label={`清洗规则 · ${material.rules.length} 条`}
+                    label={`Aturan Pembersihan · ${material.rules.length} mengupas`}
                     value={material.rules
-                        .map((r, i) => `${i + 1}.（${r.mode === "display" ? "仅显示" : "进上下文"}）/${r.find}/ → ${r.replace || "（删除）"}`)
+                        .map((r, i) => `${i + 1}.（${r.mode === "display" ? "Hanya Tampilan" : "Masuk Konteks"}）/${r.find}/ → ${r.replace || "(Hapus)"}`)
                         .join("\n")}
                     code
                 />
@@ -354,10 +354,10 @@ export function MaterialDetail({ material }: { material: MixMaterial }) {
         const layout = mixPanelLayoutOf(material);
         return (
             <>
-                <DetailField label="一句话介绍" value={material.hook} />
+                <DetailField label="Deskripsi singkat" value={material.hook} />
                 {/* 试摆跑在与编辑器同一块假对局舞台上：界面能拖能点，钩子能当场跑一遍 */}
                 <MixPreviewInline
-                    label="试摆一下"
+                    label="Coba pasang"
                     guide={false}
                     target={{
                         kind: "mechanism",
@@ -372,27 +372,27 @@ export function MaterialDetail({ material }: { material: MixMaterial }) {
                     disabled={!material.panelHtml?.trim() && !material.script?.trim()}
                 />
                 {material.trusted ? (
-                    <DetailField label="运行方式" value="信任模式：代码直接在对局页面里运行（不进沙盒），能画进正文、能联网、也能碰到本机数据。只在信任作者时装。" />
+                    <DetailField label="Mode eksekusi" value="信任模式：代码直接在对局页面里运行（不进沙盒），能画进正文、能联网、也能碰到本机数据。只在信任作者时装。" />
                 ) : null}
                 {material.dialogueButton?.icon ? (
-                    <DetailField label="对白按钮" value={`${material.dialogueButton.icon}${material.dialogueButton.title ? `　${material.dialogueButton.title}` : ""}（每句对白后面一颗，点击递进界面）`} />
+                    <DetailField label="Tombol Dialog" value={`${material.dialogueButton.icon}${material.dialogueButton.title ? `　${material.dialogueButton.title}` : ""} (Satu di setiap akhir dialog, klik untuk maju ke antarmuka berikutnya)`} />
                 ) : null}
                 {material.connectors?.length ? (
                     <DetailField
-                        label="需要的连接器"
-                        value={material.connectors.map((name) => `${name}${findMixConnector(name) ? "（本机已配）" : "（本机未配，到酒柜的「连接器」里创建）"}`).join("\n")}
+                        label="Konektor yang diperlukan"
+                        value={material.connectors.map((name) => `${name}${findMixConnector(name) ? "(Perangkat ini dikonfigurasi)" : "(Perangkat ini tidak dikonfigurasi, buat di \"Konektor\" lemari minuman)"}`).join("\n")}
                     />
                 ) : null}
-                <DetailField label="钩子逻辑" value={material.script} code />
-                {layout ? <DetailField label="界面摆放" value={mixPanelLayoutSummary(layout)} /> : null}
-                <DetailField label="界面代码" value={material.panelHtml} code />
+                <DetailField label="Logika kait (hook)" value={material.script} code />
+                {layout ? <DetailField label="Tata Letak Antarmuka" value={mixPanelLayoutSummary(layout)} /> : null}
+                <DetailField label="Kode antarmuka" value={material.panelHtml} code />
             </>
         );
     }
     return (
         <>
-            <DetailField label="一句话介绍" value={material.hook} />
-            <DetailField label={`${MIX_KIND_LABELS[material.kind]}内容`} value={material.content} />
+            <DetailField label="Deskripsi singkat" value={material.hook} />
+            <DetailField label={`${MIX_KIND_LABELS[material.kind]} Konten`} value={material.content} />
         </>
     );
 }

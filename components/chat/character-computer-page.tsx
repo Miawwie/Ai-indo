@@ -120,7 +120,7 @@ export function CharacterComputerPage({ characterId, characterName, onClose }: {
     };
 
     const atRoot = path === "/";
-    const title = atRoot ? `${characterName}的电脑` : (path.split("/").pop() || characterName);
+    const title = atRoot ? `${characterName} komputer` : (path.split("/").pop() || characterName);
 
     return (
         <div style={{ position: "absolute", inset: 0, zIndex: 9999, background: "var(--c-page-body-bg, #ffffff)" }}>
@@ -129,7 +129,7 @@ export function CharacterComputerPage({ characterId, characterName, onClose }: {
                     {readySave && (
                         <div className="menu-group">
                             <button className="menu-item" onClick={() => void saveReadyFile()}>
-                                <span className="menu-label" style={{ color: "var(--c-primary, #2563eb)" }}>《{readySave.name}》已就绪 · 点此保存</span>
+                                <span className="menu-label" style={{ color: "var(--c-primary, #2563eb)" }}>《{readySave.name}{" "}》Siap · Klik di sini untuk menyimpan</span>
                             </button>
                         </div>
                     )}
@@ -159,7 +159,7 @@ export function CharacterComputerPage({ characterId, characterName, onClose }: {
                                     </span>
                                     <div className="menu-label-group" style={{ minWidth: 0 }}>
                                         <span className="menu-label" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entry.name}</span>
-                                        {!entry.dir && <span className="menu-desc">点击查看，可保存</span>}
+                                        {!entry.dir && <span className="menu-desc">Klik untuk melihat dan menyimpan</span>}
                                     </div>
                                     <div className="menu-right">
                                         {busyFile === entry.name
@@ -174,9 +174,9 @@ export function CharacterComputerPage({ characterId, characterName, onClose }: {
                     {entries && entries.length === 0 && !error && (
                         <div style={{ padding: "64px 24px", textAlign: "center" }}>
                             <div style={{ fontSize: 34, marginBottom: 10 }}>💻</div>
-                            <div className="menu-label">{atRoot ? "TA 还没有在电脑上存过东西" : "这个文件夹是空的"}</div>
+                            <div className="menu-label">{atRoot ? "TA belum menyimpan apa pun di komputer" : "Folder ini kosong"}</div>
                             <div className="menu-desc" style={{ marginTop: 6 }}>
-                                {atRoot ? "等 TA 在聊天里用过自己的电脑，再来看看吧" : ""}
+                                {atRoot ? "Mari kita lihat setelah TA menggunakan komputernya dalam obrolan." : ""}
                             </div>
                         </div>
                     )}
@@ -196,13 +196,13 @@ export function CharacterComputerPage({ characterId, characterName, onClose }: {
                                   <img src={preview.content} alt={preview.name} style={{ maxWidth: "100%", borderRadius: 8 }} />
                                 : (
                                     <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "inherit", fontSize: 14, lineHeight: 1.8, margin: 0 }}>
-                                        {preview.content}{preview.truncated ? "\n…（文件较长，完整内容请保存后查看）" : ""}
+                                        {preview.content}{preview.truncated ? "\n…(Filenya panjang, silakan simpan dan lihat konten lengkapnya)" : ""}
                                     </pre>
                                 )}
                         </div>
                         <div className="modal-footer" data-ui="modal-footer">
-                            <button className="ui-btn" onClick={() => setPreview(null)}>关闭</button>
-                            <button className="ui-btn ui-btn-primary" onClick={() => { void downloadFile(preview.name, path); }}>保存</button>
+                            <button className="ui-btn" onClick={() => setPreview(null)}>penutup</button>
+                            <button className="ui-btn ui-btn-primary" onClick={() => { void downloadFile(preview.name, path); }}>Simpan</button>
                         </div>
                     </div>
                 </div>

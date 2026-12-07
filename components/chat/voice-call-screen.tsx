@@ -99,7 +99,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
     const subtitleScrollRef = useRef<HTMLDivElement>(null);
     const messagesRef = useRef<ChatMessage[]>([]);
     const _initUi = resolveUserIdentity(session.contactId, "chat");
-    const userNameRef = useRef<string>(_initUi?.name || "你");
+    const userNameRef = useRef<string>(_initUi?.name || "Anda");
 
     // Keep refs in sync
     useEffect(() => { stateRef.current = callState; }, [callState]);
@@ -220,7 +220,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
 
         // Resolve user name
         const ui = resolveUserIdentity(session.contactId, "chat");
-        userNameRef.current = ui?.name || "你";
+        userNameRef.current = ui?.name || "Anda";
 
         // Load existing messages for context
         messagesRef.current = loadChatMessages(session.id);
@@ -230,8 +230,8 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
         const initRole = initiator === "character" ? "assistant" : "user";
         if (!lastMsg || !(lastMsg.content.includes("发起了语音通话"))) {
             const callMsg = initiator === "character"
-                ? `[我向${userNameRef.current}发起了语音通话]`
-                : `[我向${character.name}发起了语音通话]`;
+                ? `[Saya memulai ${userNameRef.current} memulai panggilan suara]`
+                : `[Saya memulai ${character.name} memulai panggilan suara]`;
             const sysMsg = pushChatMessage({
                 sessionId: session.id,
                 role: initRole,
@@ -275,12 +275,12 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
 
     const stateLabel = (): string => {
         switch (callState) {
-            case "CONNECTING": return initiator === "character" ? "来电..." : "正在呼叫...";
-            case "IDLE": return isMuted ? "已静音" : "通话中";
-            case "USER_SPEAKING": return "正在聆听...";
-            case "PROCESSING": return "对方正在思考...";
-            case "AI_SPEAKING": return "对方正在说话...";
-            case "ENDED": return "通话已结束";
+            case "CONNECTING": return initiator === "character" ? "Panggilan masuk..." : "Panggilan...";
+            case "IDLE": return isMuted ? "meredam" : "Sedang menelepon";
+            case "USER_SPEAKING": return "Mendengarkan...";
+            case "PROCESSING": return "Orang lain sedang berpikir...";
+            case "AI_SPEAKING": return "Pihak lain sedang berbicara...";
+            case "ENDED": return "Panggilan telah berakhir";
         }
     };
 
@@ -419,7 +419,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                 setSubtitles(prev => [...prev, {
                     id: `err-${Date.now()}`,
                     role: "assistant",
-                    text: `⚠️ ${error?.message || "发送失败"}`,
+                    text: `⚠️ ${error?.message || "Pengiriman gagal"}`,
                 }]);
                 setCallState("IDLE");
             }
@@ -620,7 +620,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
         const endMsg = pushChatMessage({
             sessionId: session.id,
             role: "user",
-            content: `[我挂断了语音通话]`,
+            content: `[Saya mengakhiri panggilan suara]`,
             mediaData: { callDuration: formatTime(callDuration) },
         });
         messagesRef.current = [...messagesRef.current, endMsg];
@@ -638,8 +638,8 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                 className="call-mini-window"
                 style={{ backgroundImage: `url(${bgImageResolved || character.avatar || ""})` }}
                 onClick={onRestore}
-                aria-label={`返回与${character.name}的语音通话`}
-                title="点击返回通话"
+                aria-label={`Kembali ke ${character.name} panggilan suara dari`}
+                title="Ketuk untuk kembali ke panggilan video"
             >
                 <span className="call-mini-window-overlay" />
                 <span className="call-mini-window-name">{character.name}</span>
@@ -665,8 +665,8 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                     type="button"
                     className="call-back-btn"
                     onClick={onMinimize}
-                    aria-label="缩小通话"
-                    title="缩小通话"
+                    aria-label="Perkecil panggilan"
+                    title="Perkecil panggilan"
                 >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M15 18l-6-6 6-6" />
@@ -771,8 +771,8 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                             onClick={handleRegenerate}
                             className="call-regenerate-btn"
                             disabled={callState !== "IDLE"}
-                            aria-label="让对方重新回复"
-                            title="让对方重新回复"
+                            aria-label="Minta pihak lain membalas ulang"
+                            title="Minta pihak lain membalas ulang"
                         >
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M23 4v6h-6" />
@@ -785,14 +785,14 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                                 value={typedText}
                                 onChange={e => setTypedText(e.target.value)}
                                 className="call-text-input"
-                                placeholder={callState === "IDLE" ? "输入你想说的话..." : "稍等对方说完..."}
+                                placeholder={callState === "IDLE" ? "Masukkan apa yang ingin Anda katakan..." : "Tunggu hingga pihak lain selesai berbicara..."}
                                 disabled={callState !== "IDLE"}
                             />
                             <button
                                 type="submit"
                                 className="call-text-send-btn"
                                 disabled={!typedText.trim() || callState !== "IDLE"}
-                                aria-label="发送"
+                                aria-label="mengirim"
                             >
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M12 19V5" />
@@ -806,9 +806,9 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                 {/* 按住说话提示/错误行 */}
                 {holdToTalk && inputMode === "voice" && callState !== "CONNECTING" && callState !== "ENDED" && (
                     <div className="text-center ts-12 opacity-80 px-5">
-                        {holdInput.recState === "recording" ? "松开发送"
-                            : holdInput.recState === "transcribing" ? "识别中…"
-                            : holdInput.error || "按住下方麦克风说话"}
+                        {holdInput.recState === "recording" ? "Lepaskan untuk dikirim"
+                            : holdInput.recState === "transcribing" ? "Mengenali..."
+                            : holdInput.error || "Tahan mikrofon di bawah untuk berbicara"}
                     </div>
                 )}
 
@@ -823,7 +823,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                             <button
                                 onClick={handleInputModeToggle}
                                 className="ui-call-btn ui-call-btn-muted"
-                                aria-label={inputMode === "voice" ? "切换到文字输入" : "切换到语音输入"}
+                                aria-label={inputMode === "voice" ? "Beralih ke masukan teks" : "Beralih ke masukan suara"}
                             >
                                 {inputMode === "voice" ? (
                                     <span className="ui-call-input-text-icon">Aa</span>
@@ -846,8 +846,8 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                                         : callState === "IDLE" ? "idle"
                                         : "busy"
                                 }
-                                aria-label={inputMode === "text" ? "切换到语音输入" : "按住说话"}
-                                title={inputMode === "text" ? "切换到语音输入" : "按住说话"}
+                                aria-label={inputMode === "text" ? "Beralih ke masukan suara" : "Tahan untuk berbicara"}
+                                title={inputMode === "text" ? "Beralih ke masukan suara" : "Tahan untuk berbicara"}
                                 {...(inputMode === "voice" ? holdInput.pressHandlers : { onClick: handleInputModeToggle })}
                             >
                                 {inputMode === "text" ? (
@@ -865,7 +865,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                             <button
                                 onClick={handleHangup}
                                 className="ui-call-btn ui-call-btn-danger"
-                                aria-label="挂断"
+                                aria-label="menggantung"
                             >
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
@@ -877,7 +877,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                         <button
                             onClick={handleHangup}
                             className="ui-call-btn ui-call-btn-danger"
-                            aria-label="挂断"
+                            aria-label="menggantung"
                         >
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
@@ -920,8 +920,8 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                                         : callState === "IDLE" ? (isMuted ? "idle-muted" : "idle")
                                         : "busy"
                                 }
-                                aria-label={androidTextInputOnly ? "文字输入" : inputMode === "voice" ? "切换到文字输入" : "切换到语音输入"}
-                                title={androidTextInputOnly ? "安卓浏览器使用文字输入" : inputMode === "voice" ? "切换到文字输入" : "切换到语音输入"}
+                                aria-label={androidTextInputOnly ? "Masukan teks" : inputMode === "voice" ? "Beralih ke masukan teks" : "Beralih ke masukan suara"}
+                                title={androidTextInputOnly ? "Browser Android menggunakan input teks" : inputMode === "voice" ? "Beralih ke masukan teks" : "Beralih ke masukan suara"}
                             >
                                 {inputMode === "text" ? (
                                     <span className="ui-call-input-text-icon">Aa</span>
@@ -953,7 +953,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                                     pushChatMessage({
                                         sessionId: session.id,
                                         role: "user",
-                                        content: `[我拒绝了语音通话]`,
+                                        content: `[Saya menolak panggilan suara]`,
                                     });
                                     onEnd();
                                 }}
@@ -981,7 +981,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                                 pushChatMessage({
                                     sessionId: session.id,
                                     role: "user",
-                                    content: `[我取消了语音通话]`,
+                                    content: `[Saya membatalkan panggilan suara]`,
                                 });
                                 onEnd();
                             }}
@@ -994,7 +994,7 @@ export function VoiceCallScreen({ session, character, onEnd, onConnect, initiato
                         </button>
                     ) : (
                         /* ENDED state: show nothing, will auto-close */
-                        <div className="ts-14 opacity-70">通话已结束</div>
+                        <div className="ts-14 opacity-70">Panggilan telah berakhir</div>
                     )}
                 </div>
             </div>

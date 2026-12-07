@@ -219,7 +219,7 @@ export function RoomView({
 
     function handleToggleImage() {
         if (!imageConfigured) {
-            setTip("请先在设置中配置并开启图像生成");
+            setTip("Harap konfigurasikan dan aktifkan pembuatan gambar di pengaturan terlebih dahulu");
             return;
         }
         setConfirmAction("toggle");
@@ -230,8 +230,8 @@ export function RoomView({
         return (
             <div className="dw-room">
                 <div className="dw2-listbar">
-                    <span className="dw2-listbar-title">物品清单<span className="dw2-listbar-en">INVENTORY</span></span>
-                    <button className="dw2-listback" onClick={() => setViewMode("stage")}>返回实景</button>
+                    <span className="dw2-listbar-title">Daftar Item{" "}<span className="dw2-listbar-en">INVENTORY</span></span>
+                    <button className="dw2-listback" onClick={() => setViewMode("stage")}>Kembali ke Pemandangan</button>
                 </div>
                 <div className="dw-room-atmosphere"><p>{room.description}</p></div>
                 <div className="dw-furniture-grid">
@@ -287,14 +287,14 @@ export function RoomView({
             {imageStatus === "generating" && (
                 <div className="dw2-genbar">
                     <span className="dw2-genbar-spin" />
-                    <span className="dw2-genbar-text">房间生成中…</span>
-                    <button className="dw2-genbar-stop" onClick={onCancelImage}>停止</button>
+                    <span className="dw2-genbar-text">Sedang membuat ruangan…</span>
+                    <button className="dw2-genbar-stop" onClick={onCancelImage}>Berhenti</button>
                 </div>
             )}
             {/* 状态徽标 */}
             {imageStatus === "failed" && (
                 <button className="dw2-badge" data-kind="fail" onClick={onRetryImage} title={imageError ?? undefined}>
-                    {imageError === DWELLING_IMAGE_CANCELED_ERROR ? "已停止 · 点击生成" : "生成失败 · 重试"}
+                    {imageError === DWELLING_IMAGE_CANCELED_ERROR ? "Berhenti · Ketuk untuk Buat" : "Gagal membuat · Coba lagi"}
                 </button>
             )}
             {imageStatus === "ambient" && !imageUrl && <div className="dw2-badge" data-kind="amb">AMBIENT</div>}
@@ -333,10 +333,10 @@ export function RoomView({
                     <span className="dw2-time">{formatStageTime()}</span>
                     <span className="dw2-ops">
                         {imageEnabled && imageConfigured && imageStatus === "ready" && (
-                            <button className="dw2-op" onClick={() => setConfirmAction("regen")} title="重新生成房间图">↻</button>
+                            <button className="dw2-op" onClick={() => setConfirmAction("regen")} title="Buat ulang gambar ruangan">↻</button>
                         )}
                         <button className="dw2-op" data-on={imageEnabled && imageConfigured ? "true" : undefined}
-                            onClick={handleToggleImage} title={imageEnabled ? "关闭生图" : "开启生图"}>✦</button>
+                            onClick={handleToggleImage} title={imageEnabled ? "Matikan Pembuatan Gambar" : "Aktifkan Pembuatan Gambar"}>✦</button>
                     </span>
                 </div>
             </div>
@@ -349,23 +349,23 @@ export function RoomView({
                     <div className="dw-confirm-shade" onClick={() => setConfirmAction(null)} />
                     <div className="dw-confirm-card">
                         <div className="dw-confirm-title">
-                            {confirmAction === "regen" ? "重新生成房间图" : imageEnabled ? "关闭生图" : "开启生图"}
+                            {confirmAction === "regen" ? "Buat ulang gambar ruangan" : imageEnabled ? "Matikan Pembuatan Gambar" : "Aktifkan Pembuatan Gambar"}
                         </div>
                         <div className="dw-confirm-msg">
                             {confirmAction === "regen"
-                                ? `将为「${room.name}」重新生成一张房间图\n并替换当前图片`
+                                ? `Akan membuat ulang gambar ruangan untuk " ${room.name} " dan mengganti gambar saat ini`
                                 : imageEnabled
-                                    ? "关闭后房间将显示氛围底图\n已生成的图片会保留"
-                                    : "开启后会自动为没有图的房间生成图片"}
+                                    ? "Setelah dimatikan, ruangan akan menampilkan latar belakang suasana\nGambar yang sudah dibuat akan disimpan"
+                                    : "Setelah diaktifkan, gambar akan otomatis dibuat untuk ruangan yang belum memiliki gambar"}
                         </div>
                         <div className="dw-confirm-actions">
-                            <button className="dw-confirm-btn dw-confirm-btn-cancel" onClick={() => setConfirmAction(null)}>取消</button>
+                            <button className="dw-confirm-btn dw-confirm-btn-cancel" onClick={() => setConfirmAction(null)}>Batal</button>
                             <button className="dw-confirm-btn" onClick={() => {
                                 const action = confirmAction;
                                 setConfirmAction(null);
                                 if (action === "regen") onRetryImage();
                                 else onToggleImage();
-                            }}>确认</button>
+                            }}>mengonfirmasi</button>
                         </div>
                     </div>
                 </div>
@@ -380,7 +380,7 @@ export function RoomView({
                         <div className="dw2-sh">
                             <span className="dw2-sh-zh">{sheetFurniture.label}<i>{String(sheetFurniture.items.length).padStart(2, "0")}</i></span>
                             {sheetFurniture.en && <span className="dw2-sh-en">{sheetFurniture.en}</span>}
-                            <span className="dw2-sh-cnt">{sheetFurniture.items.length} 件物品</span>
+                            <span className="dw2-sh-cnt">{sheetFurniture.items.length} item</span>
                         </div>
                         <div className="dw2-shline" />
                         {sheetFurniture.items.map((item, idx) => {
@@ -397,7 +397,7 @@ export function RoomView({
                                         }}>
                                         <span className="dw2-sno">{String(idx + 1).padStart(2, "0")}</span>
                                         <span className="dw2-stx">
-                                            <span className="dw2-sname">{item.name}{html && <em className="dw2-sdone">已探索</em>}</span>
+                                            <span className="dw2-sname">{item.name}{html && <em className="dw2-sdone">Sudah dijelajahi</em>}</span>
                                             <span className="dw2-sprev">{item.preview}</span>
                                         </span>
                                         <span className="dw2-sgo">{html ? "›" : isOpen ? "▾" : "›"}</span>
@@ -407,12 +407,12 @@ export function RoomView({
                                             {isLoading ? (
                                                 <div className="dw2-sload">
                                                     <span className="dwelling-spinner" style={{ width: 13, height: 13, borderWidth: 1.5 }} />
-                                                    <span>正在探索…</span>
+                                                    <span>Sedang menjelajahi…</span>
                                                 </div>
                                             ) : (
                                                 <>
                                                     <button className="dw2-cta" onClick={() => onExploreItem(sheetFurniture, item)}>
-                                                        开 始 探 索
+                                                        M U L A I  M E N J E L A J A H{" "}
                                                         <span className="dw2-cta-en">EXPLORE</span>
                                                     </button>
                                                 </>
@@ -478,14 +478,14 @@ function ListFurnitureCard({ room, furniture, itemHtmlCache, loadingItemKeys, la
                                         {isLoading ? (
                                             <div className="dw-explore-loading">
                                                 <span className="dwelling-spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />
-                                                <span>正在探索…</span>
+                                                <span>Sedang menjelajahi…</span>
                                             </div>
                                         ) : (
                                             <>
                                                 {lastItemError && <div className="dwelling-error" style={{ margin: "4px 0 8px" }}>{lastItemError}</div>}
                                                 <button className="dw-explore-btn" onClick={() => onExploreItem(furniture, item)}>
                                                     <Wand2 size={14} />
-                                                    开始探索
+                                                    {" "}Mulai Eksplorasi
                                                 </button>
                                             </>
                                         )}

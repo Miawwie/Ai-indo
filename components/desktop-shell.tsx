@@ -199,11 +199,11 @@ function toCssPx(value: string | undefined, fallback: string): string {
 }
 
 const TEXT = {
-  ariaDesktopIcons: "\u684C\u9762\u56FE\u6807",
-  backDesktop: "\u8FD4\u56DE\u684C\u9762",
-  placeholderTitle: "\u529F\u80FD\u5360\u4F4D",
+  ariaDesktopIcons: "Ikon Beranda",
+  backDesktop: "Kembali ke desktop",
+  placeholderTitle: "Tempat Penampung Fitur",
   placeholderBody:
-    "\u8BE5\u5165\u53E3\u5DF2\u5728\u4EFF\u771F\u624B\u673A\u5185\u9884\u7559\uff0C\u540E\u7EED\u5F00\u53D1\u65F6\u4F1A\u5728\u624B\u673A\u754C\u9762\u5185\u5B8C\u6210\u529F\u80FD\u3002"
+    "Entri ini telah dicadangkan di ponsel simulator, dan fungsi akan diselesaikan di antarmuka ponsel selama pengembangan selanjutnya."
 };
 
 type DesktopLayout = DesktopIconLayout;
@@ -1177,8 +1177,8 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   const mergedCatalog = useMemo(() => {
     const diyEntries = diyTemplates.map(t => ({
       type: t.id as WidgetType,
-      name: t.name || "DIY组件",
-      desc: t.mode === "image" ? "图片贴纸" : "自定义代码",
+      name: t.name || "Komponen DIY",
+      desc: t.mode === "image" ? "Stiker Gambar" : "Kode Kustom",
       size: t.size,
       track: "freestyle" as const
     }));
@@ -1591,7 +1591,7 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
         const timeoutId = window.setTimeout(() => {
           pendingCustomAppBackgroundToolsRef.current.delete(id);
           setCustomAppBackgroundToolRuns(prev => prev.filter(run => run.id !== id));
-          reject(new Error(`APP handler 执行超时：${payload.tool.name}`));
+          reject(new Error(`Eksekusi Handler APP habis waktu: ${payload.tool.name}`));
         }, timeoutMs + 5000);
         pendingCustomAppBackgroundToolsRef.current.set(id, { resolve, reject, timeoutId });
         setCustomAppBackgroundToolRuns(prev => [
@@ -1621,7 +1621,7 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
       unregister();
       for (const [id, pending] of pendingCustomAppBackgroundToolsRef.current.entries()) {
         window.clearTimeout(pending.timeoutId);
-        pending.reject(new Error(`APP handler 已取消：${id}`));
+        pending.reject(new Error(`Handler APP dibatalkan: ${id}`));
       }
       pendingCustomAppBackgroundToolsRef.current.clear();
       setCustomAppBackgroundToolRuns([]);
@@ -1853,7 +1853,7 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   // Update mascot context when activeApp changes
   useEffect(() => {
     if (!activeApp) {
-      setMascotContext({ page: "desktop", mode: "idle", label: "桌面", fields: {} });
+      setMascotContext({ page: "desktop", mode: "idle", label: "Beranda", fields: {} });
     }
     // Specific pages update their own precise context via notifyMascotPageContext
   }, [activeApp]);
@@ -1874,23 +1874,23 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
         ? (detail.characterName ? chars.find(c => c.name === detail.characterName) : null)
         : chars.find(c => c.id === session.contactId);
       const charName = isGroup
-        ? (detail.characterName || session.groupName || "群聊")
-        : (session.alias || char?.name || "未知");
+        ? (detail.characterName || session.groupName || "obrolan grup")
+        : (session.alias || char?.name || "tidak dikenal");
       // Write call initiation system message
-      const callLabel = detail.type === "voice" ? "语音通话" : "视频通话";
+      const callLabel = detail.type === "voice" ? "panggilan suara" : "panggilan video";
       if (isGroup) {
         pushChatMessage({
           sessionId: detail.sessionId,
           role: "assistant",
-          content: `[我向群聊发起了${callLabel}]`,
+          content: `[Saya memulai obrolan grup ${callLabel}]`,
           ...(char ? { senderCharacterId: char.id, senderName: detail.characterName || charName } : {}),
         });
       } else {
-        const userName = resolveUserIdentity(session.contactId, "chat")?.name || "你";
+        const userName = resolveUserIdentity(session.contactId, "chat")?.name || "Anda";
         pushChatMessage({
           sessionId: detail.sessionId,
           role: "assistant",
-          content: `[我向${userName}发起了${callLabel}]`,
+          content: `[Saya memulai ${userName} dimulai ${callLabel}]`,
         });
       }
       setIncomingCall({
@@ -1900,8 +1900,8 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
         charAvatar: char?.avatar || null,
         isGroup,
       });
-      sendBrowserNotification("来电", {
-        body: `${charName} ${isGroup ? "群" : ""}${detail.type === "voice" ? "语音通话" : "视频通话"}`,
+      sendBrowserNotification("Panggilan masuk", {
+        body: `${charName} ${isGroup ? "kelompok" : ""}${detail.type === "voice" ? "panggilan suara" : "panggilan video"}`,
         icon: char?.avatar || undefined,
       });
     };
@@ -2124,9 +2124,9 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
     void completePendingMcpOAuthCallback().then((result) => {
       if (cancelled || !result.completed) return;
       if (result.success) {
-        setNotice(result.serverName ? `${result.serverName} 授权成功` : "MCP 授权成功");
+        setNotice(result.serverName ? `${result.serverName} Otorisasi Berhasil` : "Otorisasi MCP Berhasil");
       } else {
-        setNotice(`MCP 授权失败：${result.error || "未知错误"}`);
+        setNotice(`Otorisasi MCP Gagal: ${result.error || "kesalahan yang tidak diketahui"}`);
       }
     });
     return () => {
@@ -2311,7 +2311,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     if (!appId) return;
     const app = getFreshInstalledCustomApp(appId);
     if (!app) {
-      setNotice("这个 APP 已被卸载或不存在。");
+      setNotice("APP ini telah dicopot atau tidak ada.");
       return;
     }
     activateCustomApp(app.id, launchContext);
@@ -2545,7 +2545,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
       const detailSenderName = detail.senderName?.trim();
       const title = detailSenderName && detailSenderName !== "对方"
         ? detailSenderName
-        : (isGroup ? session.groupName || "群聊" : session.alias || char?.name || "新消息");
+        : (isGroup ? session.groupName || "obrolan grup" : session.alias || char?.name || "berita baru");
 
       if (chatMessageNoticeTimerRef.current !== null) {
         window.clearTimeout(chatMessageNoticeTimerRef.current);
@@ -3203,7 +3203,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
       }
     } else {
       const folderId = createFolderIconId();
-      nextFolders[folderId] = { name: "文件夹", icons: [targetId, draggedId] };
+      nextFolders[folderId] = { name: "Folder", icons: [targetId, draggedId] };
       nextLayout[tPage] = (nextLayout[tPage] ?? []).map(ic =>
         ic.id === targetId ? { ...ic, id: folderId } : ic);
     }
@@ -3383,7 +3383,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
   function renameFolder(folderId: string, name: string) {
     const folder = foldersRef.current[folderId];
     if (!folder) return;
-    const trimmed = name.trim().slice(0, 24) || "文件夹";
+    const trimmed = name.trim().slice(0, 24) || "Folder";
     if (trimmed === folder.name) return;
     const next = { ...foldersRef.current, [folderId]: { ...folder, name: trimmed } };
     setFolders(next);
@@ -3861,7 +3861,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     const shouldKeepMounted = isBusy ?? xiaohongshuBusy;
     setActiveApp(null);
     if (shouldKeepMounted) {
-      setNotice("小红书正在后台生成，完成后会自动更新。");
+      setNotice("Xiaohongshu sedang dihasilkan di latar belakang dan akan diperbarui secara otomatis setelah selesai.");
       return;
     }
     setXiaohongshuBusy(false);
@@ -3872,7 +3872,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     const shouldKeepMounted = isBusy ?? shoppingBusy;
     setActiveApp(null);
     if (shouldKeepMounted) {
-      setNotice("购物正在后台生成，完成后会自动更新。");
+      setNotice("Belanja sedang dihasilkan di latar belakang dan akan diperbarui secara otomatis setelah selesai.");
       return;
     }
     setShoppingBusy(false);
@@ -3912,11 +3912,11 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
       setCustomApps(loadInstalledCustomApps());
       setCustomAppUpdatePrompt(null);
       setNotice(result.previousVersion === result.installed.version
-        ? `已同步「${result.installed.name}」`
-        : `已更新「${result.installed.name}」到 v${result.installed.version}`);
+        ? `Disinkronkan " ${result.installed.name}」`
+        : `Diperbarui " ${result.installed.name} ” ke v ${result.installed.version}`);
       activateCustomApp(result.installed.id, pending.launchContext);
     } catch (err) {
-      setNotice(`更新失败：${err instanceof Error ? err.message : String(err)}`);
+      setNotice(`Pembaruan gagal: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setCustomAppUpdateBusy(false);
     }
@@ -4041,7 +4041,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     }
     if (activeApp === "qa") {
       return (
-        <ChatPluginPageBoundary page="工坊" onClose={() => setActiveApp(null)}>
+        <ChatPluginPageBoundary page="Bengkel" onClose={() => setActiveApp(null)}>
           <PhoneQaApp onClose={() => setActiveApp(null)} onNotice={setNotice} />
         </ChatPluginPageBoundary>
       );
@@ -4204,23 +4204,22 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                     data-ui="modal-dialog"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="APP 更新"
+                    aria-label="Pembaruan APP"
                     onClick={event => event.stopPropagation()}
                   >
                     <div className="modal-header" data-ui="modal-header">
                       <div className="ui-icon-circle" data-variant="action">
                         {customAppUpdateBusy ? <LoaderCircle className="am-spin" size={20} /> : <RefreshCw size={20} />}
                       </div>
-                      <h3 className="modal-title">发现新版本</h3>
+                      <h3 className="modal-title">Versi Baru Ditemukan</h3>
                     </div>
                     <div className="modal-body" data-ui="modal-body">
                       <p>
-                        「{customAppUpdatePrompt.app.name}」当前为 v{customAppUpdatePrompt.app.version}，
-                        市场版本为 v{customAppUpdatePrompt.item.version}。是否立即更新？
+                        「{customAppUpdatePrompt.app.name}{" "}」Saat ini v{" "}{customAppUpdatePrompt.app.version}{" "}， Versi pasar v{" "}{customAppUpdatePrompt.item.version}{" "}. Perbarui sekarang?
                       </p>
                       {customAppUpdatePrompt.item.changelog?.trim() ? (
                         <p style={{ marginTop: 8, whiteSpace: "pre-wrap" }}>
-                          更新日志：{customAppUpdatePrompt.item.changelog.trim()}
+                          Log Pembaruan:{" "}{customAppUpdatePrompt.item.changelog.trim()}
                         </p>
                       ) : null}
                     </div>
@@ -4231,7 +4230,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                         onClick={dismissPendingCustomAppUpdate}
                         disabled={customAppUpdateBusy}
                       >
-                        稍后
+                        Nanti
                       </button>
                       <button
                         type="button"
@@ -4239,7 +4238,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                         onClick={() => void confirmPendingCustomAppUpdate()}
                         disabled={customAppUpdateBusy}
                       >
-                        {customAppUpdateBusy ? "更新中" : "立即更新"}
+                        {customAppUpdateBusy ? "Memperbarui" : "Perbarui Sekarang"}
                       </button>
                     </div>
                   </div>
@@ -4302,7 +4301,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                         onClose={() => handleCustomAppBackgroundToolComplete(run.id, {
                           ok: false,
                           reason: "closed",
-                          error: "APP handler 在工具执行完成前关闭。",
+                          error: "Handler APP ditutup sebelum eksekusi alat selesai.",
                         })}
                         onNotice={setNotice}
                         onBackgroundToolComplete={handleCustomAppBackgroundToolComplete}
@@ -4326,7 +4325,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                     <div className="incoming-call-bar-text">
                       <span className="incoming-call-bar-name">{incomingCall.charName}</span>
                       <span className="incoming-call-bar-type">
-                        {incomingCall.isGroup ? "群" : ""}{incomingCall.type === "voice" ? "语音通话" : "视频通话"}
+                        {incomingCall.isGroup ? "kelompok" : ""}{incomingCall.type === "voice" ? "panggilan suara" : "panggilan video"}
                       </span>
                     </div>
                   </div>
@@ -4335,11 +4334,11 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                       className="incoming-call-bar-btn incoming-call-bar-decline"
                       onClick={() => {
                         const call = incomingCall;
-                        const callLabel = call.type === "voice" ? "语音通话" : "视频通话";
+                        const callLabel = call.type === "voice" ? "panggilan suara" : "panggilan video";
                         pushChatMessage({
                           sessionId: call.sessionId,
                           role: "user",
-                          content: `[我拒绝了${callLabel}]`,
+                          content: `[Saya menolak ${callLabel}]`,
                         });
                         setIncomingCall(null);
                         // Trigger AI reply after declining — fire event for chat-room, plus background fallback
@@ -4408,14 +4407,14 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                   onPointerUp={handleNoticePointerUp}
                   onPointerCancel={handleNoticePointerUp}
                   onClick={handleNoticeClick}
-                  aria-label={`查看 ${chatMessageNotice.title} 的新消息`}
+                  aria-label={`Lihat ${chatMessageNotice.title} pesan baru`}
                 >
                   <div className="chat-message-notice-info">
                     {chatMessageNotice.avatar ? (
                       <img src={chatMessageNotice.avatar} alt="" className="chat-message-notice-avatar" />
                     ) : (
                       <span className="chat-message-notice-avatar chat-message-notice-avatar-fallback">
-                        {chatMessageNotice.title[0] || "消"}
+                        {chatMessageNotice.title[0] || "Pesanan"}
                       </span>
                     )}
                     <div className="chat-message-notice-text">
@@ -4423,7 +4422,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                       <span className="chat-message-notice-body">{chatMessageNotice.body}</span>
                     </div>
                   </div>
-                  <span className="chat-message-notice-action">查看</span>
+                  <span className="chat-message-notice-action">Memeriksa</span>
                 </button>
               ) : null}
 
@@ -4438,7 +4437,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
 
               {/* Mini chat window — persists across music pages */}
               <MiniAppWindow
-                title="聊天"
+                title="mengobrol"
                 visible={showMiniChat}
                 onClose={handleMiniChatClose}
                 onExpand={handleMiniChatExpand}
@@ -4473,13 +4472,13 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                 {editMode && !activeApp && (
                   <>
                     <button type="button" className="edit-mode-edit" style={{ left: 16 }} onPointerDown={e => e.stopPropagation()} onClick={() => { setShowWidgetPicker(true); setShowDesktopCustomizer(false); }}>
-                      添加
+                      Tambahkan ke
                     </button>
                     <button type="button" className="edit-mode-edit" style={{ left: "50%", transform: "translateX(-50%)" }} onPointerDown={e => e.stopPropagation()} onClick={() => { setShowDesktopCustomizer(true); setShowWidgetPicker(false); }}>
-                      装扮
+                      Dekorasi
                     </button>
                     <button type="button" className="edit-mode-done" onClick={exitEditMode}>
-                      完成
+                      Menyelesaikan
                     </button>
                   </>
                 )}
@@ -4540,7 +4539,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                                         e.stopPropagation();
                                         handleWidgetsChange(widgetsRef.current.filter((w) => w.id !== widget.id));
                                       }}
-                                      aria-label="删除组件"
+                                      aria-label="Hapus Komponen"
                                     >
                                       ×
                                     </button>
@@ -4605,7 +4604,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                                         {folder.icons.slice(0, 4).map(memberId => renderFolderMini(memberId))}
                                       </span>
                                       {folderBadge > 0 ? (
-                                        <span className="desktop-icon-badge" aria-label={`${folderBadge} 条未读`}>
+                                        <span className="desktop-icon-badge" aria-label={`${folderBadge} belum dibaca`}>
                                           {folderBadge > 99 ? "99+" : folderBadge}
                                         </span>
                                       ) : null}
@@ -4663,7 +4662,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                                       <CustomAppGlyph seed={customApp?.name || icon.label} className="icon-glyph" />
                                     )}
                                     {badgeCount > 0 ? (
-                                      <span className="desktop-icon-badge" aria-label={`${badgeCount} 条未读`}>
+                                      <span className="desktop-icon-badge" aria-label={`${badgeCount} belum dibaca`}>
                                         {badgeCount > 99 ? "99+" : badgeCount}
                                       </span>
                                     ) : null}
@@ -4683,7 +4682,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                           key={pageKey}
                           type="button"
                           className={boundedCurrentPageIndex === pageIndex ? "dot active dot-btn" : "dot dot-btn"}
-                          aria-label={`第${pageIndex + 1}页`}
+                          aria-label={`Bab ${pageIndex + 1} Halaman`}
                           onClick={() => setCurrentPageIndex(pageIndex)}
                         />
                       ))}
@@ -4820,15 +4819,15 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                 <div className="widget-picker-sheet" onClick={e => e.stopPropagation()}>
                   <div className="wm-header" style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span className="ts-16 font-medium text-[var(--c-text-title)] flex items-center gap-2">
-                      <LayoutGrid size={18} /> 添加组件
+                      <LayoutGrid size={18} /> Tambah Komponen
                     </span>
                     <button className="ui-bare-btn text-[var(--c-icon)]" onClick={() => setShowWidgetPicker(false)}>✕</button>
                   </div>
 
                   <div className="px-4 py-3 flex gap-2 w-full">
                     {[
-                      { id: "standard", label: "全局套件" },
-                      { id: "freestyle", label: "自由艺术" },
+                      { id: "standard", label: "Suite Global" },
+                      { id: "freestyle", label: "Seni Bebas" },
                     ].map(tab => (
                       <button
                         key={tab.id}
@@ -4864,7 +4863,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                                 }
                               }
                             }
-                            if (!placed) setNotice("当前页面没有足够空间");
+                            if (!placed) setNotice("Halaman saat ini tidak memiliki cukup ruang");
                             setShowWidgetPicker(false);
                           }}
                         >
@@ -4903,7 +4902,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                                 }
                               }
                             }
-                            if (!placed) setNotice("当前页面没有足够空间");
+                            if (!placed) setNotice("Halaman saat ini tidak memiliki cukup ruang");
                             setShowWidgetPicker(false);
                           }}
                         >
@@ -4941,7 +4940,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                       className="folder-name-input"
                       defaultValue={folder.name}
                       maxLength={24}
-                      aria-label="文件夹名称"
+                      aria-label="Nama folder"
                       onClick={(e) => e.stopPropagation()}
                       onPointerDown={(e) => e.stopPropagation()}
                       onBlur={(e) => renameFolder(openFolderId, e.target.value)}
@@ -5000,7 +4999,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
                                       <CustomAppGlyph seed={memberCustomApp?.name || ""} className="icon-glyph" />
                                     )}
                                     {memberBadge > 0 ? (
-                                      <span className="desktop-icon-badge" aria-label={`${memberBadge} 条未读`}>
+                                      <span className="desktop-icon-badge" aria-label={`${memberBadge} belum dibaca`}>
                                         {memberBadge > 99 ? "99+" : memberBadge}
                                       </span>
                                     ) : null}

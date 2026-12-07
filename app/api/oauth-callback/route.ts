@@ -17,9 +17,9 @@ export async function GET(req: NextRequest) {
     };
 
     // Return a minimal HTML page that communicates back to the opener
-    const html = `<!DOCTYPE html><html><head><title>授权完成</title><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
-<script>
-  var payload = ${JSON.stringify(callbackPayload)};
+    const html = `<!DOCTYPE html><html><head><title>Otorisasi selesai</title><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<skrip>
+  var muatan = ${JSON.stringify(callbackPayload)};
   try {
     window.localStorage.setItem("ai_phone_mcp_oauth_callback_v1", JSON.stringify(payload));
   } catch(e) {}

@@ -398,7 +398,7 @@ export function CheckPhoneYoutubePage({ character, onBack }: CheckPhoneYoutubePa
 
         {error ? (
           <CheckPhoneDebugErrorCard
-            title="暂时无法解析 YouTube 内容。"
+            title="Tidak dapat mengurai konten YouTube saat ini."
             error={error}
             debugParseMode={debugParseMode}
             debugParseError={debugParseError}
@@ -551,11 +551,11 @@ export function CheckPhoneYoutubePage({ character, onBack }: CheckPhoneYoutubePa
 
       {confirmClearOpen && (
         <ConfirmDialog
-          title="清空 YouTube 内容？"
-          message="确认后会清空当前 YouTube 缓存。之后重新刷新时，不会再带入旧 YouTube 内容。"
+          title="Hapus konten YouTube?"
+          message="Konfirmasi untuk menghapus cache YouTube saat ini. Saat memuat ulang nanti, konten lama tidak akan dimuat lagi."
           variant="danger"
-          confirmLabel="确认清空"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Pengosongan"
+          cancelLabel="Batal"
           onConfirm={handleClear}
           onCancel={() => setConfirmClearOpen(false)}
         />

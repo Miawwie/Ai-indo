@@ -1,0 +1,248 @@
+app/api/oauth-callback/route.ts:32  [terlalu panjang (mungkin prompt)]  
+      }, window.location.origin);
+    }
+  } catch(e) {}
+  setTimeout(function()
+app/api/push/deploy-personal/route.ts:131  [fungsi logika]  离线推送·兜底生成执行器
+app/api/push/deploy-personal/route.ts:138  [fungsi logika]  iPhone 快捷指令结果入口
+app/api/push/deploy-personal/route.ts:145  [fungsi logika]  现实桥服务端联动执行器
+app/api/push/deploy-personal/route.ts:152  [fungsi logika]  屏幕速聊·同步问答入口
+app/api/supabase-admin/route.ts:45  [fungsi logika]  sbp_[已隐藏]
+app/api/supabase-admin/route.ts:46  [fungsi logika]  sb_secret_[已隐藏]
+app/api/supabase-admin/route.ts:47  [fungsi logika]  [JWT 已隐藏]
+app/api/tool-proxy/route.ts:247  [fungsi logika]  超时
+components/app-market/custom-app-runner.tsx:161  [terlalu panjang (mungkin prompt)]  ;
+  var pending = {};
+  var eventHandlers = {};
+  var toolHandlers = {};
+  var s
+components/chat/chat-room.tsx:1694  [perbandingan (===)]  我
+components/chat/chat-room.tsx:1783  [fungsi logika]  已添加了
+components/chat/chat-room.tsx:2510  [perbandingan (===)]  我
+components/chat/chat-room.tsx:2861  [perbandingan (===)]  我
+components/chat/chat-room.tsx:3167  [perbandingan (===)]  群聊
+components/chat/chat-room.tsx:3180  [fungsi logika]  你拒绝了$1
+components/chat/chat-room.tsx:3182  [fungsi logika]  你取消了$1
+components/chat/chat-room.tsx:3184  [fungsi logika]  你
+components/chat/chat-room.tsx:3186  [fungsi logika]  你
+components/chat/chat-room.tsx:3187  [fungsi logika]  你已添加了$1，现在可以开始聊天了。
+components/chat/chat-room.tsx:3379  [tipe TypeScript]  红包退回
+components/chat/chat-room.tsx:3379  [tipe TypeScript]  转账退回
+components/chat/chat-room.tsx:4483  [perbandingan (===)]  我
+components/chat/chat-room.tsx:5185  [fungsi logika]  发起了语音通话
+components/chat/chat-room.tsx:5186  [fungsi logika]  发起了视频通话
+components/chat/chat-room.tsx:5196  [fungsi logika]  发起了语音通话
+components/chat/chat-room.tsx:5196  [fungsi logika]  发起了视频通话
+components/chat/chat-room.tsx:5880  [fungsi logika]  🎲 掷出了
+components/chat/chat-room.tsx:6720  [perbandingan (===)]  加载音乐中...
+components/chat/chat-settings-panel.tsx:57  [terlalu panjang (mungkin prompt)]  名字=林晚
+认证=美食探店博主 · 深夜觅食团成员
+简介=白天写方案，晚上寻宵夜｜私信不回工作请走邮箱
+关注=132
+粉丝=8.7万
+帖子=23分钟前|谁懂啊，
+components/chat/chat-settings-panel.tsx:75  [terlalu panjang (mungkin prompt)]  <style>
+  :root{--bg:#fff;--text:#333;--sub:#93999f;--accent:#ff8200;--soft:#f6f
+components/chat/state-values-panel.tsx:7  [nama properti]  好感度
+components/chat/state-values-panel.tsx:8  [nama properti]  占有欲
+components/chat/state-values-panel.tsx:9  [nama properti]  焦虑值
+components/chat/state-values-panel.tsx:10  [nama properti]  信任
+components/chat/state-values-panel.tsx:11  [nama properti]  愤怒
+components/chat/state-values-panel.tsx:12  [nama properti]  嫉妒
+components/chat/state-values-panel.tsx:13  [nama properti]  依赖
+components/chat/state-values-panel.tsx:14  [nama properti]  安全感
+components/chat/video-call-screen.tsx:322  [fungsi logika]  发起了视频通话
+components/chat/voice-call-screen.tsx:231  [fungsi logika]  发起了语音通话
+components/chat-reasoning-visibility-controller.tsx:109  [perbandingan (===)]  自定义 CSS 样式
+components/checkphone/checkphone-app.tsx:996  [fungsi logika]  你
+components/checkphone/checkphone-assets-page.tsx:104  [fungsi logika]  昨天 
+components/checkphone/checkphone-assets-page.tsx:104  [fungsi logika]  月
+components/checkphone/checkphone-assets-page.tsx:104  [fungsi logika]  年
+components/checkphone/checkphone-assets-page.tsx:104  [fungsi logika]  星期
+components/checkphone/checkphone-bilibili-page.tsx:78  [fungsi logika]  看完
+components/checkphone/checkphone-bilibili-page.tsx:79  [fungsi logika]  刚开始
+components/checkphone/checkphone-chat-page.tsx:98  [perbandingan (===)]  真实会话
+components/checkphone/checkphone-chat-page.tsx:208  [perbandingan (===)]  今天
+components/checkphone/checkphone-chat-page.tsx:209  [perbandingan (===)]  昨天
+components/checkphone/checkphone-chat-page.tsx:210  [perbandingan (===)]  前天
+components/checkphone/checkphone-douban-page.tsx:326  [perbandingan (===)]  动态
+components/checkphone/checkphone-douyin-page.tsx:90  [fungsi logika]  抖音号
+components/checkphone/checkphone-music-page.tsx:133  [fungsi logika]  分钟
+components/checkphone/checkphone-takeout-page.tsx:169  [perbandingan (===)]  全部
+components/checkphone/checkphone-takeout-page.tsx:382  [perbandingan (===)]  已完成
+components/checkphone/checkphone-takeout-page.tsx:383  [perbandingan (===)]  已取消
+components/checkphone/checkphone-weibo-page.tsx:250  [perbandingan (===)]  本人
+components/cocreate/cocreate-app.tsx:335  [fungsi logika]  动作结果返回：
+components/cocreate/cocreate-app.tsx:336  [fungsi logika]  正在执行：
+components/cocreate/cocreate-app.tsx:1358  [perbandingan (===)]  切换
+components/cocreate/cocreate-app.tsx:1931  [fungsi logika]  正在
+components/cocreate/cocreate-app.tsx:2028  [fungsi logika]  正在
+components/cocreate/cocreate-app.tsx:2053  [fungsi logika]  正在执行
+components/cocreate/cocreate-app.tsx:2121  [fungsi logika]  正在
+components/cocreate/cocreate-app.tsx:2146  [fungsi logika]  正在执行
+components/cocreate/cocreate-app.tsx:2457  [atribut JSX data-placeholder]  未命名章节
+components/cocreate/cocreate-app.tsx:2477  [atribut JSX data-placeholder]  章节摘要（自动归档会覆盖）
+components/cocreate/cocreate-app.tsx:2498  [atribut JSX data-placeholder]  这一章还没有正文。点击右上角编辑按钮开始写入。
+components/desktop-shell.tsx:2213  [terlalu panjang (mungkin prompt)]  <!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="
+components/desktop-shell.tsx:2546  [perbandingan (===)]  对方
+components/game/game-hub-app.tsx:244  [perbandingan (===)]  本机玩家
+components/game/game-hub-app.tsx:244  [perbandingan (===)]  匿名作者
+components/game/game-hub-app.tsx:244  [perbandingan (===)]  匿名玩家
+components/game/game-hub-app.tsx:325  [perbandingan (===)]  推荐
+components/game/game-hub-app.tsx:422  [terlalu panjang (mungkin prompt)]  ;
+  var pending = {};
+  var seq = 0;
+  function request(action, payload){
+    va
+components/game/game-hub-app.tsx:1172  [perbandingan (===)]  已经安装过这个游戏。
+components/game/game-hub-app.tsx:1482  [perbandingan (===)]  匿名
+components/map/map-view.tsx:595  [perbandingan (===)]  跟随队伍
+components/map/map-view.tsx:595  [perbandingan (===)]  沉默不动
+components/map/map-view.tsx:772  [perbandingan (===)]  你
+components/map/map-view.tsx:1050  [perbandingan (===)]  你
+components/map/map-view.tsx:1159  [perbandingan (===)]  跟随队伍
+components/map/map-view.tsx:1159  [perbandingan (===)]  沉默不动
+components/map/map-view.tsx:1290  [fungsi logika]  和
+components/map/map-view.tsx:1290  [fungsi logika]  交谈
+components/map/map-view.tsx:2559  [fungsi logika]  角色
+components/map/map-view.tsx:2561  [perbandingan (===)]  发送·system
+components/map/map-view.tsx:2562  [perbandingan (===)]  DM裁决·system
+components/map/map-view.tsx:2563  [perbandingan (===)]  DM场景·发送
+components/map/map-view.tsx:2564  [perbandingan (===)]  DM裁决·发送
+components/map/map-view.tsx:2565  [perbandingan (===)]  DM结局·发送
+components/map/map-view.tsx:2577  [perbandingan (===)]  DM裁决·发送
+components/map/map-view.tsx:2729  [fungsi logika]  返回
+components/map/map-view.tsx:2730  [perbandingan (===)]  配置
+components/mascot/mascot-float.tsx:407  [perbandingan (===)]  一行文字
+components/mascot/mascot-float.tsx:687  [console]  [Mascot] 文件 MIME 不像图片，仍按图片尝试处理:
+components/mascot/mascot-float.tsx:694  [console]  [Mascot] 图片压缩失败，使用原图:
+components/mascot/mascot-float.tsx:700  [console]  [Mascot] 图片处理失败:
+components/mascot/mascot-float.tsx:1146  [terlalu panjang (mungkin prompt)]  px;
+          opacity: 0;
+          object-fit: contain;
+          pointer-event
+components/memory/memory-timeline.tsx:212  [fungsi logika]  回复
+components/memory/memory-timeline.tsx:414  [perbandingan (===)]  聊天
+components/memory/memory-timeline.tsx:415  [perbandingan (===)]  群聊
+components/memory/memory-timeline.tsx:416  [perbandingan (===)]  剧情
+components/memory/memory-timeline.tsx:416  [perbandingan (===)]  漫卷
+components/memory/memory-timeline.tsx:416  [perbandingan (===)]  冒险
+components/memory/memory-timeline.tsx:416  [perbandingan (===)]  线下
+components/mixology/mechanism-panel.tsx:234  [terlalu panjang (mungkin prompt)]  ;
+  function send(name, extra){
+    var msg = { source: "mix-panel", name: name 
+components/mixology/mechanism-panel.tsx:363  [terlalu panjang (mungkin prompt)]  
+  // 开了「高度随内容」就自动量，作者不用自己调 mix.fit
+  var last = -1;
+  function measure(){
+    v
+components/mixology/mixology-app.tsx:795  [perbandingan (===)]  已上架
+components/mixology/mixology-app.tsx:1019  [perbandingan (===)]  官方
+components/mixology/mixology-editor.tsx:688  [terlalu panjang (mungkin prompt)]  这张卡的门面页：大标题、诗句、标签、给读者的说明，版面由你排。
+
+例：
+<div style="padding:28px 6px;color:#fff;font
+components/mixology/mixology-editor.tsx:860  [terlalu panjang (mungkin prompt)]  信任模式：整段代码进对局时在页面里执行一次，用 mix 登记坑位和钩子。
+
+mix.slot(名字, (el, ctx) => { … return 清理函数 
+components/mixology/mixology-editor.tsx:860  [terlalu panjang (mungkin prompt)]  每个函数收一份 ctx，返回一个对象（不返回就是什么都不改）。
+ctx: { turnCount, state, store, charName, userNa
+components/mixology/mixology-editor.tsx:871  [terlalu panjang (mungkin prompt)]  <div style="padding:10px">这里是常驻面板</div>
+
+window.mix
+  move(x, y) / size(w, h)   
+components/mixology/mixology-shared.tsx:375  [atribut JSX value]  信任模式：代码直接在对局页面里运行（不进沙盒），能画进正文、能联网、也能碰到本机数据。只在信任作者时装。
+components/music/music-app.tsx:286  [perbandingan (===)]  加载音乐中...
+components/music/music-app.tsx:422  [atribut JSX src]  /birds/小鸟1.png
+components/music/music-app.tsx:423  [atribut JSX src]  /birds/小鸟2.png
+components/music/music-app.tsx:424  [atribut JSX src]  /birds/小鸟3.png
+components/music/music-app.tsx:425  [atribut JSX src]  /birds/小鸟4.png
+components/music/music-app.tsx:808  [fungsi logika]  喜欢的音乐
+components/music/music-player.tsx:425  [perbandingan (===)]  加载音乐中...
+components/phone-qa-app.tsx:764  [terlalu panjang (mungkin prompt)]  GitHub → Settings → Menu 按钮 → Developer settings → Personal access tokens → Fine
+components/reality-bridge-scheduler.tsx:33  [console]  [现实桥] 轮询失败
+components/resource-hub/resource-hub-app.tsx:1793  [terlalu panjang (mungkin prompt)]  
+                .rh-root {
+                    position: absolute;
+            
+components/resource-hub/rich-editor.tsx:51  [perbandingan (===)]  粗
+components/resource-hub/rich-editor.tsx:313  [perbandingan (===)]  粗
+components/resource-hub/rich-text.tsx:36  [perbandingan (===)]  粗
+components/settings/cloud-services-setup.tsx:88  [fungsi logika]  sbp_[已隐藏]
+components/settings/cloud-services-setup.tsx:89  [fungsi logika]  sb_secret_[已隐藏]
+components/settings/cloud-services-setup.tsx:90  [fungsi logika]  [JWT 已隐藏]
+components/settings/data-management.tsx:676  [perbandingan (===)]  媒体清理中
+components/settings/data-management.tsx:680  [perbandingan (===)]  媒体清理中
+components/settings/data-management.tsx:684  [perbandingan (===)]  孤儿素材清理中
+components/settings/data-management.tsx:688  [perbandingan (===)]  孤儿素材清理中
+components/settings/data-management.tsx:781  [perbandingan (===)]  导出中
+components/settings/data-management.tsx:782  [perbandingan (===)]  导出中
+components/settings/data-management.tsx:784  [perbandingan (===)]  读取备份
+components/settings/data-management.tsx:785  [perbandingan (===)]  读取备份
+components/settings/data-management.tsx:867  [perbandingan (===)]  恢复中
+components/settings/data-management.tsx:1063  [perbandingan (===)]  导入中
+components/settings/data-management.tsx:1066  [perbandingan (===)]  导入中
+components/settings/preset-manager.tsx:82  [nama properti]  ◇ 用户人设
+components/settings/preset-manager.tsx:82  [nama properti]  ◇ 世界书（角色前）
+components/settings/preset-manager.tsx:83  [nama properti]  ◇ 角色描述
+components/settings/preset-manager.tsx:83  [nama properti]  ◇ 角色性格
+components/settings/preset-manager.tsx:84  [nama properti]  ◇ 角色关系
+components/settings/preset-manager.tsx:85  [nama properti]  ◇ 世界书（角色后）
+components/settings/preset-manager.tsx:86  [nama properti]  ◇ 日程
+components/settings/preset-manager.tsx:87  [nama properti]  ◇ 核心记忆
+components/settings/preset-manager.tsx:87  [nama properti]  ◇ 长期记忆
+components/settings/preset-manager.tsx:88  [nama properti]  ◇ [短期记忆]
+components/settings/user-identity.tsx:286  [atribut JSX value]  保密
+components/settings/user-identity.tsx:287  [atribut JSX value]  男
+components/settings/user-identity.tsx:288  [atribut JSX value]  女
+components/settings/user-identity.tsx:289  [atribut JSX value]  其他
+components/shopping/black-market-app.tsx:106  [terlalu panjang (mungkin prompt)]  *他猛地攥紧袖口，呼吸停了一拍。*
+
+【秘密】我确实一直知道答案，只是我不想让你听见我亲口承认。
+
+\`\`\`html
+<style>
+  body{marg
+components/shopping/black-market-app.tsx:701  [tagged template]  </h1>
+    <p>在这里写 {{user}} 点击“启封档案”后看到的开场剧情、按钮、动画和交互。
+可以使用 {{char}} 和 {{user}} 宏
+components/shopping/black-market-app.tsx:1576  [fungsi logika]  已经收入暗柜
+components/shopping/shopping-app.tsx:949  [fungsi logika]   · 银行卡
+components/shopping/shopping-app.tsx:1442  [perbandingan (===)]  已到货
+components/shopping/shopping-app.tsx:1621  [perbandingan (===)]  已到货
+components/widgets/diy-widget-renderer.tsx:43  [terlalu panjang (mungkin prompt)]  ;
+  var MAX_IMAGE_DIMENSION = 1000;
+  var INLINE_IMAGE_LIMIT = 1500000;
+  var IM
+components/widgets/widget-renderer.tsx:205  [atribut JSX src]  /widgets/9老橙子素材.png
+components/widgets/widget-renderer.tsx:229  [atribut JSX src]  /widgets/18老橙子素材.png
+components/widgets/widget-renderer.tsx:254  [atribut JSX src]  /widgets/4老橙子素材.png
+components/widgets/widget-renderer.tsx:283  [atribut JSX src]  /widgets/31老橙子素材.png
+components/widgets/widget-renderer.tsx:312  [atribut JSX src]  /widgets/33老橙子素材.png
+components/widgets/widget-renderer.tsx:341  [atribut JSX src]  /widgets/36老橙子素材.png
+components/widgets/widget-renderer.tsx:366  [atribut JSX src]  /widgets/49老橙子素材.png
+components/widgets/widget-renderer.tsx:395  [atribut JSX src]  /widgets/54老橙子素材.png
+components/widgets/widget-renderer.tsx:416  [atribut JSX src]  /widgets/68老橙子素材.png
+components/widgets/widget-renderer.tsx:472  [atribut JSX src]  /widgets/72老橙子素材.png
+components/widgets/widget-renderer.tsx:501  [atribut JSX src]  /widgets/88老橙子素材.png
+components/widgets/widget-renderer.tsx:557  [atribut JSX src]  /widgets/90老橙子素材.png
+components/world-builder/GenerateModal.tsx:529  [perbandingan (===)]  自定义
+components/world-builder/GenerateModal.tsx:533  [perbandingan (===)]  自定义
+components/world-builder/ImportModal.tsx:84  [perbandingan (===)]  自定义
+components/world-builder/ImportModal.tsx:88  [perbandingan (===)]  自定义
+components/world-builder/ModelPalette.tsx:64  [perbandingan (===)]  全部
+components/world-builder/model-optimize.ts:89  [console]  [WorldBuilder] 浏览器端模型优化失败，使用原始模型:
+components/world-builder/scene-store.ts:49  [tipe TypeScript]  结构
+components/world-builder/scene-store.ts:49  [tipe TypeScript]  家具
+components/world-builder/scene-store.ts:49  [tipe TypeScript]  装饰
+components/world-builder/scene-store.ts:49  [tipe TypeScript]  道具
+components/world-builder/scene-store.ts:49  [tipe TypeScript]  地形
+components/world-builder/scene-store.ts:49  [tipe TypeScript]  灯光
+components/xiaohongshu/xiaohongshu-app.tsx:177  [perbandingan (===)]  万
+components/xiaohongshu/xiaohongshu-app.tsx:178  [perbandingan (===)]  千
+components/xiaohongshu/xiaohongshu-app.tsx:344  [fungsi logika]  女
+components/xiaohongshu/xiaohongshu-app.tsx:347  [fungsi logika]  男

@@ -90,11 +90,11 @@ function TurnActions({
 }) {
     return (
         <div className="mix-turn-actions" data-align={align}>
-            <button type="button" className="mix-turn-act" onClick={onCopy} disabled={disabled} aria-label="复制"><Copy size={13} /></button>
+            <button type="button" className="mix-turn-act" onClick={onCopy} disabled={disabled} aria-label="menyalin"><Copy size={13} /></button>
             {canRewind ? (
-                <button type="button" className="mix-turn-act" onClick={onRewind} disabled={disabled} aria-label="回溯到这里"><History size={13} /></button>
+                <button type="button" className="mix-turn-act" onClick={onRewind} disabled={disabled} aria-label="Kembali ke sini"><History size={13} /></button>
             ) : null}
-            <button type="button" className="mix-turn-act" onClick={onEdit} disabled={disabled} aria-label="编辑"><Pencil size={13} /></button>
+            <button type="button" className="mix-turn-act" onClick={onEdit} disabled={disabled} aria-label="sunting"><Pencil size={13} /></button>
         </div>
     );
 }
@@ -324,7 +324,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
         if (missingWarnedRef.current === key) return;
         missingWarnedRef.current = key;
         const first = missing[0];
-        onToast(`机括「${first.material}」需要连接器「${first.name}」，到酒柜的「连接器」里创建一个再来。`);
+        onToast(`Mekanisme " ${first.material} " memerlukan konektor " ${first.name} ", buat dulu di "Konektor" lemari anggur.`);
     }, [activeMechanisms, onToast]);
 
     /**
@@ -638,7 +638,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
         const res = refreshMixOpening(sessionId);
         if (res?.changed) {
             setSession(res.session);
-            onToast("开场白已更新为角色卡最新的一版。");
+            onToast("Kata pembuka telah diperbarui ke versi terbaru kartu karakter.");
         }
     }, [sessionId, onToast]);
 
@@ -680,19 +680,19 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
             const material = getMixMaterial(materialId);
             const declared = material?.kind === "mechanism" ? material.connectors ?? [] : [];
             const key = name.trim().toLowerCase();
-            if (!declared.includes(key)) throw new Error(`这件机括没有声明连接器「${key}」。`);
+            if (!declared.includes(key)) throw new Error(`Skill ini tidak mendeklarasikan konektor " ${key}」。`);
             const connector = findMixConnector(key);
-            if (!connector) { const err = new Error(`本机还没有叫「${key}」的连接器，到酒柜的「连接器」里创建一个。`); (err as Error & { missing?: boolean }).missing = true; throw err; }
+            if (!connector) { const err = new Error(`Perangkat ini belum memiliki konektor bernama " ${key} ", buat satu di menu "Konektor" di Lemari Minuman.`); (err as Error & { missing?: boolean }).missing = true; throw err; }
             const normalized = normalizeMixConnectorParams(params);
             if ("err" in normalized) throw new Error(normalized.err);
-            if (!takeMixConnectorQuota(materialId)) throw new Error("调用太频繁：每件机括每分钟最多 30 次。");
+            if (!takeMixConnectorQuota(materialId)) throw new Error("Terlalu sering dipanggil: Maksimal 30 kali per menit untuk setiap skill.");
             const result = await runMixConnector(connector, normalized.params);
             if (!result.ok) throw new Error(result.error);
             return { status: result.status, data: result.data };
         },
         play: (materialId, id, audio, type) => {
             const blob = audioToBlob(audio, type);
-            if (!blob) { onToast("机括递上来的音频格式不对（要 data: URL、ArrayBuffer 或 Blob，24MB 以内）。"); return; }
+            if (!blob) { onToast("Format audio yang dikirim oleh skill salah (harus data: URL, ArrayBuffer, atau Blob, di bawah 24MB)."); return; }
             playMixAudio(blob, {
                 onStart: () => { if (id) handlePanelMark(materialId, id, "playing"); },
                 onEnd: () => { if (id) handlePanelMark(materialId, id, ""); },
@@ -720,8 +720,8 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
         return (
             <div className="mix-game">
                 <div className="mix-game-header">
-                    <button type="button" className="mix-icon-btn" onClick={onBack} aria-label="返回"><ChevronLeft size={20} /></button>
-                    <div className="mix-game-title">对局不存在</div>
+                    <button type="button" className="mix-icon-btn" onClick={onBack} aria-label="kembali"><ChevronLeft size={20} /></button>
+                    <div className="mix-game-title">Pertandingan tidak ada</div>
                     <span style={{ width: 32 }} />
                 </div>
             </div>
@@ -754,7 +754,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
             commit();
         } catch (error) {
             commit();
-            const message = error instanceof Error ? error.message : "生成失败，请重试。";
+            const message = error instanceof Error ? error.message : "Gagal menghasilkan, silakan coba lagi.";
             if (!controller.signal.aborted) onToast(message);
         } finally {
             if (liveFrameRef.current) {
@@ -785,16 +785,16 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
     };
 
     const copyTurn = (turn: MixTurn) => {
-        const done = () => onToast("已复制");
+        const done = () => onToast("Disalin");
         if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(turn.text).then(done, () => onToast("复制失败"));
+            navigator.clipboard.writeText(turn.text).then(done, () => onToast("Gagal menyalin"));
             return;
         }
         const ta = document.createElement("textarea");
         ta.value = turn.text;
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand("copy"); done(); } catch { onToast("复制失败"); }
+        try { document.execCommand("copy"); done(); } catch { onToast("Gagal menyalin"); }
         document.body.removeChild(ta);
     };
 
@@ -828,8 +828,8 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
             <>
                 <br />
                 {kind === "oldest"
-                    ? `机括存档仅保留最近 ${MIX_STORE_SNAPSHOT_TURNS} 轮，此轮已超出，机括数据将回退至现存最早的存档。`
-                    : "此轮无机括存档，机括数据不会回退。"}
+                    ? `Arsip mekanisme hanya menyimpan ${MIX_STORE_SNAPSHOT_TURNS} giliran terbaru, giliran ini sudah melebihi batas, data mekanisme akan dikembalikan ke arsip terawal yang ada.`
+                    : "Tidak ada arsip mekanisme untuk giliran ini, data mekanisme tidak akan dikembalikan."}
             </>
         );
     };
@@ -852,7 +852,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
             truncateMixAfterTurn(sessionId, turnId);
             setSession(getMixSession(sessionId));
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "回溯失败");
+            onToast(error instanceof Error ? error.message : "Gagal membatalkan");
         }
     };
 
@@ -864,7 +864,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
             editMixTurn(sessionId, editing.id, editing.draft);
             setSession(getMixSession(sessionId));
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "保存失败");
+            onToast(error instanceof Error ? error.message : "Gagal menyimpan");
             return;
         }
         // 编辑的是玩家发言：直接续生成新回复；编辑角色回复则到此为止
@@ -883,9 +883,9 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
         void runMixEditSync(sessionId, turnId).then((mode) => {
             setSession(getMixSession(sessionId));
             // 追加要说一声：这一轮太旧、快照已不在，机括那儿会被记成两笔
-            onToast(mode === "replayed" ? "已按编辑后的内容重跑这一轮及之后各轮。"
-                : mode === "appended" ? "已重跑这一轮（这一轮太旧，重画不了后文，已截断）。"
-                : "重跑失败，这一轮没有变化。");
+            onToast(mode === "replayed" ? "Berhasil menjalankan ulang giliran ini dan setelahnya sesuai konten yang diedit."
+                : mode === "appended" ? "Berhasil menjalankan ulang giliran ini (giliran terlalu lama, tidak bisa menggambar ulang teks setelahnya, telah dipotong)."
+                : "Gagal menjalankan ulang, giliran ini tidak berubah.");
         });
     };
 
@@ -960,18 +960,18 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
         const at = entries.findIndex((e) => e.materialId === materialId);
         if (at >= 0) {
             writeSlot(kind, entries.filter((_, i) => i !== at));
-            onToast("已移出，下一轮生效。");
+            onToast("Berhasil dihapus, aktif pada giliran berikutnya.");
             return;
         }
         // 追加在末尾：叠放是按顺序依次生效的，新加的排在已有的后面
         writeSlot(kind, [...entries, { materialId }]);
-        onToast("已加入，下一轮生效。");
+        onToast("Berhasil ditambahkan, aktif pada giliran berikutnya.");
     };
 
     const clearSlot = (kind: MixMaterialKind) => {
         writeSlot(kind, []);
         setSlotPick(null);
-        onToast("已清空这一格，下一轮生效。");
+        onToast("Kotak ini telah dikosongkan, aktif pada giliran berikutnya.");
     };
 
     // 本局小票里勾了「记住」的项：叠层编辑器里变量条件的可选项。
@@ -1048,7 +1048,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
             {assets.garnishCss ? <style>{scopeMixCss(assets.garnishCss)}</style> : null}
             <div className="mix-game-bg" style={bgStyle} />
             <div className="mix-game-header">
-                <button type="button" className="mix-icon-btn" onClick={onBack} aria-label="返回"><ChevronLeft size={20} /></button>
+                <button type="button" className="mix-icon-btn" onClick={onBack} aria-label="kembali"><ChevronLeft size={20} /></button>
                 <div className="mix-game-title">{session.charName}</div>
                 {slotGroups.header.map(({ material, layout }) => (
                     <button
@@ -1063,10 +1063,10 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                         {layout.icon || "◈"}
                     </button>
                 ))}
-                <button type="button" className="mix-icon-btn" onClick={() => setBgTuneOpen((v) => !v)} aria-label="背景观感" title="背景观感">
+                <button type="button" className="mix-icon-btn" onClick={() => setBgTuneOpen((v) => !v)} aria-label="Tampilan Latar Belakang" title="Tampilan Latar Belakang">
                     <Sun size={19} />
                 </button>
-                <button type="button" className="mix-icon-btn" onClick={() => setRecipeOpen(true)} disabled={busy} aria-label="修改方案" title="修改方案">
+                <button type="button" className="mix-icon-btn" onClick={() => setRecipeOpen(true)} disabled={busy} aria-label="Ubah Rencana" title="Ubah Rencana">
                     <MoreHorizontal size={20} />
                 </button>
             </div>
@@ -1075,7 +1075,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                     <div className="mix-bgtune-mask" onClick={() => setBgTuneOpen(false)} />
                     <div className="mix-bgtune">
                         <label className="mix-bgtune-row">
-                            <span>蒙版亮度</span>
+                            <span>Kecerahan Masker</span>
                             <input
                                 type="range"
                                 min={-40}
@@ -1086,7 +1086,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                             />
                         </label>
                         <label className="mix-bgtune-row">
-                            <span>背景模糊</span>
+                            <span>Keburaman Latar Belakang</span>
                             <input
                                 type="range"
                                 min={0}
@@ -1096,7 +1096,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                 onChange={(e) => setBgTune({ ...bgTune, blur: Number(e.target.value) })}
                             />
                         </label>
-                        <button type="button" className="mix-bgtune-reset" onClick={() => setBgTune({ mask: 0, blur: 0 })}>恢复默认</button>
+                        <button type="button" className="mix-bgtune-reset" onClick={() => setBgTune({ mask: 0, blur: 0 })}>Kembalikan default</button>
                     </div>
                 </>
             ) : null}
@@ -1159,7 +1159,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                 ))}
                 {hiddenTurnCount > 0 ? (
                     <button type="button" className="mix-load-more" onClick={loadMoreTurns}>
-                        查看更早的 {Math.min(MIX_LOAD_MORE_TURNS, hiddenTurnCount)} 条 · 还有 {hiddenTurnCount} 条
+                        Lihat yang Lebih Awal {Math.min(MIX_LOAD_MORE_TURNS, hiddenTurnCount)} Item · Dan lainnya {hiddenTurnCount} mengupas
                     </button>
                 ) : null}
                 {session.turns.slice(hiddenTurnCount).map((turn, offset) => {
@@ -1208,7 +1208,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                             <MixProseView text={shown} streaming />
                         </div>
                     ) : (
-                        <div className="mix-game-thinking" aria-label="生成中">
+                        <div className="mix-game-thinking" aria-label="Menghasilkan">
                             <span /><span /><span />
                         </div>
                     );
@@ -1334,8 +1334,8 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                     className="mix-icon-btn"
                     onClick={() => void run((signal, _commit, onDelta) => rerollMixReply(sessionId, signal, onDelta))}
                     disabled={!canReroll}
-                    aria-label="重说"
-                    title="重说"
+                    aria-label="Ulangi"
+                    title="Ulangi"
                 >
                     <RotateCcw size={18} />
                 </button>
@@ -1350,7 +1350,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                             handleSend();
                         }
                     }}
-                    placeholder={busy ? "调制中…" : "说点什么…"}
+                    placeholder={busy ? "Sedang meracik..." : "Katakan sesuatu..."}
                     disabled={busy}
                 />
                 <button
@@ -1358,8 +1358,8 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                     className="mix-icon-btn"
                     onClick={() => void run((signal, _commit, onDelta) => continueMix(sessionId, signal, onDelta))}
                     disabled={busy}
-                    aria-label="继续生成"
-                    title="继续生成"
+                    aria-label="Lanjutkan pembuatan"
+                    title="Lanjutkan pembuatan"
                 >
                     <WandSparkles size={18} />
                 </button>
@@ -1376,7 +1376,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                         {layout.icon || "◈"}
                     </button>
                 ))}
-                <button type="button" className="mix-send-btn" onClick={handleSend} disabled={busy || !input.trim()} aria-label="发送">
+                <button type="button" className="mix-send-btn" onClick={handleSend} disabled={busy || !input.trim()} aria-label="mengirim">
                     <Send size={16} />
                 </button>
             </div>
@@ -1386,19 +1386,19 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                 <div className="mix-sheet-mask" onClick={() => setRecipeOpen(false)}>
                     <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                         <div className="mix-sheet-head">
-                            <div className="mix-sheet-title">修改方案</div>
-                            <button type="button" className="mix-icon-btn" onClick={() => setRecipeOpen(false)} aria-label="关闭"><X size={18} /></button>
+                            <div className="mix-sheet-title">Ubah Rencana</div>
+                            <button type="button" className="mix-icon-btn" onClick={() => setRecipeOpen(false)} aria-label="penutup"><X size={18} /></button>
                         </div>
                         <div className="mix-sheet-body">
-                            <div className="mix-struct-note">只改这一局，下一轮生成时生效，已写出的内容不变；不影响吧台里保存的方案。</div>
+                            <div className="mix-struct-note">Hanya ubah giliran ini, berlaku saat pembuatan ronde berikutnya, konten yang sudah ditulis tetap sama; tidak memengaruhi resep yang disimpan di bar.</div>
                             <div className="mix-panel-ops">
                                 {panels.length ? (
                                     <>
                                         <button type="button" className="mix-dock-chip" data-on={panelsHidden ? "true" : undefined} onClick={() => setPanelsHidden((v) => !v)}>
-                                            {panelsHidden ? "显示机括界面" : "收起机括界面"}
+                                            {panelsHidden ? "Tampilkan antarmuka mekanisme" : "Sembunyikan antarmuka mekanisme"}
                                         </button>
-                                        <button type="button" className="mix-dock-chip" onClick={() => { resetPanelBoxes(); onToast("机括界面已归位。"); }}>
-                                            界面归位
+                                        <button type="button" className="mix-dock-chip" onClick={() => { resetPanelBoxes(); onToast("Antarmuka mekanisme telah dikembalikan."); }}>
+                                            Kembalikan antarmuka
                                         </button>
                                     </>
                                 ) : null}
@@ -1408,17 +1408,17 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                     data-on={session.historyLimit || histOpen ? "true" : undefined}
                                     onClick={() => setHistOpen((v) => !v)}
                                 >
-                                    {session.historyLimit ? `回传近 ${session.historyLimit} 轮` : "回传全部历史"}
+                                    {session.historyLimit ? `Kirim dekat ${session.historyLimit} Ronde` : "Kirim semua riwayat"}
                                 </button>
                                 {mixSlotEntries(session.recipe.slots, "filter").length ? (
                                     <button type="button" className="mix-dock-chip" disabled={busy} onClick={() => setConfirm({ type: "refilter" })}>
-                                        对历史重跑滤网
+                                        Jalankan ulang filter pada riwayat
                                     </button>
                                 ) : null}
                             </div>
                             {histOpen ? (
                                 <div className="mix-histlimit">
-                                    <span>回传轮数</span>
+                                    <span>Jumlah ronde yang dikirim</span>
                                     <input
                                         type="range"
                                         min={2}
@@ -1427,11 +1427,11 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                         value={session.historyLimit ?? 60}
                                         onChange={(e) => setHistoryLimit(Number(e.target.value))}
                                     />
-                                    <b>{session.historyLimit ?? "不限"}</b>
-                                    <button type="button" className="mix-dock-chip" onClick={() => setHistoryLimit(undefined)}>不限</button>
+                                    <b>{session.historyLimit ?? "Tanpa batas"}</b>
+                                    <button type="button" className="mix-dock-chip" onClick={() => setHistoryLimit(undefined)}>Tanpa batas</button>
                                 </div>
                             ) : null}
-                            <div className="mix-bar-hint">左右滑动切换槽位 · 点击槽位整理材料、顺序与生效条件</div>
+                            <div className="mix-bar-hint">Geser kiri/kanan untuk beralih slot · Ketuk slot untuk mengatur bahan, urutan, dan kondisi keaktifan</div>
                             <div className="mix-wheel" ref={wheelRef} onScroll={handleWheelScroll}>
                                 {MIX_SLOT_ORDER.map((kind) => {
                                     const stack = mixSlotEntries(session.recipe.slots, kind);
@@ -1451,12 +1451,12 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                             onClick={() => {
                                                 if (!locked) { setSlotEdit(kind); return; }
                                                 if (charEditable && mat) setMatEditor({ kind: "character", initial: mat });
-                                                else if (mat) onToast("官方出厂件和导入的别人的角色卡不能编辑。");
+                                                else if (mat) onToast("Kartu karakter resmi pabrik dan impor milik orang lain tidak dapat diedit.");
                                             }}
                                         >
                                             <div className="mix-slot-kind">
                                                 <b>{MIX_KIND_LABELS[kind]}</b>
-                                                {locked ? <i>{charEditable ? "不可换 · 点击编辑" : "本局不可换"}</i> : <i>可留空</i>}
+                                                {locked ? <i>{charEditable ? "Tidak dapat diganti · Ketuk untuk mengedit" : "Tidak dapat diganti pada ronde ini"}</i> : <i>Opsional</i>}
                                             </div>
                                             <div className="mix-slot-body">
                                                 {mat ? (
@@ -1478,7 +1478,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                                 ) : (
                                                     <>
                                                         <div className="mix-slot-plus"><Plus size={26} /></div>
-                                                        <div className="mix-slot-empty-text">从酒柜里挑一件{MIX_KIND_LABELS[kind]}</div>
+                                                        <div className="mix-slot-empty-text">Pilih satu dari lemari{" "}{MIX_KIND_LABELS[kind]}</div>
                                                     </>
                                                 )}
                                             </div>
@@ -1516,19 +1516,19 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                     <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                         <div className="mix-sheet-head">
                             <div className="mix-sheet-title">
-                                {MIX_KIND_LABELS[slotPick]} · 已放 {mixSlotEntries(session.recipe.slots, slotPick).length} 件
+                                {MIX_KIND_LABELS[slotPick]} · Terpasang {mixSlotEntries(session.recipe.slots, slotPick).length} buah
                             </div>
-                            <button type="button" className="mix-icon-btn" onClick={() => setMatEditor({ kind: slotPick, slot: slotPick })} aria-label={`自建一件${MIX_KIND_LABELS[slotPick]}`} title={`自建一件${MIX_KIND_LABELS[slotPick]}`}><Plus size={18} /></button>
-                            <button type="button" className="mix-icon-btn" onClick={() => setSlotPick(null)} aria-label="关闭"><X size={18} /></button>
+                            <button type="button" className="mix-icon-btn" onClick={() => setMatEditor({ kind: slotPick, slot: slotPick })} aria-label={`Buat sendiri ${MIX_KIND_LABELS[slotPick]}`} title={`Buat sendiri ${MIX_KIND_LABELS[slotPick]}`}><Plus size={18} /></button>
+                            <button type="button" className="mix-icon-btn" onClick={() => setSlotPick(null)} aria-label="penutup"><X size={18} /></button>
                         </div>
                         <div className="mix-sheet-body">
-                            <div className="mix-bar-hint">点一下加入或移出 · 叠了多件按从上到下的顺序依次生效</div>
+                            <div className="mix-bar-hint">Ketuk untuk menambah atau mengeluarkan · Jika menumpuk beberapa buah, akan aktif secara berurutan dari atas ke bawah</div>
                             <div className="mix-mat-list">
                                 {mixSlotEntries(session.recipe.slots, slotPick).length ? (
                                     <div className="mix-mat-row" onClick={() => clearSlot(slotPick)}>
                                         <div className="mix-mat-row-glyph"><X size={18} /></div>
                                         <div className="mix-mat-info">
-                                            <div className="mix-mat-name"><span>不用这味 · 清空槽位</span></div>
+                                            <div className="mix-mat-name"><span>Jangan gunakan bahan ini · Kosongkan slot</span></div>
                                         </div>
                                     </div>
                                 ) : null}
@@ -1541,7 +1541,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                                 {(() => {
                                                     const at = mixSlotEntries(session.recipe.slots, slotPick).findIndex((e: MixSlotEntry) => e.materialId === m.id);
                                                     // 叠了多件时标出它排第几，顺序就是生效顺序
-                                                    return at >= 0 ? <span className="mix-mat-badge">已放{mixSlotEntries(session.recipe.slots, slotPick).length > 1 ? ` · 第 ${at + 1} 件` : ""}</span> : null;
+                                                    return at >= 0 ? <span className="mix-mat-badge">Terpasang{" "}{mixSlotEntries(session.recipe.slots, slotPick).length > 1 ? ` · Ke- ${at + 1} Item` : ""}</span> : null;
                                                 })()}
                                             </div>
                                             {m.hook ? <div className="mix-mat-hook">{m.hook}</div> : null}
@@ -1553,7 +1553,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                                 className="mix-icon-btn"
                                                 style={{ flex: "0 0 auto", alignSelf: "center" }}
                                                 onClick={(e) => { e.stopPropagation(); setMatEditor({ kind: m.kind, initial: m }); }}
-                                                aria-label="编辑"
+                                                aria-label="sunting"
                                             >
                                                 <Pencil size={15} />
                                             </button>
@@ -1561,7 +1561,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                     </div>
                                 ))}
                                 {listMixPickables(slotPick).length === 0 ? (
-                                    <div className="mix-comment-empty">酒柜里还没有{MIX_KIND_LABELS[slotPick]}——点右上角的「+」现场自建一件。</div>
+                                    <div className="mix-comment-empty">Belum ada di rak minuman{" "}{MIX_KIND_LABELS[slotPick]}{" "}——Ketuk "+" di pojok kanan atas untuk membuat sendiri di tempat.</div>
                                 ) : null}
                             </div>
                         </div>
@@ -1575,8 +1575,8 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                 <div className="mix-sheet-mask">
                     <div className="mix-sheet" style={{ maxHeight: "92%" }} onClick={(e) => e.stopPropagation()}>
                         <div className="mix-sheet-head">
-                            <div className="mix-sheet-title">{matEditor.initial ? "编辑" : "自建"}{MIX_KIND_LABELS[matEditor.kind]}</div>
-                            <button type="button" className="mix-icon-btn" onClick={() => setMatEditor(null)} aria-label="关闭"><X size={18} /></button>
+                            <div className="mix-sheet-title">{matEditor.initial ? "sunting" : "Buat sendiri"}{MIX_KIND_LABELS[matEditor.kind]}</div>
+                            <button type="button" className="mix-icon-btn" onClick={() => setMatEditor(null)} aria-label="penutup"><X size={18} /></button>
                         </div>
                         <div className="mix-sheet-body">
                             <MixMaterialEditor
@@ -1593,7 +1593,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                     if (matEditor.slot && !matEditor.initial) {
                                         // 从「+」现场新建的就是为这一格建的：保存即入格，排在已有的后面
                                         writeSlot(matEditor.slot, [...mixSlotEntries(session.recipe.slots, matEditor.slot), { materialId: material.id }]);
-                                        onToast(`「${material.name}」已入柜并放进本局，下一轮生效。`);
+                                        onToast(`「${material.name} " telah dimasukkan ke lemari dan dipasang untuk ronde ini, berlaku pada ronde berikutnya.`);
                                     } else {
                                         if (material.kind === "character" && material.id === mixSlotEntries(session.recipe.slots, "character")[0]?.materialId) {
                                             // 改的是本局这张角色卡：charName 快照要对齐——生成时的
@@ -1605,7 +1605,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                             refreshMixOpening(sessionId);
                                         }
                                         setSession(getMixSession(sessionId));
-                                        onToast(`「${material.name}」已更新，下一轮生效。`);
+                                        onToast(`「${material.name} " telah diperbarui, berlaku pada ronde berikutnya.`);
                                     }
                                     setMatEditor(null);
                                 }}
@@ -1623,14 +1623,13 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                     <div className="mix-sheet-mask" ref={editMaskRef} onClick={() => setEditing(null)}>
                         <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                             <div className="mix-sheet-head">
-                                <div className="mix-sheet-title">编辑消息</div>
-                                <button type="button" className="mix-icon-btn" onClick={() => setEditing(null)} aria-label="关闭"><X size={18} /></button>
+                                <div className="mix-sheet-title">Sunting pesan</div>
+                                <button type="button" className="mix-icon-btn" onClick={() => setEditing(null)} aria-label="penutup"><X size={18} /></button>
                             </div>
                             <div className="mix-sheet-body">
                                 {editingTurn?.role === "assistant" ? (
                                     <div className="mix-struct-note">
-                                        这里是这一轮的<b>原始输出</b>——[状态栏]/[小剧场] 块也在里面。
-                                        模型输出掉了格式可以在这儿手动修，保存后会重新解析渲染。
+                                        Di sinilah bagian{" "}<b>Output asli</b>{" "}——Blok [Bilah Status]/[Mini Teater] juga ada di dalamnya. Jika format keluaran model rusak, Anda dapat memperbaikinya secara manual di sini, yang akan diurai dan dirender ulang setelah disimpan.
                                     </div>
                                 ) : null}
                                 <textarea
@@ -1639,7 +1638,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                     onChange={(e) => setEditing({ id: editing.id, draft: e.target.value })}
                                 />
                                 <div className="mix-turn-edit-actions">
-                                    <button type="button" className="mix-pill-btn" data-tone="ghost" onClick={() => setEditing(null)}>取消</button>
+                                    <button type="button" className="mix-pill-btn" data-tone="ghost" onClick={() => setEditing(null)}>Batal</button>
                                     <button
                                         type="button"
                                         className="mix-pill-btn"
@@ -1648,7 +1647,7 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
                                             else saveEdit();
                                         }}
                                     >
-                                        保存{editingTurn?.role === "user" ? "并重新生成" : ""}
+                                        Simpan{" "}{editingTurn?.role === "user" ? "Dan buat ulang" : ""}
                                     </button>
                                 </div>
                             </div>
@@ -1659,30 +1658,30 @@ export function MixologyGame({ sessionId, onBack, onToast }: GameProps) {
 
             {confirm?.type === "refilter" ? (
                 <MixConfirm
-                    title="对历史重跑滤网？"
-                    body={<>把本局每一条 AI 正文按当前生效的「进上下文」规则再洗一遍，存的和发回模型的历史都会改。<br />「仅显示」规则本来就对全部历史即时生效，不在此列。原始输出会保留，之后编辑看到的仍是模型原话。</>}
-                    confirmText="重跑"
+                    title="Jalankan ulang filter pada riwayat?"
+                    body={<>Mencuci ulang setiap teks utama AI pada ronde ini sesuai aturan "masuk konteks" yang sedang aktif, riwayat yang disimpan dan dikirim kembali ke model akan berubah.{" "}<br />{" "}Aturan "Hanya Tampilkan" secara instan berlaku untuk seluruh riwayat, sehingga tidak termasuk dalam hal ini. Keluaran asli akan tetap disimpan, dan suntingan yang dilihat nanti tetap berupa perkataan asli model.</>}
+                    confirmText="Jalankan ulang"
                     onCancel={() => setConfirm(null)}
                     onConfirm={() => {
                         setConfirm(null);
                         try {
                             const result = rerunMixFilters(sessionId);
                             setSession(getMixSession(sessionId));
-                            if (!result.rules) onToast("当前方案里没有「进上下文」的滤网规则，历史没有改动。");
-                            else if (!result.changed) onToast(`按 ${result.rules} 条规则重跑了 ${result.total} 条回复，没有需要改的。`);
-                            else onToast(`按 ${result.rules} 条规则重跑了 ${result.total} 条回复，${result.changed} 条有改动。`);
+                            if (!result.rules) onToast("Tidak ada aturan filter \"masuk konteks\" dalam resep saat ini, riwayat tidak berubah.");
+                            else if (!result.changed) onToast(`Berdasarkan ${result.rules} aturan menjalankan ulang ${result.total} balasan, tidak ada yang perlu diubah.`);
+                            else onToast(`Berdasarkan ${result.rules} aturan menjalankan ulang ${result.total} balasan, ${result.changed} ada perubahan.`);
                         } catch (error) {
-                            onToast(error instanceof Error ? error.message : "重跑失败");
+                            onToast(error instanceof Error ? error.message : "Gagal menjalankan ulang");
                         }
                     }}
                 />
             ) : confirm ? (
                 <MixConfirm
-                    title={confirm.type === "rewind" ? "回溯到这条消息？" : "保存修改？"}
+                    title={confirm.type === "rewind" ? "Kembali ke pesan ini?" : "Simpan perubahan?"}
                     body={confirm.type === "rewind"
-                        ? <>这条消息之后的 {laterCount(confirm.turnId)} 条内容将被删除。{mechanismRewindHint(confirm.turnId)}</>
-                        : `保存后，这条消息之后的 ${laterCount(confirm.turnId)} 条内容将被删除${session.turns.find((t) => t.id === confirm.turnId)?.role === "user" ? "，并重新生成回复" : ""}。`}
-                    confirmText={confirm.type === "rewind" ? "回溯" : "保存"}
+                        ? <>Setelah pesan ini, {laterCount(confirm.turnId)} item konten akan dihapus.{" "}{mechanismRewindHint(confirm.turnId)}</>
+                        : `Setelah disimpan, setelah pesan ini, ${laterCount(confirm.turnId)} item konten akan dihapus ${session.turns.find((t) => t.id === confirm.turnId)?.role === "user" ? ", dan buat ulang balasan" : ""}。`}
+                    confirmText={confirm.type === "rewind" ? "Kembali" : "Simpan"}
                     tone="danger"
                     onCancel={() => setConfirm(null)}
                     onConfirm={() => {

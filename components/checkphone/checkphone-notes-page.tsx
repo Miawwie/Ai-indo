@@ -202,7 +202,7 @@ export function CheckPhoneNotesPage({
           className="cp-refresh-indicator cp-refresh-indicator--floating"
           aria-live="polite"
         >
-          <span className="cp-refresh-indicator-text">正在刷新备忘录</span>
+          <span className="cp-refresh-indicator-text">Menyegarkan memo</span>
           <span className="cp-refresh-indicator-dots" aria-hidden="true">
             <i></i>
             <i></i>
@@ -255,8 +255,8 @@ export function CheckPhoneNotesPage({
 
         {loaded && !payload && !loading && (
           <div className="cp-empty-copy">
-            <p>暂无备忘录内容</p>
-            <span>点刷新同步备忘录片段</span>
+            <p>Tidak ada konten memo</p>
+            <span>Ketuk segarkan untuk menyinkronkan klip memo</span>
           </div>
         )}
 
@@ -353,7 +353,7 @@ export function CheckPhoneNotesPage({
                           fontWeight: 500,
                         }}
                       >
-                        ✓ 置顶
+                        ✓ Disematkan
                       </div>
                     ) : note.tagLabel ? (
                       <div
@@ -443,11 +443,11 @@ export function CheckPhoneNotesPage({
       </div>
       {confirmClearOpen && (
         <ConfirmDialog
-          title="清空备忘录内容？"
-          message="确认后会清空当前备忘录缓存。之后重新刷新时，不会再带入旧备忘录内容。"
+          title="Kosongkan konten memo?"
+          message="Setelah konfirmasi, cache memo saat ini akan dikosongkan. Saat dimuat ulang nanti, konten memo lama tidak akan disertakan lagi."
           variant="danger"
-          confirmLabel="确认清空"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Pengosongan"
+          cancelLabel="Batal"
           onConfirm={handleClear}
           onCancel={() => setConfirmClearOpen(false)}
         />

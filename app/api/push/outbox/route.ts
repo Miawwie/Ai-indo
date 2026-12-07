@@ -15,7 +15,7 @@ type OutboxRow = {
 const SHARED_PUSH_DISABLED = true;
 
 function sharedPushDisabledResponse() {
-  return NextResponse.json({ ok: false, error: "本站共享离线推送回传已停用。" }, { status: 503 });
+  return NextResponse.json({ ok: false, error: "Postback push offline bersama untuk situs ini telah dinonaktifkan." }, { status: 503 });
 }
 
 // 停用后仍有大量旧版客户端（PWA 缓存的老 bundle）按旧逻辑轮询本接口。
@@ -23,7 +23,7 @@ function sharedPushDisabledResponse() {
 // 挡在函数外面（重新部署会清 CDN 缓存，未来若恢复共享通道不受影响）。
 function cachedSharedPushDisabledResponse() {
   return NextResponse.json(
-    { ok: false, error: "本站共享离线推送回传已停用。" },
+    { ok: false, error: "Postback push offline bersama untuk situs ini telah dinonaktifkan." },
     {
       status: 503,
       headers: {
@@ -38,11 +38,11 @@ export async function GET(request: Request) {
   if (SHARED_PUSH_DISABLED) return cachedSharedPushDisabledResponse();
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "未登录。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Tidak masuk." }, { status: 401 });
     }
     const result = await supabaseRestFetch<OutboxRow[]>(
       `push_outbox?user_id=eq.${encodeSupabaseFilter(account.id)}&consumed_at=is.null`
@@ -64,18 +64,18 @@ export async function POST(request: Request) {
   if (SHARED_PUSH_DISABLED) return sharedPushDisabledResponse();
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "未登录。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Tidak masuk." }, { status: 401 });
     }
     const body = await request.json().catch(() => ({})) as { ids?: unknown };
     const ids = Array.isArray(body.ids)
       ? body.ids.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length < 100).slice(0, 50)
       : [];
     if (ids.length === 0) {
-      return NextResponse.json({ ok: false, error: "缺少 ids。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "ID tidak ada." }, { status: 400 });
     }
     const idList = ids.map(id => encodeSupabaseFilter(`"${id.replace(/"/g, "")}"`)).join(",");
     const result = await supabaseRestFetch(

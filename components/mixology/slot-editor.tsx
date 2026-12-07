@@ -23,12 +23,12 @@ import {
 import { KindGlyph } from "./mixology-shared";
 
 const COMPARE_OPS: { value: MixCompareOp; label: string }[] = [
-    { value: ">", label: "大于" },
-    { value: ">=", label: "不小于" },
-    { value: "<", label: "小于" },
-    { value: "<=", label: "不大于" },
-    { value: "=", label: "等于" },
-    { value: "!=", label: "不等于" },
+    { value: ">", label: "Lebih dari" },
+    { value: ">=", label: "Tidak kurang dari" },
+    { value: "<", label: "Kurang dari" },
+    { value: "<=", label: "Tidak lebih dari" },
+    { value: "=", label: "Sama dengan" },
+    { value: "!=", label: "Tidak sama dengan" },
 ];
 
 type ConditionForm = "always" | "turn" | "var" | "keyword" | "chance";
@@ -92,21 +92,21 @@ function ConditionSheet({
         <div className="mix-sheet-mask" onClick={onClose}>
             <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                 <div className="mix-sheet-head">
-                    <div className="mix-sheet-title">什么时候出现</div>
-                    <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="关闭"><X size={18} /></button>
+                    <div className="mix-sheet-title">Kapan muncul</div>
+                    <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="penutup"><X size={18} /></button>
                 </div>
                 <div className="mix-sheet-body">
                     <div className="mix-cond-target">{MIX_KIND_LABELS[kind]} · {materialName}</div>
 
                     <label className="mix-cond-opt" data-on={form === "always" ? "true" : undefined}>
                         <input type="radio" checked={form === "always"} onChange={() => setForm("always")} />
-                        <span>一直出现</span>
+                        <span>Selalu muncul</span>
                     </label>
 
                     <label className="mix-cond-opt" data-on={form === "turn" ? "true" : undefined}>
                         <input type="radio" checked={form === "turn"} onChange={() => setForm("turn")} />
                         <span>
-                            聊到第
+                            Setelah obrolan putaran{" "}
                             <input
                                 className="mix-cond-num"
                                 inputMode="numeric"
@@ -114,14 +114,14 @@ function ConditionSheet({
                                 onFocus={() => setForm("turn")}
                                 onChange={(e) => setTurnAfter(e.target.value)}
                             />
-                            轮之后
+                            {" "}ke
                         </span>
                     </label>
 
                     <label className="mix-cond-opt" data-on={form === "var" ? "true" : undefined}>
                         <input type="radio" checked={form === "var"} onChange={() => setForm("var")} disabled={!varNames.length} />
                         <span>
-                            当
+                            Kapan{" "}
                             {varNames.length ? (
                                 <select
                                     className="mix-cond-sel"
@@ -132,7 +132,7 @@ function ConditionSheet({
                                     {varNames.map((name) => <option value={name} key={name}>{name}</option>)}
                                 </select>
                             ) : (
-                                <em className="mix-cond-hint">（先在小票里勾选要记住的项）</em>
+                                <em className="mix-cond-hint">(Centang item yang ingin diingat di tiket terlebih dahulu)</em>
                             )}
                             {varNames.length ? (
                                 <>
@@ -147,7 +147,7 @@ function ConditionSheet({
                                     <input
                                         className="mix-cond-val"
                                         value={varValue}
-                                        placeholder="值"
+                                        placeholder="Nilai"
                                         onFocus={() => setForm("var")}
                                         onChange={(e) => setVarValue(e.target.value)}
                                     />
@@ -159,15 +159,15 @@ function ConditionSheet({
                     <label className="mix-cond-opt" data-on={form === "keyword" ? "true" : undefined}>
                         <input type="radio" checked={form === "keyword"} onChange={() => setForm("keyword")} />
                         <span>
-                            提到
+                            Menyebutkan{" "}
                             <input
                                 className="mix-cond-text"
                                 value={words}
-                                placeholder="雨、雪（顿号分隔）"
+                                placeholder="Hujan, salju (dipisahkan oleh tanda hubung)"
                                 onFocus={() => setForm("keyword")}
                                 onChange={(e) => setWords(e.target.value)}
                             />
-                            的时候（看最近
+                            {" "}Saat (melihat terbaru{" "}
                             <input
                                 className="mix-cond-num"
                                 inputMode="numeric"
@@ -175,14 +175,14 @@ function ConditionSheet({
                                 onFocus={() => setForm("keyword")}
                                 onChange={(e) => setWithin(e.target.value)}
                             />
-                            轮）
+                            {" "}putaran)
                         </span>
                     </label>
 
                     <label className="mix-cond-opt" data-on={form === "chance" ? "true" : undefined}>
                         <input type="radio" checked={form === "chance"} onChange={() => setForm("chance")} />
                         <span>
-                            随机
+                            Acak{" "}
                             <input
                                 className="mix-cond-num"
                                 inputMode="numeric"
@@ -190,13 +190,13 @@ function ConditionSheet({
                                 onFocus={() => setForm("chance")}
                                 onChange={(e) => setPercent(e.target.value)}
                             />
-                            % 的时候
+                            {" "}% saat
                         </span>
                     </label>
 
                     <div className="mix-form-footer">
-                        <button type="button" className="mix-ghost-btn" onClick={onClose}>取消</button>
-                        <button type="button" className="mix-brew-btn" onClick={commit} disabled={!canSave}>确定</button>
+                        <button type="button" className="mix-ghost-btn" onClick={onClose}>Batal</button>
+                        <button type="button" className="mix-brew-btn" onClick={commit} disabled={!canSave}>OK</button>
                     </div>
                 </div>
             </div>
@@ -366,27 +366,27 @@ export function MixSlotEditor({
     };
 
     const editing = editingIndex !== null ? entries[editingIndex] : undefined;
-    const editingName = editing ? resolve(editing.materialId)?.name ?? "已删除的材料" : "";
+    const editingName = editing ? resolve(editing.materialId)?.name ?? "Bahan yang dihapus" : "";
 
     return (
         <>
             <div className="mix-sheet-mask" onClick={onClose}>
                 <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                     <div className="mix-sheet-head">
-                        <div className="mix-sheet-title">这一格的{MIX_KIND_LABELS[kind]}</div>
+                        <div className="mix-sheet-title">Dari kotak ini{" "}{MIX_KIND_LABELS[kind]}</div>
                         {onCreate ? (
-                            <button type="button" className="mix-icon-btn" onClick={onCreate} aria-label={`自建一件${MIX_KIND_LABELS[kind]}`} title={`自建一件${MIX_KIND_LABELS[kind]}`}><Plus size={18} /></button>
+                            <button type="button" className="mix-icon-btn" onClick={onCreate} aria-label={`Buat sendiri ${MIX_KIND_LABELS[kind]}`} title={`Buat sendiri ${MIX_KIND_LABELS[kind]}`}><Plus size={18} /></button>
                         ) : null}
-                        <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="关闭"><X size={18} /></button>
+                        <button type="button" className="mix-icon-btn" onClick={onClose} aria-label="penutup"><X size={18} /></button>
                     </div>
                     <div className="mix-sheet-body">
                         <div className="mix-struct-note">
                             {kind === "ticket" || kind === "encore"
-                                ? "这一格里条件满足的会全部上场，每件各自成块——一轮可以同时带多个状态栏/小剧场，按下面的顺序排列。"
+                                ? "Semua yang memenuhi syarat di kotak ini akan muncul, masing-masing membentuk bloknya sendiri——satu putaran dapat membawa beberapa bilah status/mini-teater sekaligus, disusun dalam urutan di bawah ini."
                                 : stackMode === "concat"
-                                    ? "这一格里条件满足的会全部生效，按下面的顺序依次叠加。"
-                                    : "这一格从上往下找，用第一件条件满足的；其余的这一轮不出场。"}
-                            {entries.length > 1 ? "长按一条可以拖动排序。" : ""}
+                                    ? "Semua yang memenuhi syarat di kotak ini akan berlaku, ditumpuk dalam urutan di bawah ini."
+                                    : "Kotak ini dicari dari atas ke bawah, menggunakan yang pertama kali memenuhi syarat; sisanya tidak akan muncul pada putaran ini."}
+                            {entries.length > 1 ? "Tekan lama item untuk menyeret dan mengurutkan." : ""}
                         </div>
 
                         <div className="mix-stack-list" ref={listRef} data-dragging={drag ? "true" : undefined}>
@@ -405,7 +405,7 @@ export function MixSlotEditor({
                                         <div className="mix-stack-glyph"><KindGlyph kind={kind} size={20} /></div>
                                         <div className="mix-stack-main">
                                             <div className="mix-stack-name" data-gone={material ? undefined : "true"}>
-                                                {material?.name ?? "这件材料已不在酒柜里"}
+                                                {material?.name ?? "Bahan ini sudah tidak ada di lemari anggur"}
                                             </div>
                                             <button
                                                 type="button"
@@ -417,11 +417,11 @@ export function MixSlotEditor({
                                         </div>
                                         <div className="mix-stack-ops">
                                             {onEdit && material && !isMixBuiltinId(material.id) && !material.imported ? (
-                                                <button type="button" className="mix-icon-btn" onClick={() => onEdit(material)} aria-label="编辑"><Pencil size={15} /></button>
+                                                <button type="button" className="mix-icon-btn" onClick={() => onEdit(material)} aria-label="sunting"><Pencil size={15} /></button>
                                             ) : null}
-                                            <button type="button" className="mix-icon-btn" onClick={() => move(index, -1)} disabled={index === 0} aria-label="上移"><ArrowUp size={15} /></button>
-                                            <button type="button" className="mix-icon-btn" onClick={() => move(index, 1)} disabled={index === entries.length - 1} aria-label="下移"><ArrowDown size={15} /></button>
-                                            <button type="button" className="mix-icon-btn" onClick={() => remove(index)} aria-label="移除"><Trash2 size={15} /></button>
+                                            <button type="button" className="mix-icon-btn" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Pindahkan ke atas"><ArrowUp size={15} /></button>
+                                            <button type="button" className="mix-icon-btn" onClick={() => move(index, 1)} disabled={index === entries.length - 1} aria-label="Pindahkan ke bawah"><ArrowDown size={15} /></button>
+                                            <button type="button" className="mix-icon-btn" onClick={() => remove(index)} aria-label="Menghapus"><Trash2 size={15} /></button>
                                         </div>
                                     </div>
                                 );
@@ -430,7 +430,7 @@ export function MixSlotEditor({
 
                         <button type="button" className="mix-stack-add" onClick={onPickMore}>
                             <Plus size={16} />
-                            再加一件
+                            {" "}Tambah satu lagi
                         </button>
                     </div>
                 </div>

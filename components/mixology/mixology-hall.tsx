@@ -53,7 +53,7 @@ import { AuthorAvatar, MatCard, MaterialDetail, MixConfirm, MixTagList, SealedNo
 type HallMode = "menu" | "hall";
 
 function statsLine(entry: { likeCount: number; saveCount: number; commentCount: number }): string {
-    return `♥ ${entry.likeCount} · 入柜 ${entry.saveCount} · 评论 ${entry.commentCount}`;
+    return `♥ ${entry.likeCount} · Masuk lemari ${entry.saveCount} · Komentar ${entry.commentCount}`;
 }
 
 /**
@@ -126,7 +126,7 @@ export function CommentThread({
             setReplyTo(null);
             onCountChange(1);
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "评论失败");
+            onToast(error instanceof Error ? error.message : "Gagal berkomentar");
         } finally {
             setBusy(false);
         }
@@ -139,7 +139,7 @@ export function CommentThread({
             setComments((prev) => prev.filter((c) => !deletedIds.includes(c.id)));
             onCountChange(-deletedIds.length);
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "删除失败");
+            onToast(error instanceof Error ? error.message : "Penghapusan gagal");
         } finally {
             setDeletingIds((prev) => prev.filter((id) => id !== comment.id));
         }
@@ -148,9 +148,9 @@ export function CommentThread({
     const onConfirmDelete = (comment: MixHallComment) => {
         const hasReplies = comments.some((c) => c.parentId === comment.id);
         requestConfirm({
-            title: "删除这条评论？",
-            body: hasReplies ? <>它下面的回复会一起删掉。</> : undefined,
-            confirmText: "删除",
+            title: "Hapus komentar ini?",
+            body: hasReplies ? <>Balasan di bawahnya juga akan dihapus.</> : undefined,
+            confirmText: "Hapus",
             tone: "danger",
             run: () => void handleDelete(comment),
         });
@@ -167,13 +167,13 @@ export function CommentThread({
                 <div className="mix-comment-head">
                     <span className="mix-comment-author">{comment.authorName}</span>
                     {depth > 0 && comment.parentId && nameOf(comment.parentId) ? (
-                        <span className="mix-comment-replyto">回复 {nameOf(comment.parentId)}</span>
+                        <span className="mix-comment-replyto">membalas {nameOf(comment.parentId)}</span>
                     ) : null}
                     <span style={{ flex: 1 }} />
-                    <button type="button" className="mix-comment-op" onClick={() => setReplyTo(comment)} disabled={deleting}>回复</button>
+                    <button type="button" className="mix-comment-op" onClick={() => setReplyTo(comment)} disabled={deleting}>membalas</button>
                     {comment.authorId === myId ? (
                         <button type="button" className="mix-comment-op" onClick={() => onConfirmDelete(comment)} disabled={deleting}>
-                            {deleting ? <><Loader2 size={11} className="mix-spin" />删除中</> : "删除"}
+                            {deleting ? <><Loader2 size={11} className="mix-spin" />{" "}Menghapus</> : "Hapus"}
                         </button>
                     ) : null}
                 </div>
@@ -185,18 +185,18 @@ export function CommentThread({
 
     return (
         <div className="mix-comments">
-            <div className="mix-detail-label" style={{ marginTop: 16 }}>评论{comments.length ? ` · ${comments.length}` : ""}</div>
+            <div className="mix-detail-label" style={{ marginTop: 16 }}>Komentar{" "}{comments.length ? ` · ${comments.length}` : ""}</div>
             {loading ? (
-                <div className="mix-comment-empty mix-loading-inline"><Loader2 size={14} className="mix-spin" />评论加载中…</div>
+                <div className="mix-comment-empty mix-loading-inline"><Loader2 size={14} className="mix-spin" />{" "}Memuat komentar…</div>
             ) : topLevel.length === 0 ? (
-                <div className="mix-comment-empty">还没有人评论，坐下聊两句？</div>
+                <div className="mix-comment-empty">Belum ada komentar, jadilah yang pertama!</div>
             ) : (
                 topLevel.map((comment) => renderComment(comment, 0))
             )}
             {replyTo ? (
                 <div className="mix-comment-replying">
-                    正在回复 {replyTo.authorName}
-                    <button type="button" className="mix-comment-op" onClick={() => setReplyTo(null)}>取消</button>
+                    Membalas {replyTo.authorName}
+                    <button type="button" className="mix-comment-op" onClick={() => setReplyTo(null)}>Batal</button>
                 </div>
             ) : null}
             <div className="mix-comment-inputrow">
@@ -205,11 +205,11 @@ export function CommentThread({
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") void handlePost(); }}
-                    placeholder={replyTo ? `回复 ${replyTo.authorName}…` : "说点什么…"}
+                    placeholder={replyTo ? `membalas ${replyTo.authorName}…` : "Katakan sesuatu..."}
                     disabled={busy}
                 />
                 <button type="button" className="mix-pill-btn" onClick={() => void handlePost()} disabled={busy || !input.trim()}>
-                    {busy ? <><Loader2 size={13} className="mix-spin" />发送中</> : "发送"}
+                    {busy ? <><Loader2 size={13} className="mix-spin" />{" "}Mengirim</> : "mengirim"}
                 </button>
             </div>
         </div>
@@ -345,7 +345,7 @@ export function MixologyHall({
         try {
             if (mode === "menu") {
                 const { entries, setupRequired } = await fetchHallMaterials(kind, scope === "mine");
-                const notReadyText = setupRequired ? "酒材页的后厨还没开张（共享表未创建）。" : null;
+                const notReadyText = setupRequired ? "Dapur halaman bahan belum buka (tabel bersama belum dibuat)." : null;
                 // 过期响应也进会话缓存（切回那个 TAG 能秒开）；头部刷新清过缓存的话不回填旧数据
                 if (lastReloadRef.current === reloadToken) {
                     listCacheRef.current.set(cacheKey, { materials: entries, recipes: [], notReady: notReadyText });
@@ -356,7 +356,7 @@ export function MixologyHall({
                 if (notReadyText) setNotReady(notReadyText);
             } else {
                 const { entries, setupRequired } = await fetchHallRecipes(scope === "mine");
-                const notReadyText = setupRequired ? "配方页还没开张（共享表未创建）。" : null;
+                const notReadyText = setupRequired ? "Halaman resep belum buka (tabel bersama belum dibuat)." : null;
                 if (lastReloadRef.current === reloadToken) {
                     listCacheRef.current.set(cacheKey, { materials: [], recipes: entries, notReady: notReadyText });
                 }
@@ -365,9 +365,9 @@ export function MixologyHall({
                 if (notReadyText) setNotReady(notReadyText);
             }
         } catch (error) {
-            const message = error instanceof Error ? error.message : "暂时连不上后厨。";
+            const message = error instanceof Error ? error.message : "Untuk sementara tidak dapat terhubung ke dapur.";
             const permanent = /missing_supabase_env/.test(message);
-            const text = permanent ? "酒材页和配方页只在官网营业——本地部署没有联网后端。" : message;
+            const text = permanent ? "Halaman bahan dan resep hanya buka di situs resmi—deployment lokal tidak memiliki backend online." : message;
             // 未配后端是会话内永久状态：缓存住，自部署环境切 TAG 不反复空打；
             // 瞬时网络错误不缓存，下次切换自动重试
             if (permanent && lastReloadRef.current === reloadToken) {
@@ -409,7 +409,7 @@ export function MixologyHall({
             const { liked, likeCount } = await toggleHallLike(type, id);
             patchEntry(type, id, { likedByMe: liked, likeCount });
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "点赞失败");
+            onToast(error instanceof Error ? error.message : "Gagal memberi suka");
         } finally {
             setLikePending((prev) => prev.filter((k) => k !== key));
         }
@@ -422,7 +422,7 @@ export function MixologyHall({
             setDetailMaterial((prev) => (prev?.id === entry.id ? full : prev));
         } catch (error) {
             setDetailMaterial(null);
-            onToast(error instanceof Error ? error.message : "详情加载失败");
+            onToast(error instanceof Error ? error.message : "Gagal memuat detail");
         }
     };
 
@@ -433,7 +433,7 @@ export function MixologyHall({
             setDetailRecipe((prev) => (prev?.id === entry.id ? full : prev));
         } catch (error) {
             setDetailRecipe(null);
-            onToast(error instanceof Error ? error.message : "详情加载失败");
+            onToast(error instanceof Error ? error.message : "Gagal memuat detail");
         }
     };
 
@@ -468,7 +468,7 @@ export function MixologyHall({
             const localId = pullBackMaterial(entry);
             if (!localId) return;
             onImported();
-            onToast(`「${entry.name}」已回到酒柜，可以直接编辑。`);
+            onToast(`「${entry.name} " telah kembali ke lemari minuman, dapat langsung diedit.`);
             return;
         }
         setBusy(true);
@@ -479,9 +479,9 @@ export function MixologyHall({
             saveMixMaterial(material);
             patchEntry("material", entry.id, { savedByMe: true, saveCount });
             onImported();
-            onToast(`「${entry.name}」已入柜。`);
+            onToast(`「${entry.name} 」telah dimasukkan ke lemari.`);
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "入柜失败");
+            onToast(error instanceof Error ? error.message : "Gagal masuk lemari");
         } finally {
             setBusy(false);
         }
@@ -495,12 +495,12 @@ export function MixologyHall({
             // 列表项没有 payload，详情才有；点进来的是详情，但补一道保险
             const full = entry.payload ? entry : await fetchHallMaterial(entry.id);
             const localId = pullBackMaterial(full);
-            if (!localId) { onToast("这件材料的内容没能取回来。"); return; }
+            if (!localId) { onToast("Konten bahan ini gagal diambil."); return; }
             onImported();
             setDetailMaterial(null);
             onEditLocal?.(localId);
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "取回失败");
+            onToast(error instanceof Error ? error.message : "Gagal mengambil");
         } finally {
             setBusy(false);
         }
@@ -511,7 +511,7 @@ export function MixologyHall({
         if (!entry.parts?.length || busy) return;
         const characterPart = entry.parts.find((p) => p.kind === "character");
         if (!characterPart || characterPart.gone || (!characterPart.builtin && !characterPart.material)) {
-            onToast("角色卡已从酒材页下架，这杯配方没法入柜。");
+            onToast("Kartu karakter telah dilepas dari halaman bahan, resep ini tidak dapat dimasukkan ke lemari.");
             return;
         }
         // 自己发布的配方拉回来，同样要还原成「自己的作品」，否则删了本地就再也改不了
@@ -567,12 +567,12 @@ export function MixologyHall({
             patchEntry("recipe", entry.id, mine ? {} : { savedByMe: true, saveCount });
             onImported();
             onToast(missing > 0
-                ? `「${entry.name}」已${mine ? "回到吧台" : "入柜"}，但 ${missing} 味材料已下架，这杯会缺味。`
+                ? `「${entry.name} " telah ${mine ? "Kembali ke bar" : "Masuk lemari"} , tetapi ${missing} bahan rasa telah dilepas, minuman ini akan kekurangan rasa.`
                 : mine
-                    ? `「${entry.name}」已回到吧台，可以直接改。`
-                    : `「${entry.name}」已连料入柜，去吧台看看。`);
+                    ? `「${entry.name} " telah kembali ke bar, dapat langsung diubah.`
+                    : `「${entry.name} " telah dihubungkan dan dimasukkan ke lemari, lihat ke bar.`);
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "导入失败");
+            onToast(error instanceof Error ? error.message : "Impor gagal");
         } finally {
             setBusy(false);
         }
@@ -581,7 +581,7 @@ export function MixologyHall({
     const handleRemove = async (type: MixHallType, id: string, name: string) => {
         if (busy) return;
         setBusy(true);
-        onToast("正在下架…");
+        onToast("Menurunkan...");
         try {
             await removeHallEntry(type, id);
             if (type === "material") {
@@ -596,9 +596,9 @@ export function MixologyHall({
             // 下架改变了列表内容，会话缓存整体作废
             listCacheRef.current.clear();
             onImported();
-            onToast(`「${name}」已下架。`);
+            onToast(`「${name} " telah dilepas.`);
         } catch (error) {
-            onToast(error instanceof Error ? error.message : "下架失败");
+            onToast(error instanceof Error ? error.message : "Gagal melepas");
         } finally {
             setBusy(false);
         }
@@ -612,7 +612,7 @@ export function MixologyHall({
             data-pending={likePending.includes(`${type}:${entry.id}`) ? "true" : undefined}
             onClick={() => void handleLike(type, entry.id)}
             disabled={likePending.includes(`${type}:${entry.id}`)}
-            aria-label="点赞"
+            aria-label="Suka"
         >
             <Heart size={15} fill={entry.likedByMe ? "currentColor" : "none"} />
             {entry.likeCount}
@@ -626,7 +626,7 @@ export function MixologyHall({
             return (
                 <div className="mix-empty" style={{ paddingTop: 60 }}>
                     <Loader2 size={28} strokeWidth={1.6} className="mix-spin" />
-                    调酒师正在开灯…
+                    {" "}Bartender sedang menyalakan lampu...
                 </div>
             );
         }
@@ -639,7 +639,7 @@ export function MixologyHall({
                 hook={m.hook}
                 tags={m.tags}
                 cover={mixKindHasCover(m.kind) ? m.cover : undefined}
-                badge="官方"
+                badge="Resmi"
                 onClick={() => setOfficialDetail(m)}
                 key={m.id}
             />
@@ -654,7 +654,7 @@ export function MixologyHall({
                         <Wine size={36} strokeWidth={1.4} />
                         {notReady}
                         <br />
-                        本地的吧台和酒柜不受影响，先自己调一杯。
+                        {" "}Bar dan lemari lokal tidak terpengaruh, buat minuman sendiri dulu.
                     </div>
                 </>
             );
@@ -664,9 +664,9 @@ export function MixologyHall({
                 return (
                     <div className="mix-empty">
                         <Inbox size={32} strokeWidth={1.4} />
-                        {scope === "mine" ? `你还没发布过${MIX_KIND_LABELS[kind]}——` : `还没有人分享${MIX_KIND_LABELS[kind]}——`}
+                        {scope === "mine" ? `Kamu belum mempublikasikan ${MIX_KIND_LABELS[kind]}——` : `Belum ada yang membagikan ${MIX_KIND_LABELS[kind]}——`}
                         <br />
-                        在酒柜里打开自己的材料，点「分享到酒材页」。
+                        {" "}Buka bahanmu di rak anggor, ketuk "Bagikan ke Halaman Bahan Anggor".
                     </div>
                 );
             }
@@ -694,9 +694,9 @@ export function MixologyHall({
             return (
                 <div className="mix-empty" style={{ paddingTop: 60 }}>
                     <Wine size={32} strokeWidth={1.4} />
-                    {scope === "mine" ? "你还没分享过配方——" : "还没有人分享配方——"}
+                    {scope === "mine" ? "Kamu belum pernah membagikan resep——" : "Belum ada yang membagikan resep——"}
                     <br />
-                    在吧台给自己的特调点「分享」。
+                    {" "}Ketuk "Bagikan" untuk racikanmu di bar.
                 </div>
             );
         }
@@ -708,11 +708,11 @@ export function MixologyHall({
                         <div className="mix-recipe-main">
                             <div className="mix-recipe-name">{entry.name}</div>
                             <div className="mix-recipe-parts">
-                                {entry.charName || "特调"}
+                                {entry.charName || "Racikan Khusus"}
                                 {entry.partNames.length ? ` · ${entry.partNames.join(" · ")}` : ""}
                             </div>
                             <div className="mix-mat-stats">
-                                @{entry.authorName} · {statsLine(entry)} · 浏览 {entry.viewCount}
+                                @{entry.authorName} · {statsLine(entry)} · Jelajahi {entry.viewCount}
                             </div>
                         </div>
                     </div>
@@ -732,13 +732,13 @@ export function MixologyHall({
                         <div className="mix-sheet-head">
                             <div className="mix-sheet-title">
                                 {officialDetail.name}
-                                <span className="mix-mat-badge" style={{ marginLeft: 6 }}>官方</span>
+                                <span className="mix-mat-badge" style={{ marginLeft: 6 }}>Resmi</span>
                             </div>
-                            <button type="button" className="mix-icon-btn" onClick={() => setOfficialDetail(null)} aria-label="关闭"><X size={18} /></button>
+                            <button type="button" className="mix-icon-btn" onClick={() => setOfficialDetail(null)} aria-label="penutup"><X size={18} /></button>
                         </div>
                         <div className="mix-sheet-body">
                             <div className="mix-mat-stats" style={{ marginTop: 2 }}>
-                                {MIX_KIND_LABELS[officialDetail.kind]} · 官方出厂件 · 吧台槽位里直接可选，无需入柜
+                                {MIX_KIND_LABELS[officialDetail.kind]} · Resmi · Langsung dapat dipilih di slot bar, tidak perlu masuk rak
                             </div>
                             <div style={{ marginTop: 8 }}>
                                 <MixTagList tags={officialDetail.tags} />
@@ -766,8 +766,8 @@ export function MixologyHall({
                                     className="mix-icon-btn"
                                     onClick={() => { void editOwnMaterial(detailMaterial); }}
                                     disabled={busy}
-                                    aria-label="编辑"
-                                    title="取回本地并编辑"
+                                    aria-label="sunting"
+                                    title="Ambil kembali ke lokal dan edit"
                                 >
                                     <Pencil size={16} />
                                 </button>
@@ -777,24 +777,24 @@ export function MixologyHall({
                                     type="button"
                                     className="mix-icon-btn"
                                     onClick={() => setConfirm({
-                                        title: "从酒材页下架？",
-                                        body: <>「{detailMaterial.name}」将从酒材页撤下，别人看不到也拿不到了。<br />已经入柜的人手里那份不受影响。</>,
-                                        confirmText: "下架",
+                                        title: "Hapus dari Halaman Bahan Anggor?",
+                                        body: <>「{detailMaterial.name}{" "}" akan dihapus dari Halaman Bahan Anggor, orang lain tidak bisa melihat atau mengambilnya lagi.{" "}<br />{" "}Salinan di tangan mereka yang sudah memasukkannya ke rak tidak akan terpengaruh.</>,
+                                        confirmText: "Hapus",
                                         tone: "danger",
                                         run: () => void handleRemove("material", detailMaterial.id, detailMaterial.name),
                                     })}
-                                    aria-label="下架"
+                                    aria-label="Hapus"
                                 >
                                     <Trash2 size={16} />
                                 </button>
                             ) : null}
-                            <button type="button" className="mix-icon-btn" onClick={() => setDetailMaterial(null)} aria-label="关闭"><X size={18} /></button>
+                            <button type="button" className="mix-icon-btn" onClick={() => setDetailMaterial(null)} aria-label="penutup"><X size={18} /></button>
                         </div>
                         <div className="mix-sheet-body">
                             <div className="mix-author-row" style={{ marginTop: 4 }}>
                                 <AuthorAvatar name={detailMaterial.authorName} avatar={detailMaterial.authorAvatar} />
                                 <span className="mix-author-name">@{detailMaterial.authorName}</span>
-                                <span className="mix-mat-stats">{MIX_KIND_LABELS[detailMaterial.kind]} · 浏览 {detailMaterial.viewCount} · 评论 {detailMaterial.commentCount}</span>
+                                <span className="mix-mat-stats">{MIX_KIND_LABELS[detailMaterial.kind]} · Jelajahi {detailMaterial.viewCount} · Komentar {detailMaterial.commentCount}</span>
                             </div>
                             {detailMaterial.payload ? (
                                 <>
@@ -820,13 +820,13 @@ export function MixologyHall({
                                             // 机括会在你的对局里按轮执行——入柜前得让人知道自己在装什么
                                             const trusted = detailMaterial.kind === "mechanism" && (detailMaterial.payload as { trusted?: boolean }).trusted === true;
                                             setConfirm({
-                                                title: trusted ? "这件机括是信任模式，会直接在页面里运行" : "这件机括会执行代码",
+                                                title: trusted ? "Mekanisme ini adalah mode tepercaya dan akan berjalan langsung di halaman" : "Mekanisme ini akan mengeksekusi kode",
                                                 body: trusted ? (
-                                                    <>「{detailMaterial.name}」的代码<b>不进沙盒，直接在你的对局页面里运行</b>：它能画进正文、能自己联网，也能读写这台小手机上的数据。<br />这和安装聊天插件是同一级别的信任。只在你信任作者时入柜。</>
+                                                    <>「{detailMaterial.name}{" "}" kodenya{" "}<b>Tanpa sandbox, berjalan langsung di halaman pertandinganmu</b>{" "}: Dapat menggambar ke dalam teks, terhubung ke internet sendiri, dan membaca/menulis data di ponsel kecil ini.{" "}<br />{" "}Ini adalah tingkat kepercayaan yang sama dengan memasang plugin obrolan. Hanya masukkan ke rak jika kamu mempercayai pembuatnya.</>
                                                 ) : (
-                                                    <>「{detailMaterial.name}」带的是<b>会在你的对局里按轮执行的代码</b>：它能改写你发出去的话、改写你看到的正文、以你的身份发言。<br />代码跑在没有网络、碰不到应用本体的沙盒里，但对话内容它看得到。<br />只在你信任作者时入柜。</>
+                                                    <>「{detailMaterial.name}{" "}" membawa{" "}<b>Kode yang akan dieksekusi per giliran dalam pertandinganmu</b>{" "}: Kode ini dapat menulis ulang pesan yang kamu kirim, menulis ulang teks yang kamu lihat, dan berbicara atas nama identitasmu.{" "}<br />{" "}Kode berjalan di sandbox tanpa jaringan dan tidak dapat menyentuh aplikasi itu sendiri, tetapi konten percakapan dapat dilihat olehnya.{" "}<br />{" "}Hanya masukkan ke rak jika kamu mempercayai pembuatnya. Saya mengerti, masukkan ke rak</>
                                                 ),
-                                                confirmText: "我知道，入柜",
+                                                confirmText: "Saya mengerti, masukkan ke rak",
                                                 run: () => void importMaterial(detailMaterial),
                                             });
                                         }}
@@ -834,14 +834,14 @@ export function MixologyHall({
                                     >
                                         {busy ? <Loader2 size={16} className="mix-spin" /> : <CornerDownRight size={16} />}
                                         {busy
-                                            ? "处理中…"
+                                            ? "Pengolahan…"
                                             : detailMaterial.authorId === myId
-                                                ? "取回酒柜"
-                                                : detailMaterial.savedByMe ? "再次入柜" : "加入酒柜"}
+                                                ? "Ambil kembali ke rak anggor"
+                                                : detailMaterial.savedByMe ? "Masukkan ke rak lagi" : "Tambahkan ke rak anggor"}
                                     </button>
                                 </>
                             ) : (
-                                <div className="mix-comment-empty mix-loading-inline"><Loader2 size={14} className="mix-spin" />细节加载中…</div>
+                                <div className="mix-comment-empty mix-loading-inline"><Loader2 size={14} className="mix-spin" />{" "}Memuat detail…</div>
                             )}
                             <CommentThread
                                 type="material"
@@ -868,24 +868,24 @@ export function MixologyHall({
                                     type="button"
                                     className="mix-icon-btn"
                                     onClick={() => setConfirm({
-                                        title: "从配方页下架？",
-                                        body: <>「{detailRecipe.name}」将从配方页撤下，别人看不到也导不了了。<br />已经导入的人手里那份不受影响。</>,
-                                        confirmText: "下架",
+                                        title: "Hapus dari Halaman Resep?",
+                                        body: <>「{detailRecipe.name}{" "}" akan dihapus dari Halaman Resep, orang lain tidak bisa melihat atau mengimpornya lagi.{" "}<br />{" "}Salinan di tangan mereka yang sudah mengimpornya tidak akan terpengaruh.</>,
+                                        confirmText: "Hapus",
                                         tone: "danger",
                                         run: () => void handleRemove("recipe", detailRecipe.id, detailRecipe.name),
                                     })}
-                                    aria-label="下架"
+                                    aria-label="Hapus"
                                 >
                                     <Trash2 size={16} />
                                 </button>
                             ) : null}
-                            <button type="button" className="mix-icon-btn" onClick={() => setDetailRecipe(null)} aria-label="关闭"><X size={18} /></button>
+                            <button type="button" className="mix-icon-btn" onClick={() => setDetailRecipe(null)} aria-label="penutup"><X size={18} /></button>
                         </div>
                         <div className="mix-sheet-body">
                             <div className="mix-author-row" style={{ marginTop: 4 }}>
                                 <AuthorAvatar name={detailRecipe.authorName} avatar={detailRecipe.authorAvatar} />
                                 <span className="mix-author-name">@{detailRecipe.authorName}</span>
-                                <span className="mix-mat-stats">浏览 {detailRecipe.viewCount} · 评论 {detailRecipe.commentCount}</span>
+                                <span className="mix-mat-stats">Dilihat {detailRecipe.viewCount} · Komentar {detailRecipe.commentCount}</span>
                             </div>
                             {detailRecipe.intro ? <div className="mix-detail-value" style={{ marginTop: 10 }}>{detailRecipe.intro}</div> : null}
                             {detailRecipe.parts ? (() => {
@@ -902,40 +902,40 @@ export function MixologyHall({
                                     .map((p) => p.name);
                                 return (
                                     <>
-                                        <div className="mix-detail-label" style={{ marginTop: 12 }}>这杯里有</div>
+                                        <div className="mix-detail-label" style={{ marginTop: 12 }}>Gelas ini berisi</div>
                                         <div className="mix-detail-value">
                                             {parts
-                                                .map((p) => `${MIX_KIND_LABELS[p.kind]} · ${p.name}${p.builtin ? "（官方件）" : p.gone ? "（已下架）" : p.authorName ? `（@${p.authorName}）` : ""}`)
+                                                .map((p) => `${MIX_KIND_LABELS[p.kind]} · ${p.name}${p.builtin ? "(Resmi)" : p.gone ? "(Dihapus)" : p.authorName ? `（@${p.authorName}）` : ""}`)
                                                 .join("\n")}
                                         </div>
                                         <button
                                             type="button"
                                             className="mix-brew-btn"
                                             onClick={() => setConfirm({
-                                                title: trustedNames.length > 0 ? "这杯里有信任模式的机括" : "连料入柜？",
+                                                title: trustedNames.length > 0 ? "Minuman ini berisi mekanisme mode tepercaya" : "Masukkan ke rak bersama bahan?",
                                                 body: <>
-                                                    会把「{detailRecipe.name}」以及里面的 <b>{importable} 味材料</b>一并放进你的酒柜（官方件直接用本地出厂版），之后在吧台就能开局。
-                                                    {goneCount > 0 ? <><br />{goneCount} 味材料已从酒材页下架，这杯会缺味。</> : null}
+                                                    Akan mengganti konten "{" "}{detailRecipe.name}{" "}" serta isinya <b>{importable} bahan rasa</b>{" "}Dimasukkan ke rak bersama-sama (versi pabrik lokal langsung digunakan untuk resmi), setelah itu permainan dapat dimulai di bar.{" "}
+                                                    {goneCount > 0 ? <><br />{goneCount} Bahan rasa telah dihapus dari Halaman Bahan Anggor, gelas ini akan kekurangan rasa.</> : null}
                                                     {trustedNames.length > 0 ? (
-                                                        <><br /><br />{trustedNames.map((n) => `「${n}」`).join("、")}是<b>信任模式的机括，不进沙盒，直接在你的对局页面里运行</b>：它能画进正文、能自己联网，也能读写这台小手机上的数据。这和安装聊天插件是同一级别的信任。</>
+                                                        <><br /><br />{trustedNames.map((n) => `「${n}」`).join("、")}{" "}Ya{" "}<b>Mekanisme mode tepercaya, tanpa sandbox, berjalan langsung di halaman pertandinganmu</b>{" "}: Dapat menggambar ke dalam teks, terhubung ke internet sendiri, dan membaca serta menulis data di ponsel kecil ini. Ini adalah tingkat kepercayaan yang sama dengan memasang plugin obrolan.</>
                                                     ) : null}
                                                     {mechanismCount > trustedNames.length ? (
-                                                        <><br /><br />{trustedNames.length > 0 ? "另有" : "其中"} <b>{mechanismCount - trustedNames.length} 件是机括</b>：会在你的对局里按轮执行代码，能改写你发出去的话、你看到的正文，也能以你的身份发言。代码跑在没有网络、碰不到应用本体的沙盒里。</>
+                                                        <><br /><br />{trustedNames.length > 0 ? "Lainnya" : "di antaranya"} <b>{mechanismCount - trustedNames.length} buah adalah mekanisme</b>{" "}: akan menjalankan kode secara bergiliran dalam permainanmu, dapat menulis ulang pesan yang kamu kirim, teks yang kamu lihat, dan juga berbicara sebagai dirimu. Kode berjalan di dalam sandbox tanpa jaringan dan tidak dapat mengakses aplikasi itu sendiri.</>
                                                     ) : null}
-                                                    {mechanismCount > 0 ? <><br />只在你信任作者时入柜。</> : null}
+                                                    {mechanismCount > 0 ? <><br />{" "}Hanya masukkan ke rak jika kamu mempercayai pembuatnya. Saya mengerti, masukkan ke rak</> : null}
                                                 </>,
-                                                confirmText: mechanismCount > 0 ? "我知道，入柜" : "入柜",
+                                                confirmText: mechanismCount > 0 ? "Saya mengerti, masukkan ke rak" : "Masuk lemari",
                                                 run: () => void importRecipe(detailRecipe),
                                             })}
                                             disabled={busy || !characterOk}
                                         >
                                             {busy ? <Loader2 size={16} className="mix-spin" /> : <CornerDownRight size={16} />}
-                                            {busy ? "处理中…" : !characterOk ? "角色卡已下架，无法入柜" : detailRecipe.savedByMe ? "再次导入" : "连料入柜"}
+                                            {busy ? "Pengolahan…" : !characterOk ? "Kartu peran telah ditarik, tidak dapat dimasukkan ke lemari" : detailRecipe.savedByMe ? "Impor lagi" : "Impor berkelanjutan ke lemari"}
                                         </button>
                                     </>
                                 );
                             })() : (
-                                <div className="mix-comment-empty mix-loading-inline"><Loader2 size={14} className="mix-spin" />细节加载中…</div>
+                                <div className="mix-comment-empty mix-loading-inline"><Loader2 size={14} className="mix-spin" />{" "}Memuat detail…</div>
                             )}
                             <CommentThread
                                 type="recipe"

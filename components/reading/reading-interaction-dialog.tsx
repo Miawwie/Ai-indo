@@ -13,25 +13,25 @@ import {
 } from "@/lib/reading-storage";
 
 const PARAGRAPH_MODE_OPTIONS: { value: ReadingParagraphMode; label: string; desc: string }[] = [
-    { value: "auto", label: "自动", desc: "自动识别书的段落格式（推荐）" },
-    { value: "blank", label: "空行", desc: "段落之间有空行（标准导出格式）" },
-    { value: "indent", label: "段首缩进", desc: "每段以全角空格缩进、无空行" },
-    { value: "line", label: "每行一段", desc: "纯回车换行分段落（无空行无缩进）" },
+    { value: "auto", label: "otomatis", desc: "Deteksi otomatis format paragraf buku (Disarankan)" },
+    { value: "blank", label: "Baris Kosong", desc: "Ada baris kosong di antara paragraf (Format ekspor standar)" },
+    { value: "indent", label: "Indensi Awal Paragraf", desc: "Setiap paragraf diindensi dengan spasi full-width, tanpa baris kosong" },
+    { value: "line", label: "Satu Paragraf Per Baris", desc: "Pemisahan paragraf murni dengan enter/newline (tanpa baris kosong, tanpa indensi)" },
 ];
 
 const TXT_ENCODING_OPTIONS: { value: NonNullable<ReadingInteractionConfig["txtEncoding"]>; label: string; desc: string }[] = [
-    { value: "auto", label: "自动", desc: "自动识别文件的编码（推荐）" },
-    { value: "utf-8", label: "UTF-8", desc: "现代标准编码，多数文件默认" },
-    { value: "gb18030", label: "GB18030", desc: "中文国标全集（含 GBK/GB2312）" },
-    { value: "gbk", label: "GBK", desc: "简体中文常用编码" },
-    { value: "big5", label: "Big5", desc: "繁体中文常用编码" },
-    { value: "utf-16le", label: "UTF-16LE", desc: "Windows 记事本可存此编码" },
-    { value: "utf-16be", label: "UTF-16BE", desc: "大端 UTF-16" },
+    { value: "auto", label: "otomatis", desc: "Deteksi otomatis pengkodean file (Disarankan)" },
+    { value: "utf-8", label: "UTF-8", desc: "Pengkodean standar modern, default untuk sebagian besar file" },
+    { value: "gb18030", label: "GB18030", desc: "Kumpulan lengkap standar nasional Tiongkok (termasuk GBK/GB2312)" },
+    { value: "gbk", label: "GBK", desc: "Pengkodean umum Mandarin Sederhana" },
+    { value: "big5", label: "Big5", desc: "Pengkodean umum Mandarin Tradisional" },
+    { value: "utf-16le", label: "UTF-16LE", desc: "Notepad Windows dapat menyimpan pengkodean ini" },
+    { value: "utf-16be", label: "UTF-16BE", desc: "UTF-16 Big Endian" },
 ];
 
 const VIEW_MODE_OPTIONS: { value: ReadingViewMode; label: string; desc: string }[] = [
-    { value: "page", label: "翻页", desc: "一屏一页，左右点击/滑动翻页" },
-    { value: "scroll", label: "滚动", desc: "连续滚动阅读，上下滑动翻读" },
+    { value: "page", label: "Pembalikan Halaman", desc: "Satu layar satu halaman, klik kiri/kanan atau usap untuk membalik halaman" },
+    { value: "scroll", label: "Gulir", desc: "Membaca gulir berkelanjutan, usap ke atas dan ke bawah untuk membaca" },
 ];
 
 const RETRY_MIN = 0;
@@ -66,9 +66,9 @@ export function ReadingInteractionDialog({ onClose }: Props) {
 
     return (
         <ContentDialog
-            title="阅读设置"
-            confirmLabel={saving ? "保存中..." : "保存"}
-            cancelLabel="取消"
+            title="Pengaturan Baca"
+            confirmLabel={saving ? "Menyimpan..." : "Simpan"}
+            cancelLabel="Batal"
             onConfirm={handleSave}
             onCancel={onClose}
         >
@@ -76,10 +76,10 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                 <section className="reading-settings-group">
                     <div className="reading-settings-heading">
                         <Settings size={15} />
-                        <span>导入段落划分</span>
+                        <span>Impor Pemisahan Paragraf</span>
                     </div>
                     <p className="reading-settings-inline-note">
-                        <span>导入 TXT 小说时如何划分段落。选错可在导入后重新导入生效。</span>
+                        <span>Cara membagi paragraf saat mengimpor novel TXT. Jika salah pilih, dapat diimpor ulang agar berlaku setelah impor.</span>
                     </p>
                     <div className="reading-option-grid">
                         {PARAGRAPH_MODE_OPTIONS.map((opt) => (
@@ -99,10 +99,10 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                 <section className="reading-settings-group">
                     <div className="reading-settings-heading">
                         <Settings size={15} />
-                        <span>导入 TXT 编码</span>
+                        <span>Pengkodean Impor TXT</span>
                     </div>
                     <p className="reading-settings-inline-note">
-                        <span>导入 TXT 小说时按哪种编码解析。自动识别一般够用；个别 TXT 自动识别出错导致乱码时，可手动指定其真实编码后重新导入。</span>
+                        <span>Pengodean mana yang digunakan untuk mengurai saat mengimpor novel TXT. Deteksi otomatis umumnya sudah cukup; jika deteksi otomatis gagal pada beberapa TXT yang menyebabkan teks rusak/garble, Anda dapat menentukan pengkodean sebenarnya secara manual lalu mengimpor ulang.</span>
                     </p>
                     <div className="reading-option-grid">
                         {TXT_ENCODING_OPTIONS.map((opt) => (
@@ -122,10 +122,10 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                 <section className="reading-settings-group">
                     <div className="reading-settings-heading">
                         <BookOpenText size={15} />
-                        <span>阅读模式</span>
+                        <span>Mode Baca</span>
                     </div>
                     <p className="reading-settings-inline-note">
-                        <span>切换后重新打开书籍生效。</span>
+                        <span>Berlaku setelah beralih dan membuka kembali buku.</span>
                     </p>
                     <div className="reading-option-grid reading-option-grid--two">
                         {VIEW_MODE_OPTIONS.map((opt) => (
@@ -145,10 +145,10 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                 <section className="reading-settings-group">
                     <div className="reading-settings-heading">
                         <Repeat2 size={15} />
-                        <span>自动批注失败重试</span>
+                        <span>Coba lagi anotasi otomatis yang gagal</span>
                     </div>
                     <p className="reading-settings-inline-note">
-                        <span>生成失败时静默重试的次数，全部失败后才提示错误。</span>
+                        <span>Jumlah percobaan senyap saat gagal menghasilkan, baru beri tahu kesalahan setelah semuanya gagal.</span>
                     </p>
                     <div className="reading-retry-row">
                         <button
@@ -156,20 +156,20 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                             className="reading-retry-btn"
                             onClick={() => setRetry(-1)}
                             disabled={config.annotationRetryCount <= RETRY_MIN}
-                            aria-label="减少重试次数"
+                            aria-label="Kurangi percobaan ulang"
                         >
                             <Minus size={15} strokeWidth={2} />
                         </button>
                         <span className="reading-retry-value">
                             {config.annotationRetryCount}
-                            <em>次</em>
+                            <em>kali</em>
                         </span>
                         <button
                             type="button"
                             className="reading-retry-btn"
                             onClick={() => setRetry(1)}
                             disabled={config.annotationRetryCount >= RETRY_MAX}
-                            aria-label="增加重试次数"
+                            aria-label="Tambah percobaan ulang"
                         >
                             <Plus size={15} strokeWidth={2} />
                         </button>
@@ -179,11 +179,11 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                 <section className="reading-settings-group">
                     <div className="reading-settings-heading">
                         <Rocket size={15} />
-                        <span>批注预生成</span>
+                        <span>Pra-generasi anotasi</span>
                     </div>
                     <div className="reading-settings-toggle-row">
                         <span className="reading-settings-toggle-label">
-                            TXT 预批注
+                            Pra-anotasi TXT
                         </span>
                         <Toggle
                             checked={config.autoAnnotatePrefetch === true}
@@ -192,7 +192,7 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                     </div>
                     <div className="reading-settings-toggle-row">
                         <span className="reading-settings-toggle-label">
-                            PDF 预批注
+                            Pra-anotasi PDF
                         </span>
                         <Toggle
                             checked={config.autoAnnotatePrefetchPdf === true}
@@ -202,7 +202,7 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                     {(config.autoAnnotatePrefetch || config.autoAnnotatePrefetchPdf) && (
                         <>
                             <div className="reading-settings-inline-note">
-                                <span>读到当前批的多少时预生成下一批</span>
+                                <span>Mulai pra-generasi batch berikutnya saat membaca seberapa banyak dari batch saat ini</span>
                                 <span>{Math.round((config.annotationPrefetchThreshold ?? 2 / 3) * 100)}%</span>
                             </div>
                             <input
@@ -215,23 +215,23 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                                 onChange={(e) => setConfig((prev) => ({ ...prev, annotationPrefetchThreshold: Number(e.target.value) }))}
                             />
                             <p className="reading-settings-inline-note">
-                                <span>百分比越低，越早开始预生成下一批——设得很低（如 5%）时，刚开始读当前批，下一批批注就已经在生成/已生成，阅读不等待。默认 2/3。</span>
+                                <span>Semakin rendah persentasenya, semakin awal pra-generasi batch berikutnya dimulai—jika disetel sangat rendah (mis. 5%), begitu mulai membaca batch saat ini, anotasi batch berikutnya sudah/sedang dihasilkan, sehingga membaca tanpa menunggu. Default 2/3.</span>
                             </p>
                         </>
                     )}
                     <p className="reading-settings-inline-note">
-                        <span>TXT 预批注按段落分批，PDF 预批注按页分批，批次大小与自动批注一致（可在批注对话框里调整）。利用读上一批批注的时间生成下一批，不会重复批注。</span>
+                        <span>Pra-anotasi TXT dibagi per paragraf, pra-anotasi PDF dibagi per halaman, ukuran batch konsisten dengan anotasi otomatis (dapat disesuaikan di dialog anotasi). Memanfaatkan waktu membaca batch sebelumnya untuk menghasilkan batch berikutnya, tanpa anotasi berulang.</span>
                     </p>
                 </section>
 
                 <section className="reading-settings-group">
                     <div className="reading-settings-heading">
                         <LocateFixed size={15} />
-                        <span>悬浮聊天窗</span>
+                        <span>Jendela obrolan mengapung</span>
                     </div>
                     <div className="reading-settings-toggle-row">
                         <span className="reading-settings-toggle-label">
-                            展开时自动滚动到最新消息
+                            Gulir otomatis ke pesan terbaru saat diperluas
                         </span>
                         <Toggle
                             checked={config.chatAutoScrollOnOpen !== false}
@@ -239,10 +239,10 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                         />
                     </div>
                     <p className="reading-settings-inline-note">
-                        <span>打开讨论窗口时自动滚到最新消息；打开后你可自由上下滑动打断，不会被拉回。</span>
+                        <span>Gulir otomatis ke pesan terbaru saat jendela diskusi dibuka; setelah dibuka, Anda dapat bebas menggulir ke atas/bawah untuk menyela tanpa ditarik kembali.</span>
                     </p>
                     <p className="reading-settings-inline-note">
-                        <span>悬浮球/悬浮条被拖到屏幕外、无法交互时，点此恢复到默认位置。</span>
+                        <span>Klik di sini untuk mengembalikan bola/bilah mengapung ke posisi default jika diseret ke luar layar dan tidak dapat berinteraksi.</span>
                     </p>
                     <button
                         type="button"
@@ -254,27 +254,27 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                         }}
                     >
                         <RotateCcw size={15} strokeWidth={2} />
-                        重置悬浮球位置
+                        {" "}Atur ulang posisi bola mengapung
                     </button>
                 </section>
 
                 <section className="reading-settings-group">
                     <div className="reading-settings-heading">
                         <Settings size={15} />
-                        <span>PDF 渲染</span>
+                        <span>Pendaran PDF</span>
                     </div>
                     <div className="reading-settings-toggle-row">
-                        <span className="reading-settings-toggle-label">预加载后续页</span>
+                        <span className="reading-settings-toggle-label">Pramuat halaman berikutnya</span>
                         <Toggle
                             checked={config.pdfPreloadEnabled !== false}
                             onChange={(next) => setConfig((prev) => ({ ...prev, pdfPreloadEnabled: next }))}
                         />
                     </div>
                     <p className="reading-settings-inline-note">
-                        <span>开启后阅读 PDF 时会提前渲染当前页之后的页面，滚动更平滑；关闭则只渲染屏幕内的页。</span>
+                        <span>Jika diaktifkan, saat membaca PDF, halaman setelah halaman saat ini akan dirender terlebih dahulu untuk pengguliran yang lebih mulus; jika dimatikan, hanya halaman di dalam layar yang dirender.</span>
                     </p>
                     <div className="reading-settings-inline-note">
-                        <span>页面缩放率</span>
+                        <span>Rasio zum halaman</span>
                         <span>{Math.round((config.pdfZoom ?? 1) * 100)}%</span>
                     </div>
                     <input
@@ -287,8 +287,8 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                         onChange={(e) => setConfig((prev) => ({ ...prev, pdfZoom: Number(e.target.value) }))}
                     />
                     <div className="reading-settings-inline-note">
-                        <span>一次渲染页数（当前页前后各几页）</span>
-                        <span>{config.pdfPreloadRadius ?? 3} 页</span>
+                        <span>Jumlah halaman yang dirender sekaligus (beberapa halaman sebelum dan sesudah halaman saat ini)</span>
+                        <span>{config.pdfPreloadRadius ?? 3} Halaman</span>
                     </div>
                     <input
                         type="range"
@@ -300,7 +300,7 @@ export function ReadingInteractionDialog({ onClose }: Props) {
                         onChange={(e) => setConfig((prev) => ({ ...prev, pdfPreloadRadius: Number(e.target.value) }))}
                     />
                     <p className="reading-settings-inline-note">
-                        <span>提示：一次渲染页数过少时，滑动到未渲染的页会反复渲染，造成闪烁卡顿；调大并开启预加载可缓解。缩放率调大后一页更接近一屏。</span>
+                        <span>Petunjuk: Jika jumlah halaman yang dirender terlalu sedikit, menggulir ke halaman yang belum dirender akan memicu render berulang, menyebabkan kedipan dan jeda; menaikkan dan mengaktifkan pramuat dapat meredakannya. Meningkatkan rasio zum membuat satu halaman lebih mendekati satu layar.</span>
                     </p>
                 </section>
             </div>

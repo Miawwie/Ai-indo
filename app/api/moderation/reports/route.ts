@@ -70,7 +70,7 @@ async function resolveOnlineContentInfo(contentType: string, contentId: string):
     const room = found.ok ? found.data[0] : null;
     if (!room) return null;
     return {
-      preview: `[${room.namespace}] ${room.title || "(无标题房间)"}`,
+      preview: `[${room.namespace}] ${room.title || "(ruangan tanpa judul)"}`,
       ownerId: room.host_user_id,
       ownerName: room.host_name,
     };
@@ -114,31 +114,31 @@ async function takedownContent(contentType: string, contentId: string): Promise<
     await supabaseRestFetch(`custom_app_market_apps?id=eq.${encodeSupabaseFilter(contentId)}`, {
       method: "PATCH", body: JSON.stringify({ deleted_at: now, updated_at: now }),
     });
-    return "已下架市场应用";
+    return "Aplikasi pasar telah dihapus dari rak";
   }
   if (contentType === "game") {
     await supabaseRestFetch(`game_hall_games?id=eq.${encodeSupabaseFilter(contentId)}`, {
       method: "PATCH", body: JSON.stringify({ deleted_at: now, updated_at: now }),
     });
-    return "已下架游戏";
+    return "Game tersebut telah dihapus dari rak";
   }
   if (contentType === "game_comment") {
     const count = await takedownGameComment(contentId);
-    return count > 0 ? `已删除评论（含 ${count - 1} 条回复）` : "评论已不存在";
+    return count > 0 ? `Komentar telah dihapus (termasuk ${count - 1} balasan)` : "Komentar sudah tidak ada lagi";
   }
   if (contentType === "online_doc") {
     await supabaseRestFetch(`online_cloud_docs?id=eq.${encodeSupabaseFilter(contentId)}`, {
       method: "PATCH", body: JSON.stringify({ deleted_at: now, updated_at: now }),
     });
-    return "已删除云端共享内容";
+    return "Konten yang dibagikan cloud dihapus";
   }
   if (contentType === "online_room") {
     await supabaseRestFetch(`online_rooms?id=eq.${encodeSupabaseFilter(contentId)}`, {
       method: "PATCH", body: JSON.stringify({ status: "closed", closed_at: now, updated_at: now }),
     });
-    return "已关闭联机房间";
+    return "Ruang online ditutup";
   }
-  return "未知内容类型";
+  return "Jenis konten tidak diketahui";
 }
 
 async function resolveReport(reportId: string, resolution: string, actorLabel: string, status: "resolved" | "dismissed"): Promise<void> {
@@ -151,10 +151,10 @@ async function resolveReport(reportId: string, resolution: string, actorLabel: s
 export async function POST(request: NextRequest) {
   try {
     if (isSelfHostedModeEnabled()) {
-      return NextResponse.json({ ok: false, error: "内容管理需要账号系统（联机模式），单机模式暂不支持。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Pengelolaan konten memerlukan sistem akun (mode online), dan mode mandiri belum didukung." }, { status: 400 });
     }
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "服务端未配置 Supabase。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Supabase tidak dikonfigurasi di server." }, { status: 503 });
     }
 
     const body = await request.json().catch(() => ({})) as Record<string, unknown>;
@@ -170,21 +170,21 @@ export async function POST(request: NextRequest) {
     // ── 任意登录用户：提交举报 ──
     if (action === "submit") {
       const account = await getCurrentAccount(request);
-      if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
-      if (account.status === "disabled") return NextResponse.json({ ok: false, error: "当前账号已被停用。" }, { status: 403 });
+      if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
+      if (account.status === "disabled") return NextResponse.json({ ok: false, error: "Akun saat ini telah dinonaktifkan." }, { status: 403 });
 
       const contentType = String(body.contentType ?? "").trim();
       const contentId = String(body.contentId ?? "").trim();
       const reason = String(body.reason ?? "").slice(0, 500);
       if (!CONTENT_TYPES.has(contentType) || !contentId) {
-        return NextResponse.json({ ok: false, error: "举报参数无效。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Parameter laporan tidak valid." }, { status: 400 });
       }
 
       const pendingCount = await supabaseRestFetch<{ id: string }[]>(
         `content_reports?reporter_id=eq.${encodeSupabaseFilter(account.id)}&status=eq.pending&select=id&limit=${MAX_PENDING_PER_REPORTER + 1}`,
       );
       if (pendingCount.ok && pendingCount.data.length >= MAX_PENDING_PER_REPORTER) {
-        return NextResponse.json({ ok: false, error: "你有太多待处理举报，请等待管理员处理后再提交。" }, { status: 429 });
+        return NextResponse.json({ ok: false, error: "Anda mempunyai terlalu banyak laporan yang tertunda, harap tunggu hingga administrator memprosesnya sebelum mengirimkannya." }, { status: 429 });
       }
 
       // 联机内容由服务端补全摘要与作者；其他类型信任客户端携带（管理员处置前自会核实）
@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
       let ownerName = String(body.ownerName ?? "").slice(0, 160);
       if (contentType === "online_doc" || contentType === "online_room") {
         const info = await resolveOnlineContentInfo(contentType, contentId);
-        if (!info) return NextResponse.json({ ok: false, error: "被举报的内容不存在。" }, { status: 404 });
+        if (!info) return NextResponse.json({ ok: false, error: "Konten yang dilaporkan tidak ada." }, { status: 404 });
         preview = info.preview.slice(0, 300);
         ownerId = info.ownerId;
         ownerName = info.ownerName;
@@ -222,7 +222,7 @@ export async function POST(request: NextRequest) {
     // ── 以下全部需要管理员 ──
     const moderator = await getModeratorContext(request);
     if (!moderator) {
-      return NextResponse.json({ ok: false, error: "需要管理员权限。" }, { status: 403 });
+      return NextResponse.json({ ok: false, error: "Membutuhkan hak administrator." }, { status: 403 });
     }
 
     if (action === "list") {
@@ -236,15 +236,15 @@ export async function POST(request: NextRequest) {
 
     if (action === "dismiss" || action === "takedown") {
       const reportId = String(body.reportId ?? "").trim();
-      if (!reportId) return NextResponse.json({ ok: false, error: "缺少 reportId。" }, { status: 400 });
+      if (!reportId) return NextResponse.json({ ok: false, error: "laporanId tidak ada." }, { status: 400 });
       const found = await supabaseRestFetch<ReportRow[]>(
         `content_reports?id=eq.${encodeSupabaseFilter(reportId)}&select=${REPORT_COLUMNS}&limit=1`,
       );
       const report = found.ok ? found.data[0] : null;
-      if (!report) return NextResponse.json({ ok: false, error: "举报不存在。" }, { status: 404 });
+      if (!report) return NextResponse.json({ ok: false, error: "Laporan tidak ada." }, { status: 404 });
 
       if (action === "dismiss") {
-        await resolveReport(reportId, "举报被驳回", moderator.actorLabel, "dismissed");
+        await resolveReport(reportId, "Laporan ditutup", moderator.actorLabel, "dismissed");
         return NextResponse.json({ ok: true });
       }
       const resolution = await takedownContent(report.content_type, report.content_id);
@@ -254,7 +254,7 @@ export async function POST(request: NextRequest) {
         `content_reports?content_type=eq.${encodeSupabaseFilter(report.content_type)}&content_id=eq.${encodeSupabaseFilter(report.content_id)}&status=eq.pending`,
         {
           method: "PATCH",
-          body: JSON.stringify({ status: "resolved", resolution: `${resolution}（合并处理）`, handled_by: moderator.actorLabel, handled_at: new Date().toISOString() }),
+          body: JSON.stringify({ status: "resolved", resolution: `${resolution} (Penggabungan pemrosesan)`, handled_by: moderator.actorLabel, handled_at: new Date().toISOString() }),
         },
       ).catch(() => undefined);
       return NextResponse.json({ ok: true, resolution });
@@ -265,7 +265,7 @@ export async function POST(request: NextRequest) {
       const contentType = String(body.contentType ?? "").trim();
       const contentId = String(body.contentId ?? "").trim();
       if (!CONTENT_TYPES.has(contentType) || !contentId) {
-        return NextResponse.json({ ok: false, error: "参数无效。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Parameternya tidak valid." }, { status: 400 });
       }
       const resolution = await takedownContent(contentType, contentId);
       return NextResponse.json({ ok: true, resolution });
@@ -273,7 +273,7 @@ export async function POST(request: NextRequest) {
 
     if (action === "findUser") {
       const username = String(body.username ?? "").trim();
-      if (!username) return NextResponse.json({ ok: false, error: "缺少 username。" }, { status: 400 });
+      if (!username) return NextResponse.json({ ok: false, error: "nama pengguna tidak ada." }, { status: 400 });
       const found = await supabaseRestFetch<{ id: string; username: string; display_name: string; status: string }[]>(
         `app_users?username=eq.${encodeSupabaseFilter(username)}&select=id,username,display_name,status&limit=1`,
       );
@@ -287,16 +287,16 @@ export async function POST(request: NextRequest) {
 
     if (action === "banUser" || action === "unbanUser") {
       const userId = String(body.userId ?? "").trim();
-      if (!userId) return NextResponse.json({ ok: false, error: "缺少 userId。" }, { status: 400 });
+      if (!userId) return NextResponse.json({ ok: false, error: "ID pengguna tidak ada." }, { status: 400 });
       if (moderator.account && userId === moderator.account.id) {
-        return NextResponse.json({ ok: false, error: "不能封禁自己。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Anda tidak bisa melarang diri Anda sendiri." }, { status: 400 });
       }
       // 不允许封禁其他管理员
       const target = await supabaseRestFetch<{ role?: string | null }[]>(
         `app_users?id=eq.${encodeSupabaseFilter(userId)}&select=role&limit=1`,
       ).catch(() => null);
       if (action === "banUser" && target?.ok && target.data[0]?.role === "admin") {
-        return NextResponse.json({ ok: false, error: "不能封禁管理员账号。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Akun administrator tidak dapat diblokir." }, { status: 400 });
       }
       const updated = await supabaseRestFetch<{ id: string }[]>(
         `app_users?id=eq.${encodeSupabaseFilter(userId)}&select=id`,
@@ -307,11 +307,11 @@ export async function POST(request: NextRequest) {
         },
       );
       if (!updated.ok) return NextResponse.json({ ok: false, error: updated.error }, { status: 500 });
-      if (updated.data.length === 0) return NextResponse.json({ ok: false, error: "用户不存在。" }, { status: 404 });
+      if (updated.data.length === 0) return NextResponse.json({ ok: false, error: "Pengguna tidak ada." }, { status: 404 });
       return NextResponse.json({ ok: true });
     }
 
-    return NextResponse.json({ ok: false, error: "未知 action。" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Tindakan tidak diketahui." }, { status: 400 });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: formatSupabaseRestError(err) },

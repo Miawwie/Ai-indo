@@ -32,21 +32,21 @@ function StatusBarPreviewDialog({ request, onClose }: { request: StatusBarPrevie
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, gap: 12 }}>
           <span style={{ color: "#f2f2f5", fontSize: "calc(13px*var(--app-text-scale,1))", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            状态栏预览 · {request.displayName}
+            Pratinjau Bilah Status · {request.displayName}
           </span>
           <button
             type="button"
             onClick={onClose}
             style={{ border: 0, background: "rgba(255,255,255,0.12)", color: "#fff", borderRadius: 10, padding: "4px 12px", fontSize: "calc(12px*var(--app-text-scale,1))", cursor: "pointer", flex: "0 0 auto" }}
           >
-            关闭
+            penutup
           </button>
         </div>
         <div style={{ borderRadius: 12, overflow: "hidden", background: "rgba(255,255,255,0.06)", padding: 8 }}>
           <CustomStatusFrame html={request.renderHtml} raw={request.previewRaw} />
         </div>
         <div style={{ color: "rgba(255,255,255,0.45)", fontSize: "calc(10.5px*var(--app-text-scale,1))", textAlign: "center", marginTop: 8 }}>
-          用示例数据沙箱渲染，不影响已保存的配置
+          Dirender dengan sandbox data sampel, tidak memengaruhi konfigurasi yang disimpan
         </div>
       </div>
     </div>

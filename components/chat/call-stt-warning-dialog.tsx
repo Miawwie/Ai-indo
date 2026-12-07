@@ -28,8 +28,8 @@ type CallSttWarningDialogProps = {
 };
 
 export function CallSttWarningDialog({
-    title = "语音识别提示",
-    message = "未检测到可识别的语音，可能当前浏览器不支持语音识别、系统麦克风权限未开启，或麦克风没有输入，可点击中间麦克风按钮切换到文字输入模式以继续通话。",
+    title = "Perintah pengenalan suara",
+    message = "Tidak ada suara yang dikenali yang terdeteksi. Mungkin browser saat ini tidak mendukung pengenalan suara, izin mikrofon sistem tidak diaktifkan, atau tidak ada masukan dari mikrofon. Anda dapat mengklik tombol mikrofon tengah untuk beralih ke mode input teks untuk melanjutkan panggilan.",
     onClose,
     onNeverShow,
 }: CallSttWarningDialogProps) {
@@ -49,8 +49,8 @@ export function CallSttWarningDialog({
                     <p>{message}</p>
                 </div>
                 <div className="modal-footer">
-                    <button type="button" className="ui-btn ui-btn-ghost" onClick={onClose}>我知道了</button>
-                    <button type="button" className="ui-btn ui-btn-primary" onClick={onNeverShow}>以后不再提示我</button>
+                    <button type="button" className="ui-btn ui-btn-ghost" onClick={onClose}>Jadi begitu</button>
+                    <button type="button" className="ui-btn ui-btn-primary" onClick={onNeverShow}>Jangan ingatkan aku lagi</button>
                 </div>
             </div>
         </div>

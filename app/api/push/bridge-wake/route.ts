@@ -16,12 +16,12 @@ async function handleWake(request: Request, bodyToken: string) {
   try {
     const supabase = getSupabaseServerConfig();
     if (!supabase) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const url = new URL(request.url);
     const token = bodyToken || cleanAccountText(url.searchParams.get("token"), 100);
     if (!token) {
-      return NextResponse.json({ ok: false, error: "缺少 token。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Tokennya hilang." }, { status: 400 });
     }
     const config = await supabaseRestFetch<{ user_id: string }[]>(
       `push_bridge_config?bridge_token=eq.${encodeSupabaseFilter(token)}&select=user_id&limit=1`,
@@ -31,7 +31,7 @@ async function handleWake(request: Request, bodyToken: string) {
     }
     const userId = config.data[0]?.user_id;
     if (!userId) {
-      return NextResponse.json({ ok: false, error: "令牌无效。" }, { status: 403 });
+      return NextResponse.json({ ok: false, error: "Tokennya tidak valid." }, { status: 403 });
     }
 
     // 同名扫描任务幂等覆盖：多个事件连续敲门只保留一次扫描（扫描会拉走全部）。

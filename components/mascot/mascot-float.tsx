@@ -58,7 +58,7 @@ function isLikelyImageFile(file: File): boolean {
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("图片读取失败"));
+    reader.onerror = () => reject(new Error("Pembacaan gambar gagal"));
     reader.onload = () => resolve(String(reader.result || ""));
     reader.readAsDataURL(blob);
   });
@@ -157,14 +157,14 @@ function DiyWidgetPreviewDialog({ request, onClose }: { request: DiyWidgetPrevie
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, gap: 12 }}>
           <span style={{ color: "#f2f2f5", fontSize: "calc(13px*var(--app-text-scale,1))", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            组件预览 · {request.name}（{request.size}）
+            Pratinjau komponen · {request.name}（{request.size}）
           </span>
           <button
             type="button"
             onClick={onClose}
             style={{ border: 0, background: "rgba(255,255,255,0.12)", color: "#fff", borderRadius: 10, padding: "4px 12px", fontSize: "calc(12px*var(--app-text-scale,1))", cursor: "pointer", flex: "0 0 auto" }}
           >
-            关闭
+            penutup
           </button>
         </div>
         <div style={{ width: w * scale, height: h * scale, margin: "0 auto", borderRadius: 18, overflow: "hidden", background: "rgba(255,255,255,0.06)" }}>
@@ -173,12 +173,12 @@ function DiyWidgetPreviewDialog({ request, onClose }: { request: DiyWidgetPrevie
               srcDoc={DIY_WIDGET_GUARD_STYLE + request.htmlString}
               sandbox="allow-scripts"
               style={{ width: "100%", height: "100%", border: "none", display: "block", background: "transparent" }}
-              title="DIY 组件预览"
+              title="Pratinjau komponen DIY"
             />
           </div>
         </div>
         <div style={{ color: "rgba(255,255,255,0.45)", fontSize: "calc(10.5px*var(--app-text-scale,1))", textAlign: "center", marginTop: 8 }}>
-          预览为沙箱渲染，配置不会保存
+          Pratinjau adalah render sandbox, konfigurasi tidak akan disimpan
         </div>
       </div>
     </div>
@@ -197,7 +197,7 @@ function NineSliceCalibrationDialog({
   const height = Math.max(1, Math.round(request.height || 1));
   const [values, setValues] = useState<NineSliceValues>(() => normalizeInitial(request.initial));
   const [imageUrl, setImageUrl] = useState("");
-  const [sampleText, setSampleText] = useState("一行文字");
+  const [sampleText, setSampleText] = useState("Baris teks");
   const [step, setStep] = useState<NineSliceStep>(1);
   const editableTextRef = useRef<HTMLSpanElement | null>(null);
   // 统一缩放比：display = slice × scale（四边同一倍率，装饰不变形）。
@@ -257,7 +257,7 @@ function NineSliceCalibrationDialog({
   };
 
   const cancel = () => {
-    detail.reject(new Error("用户取消了九宫格校准。"));
+    detail.reject(new Error("Pengguna membatalkan kalibrasi 9-kotak."));
     onClose();
   };
 
@@ -331,12 +331,12 @@ function NineSliceCalibrationDialog({
   const baseImgWidth = Math.max(1, Math.round((width * scalePct) / 100));
   const previewZoom = 3.4;
   const previewImgWidth = Math.max(1, Math.round(baseImgWidth * previewZoom));
-  const stepTitle = step === 1 ? "整体缩放" : step === 2 ? "裁剪四角" : "文字留白";
+  const stepTitle = step === 1 ? "Penskalaan keseluruhan" : step === 2 ? "Potong keempat sudut" : "Ruang putih teks";
   const stepHint = step === 1
-    ? "只看一个字和底图的比例。先把整张气泡缩到和聊天字号匹配。"
+    ? "Hanya lihat rasio satu karakter dan gambar latar. Skala seluruh gelembung agar sesuai dengan ukuran font obrolan terlebih dahulu."
     : step === 2
-      ? "把圆角、尾巴、云朵等装饰放到虚线外侧；中间拉伸区尽量保持无装饰。"
-      : "这里看最终效果。文字留白可以进入裁剪保护区，只要别压到装饰即可。";
+      ? "Letakkan dekorasi seperti sudut melengkung, ekor, awan di luar garis putus-putus; jaga area peregangan tengah bebas dari dekorasi sebanyak mungkin."
+      : "Lihat efek akhir di sini. Ruang putih teks dapat masuk ke area perlindungan pemotongan, asalkan tidak menekan dekorasi.";
   const previousStep = () => {
     if (step === 1) {
       cancel();
@@ -364,7 +364,7 @@ function NineSliceCalibrationDialog({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="mascot-nine-img" src={imageUrl} alt="" draggable={false} />
           {step === 1 ? (
-            <span className="mascot-nine-scale-word">字</span>
+            <span className="mascot-nine-scale-word">kata</span>
           ) : (
             <>
               <span
@@ -376,7 +376,7 @@ function NineSliceCalibrationDialog({
                   right: `${pct(values.sliceRight, width)}%`,
                 }}
               >
-                <span className="mascot-nine-region-label">中间无装饰</span>
+                <span className="mascot-nine-region-label">Bagian tengah tanpa dekorasi</span>
               </span>
               <span className="mascot-nine-line mascot-nine-line-h" style={{ top: `${pct(values.sliceTop, height)}%` }} />
               <span className="mascot-nine-line mascot-nine-line-h" style={{ top: `${100 - pct(values.sliceBottom, height)}%` }} />
@@ -386,7 +386,7 @@ function NineSliceCalibrationDialog({
           )}
         </div>
       ) : (
-        <div className="mascot-nine-loading">加载图片…</div>
+        <div className="mascot-nine-loading">Memuat gambar…</div>
       )}
     </div>
   );
@@ -401,7 +401,7 @@ function NineSliceCalibrationDialog({
             suppressContentEditableWarning
             spellCheck={false}
             role="textbox"
-            aria-label="气泡预览文字"
+            aria-label="Teks pratinjau gelembung"
             onInput={(event) => setSampleText(event.currentTarget.textContent || "")}
             onFocus={(event) => {
               if (event.currentTarget.textContent === "一行文字") {
@@ -411,12 +411,12 @@ function NineSliceCalibrationDialog({
             }}
             onBlur={(event) => {
               if (!event.currentTarget.textContent?.trim()) {
-                event.currentTarget.textContent = "一行文字";
-                setSampleText("一行文字");
+                event.currentTarget.textContent = "Baris teks";
+                setSampleText("Baris teks");
               }
             }}
           >
-            {sampleText || "一行文字"}
+            {sampleText || "Baris teks"}
           </span>
           <span className="mascot-nine-safe" style={safeStyle} />
         </div>
@@ -429,16 +429,16 @@ function NineSliceCalibrationDialog({
       <div className="mascot-nine-dialog">
         <div className="mascot-nine-head">
           <div>
-            <div className="mascot-nine-title">校准九宫格气泡</div>
+            <div className="mascot-nine-title">Kalibrasi gelembung 9-kotak</div>
             <div className="mascot-nine-sub">{request.label} · {width}×{height}</div>
           </div>
-          <button type="button" onClick={cancel} className="mascot-nine-close" aria-label="关闭">×</button>
+          <button type="button" onClick={cancel} className="mascot-nine-close" aria-label="penutup">×</button>
         </div>
 
-        <div className="mascot-nine-progress" aria-label="校准步骤">
-          <button type="button" className={`mascot-nine-chip ${step === 1 ? "is-active" : ""}`} onClick={() => setStep(1)}>1 缩放</button>
-          <button type="button" className={`mascot-nine-chip ${step === 2 ? "is-active" : ""}`} onClick={() => setStep(2)}>2 裁剪</button>
-          <button type="button" className={`mascot-nine-chip ${step === 3 ? "is-active" : ""}`} onClick={() => setStep(3)}>3 留白</button>
+        <div className="mascot-nine-progress" aria-label="Langkah kalibrasi">
+          <button type="button" className={`mascot-nine-chip ${step === 1 ? "is-active" : ""}`} onClick={() => setStep(1)}>1 Skala</button>
+          <button type="button" className={`mascot-nine-chip ${step === 2 ? "is-active" : ""}`} onClick={() => setStep(2)}>2 Potong</button>
+          <button type="button" className={`mascot-nine-chip ${step === 3 ? "is-active" : ""}`} onClick={() => setStep(3)}>3 Ruang putih</button>
         </div>
 
         <div className="mascot-nine-step">
@@ -459,10 +459,10 @@ function NineSliceCalibrationDialog({
           <>
             {sourcePreview}
             <div className="mascot-nine-sliders">
-              {slider("上", "sliceTop", height - values.sliceBottom - 1, 1)}
-              {slider("下", "sliceBottom", height - values.sliceTop - 1, 1)}
-              {slider("左", "sliceLeft", width - values.sliceRight - 1, 1)}
-              {slider("右", "sliceRight", width - values.sliceLeft - 1, 1)}
+              {slider("Atas", "sliceTop", height - values.sliceBottom - 1, 1)}
+              {slider("Bawah", "sliceBottom", height - values.sliceTop - 1, 1)}
+              {slider("Kiri", "sliceLeft", width - values.sliceRight - 1, 1)}
+              {slider("Kanan", "sliceRight", width - values.sliceLeft - 1, 1)}
             </div>
           </>
         ) : null}
@@ -471,17 +471,17 @@ function NineSliceCalibrationDialog({
           <>
             {finalPreview}
             <div className="mascot-nine-sliders">
-              {slider("上", "paddingTop", 240)}
-              {slider("下", "paddingBottom", 240)}
-              {slider("左", "paddingLeft", 240)}
-              {slider("右", "paddingRight", 240)}
+              {slider("Atas", "paddingTop", 240)}
+              {slider("Bawah", "paddingBottom", 240)}
+              {slider("Kiri", "paddingLeft", 240)}
+              {slider("Kanan", "paddingRight", 240)}
             </div>
           </>
         ) : null}
 
         <div className="mascot-nine-actions">
-          <button type="button" className="mascot-nine-btn" onClick={previousStep}>{step === 1 ? "取消" : "上一步"}</button>
-          <button type="button" className="mascot-nine-btn mascot-nine-btn-primary" onClick={nextStep}>{step === 3 ? "确认校准" : "下一步"}</button>
+          <button type="button" className="mascot-nine-btn" onClick={previousStep}>{step === 1 ? "Batal" : "Langkah sebelumnya"}</button>
+          <button type="button" className="mascot-nine-btn mascot-nine-btn-primary" onClick={nextStep}>{step === 3 ? "Konfirmasi kalibrasi" : "Langkah berikutnya"}</button>
         </div>
       </div>
     </div>
@@ -605,7 +605,7 @@ export function MascotFloat() {
   const [chatInput, setChatInput] = useState("");
   const mascotChat = useSyncExternalStore(subscribeMascotChat, getMascotChatSnapshot, getMascotChatSnapshot);
   const mascotSettings = useSyncExternalStore(subscribeMascotSettings, getMascotSettingsSnapshot, getMascotSettingsSnapshot);
-  const mascotDisplayName = mascotSettings.nickname || "AI助手";
+  const mascotDisplayName = mascotSettings.nickname || "asisten AI";
   const mascotMessages = mascotChat.messages;
   const isThinking = mascotChat.isThinking;
   const [mascotAvatarUrl, setMascotAvatarUrl] = useState(mascotSettings.avatarImage || "/mascot.png");
@@ -646,10 +646,10 @@ export function MascotFloat() {
 
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error("读取失败"));
+      reader.onerror = () => reject(new Error("Gagal memuat"));
       reader.onload = () => {
         const img = new Image();
-        img.onerror = () => reject(new Error("解码失败"));
+        img.onerror = () => reject(new Error("Gagal mendekode"));
         img.onload = () => {
           const maxSide = 1280;
           let { width, height } = img;
@@ -662,13 +662,13 @@ export function MascotFloat() {
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext("2d");
-          if (!ctx) { reject(new Error("canvas 不可用")); return; }
+          if (!ctx) { reject(new Error("canvas tidak tersedia")); return; }
           ctx.drawImage(img, 0, 0, width, height);
           const outputMime = sourceMime === "image/png" || sourceMime === "image/webp" ? sourceMime : "image/jpeg";
           const quality = outputMime === "image/webp" ? 0.9 : outputMime === "image/jpeg" ? 0.82 : undefined;
           canvas.toBlob((blob) => {
             if (blob) resolve(blob);
-            else reject(new Error("canvas 转 blob 失败"));
+            else reject(new Error("canvas gagal dikonversi ke blob"));
           }, outputMime, quality);
         };
         img.src = reader.result as string;
@@ -743,7 +743,7 @@ export function MascotFloat() {
       if (!detail?.request || typeof detail.resolve !== "function" || typeof detail.reject !== "function") return;
       detail.handled = true;
       setNineSliceCalibration((current) => {
-        if (current) current.reject(new Error("新的九宫格校准请求已打开，上一轮已取消。"));
+        if (current) current.reject(new Error("Permintaan kalibrasi 9-kotak baru telah dibuka, putaran sebelumnya telah dibatalkan."));
         return detail;
       });
       if (!isMascotPanelOpen()) toggleMascotPanel();
@@ -767,12 +767,12 @@ export function MascotFloat() {
 
   // Selected module from grid (shows teleport button before navigating)
   const MODULES = [
-    { id: "characters", icon: "🎭", label: "角色卡" },
-    { id: "worldbook", icon: "📖", label: "世界书" },
-    { id: "regex", icon: "✨", label: "正则" },
-    { id: "presets", icon: "🎨", label: "预设" },
+    { id: "characters", icon: "🎭", label: "Kartu Karakter" },
+    { id: "worldbook", icon: "📖", label: "Lorebook" },
+    { id: "regex", icon: "✨", label: "biasa" },
+    { id: "presets", icon: "🎨", label: "Preset" },
     { id: "css", icon: "🖌️", label: "CSS" },
-    { id: "new_session", icon: "🔄", label: "新会话" },
+    { id: "new_session", icon: "🔄", label: "Sesi baru" },
   ] as const;
   const [selectedModule, setSelectedModule] = useState<string | null>(null);
 
@@ -810,22 +810,22 @@ export function MascotFloat() {
 
   const handleClearMascotToolHistory = useCallback(() => {
     if (isThinking) {
-      window.dispatchEvent(new CustomEvent("global-notice", { detail: `${mascotDisplayName}正在执行，完成后再清理。` }));
+      window.dispatchEvent(new CustomEvent("global-notice", { detail: `${mascotDisplayName} Sedang diproses, bersihkan nanti setelah selesai.` }));
       return;
     }
     if (!hasMascotToolHistory) {
-      window.dispatchEvent(new CustomEvent("global-notice", { detail: "没有可清理的工具调用历史。" }));
+      window.dispatchEvent(new CustomEvent("global-notice", { detail: "Tidak ada riwayat panggilan alat yang perlu dibersihkan." }));
       return;
     }
-    const confirmed = window.confirm(`将移除${mascotDisplayName}会话中的工具调用记录、工具结果记录，并清除消息里的原生工具调用元数据。普通对话内容不会删除。`);
+    const confirmed = window.confirm(`Akan menghapus ${mascotDisplayName} Catatan pemanggilan alat dan hasil alat dalam sesi, serta membersihkan metadata pemanggilan alat asli dalam pesan. Konten percakapan biasa tidak akan dihapus.`);
     if (!confirmed) return;
 
     const result = clearMascotToolHistoryMessages(mascotMessages);
     setMascotMessages(result.messages);
     window.dispatchEvent(new CustomEvent("global-notice", {
       detail: result.deletedMessages + result.cleanedMessages > 0
-        ? `已清理 ${result.deletedMessages} 条工具记录，整理 ${result.cleanedMessages} 条消息。`
-        : "没有可清理的工具调用历史。",
+        ? `Dibersihkan ${result.deletedMessages} Catatan alat, terorganisir ${result.cleanedMessages} pesan.`
+        : "Tidak ada riwayat panggilan alat yang perlu dibersihkan.",
     }));
   }, [hasMascotToolHistory, isThinking, mascotDisplayName, mascotMessages]);
 
@@ -885,14 +885,14 @@ export function MascotFloat() {
   const handleCopyMascotMessage = useCallback((rawIndex: number) => {
     const msg = mascotMessages[rawIndex];
     if (!msg) return;
-    const text = getMascotMessageText(msg).trim() || (msg.images?.length ? "[图片]" : "");
+    const text = getMascotMessageText(msg).trim() || (msg.images?.length ? "[gambar]" : "");
     if (text) copyTextToClipboard(text);
     closeMascotMessageMenu();
   }, [closeMascotMessageMenu, mascotMessages]);
 
   const handleDeleteMascotMessage = useCallback((rawIndex: number) => {
     if (isThinking) {
-      window.dispatchEvent(new CustomEvent("global-notice", { detail: `${mascotDisplayName}正在回复，完成后再删除消息。` }));
+      window.dispatchEvent(new CustomEvent("global-notice", { detail: `${mascotDisplayName} Sedang membalas, hapus pesan setelah selesai.` }));
       closeMascotMessageMenu();
       return;
     }
@@ -907,8 +907,8 @@ export function MascotFloat() {
     if (activeMascotMessageIndex !== rawIndex) return null;
     return (
       <div className="mascot-msg-context-menu" onPointerDown={(event) => event.stopPropagation()}>
-        <button type="button" onClick={() => handleCopyMascotMessage(rawIndex)}>复制</button>
-        <button type="button" data-danger="true" onClick={() => handleDeleteMascotMessage(rawIndex)}>删除</button>
+        <button type="button" onClick={() => handleCopyMascotMessage(rawIndex)}>menyalin</button>
+        <button type="button" data-danger="true" onClick={() => handleDeleteMascotMessage(rawIndex)}>Hapus</button>
       </div>
     );
   };
@@ -983,8 +983,8 @@ export function MascotFloat() {
       // toolSuccess 没设置 → 还在运行
       const running = msg.toolSuccess === undefined;
       const success = msg.toolSuccess === true;
-      const label = msg.displayText || msg.text || msg.toolDisplayName || msg.toolName || "工具";
-      const shownName = msg.toolDisplayName || msg.toolName || "工具";
+      const label = msg.displayText || msg.text || msg.toolDisplayName || msg.toolName || "alat";
+      const shownName = msg.toolDisplayName || msg.toolName || "alat";
       return (
         <article
           key={`${rawIndex}-${msg.createdAt || ""}`}
@@ -2124,7 +2124,7 @@ export function MascotFloat() {
       {previewImageUrl && (
         <MediaPreviewOverlay
           imageUrl={previewImageUrl}
-          saveFilename="小卷图片.png"
+          saveFilename="Gambar gulungan kecil.png"
           onClose={() => setPreviewImageUrl(null)}
         />
       )}
@@ -2181,7 +2181,7 @@ export function MascotFloat() {
                   type="button"
                   className="mascot-drawer-handle"
                   onClick={() => setModuleDrawerOpen((v) => !v)}
-                  aria-label={moduleDrawerOpen ? "收起" : "展开"}
+                  aria-label={moduleDrawerOpen ? "Tutup" : "Luaskan"}
                 >
                   <span className="mascot-drawer-handle-bar" />
                 </button>
@@ -2195,7 +2195,7 @@ export function MascotFloat() {
                           data-selected={selectedModule === m.id ? "true" : undefined}
                           onClick={() => {
                             if (m.id === "new_session") {
-                              if (window.confirm("确定要开始新会话吗？当前 AI助手聊天记录会被清空。")) {
+                              if (window.confirm("Yakin ingin memulai sesi baru? Riwayat obrolan AI saat ini akan dikosongkan.")) {
                                 resetMascotConversation();
                               }
                               setSelectedModule(null);
@@ -2211,7 +2211,7 @@ export function MascotFloat() {
                     {selectedModule && (
                       <div style={{ textAlign: "center", marginBottom: 10 }}>
                         <button className="mascot-teleport-btn" onClick={handleTeleport}>
-                          ✦ 传送到{MODULES.find((m) => m.id === selectedModule)?.label} →
+                          ✦ Kirim ke{" "}{MODULES.find((m) => m.id === selectedModule)?.label} →
                         </button>
                       </div>
                     )}
@@ -2221,7 +2221,7 @@ export function MascotFloat() {
                       onClick={handleClearMascotToolHistory}
                       disabled={isThinking || !hasMascotToolHistory}
                     >
-                      清理原生tool调用历史——防报错
+                      Bersihkan riwayat panggilan alat asli - cegah pelaporan kesalahan
                     </button>
                   </>
                 )}
@@ -2247,7 +2247,7 @@ export function MascotFloat() {
                         <div className="mascot-msg" data-role="mascot">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img className="mascot-msg-avatar" src={mascotAvatarUrl} alt="" />
-                          <div className="mascot-msg-bubble mascot-thinking">思考中<span className="mascot-dot"></span><span className="mascot-dot"></span><span className="mascot-dot"></span></div>
+                          <div className="mascot-msg-bubble mascot-thinking">Pemikiran{" "}<span className="mascot-dot"></span><span className="mascot-dot"></span><span className="mascot-dot"></span></div>
                         </div>
                       )}
                     </div>
@@ -2261,7 +2261,7 @@ export function MascotFloat() {
                                 /* eslint-disable-next-line @next/next/no-img-element */
                                 <img src={previewUrl} alt="" />
                               )}
-                              <button type="button" onClick={() => setPendingImages((arr) => arr.filter((_, i) => i !== idx))} aria-label="删除">✕</button>
+                              <button type="button" onClick={() => setPendingImages((arr) => arr.filter((_, i) => i !== idx))} aria-label="Hapus">✕</button>
                             </div>
                           );
                         })}
@@ -2271,7 +2271,7 @@ export function MascotFloat() {
 	                      <label
 	                        className="mascot-chat-attach"
 	                        aria-disabled={isThinking || pendingImages.length >= 4}
-	                        title={pendingImages.length >= 4 ? "最多 4 张图" : "添加图片"}
+	                        title={pendingImages.length >= 4 ? "Maksimal 4 gambar" : "tambahkan gambar"}
 	                        onClick={(e) => {
 	                          if (isThinking || pendingImages.length >= 4) { e.preventDefault(); return; }
 	                        }}
@@ -2291,7 +2291,7 @@ export function MascotFloat() {
 	                      </label>
                       <input
                         className="mascot-chat-input"
-                        placeholder={`跟${mascotDisplayName}聊聊...`}
+                        placeholder={`Dan ${mascotDisplayName} Mari kita bicara...`}
                         value={chatInput}
                         onChange={(e) => setChatInput(e.target.value)}
                         onKeyDown={(event) => {
@@ -2310,30 +2310,30 @@ export function MascotFloat() {
                     </div>
                   </div>
                   <div className="mascot-return-hint">
-                    长按悬浮球可收回桌面
+                    Tekan lama bola mengapung untuk menyembunyikannya ke desktop
                   </div>
                 </>
               ) : (
                 <>
                   {/* Non-desktop: context header + chat */}
                   <div className="mascot-ctx-header">
-                    <button className="mascot-ctx-home" onClick={() => mascotNavigate("desktop")} title="回到桌面">🏠</button>
-                    <span>📍 {context.label}{context.mode === "editing" ? " (编辑中)" : ""}</span>
+                    <button className="mascot-ctx-home" onClick={() => mascotNavigate("desktop")} title="Kembali ke desktop">🏠</button>
+                    <span>📍 {context.label}{context.mode === "editing" ? " (Sedang diedit)" : ""}</span>
                   </div>
 
                   {/* Worldbook editing: show confirmation before entering chat */}
                   {context.page === "worldbook" && context.mode === "editing" && !wbConfirmed ? (
                     <div className="mascot-confirm">
-                      <div className="mascot-confirm-label">当前世界书</div>
-                      <div className="mascot-confirm-value">{context.fields.worldbookName || "未知"}</div>
-                      <div className="mascot-confirm-label">绑定角色</div>
-                      <div className="mascot-confirm-chars">{context.fields.boundCharacters || "未绑定"}</div>
+                      <div className="mascot-confirm-label">World Book saat ini</div>
+                      <div className="mascot-confirm-value">{context.fields.worldbookName || "tidak dikenal"}</div>
+                      <div className="mascot-confirm-label">Karakter terikat</div>
+                      <div className="mascot-confirm-chars">{context.fields.boundCharacters || "Belum terikat"}</div>
                       <div className="mascot-confirm-btns">
                         <button className="mascot-confirm-btn" onClick={() => {
                           window.dispatchEvent(new CustomEvent("settings-navigate", { detail: { page: "binding" } }));
                           closeMascotPanel();
                         }}>
-                          修改绑定 →
+                          Ubah ikatan →
                         </button>
                         <button className="mascot-confirm-btn" data-primary="true" onClick={() => {
                           // If on binding page (came from worldbook), navigate back first
@@ -2341,7 +2341,7 @@ export function MascotFloat() {
                           window.dispatchEvent(new CustomEvent("worldbook-refresh-context"));
                           setWbConfirmed(true);
                         }}>
-                          确认
+                          mengonfirmasi
                         </button>
                       </div>
                     </div>
@@ -2353,7 +2353,7 @@ export function MascotFloat() {
                           <div className="mascot-msg" data-role="mascot">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img className="mascot-msg-avatar" src={mascotAvatarUrl} alt="" />
-                            <div className="mascot-msg-bubble mascot-thinking">思考中<span className="mascot-dot"></span><span className="mascot-dot"></span><span className="mascot-dot"></span></div>
+                            <div className="mascot-msg-bubble mascot-thinking">Pemikiran{" "}<span className="mascot-dot"></span><span className="mascot-dot"></span><span className="mascot-dot"></span></div>
                           </div>
                         )}
                       </div>
@@ -2369,7 +2369,7 @@ export function MascotFloat() {
 	                                ) : (
 	                                  <div className="mascot-msg-image-loading" />
 	                                )}
-	                                <button type="button" onClick={() => setPendingImages((arr) => arr.filter((_, i) => i !== idx))} aria-label="删除">✕</button>
+	                                <button type="button" onClick={() => setPendingImages((arr) => arr.filter((_, i) => i !== idx))} aria-label="Hapus">✕</button>
 	                              </div>
 	                            );
 	                          })}
@@ -2379,7 +2379,7 @@ export function MascotFloat() {
 	                        <label
 	                          className="mascot-chat-attach"
 	                          aria-disabled={isThinking || pendingImages.length >= 4}
-	                          title={pendingImages.length >= 4 ? "最多 4 张图" : "添加图片"}
+	                          title={pendingImages.length >= 4 ? "Maksimal 4 gambar" : "tambahkan gambar"}
 	                          onClick={(e) => {
 	                            if (isThinking || pendingImages.length >= 4) { e.preventDefault(); return; }
 	                          }}
@@ -2399,7 +2399,7 @@ export function MascotFloat() {
 	                        </label>
                         <input
                           className="mascot-chat-input"
-                          placeholder={context.mode === "editing" ? `告诉${mascotDisplayName}你想改什么...` : `跟${mascotDisplayName}聊聊...`}
+                          placeholder={context.mode === "editing" ? `Beri tahu ${mascotDisplayName} Apa yang ingin kamu ubah...` : `Dan ${mascotDisplayName} Mari kita bicara...`}
                           value={chatInput}
                           onChange={(e) => setChatInput(e.target.value)}
                           onKeyDown={(event) => {

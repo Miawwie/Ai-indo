@@ -134,9 +134,9 @@ export function CheckPhoneBrowserPage({ character, onBack }: CheckPhoneBrowserPa
           <div className="cp-unified-title-stack">
             <div className="cp-unified-title-row">
               <i className="cp-unified-blink"></i>
-              <span className="cp-unified-title">{payload?.headerTitle || "浏览器"}</span>
+              <span className="cp-unified-title">{payload?.headerTitle || "Peramban"}</span>
             </div>
-            <div className="cp-unified-subtitle">{payload?.headerSubtitle || "历史记录与收藏夹"}</div>
+            <div className="cp-unified-subtitle">{payload?.headerSubtitle || "Riwayat & Favorit"}</div>
           </div>
 
           <div className="cp-unified-header-right">
@@ -165,7 +165,7 @@ export function CheckPhoneBrowserPage({ character, onBack }: CheckPhoneBrowserPa
 
       {loading && (
         <div className="cp-refresh-indicator cp-refresh-indicator--floating" aria-live="polite">
-          <span className="cp-refresh-indicator-text">正在刷新浏览器</span>
+          <span className="cp-refresh-indicator-text">Menyegarkan peramban</span>
           <span className="cp-refresh-indicator-dots" aria-hidden="true">
             <i></i><i></i><i></i>
           </span>
@@ -184,14 +184,14 @@ export function CheckPhoneBrowserPage({ character, onBack }: CheckPhoneBrowserPa
 
         {loaded && !payload && !loading && (
           <div className="cp-browser-status cp-empty-copy">
-            <p>暂无浏览内容</p>
-            <span className="cp-browser-hint">点刷新同步历史记录和收藏夹</span>
+            <p>Belum ada konten penjelajahan</p>
+            <span className="cp-browser-hint">Ketuk segarkan untuk menyinkronkan riwayat dan favorit</span>
           </div>
         )}
 
         {error ? (
           <CheckPhoneDebugErrorCard
-            title="暂时无法解析浏览器内容。"
+            title="Gak bisa mengurai konten peramban saat ini."
             error={error}
             debugParseMode={debugParseMode}
             debugParseError={debugParseError}
@@ -208,14 +208,14 @@ export function CheckPhoneBrowserPage({ character, onBack }: CheckPhoneBrowserPa
                 className={`cp-folder-tab ${activeTab === 'history' ? 'active' : ''}`}
                 onClick={() => setActiveTab('history')}
               >
-                历史记录
+                Riwayat
               </button>
               <button 
                 type="button" 
                 className={`cp-folder-tab ${activeTab === 'bookmarks' ? 'active' : ''}`}
                 onClick={() => setActiveTab('bookmarks')}
               >
-                收藏夹
+                Favorit
               </button>
             </div>
 
@@ -234,10 +234,10 @@ export function CheckPhoneBrowserPage({ character, onBack }: CheckPhoneBrowserPa
               </div>
               <div className="cp-browser-list">
               {activeTab === 'history' && history.length === 0 && (
-                <div className="cp-browser-empty-list">无历史记录</div>
+                <div className="cp-browser-empty-list">Tidak ada riwayat</div>
               )}
               {activeTab === 'bookmarks' && bookmarks.length === 0 && (
-                <div className="cp-browser-empty-list">无收藏记录</div>
+                <div className="cp-browser-empty-list">Tidak ada favorit</div>
               )}
 
               {activeTab === 'history' && history.map((item) => {
@@ -266,13 +266,13 @@ export function CheckPhoneBrowserPage({ character, onBack }: CheckPhoneBrowserPa
                       <div className="cp-browser-item-details">
                         {item.context && (
                           <div className="cp-browser-history-note">
-                            <b>情境</b>
+                            <b>Situasi</b>
                             <span><CheckPhoneBilingualText text={item.context} tone="browser" /></span>
                           </div>
                         )}
                         {item.innerThought && (
                           <div className="cp-browser-history-note cp-note-thought">
-                            <b>内心</b>
+                            <b>Batin</b>
                             <span><CheckPhoneBilingualText text={item.innerThought} tone="browser" /></span>
                           </div>
                         )}
@@ -322,11 +322,11 @@ export function CheckPhoneBrowserPage({ character, onBack }: CheckPhoneBrowserPa
       </div>
       {confirmClearOpen && (
         <ConfirmDialog
-          title="清空浏览器内容？"
-          message="确认后会清空当前浏览器缓存。之后重新刷新时，不会再带入旧浏览内容。"
+          title="Kosongkan konten peramban?"
+          message="Setelah dikonfirmasi, cache peramban saat ini akan dikosongkan. Saat disegarkan kembali nanti, konten peramban lama tidak akan dimuat."
           variant="danger"
-          confirmLabel="确认清空"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Pengosongan"
+          cancelLabel="Batal"
           onConfirm={handleClear}
           onCancel={() => setConfirmClearOpen(false)}
         />

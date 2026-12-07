@@ -62,7 +62,7 @@ export function MixTicketFrame({ html, raw, state }: { html: string; raw: string
     return (
         <iframe
             ref={iframeRef}
-            title="小票"
+            title="Struk"
             sandbox="allow-scripts"
             scrolling="no"
             srcDoc={srcDoc}

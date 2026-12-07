@@ -6,12 +6,12 @@ import { isValidQueryCode, type VerificationRequestRow } from "@/lib/server/veri
 export async function GET(request: Request) {
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "服务端 Supabase 未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Supabase sisi server tidak dikonfigurasi." }, { status: 503 });
     }
     const url = new URL(request.url);
     const code = (url.searchParams.get("code") || "").trim().toUpperCase();
     if (!isValidQueryCode(code)) {
-      return NextResponse.json({ ok: false, error: "查询码格式不对（形如 VR-XXXXXXXX）。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Format kode kueri salah (misalnya VR-XXXXXXXX)." }, { status: 400 });
     }
 
     const result = await supabaseRestFetch<VerificationRequestRow[]>(
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     }
     const row = result.data[0];
     if (!row) {
-      return NextResponse.json({ ok: false, error: "没有找到这个查询码对应的申请。" }, { status: 404 });
+      return NextResponse.json({ ok: false, error: "Tidak ditemukan aplikasi yang sesuai dengan kode kueri ini." }, { status: 404 });
     }
 
     return NextResponse.json({
