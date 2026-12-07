@@ -12,7 +12,7 @@ import { formatSupabaseRestError, getSupabaseServerConfig } from "@/lib/server/s
 
 function authSetupError(message: string): string {
   if (/app_users|activation_codes|app_sessions|schema cache|does not exist|PGRST/i.test(message)) {
-    return "账号表尚未创建：请先在 Supabase SQL Editor 执行 docs/account-supabase.sql。";
+    return "Tabel akun belum dibuat: silakan jalankan docs/account-supabase.sql di Supabase SQL Editor terlebih dahulu.";
   }
   return formatSupabaseRestError(message);
 }
@@ -20,7 +20,7 @@ function authSetupError(message: string): string {
 export async function GET(request: Request) {
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, account: null, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, account: null, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     const response = NextResponse.json({ ok: true, account });

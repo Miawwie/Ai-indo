@@ -21,7 +21,7 @@ export async function POST(
     const body = await req.json().catch(() => ({}));
     const userKey = typeof body?.apiKey === "string" && body.apiKey.trim() ? body.apiKey.trim() : API_KEY;
     if (!userKey) {
-      return NextResponse.json({ error: "缺少 API Key" }, { status: 400 });
+      return NextResponse.json({ error: "Kunci API tidak ada" }, { status: 400 });
     }
 
     const res = await tripoFetch(`${BASE}/task/${taskId}`, {
@@ -31,7 +31,7 @@ export async function POST(
     const task = data.data;
 
     if (!task) {
-      return NextResponse.json({ error: "任务不存在", detail: data }, { status: 404 });
+      return NextResponse.json({ error: "Tugas tidak ada", detail: data }, { status: 404 });
     }
 
     const result: { status: string; progress: number; modelUrl?: string; error?: string } = {

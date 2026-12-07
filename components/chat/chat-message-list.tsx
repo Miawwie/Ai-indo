@@ -76,7 +76,7 @@ function getLastNonEmptyPreview(sessionId: string): string {
         const offlinePreview = getChatOfflineTurnPreview(getLastChatOfflineTurn(sessionId));
         if (offlinePreview.trim()) return offlinePreview;
     } catch { /* ignore */ }
-    return "暂无消息...";
+    return "Belum ada kabar...";
 }
 
 type ChatMessageListProps = {
@@ -183,7 +183,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
             <PageShell
                 leftAction={
                     <div className="flex items-center min-w-max">
-                        <button className="page-back-btn shrink-0 mr-2" type="button" onClick={onCloseApp} aria-label="返回">
+                        <button className="page-back-btn shrink-0 mr-2" type="button" onClick={onCloseApp} aria-label="kembali">
                             <ChevronLeft size={24} strokeWidth={1.5} />
                         </button>
                         <div className="flex items-center gap-[10px]">
@@ -195,10 +195,10 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                 )}
                             </div>
                             <div className="flex flex-col whitespace-nowrap">
-                                <span className="ts-16 font-bold text-[var(--c-text-title)] leading-tight">{identity?.name || "用户"}</span>
+                                <span className="ts-16 font-bold text-[var(--c-text-title)] leading-tight">{identity?.name || "pengguna"}</span>
                                 <div className="flex items-center gap-1 mt-1">
                                     <span className="w-[8px] h-[8px] rounded-full bg-[#2dd36f]"></span>
-                                    <span className="ts-10 text-[var(--c-icon)] font-medium">在线</span>
+                                    <span className="ts-10 text-[var(--c-icon)] font-medium">on line</span>
                                 </div>
                             </div>
                         </div>
@@ -219,7 +219,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                             <div className="g-dropdown absolute top-[40px] right-0 py-2 px-0 w-[140px] z-[100]">
                                 <MenuOption
                                     icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>}
-                                    label="发起聊天"
+                                    label="Mulai obrolan"
                                     onClick={() => {
                                         setShowPlusMenu(false);
                                         setShowContactPicker(true);
@@ -227,7 +227,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                 />
                                 <MenuOption
                                     icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>}
-                                    label="创建群聊"
+                                    label="Buat obrolan grup"
                                     onClick={() => {
                                         setShowPlusMenu(false);
                                         setShowGroupCreate(true);
@@ -235,7 +235,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                 />
                                 <MenuOption
                                     icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>}
-                                    label="添加好友"
+                                    label="Tambahkan teman"
                                     onClick={() => {
                                         setShowPlusMenu(false);
                                         setIsSearchModalOpen(true);
@@ -243,7 +243,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                         setSearchResult(undefined);
 
                                         setIsSendingRequest(false);
-                                        setGreetingText(identity?.name ? `我是${identity.name}` : "你好");
+                                        setGreetingText(identity?.name ? `Saya ${identity.name}` : "Halo");
                                     }}
                                 />
                             </div>
@@ -284,7 +284,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                             const keyword = listFilter.trim().toLowerCase();
                             const showMascot = mascotSettings.chatEnabled
                                 && listTab !== "group"
-                                && (!keyword || (mascotSettings.nickname || "AI助手").toLowerCase().includes(keyword));
+                                && (!keyword || (mascotSettings.nickname || "asisten AI").toLowerCase().includes(keyword));
                             const regularItems = [...sessions]
                             .filter(s => {
                                 if (!(s.isGroup || contactIds.has(s.contactId))) return false;
@@ -292,7 +292,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                 if (listTab === "private" && s.isGroup) return false;
                                 if (listTab === "group" && !s.isGroup) return false;
                                 if (!keyword) return true;
-                                if (s.isGroup) return (s.groupName || "群聊").toLowerCase().includes(keyword);
+                                if (s.isGroup) return (s.groupName || "obrolan grup").toLowerCase().includes(keyword);
                                 const name = s.alias || allChars.find(c => c.id === s.contactId)?.name || "";
                                 return name.toLowerCase().includes(keyword);
                             })
@@ -311,7 +311,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                             if (!showMascot && regularItems.length === 0) {
                                 return (
                                     <div className="px-5 py-10 text-center text-[var(--c-icon)] ts-14">
-                                        暂无聊天记录，点击右上角「+」发起聊天
+                                        Belum ada catatan obrolan. Klik "+" di pojok kanan atas untuk memulai obrolan.
                                     </div>
                                 );
                             }
@@ -319,7 +319,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                 <>
                                     {showMascot && (
                                         <MascotSessionItem
-                                            name={mascotSettings.nickname || "AI助手"}
+                                            name={mascotSettings.nickname || "asisten AI"}
                                             avatarUrl={mascotAvatarUrl}
                                             preview={getMascotLastPreview()}
                                             isThinking={mascotChat.isThinking}
@@ -337,7 +337,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
             {isSearchModalOpen && (
                 <div style={{ position: 'absolute', inset: 0, zIndex: 9999, background: '#ffffff' }}>
                 <div style={{ position: 'absolute', inset: 0, background: 'var(--c-page-body-bg)' }}>
-                <PageShell title="添加朋友" onBack={() => setIsSearchModalOpen(false)}>
+                <PageShell title="menambahkan teman" onBack={() => setIsSearchModalOpen(false)}>
 
                     {!searchResult && searchResult !== null && (
                         <div className="page-menu">
@@ -346,7 +346,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-icon)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                                     <input
                                         autoFocus
-                                        placeholder="微信号/手机号"
+                                        placeholder="ID WeChat/Nomor ponsel"
                                         value={searchQuery}
                                         onChange={(e) => {
                                             setSearchQuery(e.target.value);
@@ -374,7 +374,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                                         </div>
                                         <div className="menu-label-group">
-                                            <span className="menu-label">搜索：<span className="text-[var(--c-success)]">{searchQuery}</span></span>
+                                            <span className="menu-label">mencari:{" "}<span className="text-[var(--c-success)]">{searchQuery}</span></span>
                                         </div>
                                     </button>
                                 )}
@@ -388,7 +388,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                 return (
                                     <div className="menu-group" style={{ marginTop: 12 }}>
                                         <div className="menu-item" style={{ pointerEvents: "none" }}>
-                                            <span className="menu-desc">还不是好友的角色（点击填入号码）</span>
+                                            <span className="menu-desc">Belum menjadi teman (klik untuk mengisi nomor)</span>
                                         </div>
                                         {!mascotSettings.chatEnabled && (
                                             <button
@@ -405,8 +405,8 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                                     <img src={mascotAvatarUrl} className="w-full h-full object-contain p-[2px]" alt="" />
                                                 </div>
                                                 <div className="menu-label-group" style={{ minWidth: 0 }}>
-                                                    <span className="menu-label">AI助手</span>
-                                                    <span className="menu-desc">内置创作助手</span>
+                                                    <span className="menu-label">asisten AI</span>
+                                                    <span className="menu-desc">Asisten kreatif bawaan</span>
                                                 </div>
                                             </button>
                                         )}
@@ -442,7 +442,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
 
                     {searchResult === null && (
                         <div className="ui-empty">
-                            <span className="menu-desc">该用户不存在</span>
+                            <span className="menu-desc">Pengguna ini tidak ada</span>
                         </div>
                     )}
 
@@ -459,8 +459,8 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                     </div>
                                     <div className="menu-label-group">
                                         <div className="ts-18 font-bold text-[var(--c-text-title)] mb-1">{searchResult.name || "UNNAMED"}</div>
-                                        <div className="menu-desc">微信号: {searchResult.wechatID || "N/A"}</div>
-                                        <div className="menu-desc">个性签名: {searchResult.persona ? searchResult.persona.slice(0, 30) + (searchResult.persona.length > 30 ? "..." : "") : "暂无"}</div>
+                                        <div className="menu-desc">ID WeChat: {searchResult.wechatID || "N/A"}</div>
+                                        <div className="menu-desc">Tanda tangan yang dipersonalisasi: {searchResult.persona ? searchResult.persona.slice(0, 30) + (searchResult.persona.length > 30 ? "..." : "") : "Belum ada"}</div>
                                     </div>
                                 </div>
                             </div>
@@ -468,21 +468,21 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                 onClick={() => setIsSendingRequest(true)}
                                 className="ui-btn ui-btn-success w-full"
                             >
-                                添加到通讯录
+                                Tambahkan ke buku alamat
                             </button>
                         </div>
                     )}
 
                     {isSendingRequest && searchResult && (
                         <div className="page-menu">
-                            <p className="menu-group-desc mx-0">发送添加朋友申请</p>
+                            <p className="menu-group-desc mx-0">Kirim permintaan pertemanan</p>
                             <div className="menu-group">
                                 <div className="menu-item !items-start">
                                     <textarea
                                         autoFocus
                                         value={greetingText}
                                         onChange={e => setGreetingText(e.target.value)}
-                                        placeholder="输入打招呼信息..."
+                                        placeholder="Masukkan pesan ucapan Anda..."
                                         className="ui-textarea ui-input-inline min-h-[60px]"
                                     />
                                     <button onClick={() => setGreetingText("")} className="ui-bare-btn text-[var(--c-icon)]">
@@ -505,16 +505,16 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
 
                                         // Resolve character-bound user identity
                                         const charIdentity = resolveUserIdentity(searchResult.id, "chat");
-                                        const userName = charIdentity?.name || identity?.name || "你";
+                                        const userName = charIdentity?.name || identity?.name || "Anda";
 
                                         // 3. Insert system message(s)
                                         if (isReAdd) {
                                             // Re-add: single message with both lines for memory
-                                            const charName = searchResult.name || "用户";
+                                            const charName = searchResult.name || "pengguna";
                                             pushChatMessage({
                                                 sessionId: newSession.id,
                                                 role: "system",
-                                                content: `${userName}向${charName}发起了好友申请\n${charName}通过了好友申请`,
+                                                content: `${userName} Terhadap ${charName} Memulai permintaan pertemanan\n ${charName} Melewati permintaan pertemanan`,
                                                 status: "sent"
                                             });
                                             // Set flag to trigger AI reply on chat room mount
@@ -523,7 +523,7 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                             pushChatMessage({
                                                 sessionId: newSession.id,
                                                 role: "system",
-                                                content: `${userName}已添加了${searchResult.name || "用户"}，现在可以开始聊天了。`,
+                                                content: `${userName} Sudah ditambahkan ${searchResult.name || "pengguna"} , sekarang Anda dapat mulai mengobrol.`,
                                                 status: "sent"
                                             });
                                         }
@@ -548,13 +548,13 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                                     }}
                                     className="ui-btn ui-btn-success w-full"
                                 >
-                                    发送
+                                    mengirim
                                 </button>
                                 <button
                                     onClick={() => setIsSendingRequest(false)}
                                     className="ui-btn ui-btn-ghost w-full"
                                 >
-                                    取消
+                                    Batal
                                 </button>
                             </div>
                         </div>
@@ -581,20 +581,20 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
             {mergePrompt && (
                 <div className="modal-overlay" onClick={() => setMergePrompt(null)}>
                     <div className="modal-dialog" onClick={e => e.stopPropagation()}>
-                        <span className="modal-header-title">检测到相同角色的重复会话</span>
+                        <span className="modal-header-title">Sesi duplikat untuk peran yang sama terdeteksi</span>
                         <p className="ts-13 text-[var(--c-text)] opacity-80 mb-3">
-                            勾选要合并的组：聊天记录（含线下）将并入最近活跃的会话，其余重复会话被删除；不勾选的组之后不再提醒。
+                            Periksa grup yang akan digabungkan: rekaman obrolan (termasuk offline) akan digabungkan ke dalam percakapan aktif terbaru, dan percakapan duplikat lainnya akan dihapus; grup yang tidak dicentang tidak akan diingatkan lagi.
                         </p>
                         <div className="flex flex-col gap-2 w-full max-h-[40vh] overflow-y-auto mb-3">
                             {mergePrompt.map(group => (
                                 <div key={group.signature} className="flex items-center gap-3 p-2 rounded-lg bg-[var(--c-input)]">
                                     <div className="flex-1 overflow-hidden">
                                         <div className="ts-14 font-medium text-[var(--c-text-title)] truncate">
-                                            {group.isGroup ? "群聊 " : "单聊 "}{group.label}
+                                            {group.isGroup ? "obrolan grup " : "Obrolan pribadi "}{group.label}
                                         </div>
                                         <div className="ts-12 text-[var(--c-icon)] truncate">
-                                            {group.sessions.length} 个会话
-                                            {group.isGroup ? ` · 成员：${group.memberNames.join("、")}` : ""}
+                                            {group.sessions.length} sesi{" "}
+                                            {group.isGroup ? ` · Anggota: ${group.memberNames.join("、")}` : ""}
                                         </div>
                                     </div>
                                     <Toggle
@@ -613,14 +613,14 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                         </div>
                         <div className="flex gap-2 w-full">
                             <button className="ui-btn ui-btn-ghost flex-1" onClick={handleMergeDismiss}>
-                                暂不合并
+                                Belum digabungkan
                             </button>
                             <button
                                 className="ui-btn ui-btn-primary flex-1"
                                 disabled={mergeSelected.size === 0}
                                 onClick={handleMergeConfirm}
                             >
-                                合并所选
+                                Gabungkan yang dipilih
                             </button>
                         </div>
                     </div>
@@ -633,18 +633,18 @@ export function ChatMessageList({ onCloseApp, activeSession, onSelectSession, on
                     onClose={() => setShowGroupCreate(false)}
                     onCreate={(groupName, participantIds, isSpectator) => {
                         const newSession = createGroupSession(groupName, participantIds, { isSpectator });
-                        const userName = resolveUserIdentity()?.name ?? "用户";
+                        const userName = resolveUserIdentity()?.name ?? "pengguna";
                         const allChars = loadCharacters();
                         const memberNames = participantIds
-                            .map(id => allChars.find(c => c.id === id)?.name ?? "未知")
+                            .map(id => allChars.find(c => c.id === id)?.name ?? "tidak dikenal")
                             .join("、");
                         pushChatMessage({
                             sessionId: newSession.id,
                             role: "system",
                             // 围观群：用户不在群里，开群消息不能提到用户
                             content: isSpectator
-                                ? `${memberNames}加入了群聊`
-                                : `${userName}邀请${memberNames}加入群聊`,
+                                ? `${memberNames} Bergabung dengan obrolan grup`
+                                : `${userName} mengundang ${memberNames} Bergabunglah dengan obrolan grup`,
                             status: "sent",
                         });
                         setSessions(loadChatSessions());
@@ -700,7 +700,7 @@ function MascotSessionItem({
                 </div>
                 <div className="flex justify-between items-center gap-2">
                     <span className="ts-13 text-[var(--c-text)] opacity-80 truncate font-normal">
-                        {isThinking ? "正在思考..." : preview}
+                        {isThinking ? "Pemikiran..." : preview}
                     </span>
                 </div>
             </div>
@@ -719,9 +719,9 @@ function ContactPicker({ onClose, onSelect }: { onClose: () => void; onSelect: (
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-dialog" onClick={e => e.stopPropagation()}>
-                <span className="modal-header-title">选择联系人</span>
+                <span className="modal-header-title">Pilih kontak</span>
                 {enrichedContacts.length === 0 ? (
-                    <span className="menu-desc">暂无联系人，请先添加好友</span>
+                    <span className="menu-desc">Belum ada kontak, silakan tambahkan teman terlebih dahulu</span>
                 ) : (
                     <div className="chat-contact-list">
                         {enrichedContacts.map(c => (
@@ -764,7 +764,7 @@ function SessionItem({ session, onSelect, isPinned }: { session: ChatSession, on
     const userIdentity = isGroup ? resolveUserIdentity(undefined, "group_chat") : null;
     const groupAvatarItems = isGroup
         ? [
-            ...(userIdentity ? [{ id: "self", name: userIdentity.name || "我", avatar: userIdentity.avatarUrl || "" }] : []),
+            ...(userIdentity ? [{ id: "self", name: userIdentity.name || "SAYA", avatar: userIdentity.avatarUrl || "" }] : []),
             ...((session.participantIds || [])
                 .map(id => chars.find(c => c.id === id))
                 .filter(Boolean) as Character[])
@@ -805,7 +805,7 @@ function SessionItem({ session, onSelect, isPinned }: { session: ChatSession, on
             <div className="flex-1 overflow-hidden h-[48px] flex flex-col justify-center gap-1">
                 <div className="flex justify-between items-center">
                     <span className="ts-16 font-medium text-[var(--c-text-title)] truncate">
-                        {isGroup ? (session.groupName || "群聊") : (session.alias || character?.name || `User_${session.contactId.slice(-4)}`)}
+                        {isGroup ? (session.groupName || "obrolan grup") : (session.alias || character?.name || `User_${session.contactId.slice(-4)}`)}
                     </span>
                     <span className="ts-12 text-[var(--c-icon)] font-medium">
                         {formatChatUiTime(displayTime)}

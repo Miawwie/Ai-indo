@@ -6,14 +6,14 @@ import { cleanText, deleteVerificationImage, requireAdminKey, type VerificationR
 type ActivationCodeRow = { code: string; expires_at: string | null };
 
 function unauthorized() {
-  return NextResponse.json({ ok: false, error: "管理密钥不正确（需配置 VERIFY_ADMIN_KEY 环境变量并携带）。" }, { status: 401 });
+  return NextResponse.json({ ok: false, error: "Kunci manajemen salah (variabel lingkungan VERIFY_ADMIN_KEY perlu dikonfigurasi dan dibawa)." }, { status: 401 });
 }
 
 // GET ?key=...&view=pending|all → 申请列表
 export async function GET(request: Request) {
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "服务端 Supabase 未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Supabase sisi server tidak dikonfigurasi." }, { status: 503 });
     }
     if (!requireAdminKey(request)) return unauthorized();
 
@@ -58,7 +58,7 @@ async function pickAvailableActivationCode(): Promise<{ code?: string; error?: s
   const now = Date.now();
   const pick = candidates.data.find(item =>
     !taken.has(item.code) && (!item.expires_at || Date.parse(item.expires_at) > now));
-  if (!pick) return { error: "没有可发放的激活码了：请先在 Supabase 的 activation_codes 表添加新的未用激活码。" };
+  if (!pick) return { error: "Tidak ada kode aktivasi yang perlu dikeluarkan: harap tambahkan kode aktivasi baru yang belum digunakan ke tabel activation_codes Supabase terlebih dahulu." };
   return { code: pick.code };
 }
 
@@ -66,7 +66,7 @@ async function pickAvailableActivationCode(): Promise<{ code?: string; error?: s
 export async function POST(request: Request) {
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "服务端 Supabase 未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Supabase sisi server tidak dikonfigurasi." }, { status: 503 });
     }
     if (!requireAdminKey(request)) return unauthorized();
 
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     const action = record.action === "approve" ? "approve" : record.action === "reject" ? "reject" : "";
     const note = cleanText(record.note, 300);
     if (!id || !action) {
-      return NextResponse.json({ ok: false, error: "缺少 id 或 action（approve/reject）。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Id atau tindakan tidak ada (setujui/tolak)." }, { status: 400 });
     }
 
     const existing = await supabaseRestFetch<VerificationRequestRow[]>(
@@ -86,9 +86,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: formatSupabaseRestError(existing.error) }, { status: 502 });
     }
     const row = existing.data[0];
-    if (!row) return NextResponse.json({ ok: false, error: "申请不存在。" }, { status: 404 });
+    if (!row) return NextResponse.json({ ok: false, error: "Aplikasinya tidak ada." }, { status: 404 });
     if (row.status !== "pending") {
-      return NextResponse.json({ ok: false, error: "这条申请已经处理过了。" }, { status: 409 });
+      return NextResponse.json({ ok: false, error: "Permohonan ini telah diproses." }, { status: 409 });
     }
 
     let activationCode: string | null = null;

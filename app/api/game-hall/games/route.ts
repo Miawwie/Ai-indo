@@ -106,7 +106,7 @@ function normalizeGame(raw: unknown, options: { requireHtml?: boolean } = {}): G
     coverImage: cleanText(record.cover_image ?? record.coverImage, 2000),
     tags: normalizeTags(record.tags),
     authorId: cleanText(record.author_id ?? record.authorId, 160) || "anonymous",
-    authorName: cleanText(record.author_name ?? record.authorName, 80) || "匿名作者",
+    authorName: cleanText(record.author_name ?? record.authorName, 80) || "Penulis anonim",
     authorAvatar: cleanText(record.author_avatar ?? record.authorAvatar, 2000),
     source: "community",
     version: clampNumber(record.version, 1, 9999, 1),
@@ -142,7 +142,7 @@ function buildPayload(input: Record<string, unknown>, existing?: GameTemplate | 
     cover_image: cleanText(input.coverImage ?? input.cover_image, 2000),
     tags: normalizeTags(input.tags),
     author_id: cleanText(input.authorId ?? input.author_id, 160) || "local_user",
-    author_name: cleanText(input.authorName ?? input.author_name, 80) || "匿名作者",
+    author_name: cleanText(input.authorName ?? input.author_name, 80) || "Penulis anonim",
     author_avatar: cleanText(input.authorAvatar ?? input.author_avatar, 2000),
     source: "community",
     version: existing ? existing.version + 1 : clampNumber(input.version, 1, 9999, 1),
@@ -164,8 +164,8 @@ function formatSupabaseError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
   const cause = err instanceof Error && "cause" in err ? String((err as { cause?: unknown }).cause ?? "") : "";
   const details = `${message} ${cause}`;
-  if (/getaddrinfo|EAI_AGAIN|ENOTFOUND/i.test(details)) return "Supabase 域名解析失败，请检查当前 Next 运行环境的网络/DNS。";
-  if (/fetch failed/i.test(message)) return "无法连接 Supabase，请检查当前 Next 运行环境是否能访问 Supabase。";
+  if (/getaddrinfo|EAI_AGAIN|ENOTFOUND/i.test(details)) return "Resolusi nama domain Supabase gagal, silakan periksa jaringan/DNS lingkungan operasi Berikutnya saat ini.";
+  if (/fetch failed/i.test(message)) return "Tidak dapat terhubung ke Supabase, periksa apakah lingkungan operasi Berikutnya saat ini dapat mengakses Supabase.";
   return message;
 }
 
@@ -204,7 +204,7 @@ async function supabaseFetch<T>(
     if (isMissingGameTableError(message)) {
       return {
         ok: false,
-        error: "游戏共享表尚未创建：请先在 Supabase SQL Editor 执行 docs/game-hall-supabase.sql。",
+        error: "Tabel berbagi permainan belum dibuat: silakan jalankan docs/game-hall-supabase.sql di Supabase SQL Editor terlebih dahulu.",
         status: response.status,
       };
     }
@@ -229,7 +229,7 @@ export async function GET(request: Request) {
       );
       if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
       const game = normalizeGame(result.data[0], { requireHtml: true });
-      if (!game) return NextResponse.json({ ok: false, error: "没有找到游戏。" }, { status: 404 });
+      if (!game) return NextResponse.json({ ok: false, error: "Tidak ada permainan yang ditemukan." }, { status: 404 });
       return NextResponse.json({ ok: true, game });
     }
     if (url.searchParams.get("installed") === "1") {
@@ -296,7 +296,7 @@ export async function POST(request: Request) {
   try {
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     }
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
@@ -324,7 +324,7 @@ export async function PUT(request: Request) {
   try {
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     }
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
@@ -346,7 +346,7 @@ export async function PUT(request: Request) {
     );
     if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
     const game = normalizeGame(result.data[0]);
-    if (!game) return NextResponse.json({ ok: false, error: "没有找到可修改的已发布游戏。" }, { status: 404 });
+    if (!game) return NextResponse.json({ ok: false, error: "Tidak ada game terbitan yang dapat dimodifikasi." }, { status: 404 });
     return NextResponse.json({ ok: true, game });
   } catch (err) {
     return NextResponse.json({ ok: false, error: formatSupabaseError(err) }, { status: getSupabaseConfig() ? 400 : 503 });
@@ -357,7 +357,7 @@ export async function PATCH(request: Request) {
   try {
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     }
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
@@ -371,7 +371,7 @@ export async function PATCH(request: Request) {
     );
     if (!currentResult.ok) return NextResponse.json({ ok: false, error: currentResult.error }, { status: currentResult.status });
     const current = currentResult.data[0] as Record<string, unknown> | undefined;
-    if (!current) return NextResponse.json({ ok: false, error: "没有找到游戏。" }, { status: 404 });
+    if (!current) return NextResponse.json({ ok: false, error: "Tidak ada permainan yang ditemukan." }, { status: 404 });
 
     let liked = false;
     let favorited = false;
@@ -467,7 +467,7 @@ export async function DELETE(request: Request) {
   try {
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     }
     const body = await request.json().catch(() => ({}));
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
@@ -483,7 +483,7 @@ export async function DELETE(request: Request) {
     );
     if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
     if (!Array.isArray(result.data) || result.data.length === 0) {
-      return NextResponse.json({ ok: false, error: "没有找到可删除的已发布游戏。" }, { status: 404 });
+      return NextResponse.json({ ok: false, error: "Tidak ada game yang diterbitkan untuk dihapus." }, { status: 404 });
     }
     return NextResponse.json({ ok: true, id });
   } catch (err) {

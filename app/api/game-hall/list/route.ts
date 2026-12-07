@@ -54,7 +54,7 @@ function normalizeGame(value: unknown): GameTemplate | null {
   return {
     id, title, codeName: cleanText(row.code_name, 80) || id.toUpperCase(), subtitle: cleanText(row.subtitle, 160),
     synopsis: cleanText(row.synopsis, 600), playNote: cleanText(row.play_note, 3000), coverImage: cleanText(row.cover_image, 2000),
-    tags: normalizeTags(row.tags), authorId: cleanText(row.author_id, 160) || "anonymous", authorName: cleanText(row.author_name, 80) || "匿名作者",
+    tags: normalizeTags(row.tags), authorId: cleanText(row.author_id, 160) || "anonymous", authorName: cleanText(row.author_name, 80) || "Penulis anonim",
     authorAvatar: cleanText(row.author_avatar, 2000), source: "community", version: clampNumber(row.version, 1, 9999, 1), roleSlots: normalizeSlots(row.role_slots),
     pickerHtml: "", gameHtml: "", allowExternalControl: row.allow_external_control === true || row.allow_external_control === "true",
     purchaseCount: clampNumber(row.purchase_count, 0, Number.MAX_SAFE_INTEGER, 0), rating: Math.min(5, Math.max(0, Number(row.rating) || 0)),

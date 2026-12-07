@@ -71,49 +71,49 @@ export function ContactCardGenerateFlow({
             <div className="modal-dialog contact-card-flow-dialog" onClick={e => e.stopPropagation()}>
                 {step === "confirm" && (
                     <>
-                        <div className="ts-16 font-semibold text-center text-[var(--c-text)]">生成角色档案</div>
+                        <div className="ts-16 font-semibold text-center text-[var(--c-text)]">Hasilkan profil peran</div>
                         <p className="ts-13 text-[var(--c-text)] opacity-80 leading-relaxed">
-                            档案库里还没有「{contactName}」。要根据{recommenderName}的推荐语境，为 TA 生成人设档案吗？
+                            Tidak ada"{" "}{contactName}{" "}”. Menurut{" "}{recommenderName}{" "}Konteks rekomendasi, buat profil untuk TA?
                         </p>
                         <p className="ts-11 text-[var(--c-text)] opacity-50 leading-relaxed">
-                            生成后可编辑确认；写入档案库后即可添加 TA 为好友。
+                            Setelah pembuatan, Anda dapat mengedit dan mengonfirmasi; setelah menulis ke arsip, Anda dapat menambahkan TA sebagai teman.
                         </p>
                         {error && <p className="ts-12" style={{ color: "var(--c-danger, #d33)" }}>{error}</p>}
                         <div className="flex gap-3 w-full">
-                            <button className="ui-btn ui-btn-ghost flex-1" onClick={onClose}>取消</button>
-                            <button className="ui-btn ui-btn-success flex-1" onClick={handleGenerate}>生成人设</button>
+                            <button className="ui-btn ui-btn-ghost flex-1" onClick={onClose}>Batal</button>
+                            <button className="ui-btn ui-btn-success flex-1" onClick={handleGenerate}>Menghasilkan karakter</button>
                         </div>
                     </>
                 )}
 
                 {step === "generating" && (
                     <>
-                        <div className="ts-16 font-semibold text-center text-[var(--c-text)]">生成角色档案</div>
+                        <div className="ts-16 font-semibold text-center text-[var(--c-text)]">Hasilkan profil peran</div>
                         <div className="flex flex-col items-center gap-3 py-6">
                             <Loader2 size={26} className="animate-spin" style={{ color: "var(--c-icon)" }} />
-                            <span className="ts-12 text-[var(--c-text)] opacity-60">正在根据聊天语境为「{contactName}」生成人设…</span>
+                            <span className="ts-12 text-[var(--c-text)] opacity-60">Berdasarkan konteks obrolan, "{" "}{contactName}{" "}"Membangkitkan karakter...</span>
                         </div>
                     </>
                 )}
 
                 {step === "preview" && draft && (
                     <>
-                        <div className="ts-16 font-semibold text-center text-[var(--c-text)]">确认「{contactName}」的档案</div>
+                        <div className="ts-16 font-semibold text-center text-[var(--c-text)]">mengonfirmasi"{" "}{contactName}{" "}"file</div>
                         <div className="contact-card-flow-fields">
-                            <label className="contact-card-flow-label">人设（完整角色卡）</label>
+                            <label className="contact-card-flow-label">Desain karakter (kartu karakter lengkap)</label>
                             <textarea
                                 className="ui-input contact-card-flow-textarea"
                                 style={{ minHeight: 140 }}
                                 value={draft.persona}
                                 onChange={e => patch({ persona: e.target.value })}
                             />
-                            <label className="contact-card-flow-label">性格</label>
+                            <label className="contact-card-flow-label">karakter</label>
                             <input
                                 className="ui-input"
                                 value={draft.personality}
                                 onChange={e => patch({ personality: e.target.value })}
                             />
-                            <label className="contact-card-flow-label">简量人设（注入给同世界角色）</label>
+                            <label className="contact-card-flow-label">Desain karakter sederhana (disuntikkan ke karakter di dunia yang sama)</label>
                             <textarea
                                 className="ui-input contact-card-flow-textarea"
                                 style={{ minHeight: 72 }}
@@ -122,25 +122,25 @@ export function ContactCardGenerateFlow({
                             />
                             <div className="flex gap-2">
                                 <div className="flex-1 flex flex-col gap-1">
-                                    <label className="contact-card-flow-label">TA 是{recommenderName}的</label>
+                                    <label className="contact-card-flow-label">TA adalah{" "}{recommenderName}{" "}dari</label>
                                     <input className="ui-input" value={draft.relationLabel} onChange={e => patch({ relationLabel: e.target.value })} />
                                 </div>
                                 <div className="flex-1 flex flex-col gap-1">
-                                    <label className="contact-card-flow-label">{recommenderName}是 TA 的</label>
+                                    <label className="contact-card-flow-label">{recommenderName}{" "}Itu TA</label>
                                     <input className="ui-input" value={draft.reverseRelationLabel} onChange={e => patch({ reverseRelationLabel: e.target.value })} />
                                 </div>
                             </div>
                         </div>
                         {error && <p className="ts-12" style={{ color: "var(--c-danger, #d33)" }}>{error}</p>}
                         <div className="flex gap-3 w-full">
-                            <button className="ui-btn ui-btn-ghost flex-1" onClick={onClose}>取消</button>
-                            <button className="ui-btn ui-btn-outline flex-1" onClick={handleGenerate}>重新生成</button>
+                            <button className="ui-btn ui-btn-ghost flex-1" onClick={onClose}>Batal</button>
+                            <button className="ui-btn ui-btn-outline flex-1" onClick={handleGenerate}>Diperbarui</button>
                             <button
                                 className="ui-btn ui-btn-success flex-1"
                                 disabled={!draft.persona.trim()}
                                 onClick={handleConfirmWrite}
                             >
-                                写入档案
+                                tulis berkas
                             </button>
                         </div>
                     </>

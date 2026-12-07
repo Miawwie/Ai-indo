@@ -1,0 +1,402 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>tr_14</title></head><body><table border="1" cellpadding="4">
+<tr><td>06892</td><td>手账</td></tr>
+<tr><td>06893</td><td>夜读</td></tr>
+<tr><td>06894</td><td>水墨</td></tr>
+<tr><td>06895</td><td>玫瑰</td></tr>
+<tr><td>06896</td><td>青苔</td></tr>
+<tr><td>06897</td><td>从这里开始新的剧情。</td></tr>
+<tr><td>06898</td><td>继续上次的场景。</td></tr>
+<tr><td>06899</td><td>整理场景</td></tr>
+<tr><td>06900</td><td>续写剧情</td></tr>
+<tr><td>06901</td><td>打磨对白</td></tr>
+<tr><td>06902</td><td>写入故事</td></tr>
+<tr><td>06903</td><td>正在生成剧情</td></tr>
+<tr><td>06904</td><td>以你和“</td></tr>
+<tr><td>06905</td><td>”为主角继续这一段剧情……</td></tr>
+<tr><td>06906</td><td>停止剧情生成</td></tr>
+<tr><td>06907</td><td>发送剧情输入</td></tr>
+<tr><td>06908</td><td>剧情生成失败，请稍后再试。</td></tr>
+<tr><td>06909</td><td>重试失败，请稍后再试。</td></tr>
+<tr><td>06910</td><td>关闭剧情模式</td></tr>
+<tr><td>06911</td><td>还没有角色卡</td></tr>
+<tr><td>06912</td><td>请先创建或导入角色卡，再进入剧情 APP 开始故事。</td></tr>
+<tr><td>06913</td><td>剧情角色</td></tr>
+<tr><td>06914</td><td>显示选项</td></tr>
+<tr><td>06915</td><td>折叠标签</td></tr>
+<tr><td>06916</td><td>逗号分隔标签名，如 think,thinking,reasoning</td></tr>
+<tr><td>06917</td><td>不进上下文标签</td></tr>
+<tr><td>06918</td><td>默认 think,thinking；影响后续生成上下文，不影响显示与保存</td></tr>
+<tr><td>06919</td><td>缓存重建完成，</td></tr>
+<tr><td>06920</td><td> 条消息已更新</td></tr>
+<tr><td>06921</td><td>缓存重建失败，请检查 API 绑定配置</td></tr>
+<tr><td>06922</td><td>重建渲染缓存</td></tr>
+<tr><td>06923</td><td>页面样式</td></tr>
+<tr><td>06924</td><td>打开剧情侧栏</td></tr>
+<tr><td>06925</td><td>书</td></tr>
+<tr><td>06926</td><td>本次阅读：《</td></tr>
+<tr><td>06927</td><td>“有些故事，在开始之前就已经写好了结局。”</td></tr>
+<tr><td>06928</td><td>故事从这里开始</td></tr>
+<tr><td>06929</td><td>从底部输入一段引导，剧情会继续展开。</td></tr>
+<tr><td>06930</td><td>系统</td></tr>
+<tr><td>06931</td><td>切换到</td></tr>
+<tr><td>06932</td><td>/* 这里写剧情模式的 session CSS */\n.story-bubble { border-radius: 30px; }\n.story-composer { backdrop-filter: blur(24px); }</td></tr>
+<tr><td>06933</td><td>加载示例</td></tr>
+<tr><td>06934</td><td>文件中没有可导入的 CSS 内容</td></tr>
+<tr><td>06935</td><td>无法读取该 DOCX 文件</td></tr>
+<tr><td>06936</td><td>暂不支持旧版 .doc，请另存为 .docx 或 .txt 后导入</td></tr>
+<tr><td>06937</td><td>仅支持 .css、.txt 和 .docx 文件</td></tr>
+<tr><td>06938</td><td>文件不能超过 512 KB</td></tr>
+<tr><td>06939</td><td>CSS 文件读取失败</td></tr>
+<tr><td>06940</td><td>CSS 已导入，请检查后点击「应用」</td></tr>
+<tr><td>06941</td><td>导入 CSS 文件</td></tr>
+<tr><td>06942</td><td>导入 CSS</td></tr>
+<tr><td>06943</td><td>将导入「</td></tr>
+<tr><td>06944</td><td>」，并覆盖输入框中的现有内容。是否继续？</td></tr>
+<tr><td>06945</td><td>保存方案</td></tr>
+<tr><td>06946</td><td>加载方案</td></tr>
+<tr><td>06947</td><td>输入方案名称</td></tr>
+<tr><td>06948</td><td>暂无保存的方案</td></tr>
+<tr><td>06949</td><td>删除方案</td></tr>
+<tr><td>06950</td><td>更换</td></tr>
+<tr><td>06951</td><td>翻译中</td></tr>
+<tr><td>06952</td><td>翻译</td></tr>
+<tr><td>06953</td><td>请先选择角色</td></tr>
+<tr><td>06954</td><td>已添加场景「</td></tr>
+<tr><td>06955</td><td>（所有角色）</td></tr>
+<tr><td>06956</td><td>已添加立绘「</td></tr>
+<tr><td>06957</td><td>已去除立绘边缘底色</td></tr>
+<tr><td>06958</td><td>没有检测到可去除的边缘底色</td></tr>
+<tr><td>06959</td><td>去底失败，请换一张图片或稍后重试</td></tr>
+<tr><td>06960</td><td>场景</td></tr>
+<tr><td>06961</td><td>立绘</td></tr>
+<tr><td>06962</td><td>添加场景</td></tr>
+<tr><td>06963</td><td>添加立绘</td></tr>
+<tr><td>06964</td><td>所有角色</td></tr>
+<tr><td>06965</td><td>场景资源</td></tr>
+<tr><td>06966</td><td>立绘资源</td></tr>
+<tr><td>06967</td><td>暂无场景</td></tr>
+<tr><td>06968</td><td>上传背景图片，AI 会在创作中使用场景名称引用</td></tr>
+<tr><td>06969</td><td>删除场景</td></tr>
+<tr><td>06970</td><td>暂无立绘</td></tr>
+<tr><td>06971</td><td>上传立绘图片，AI 会在创作中使用名称引用</td></tr>
+<tr><td>06972</td><td>删除立绘</td></tr>
+<tr><td>06973</td><td>命名场景</td></tr>
+<tr><td>06974</td><td>命名立绘</td></tr>
+<tr><td>06975</td><td>AI 会通过这个名称在创作中引用该场景</td></tr>
+<tr><td>06976</td><td>AI 会通过这个名称在创作中引用该立绘</td></tr>
+<tr><td>06977</td><td>如：雨夜街道、教室走廊</td></tr>
+<tr><td>06978</td><td>如：微笑、生气、害羞</td></tr>
+<tr><td>06979</td><td>自动去底</td></tr>
+<tr><td>06980</td><td>比例</td></tr>
+<tr><td>06981</td><td>水平</td></tr>
+<tr><td>06982</td><td>垂直</td></tr>
+<tr><td>06983</td><td>已生成记忆</td></tr>
+<tr><td>06984</td><td>生成全局记忆</td></tr>
+<tr><td>06985</td><td>新章节</td></tr>
+<tr><td>06986</td><td>请先归档当前章节</td></tr>
+<tr><td>06987</td><td>音频转换失败</td></tr>
+<tr><td>06988</td><td>请先在设置 - 绑定中为漫卷配置并启用语音 API。</td></tr>
+<tr><td>06989</td><td>语音合成失败: </td></tr>
+<tr><td>06990</td><td>播放语音</td></tr>
+<tr><td>06991</td><td>合成语音</td></tr>
+<tr><td>06992</td><td>场景加载中</td></tr>
+<tr><td>06993</td><td>情节控制</td></tr>
+<tr><td>06994</td><td>切换场景</td></tr>
+<tr><td>06995</td><td>回顾</td></tr>
+<tr><td>06996</td><td>归档章节</td></tr>
+<tr><td>06997</td><td>旁白</td></tr>
+<tr><td>06998</td><td>说些什么...</td></tr>
+<tr><td>06999</td><td>描述一个动作或场景...</td></tr>
+<tr><td>07000</td><td>隐藏</td></tr>
+<tr><td>07001</td><td>关闭语音</td></tr>
+<tr><td>07002</td><td>开启语音</td></tr>
+<tr><td>07003</td><td>关闭漫卷语音</td></tr>
+<tr><td>07004</td><td>开启漫卷语音</td></tr>
+<tr><td>07005</td><td>回放</td></tr>
+<tr><td>07006</td><td>暂无场景，请在资源库中上传</td></tr>
+<tr><td>07007</td><td>节点名称</td></tr>
+<tr><td>07008</td><td>描述（可选）</td></tr>
+<tr><td>07009</td><td>添加节点</td></tr>
+<tr><td>07010</td><td>归档中...</td></tr>
+<tr><td>07011</td><td>是否决定完结该章节并归档？</td></tr>
+<tr><td>07012</td><td>是否确认章节回放？</td></tr>
+<tr><td>07013</td><td>请先创建角色</td></tr>
+<tr><td>07014</td><td>立绘与场景</td></tr>
+<tr><td>07015</td><td>管理漫卷中可调用的角色立绘、场景图和显示位置。</td></tr>
+<tr><td>07016</td><td>传送到漫卷资源</td></tr>
+<tr><td>07017</td><td>紫夜</td></tr>
+<tr><td>07018</td><td>黑白</td></tr>
+<tr><td>07019</td><td>深蓝</td></tr>
+<tr><td>07020</td><td>象牙</td></tr>
+<tr><td>07021</td><td>樱</td></tr>
+<tr><td>07022</td><td>对白双语翻译</td></tr>
+<tr><td>07023</td><td>外语对白自动附中文译文，旁白不翻译</td></tr>
+<tr><td>07024</td><td>归档总结提示词</td></tr>
+<tr><td>07025</td><td>漫卷章节归档时使用。可用变量：</td></tr>
+<tr><td>07026</td><td>角色名、</td></tr>
+<tr><td>07027</td><td>用户名。</td></tr>
+<tr><td>07028</td><td>对白需要双语翻译时使用，只影响对白译文，不影响旁白。</td></tr>
+<tr><td>07029</td><td>上传失败</td></tr>
+<tr><td>07030</td><td>🖼️ 图形挖图</td></tr>
+<tr><td>07031</td><td>💻 代码沙盒</td></tr>
+<tr><td>07032</td><td>组件名称</td></tr>
+<tr><td>07033</td><td>尚未上传底图</td></tr>
+<tr><td>07034</td><td>槽位</td></tr>
+<tr><td>07035</td><td>1. 上传绝美底图</td></tr>
+<tr><td>07036</td><td>推荐使用带透明镂空的 PNG 作为相框</td></tr>
+<tr><td>07037</td><td>2. 预留相册槽位</td></tr>
+<tr><td>07038</td><td>在底图下方预留出的图片显示区域</td></tr>
+<tr><td>07039</td><td>新增槽位</td></tr>
+<tr><td>07040</td><td>删除当前槽位</td></tr>
+<tr><td>07041</td><td>在上方蓝图中点击刚添加的槽位进行编辑</td></tr>
+<tr><td>07042</td><td>沙盒源代码</td></tr>
+<tr><td>07043</td><td>支持纯净的 HTML/CSS/JS。</td></tr>
+<tr><td>07044</td><td>触发系统指令。</td></tr>
+<tr><td>07045</td><td>找不到此 DIY 组件</td></tr>
+<tr><td>07046</td><td>点击上传取景框底图</td></tr>
+<tr><td>07047</td><td>url('/widgets/19老橙子素材.png')</td></tr>
+<tr><td>07048</td><td>点击上传底图</td></tr>
+<tr><td>07049</td><td>老橙子装饰素材</td></tr>
+<tr><td>07050</td><td>老橙子装饰素材36</td></tr>
+<tr><td>07051</td><td>点击配置右侧头像</td></tr>
+<tr><td>07052</td><td>点击上传左上图</td></tr>
+<tr><td>07053</td><td>点击上传右上图</td></tr>
+<tr><td>07054</td><td>点击上传左下图</td></tr>
+<tr><td>07055</td><td>点击马上右下图</td></tr>
+<tr><td>07056</td><td>点击上传专辑封面</td></tr>
+<tr><td>07057</td><td>点击上传图1</td></tr>
+<tr><td>07058</td><td>点击上传图2</td></tr>
+<tr><td>07059</td><td>点击上传图3</td></tr>
+<tr><td>07060</td><td>点击上传图4</td></tr>
+<tr><td>07061</td><td>雲の上</td></tr>
+<tr><td>07062</td><td>点击更换上方背景图</td></tr>
+<tr><td>07063</td><td>点击更换下方背景图</td></tr>
+<tr><td>07064</td><td>点击编辑文字</td></tr>
+<tr><td>07065</td><td>编辑名片文字</td></tr>
+<tr><td>07066</td><td>小标题（留空隐藏）</td></tr>
+<tr><td>07067</td><td>签名（留空隐藏）</td></tr>
+<tr><td>07068</td><td>位置（留空隐藏）</td></tr>
+<tr><td>07069</td><td>点击换图</td></tr>
+<tr><td>07070</td><td>修改空间昵称</td></tr>
+<tr><td>07071</td><td>输入新昵称</td></tr>
+<tr><td>07072</td><td>换图</td></tr>
+<tr><td>07073</td><td>修改发帖人昵称</td></tr>
+<tr><td>07074</td><td>暂无播放</td></tr>
+<tr><td>07075</td><td>点击播放音乐</td></tr>
+<tr><td>07076</td><td>编辑显示文字</td></tr>
+<tr><td>07077</td><td>副标题</td></tr>
+<tr><td>07078</td><td>周</td></tr>
+<tr><td>07079</td><td>你是我最美的相遇</td></tr>
+<tr><td>07080</td><td>每天都想和你在一起</td></tr>
+<tr><td>07081</td><td>你的笑容是我的全世界</td></tr>
+<tr><td>07082</td><td>想和你走遍每一个角落</td></tr>
+<tr><td>07083</td><td>有你的日子都是晴天</td></tr>
+<tr><td>07084</td><td>你是我写不完的温柔</td></tr>
+<tr><td>07085</td><td>编辑情话</td></tr>
+<tr><td>07086</td><td>情话内容</td></tr>
+<tr><td>07087</td><td>夜谈</td></tr>
+<tr><td>07088</td><td>侧写</td></tr>
+<tr><td>07089</td><td>问答</td></tr>
+<tr><td>07090</td><td>成刊</td></tr>
+<tr><td>07091</td><td>在场</td></tr>
+<tr><td>07092</td><td>每个人都值得被认真采访一次</td></tr>
+<tr><td>07093</td><td>把沉默留给版心，把答案交给夜晚</td></tr>
+<tr><td>07094</td><td>问题抵达之前，人物已经在场</td></tr>
+<tr><td>07095</td><td>一句回答，也可以成为封面</td></tr>
+<tr><td>07096</td><td>所有细节都等着被照亮</td></tr>
+<tr><td>07097</td><td>- 轻触翻页 -</td></tr>
+<tr><td>07098</td><td>编辑状态文字</td></tr>
+<tr><td>07099</td><td>状态文字</td></tr>
+<tr><td>07100</td><td>✦ 在线中~</td></tr>
+<tr><td>07101</td><td>✦ 点击召唤我哦~ ♡</td></tr>
+<tr><td>07102</td><td>点击更换左侧头像</td></tr>
+<tr><td>07103</td><td>我也很想你～明天见哦！</td></tr>
+<tr><td>07104</td><td>点击更换右侧头像</td></tr>
+<tr><td>07105</td><td>编辑悬浮气泡</td></tr>
+<tr><td>07106</td><td>气泡文字</td></tr>
+<tr><td>07107</td><td>点击上传海报/票面图片</td></tr>
+<tr><td>07108</td><td>点击更换全画幅底图</td></tr>
+<tr><td>07109</td><td>点击编辑焦点英文</td></tr>
+<tr><td>07110</td><td>光と影の交差点・1998</td></tr>
+<tr><td>07111</td><td>記憶の破片</td></tr>
+<tr><td>07112</td><td>夢を見ている</td></tr>
+<tr><td>07113</td><td>编辑焦点文字</td></tr>
+<tr><td>07114</td><td>余额: </td></tr>
+<tr><td>07115</td><td>排队中</td></tr>
+<tr><td>07116</td><td>等待中</td></tr>
+<tr><td>07117</td><td>失败（</td></tr>
+<tr><td>07118</td><td>状态查询失败：</td></tr>
+<tr><td>07119</td><td>·状态查询重试中…</td></tr>
+<tr><td>07120</td><td>（已等待 </td></tr>
+<tr><td>07121</td><td> 分钟）</td></tr>
+<tr><td>07122</td><td>超时</td></tr>
+<tr><td>07123</td><td>下载模型…</td></tr>
+<tr><td>07124</td><td>模型下载失败</td></tr>
+<tr><td>07125</td><td>自动下载失败，请手动下载后通过「导入模型」添加</td></tr>
+<tr><td>07126</td><td>请先填写 API Key</td></tr>
+<tr><td>07127</td><td>提交中...</td></tr>
+<tr><td>07128</td><td>该角色没有头像，请改用上传立绘</td></tr>
+<tr><td>07129</td><td>头像读取失败，请改用上传立绘</td></tr>
+<tr><td>07130</td><td>请上传该角色的全身立绘</td></tr>
+<tr><td>07131</td><td>·化身</td></tr>
+<tr><td>07132</td><td>提交失败</td></tr>
+<tr><td>07133</td><td>基础模型</td></tr>
+<tr><td>07134</td><td>提交自动绑骨…</td></tr>
+<tr><td>07135</td><td>绑骨提交失败</td></tr>
+<tr><td>07136</td><td>自动绑骨</td></tr>
+<tr><td>07137</td><td>提交走路动画…</td></tr>
+<tr><td>07138</td><td>动画提交失败</td></tr>
+<tr><td>07139</td><td>走路动画</td></tr>
+<tr><td>07140</td><td>动画模型下载失败</td></tr>
+<tr><td>07141</td><td>请输入描述</td></tr>
+<tr><td>07142</td><td>请选择图片</td></tr>
+<tr><td>07143</td><td>生成模型</td></tr>
+<tr><td>07144</td><td>输入 Tripo API Key</td></tr>
+<tr><td>07145</td><td>连接失败，请检查 Key</td></tr>
+<tr><td>07146</td><td>文字生成</td></tr>
+<tr><td>07147</td><td>图片生成</td></tr>
+<tr><td>07148</td><td>角色化身</td></tr>
+<tr><td>07149</td><td>生成面数（0 = 不限制）</td></tr>
+<tr><td>07150</td><td>无限</td></tr>
+<tr><td>07151</td><td>重拓扑保留比例（</td></tr>
+<tr><td>07152</td><td>上传立绘（推荐）</td></tr>
+<tr><td>07153</td><td>用角色头像</td></tr>
+<tr><td>07154</td><td>选择立绘图片（可多选多视角）</td></tr>
+<tr><td>07155</td><td>生成后自动绑骨+走路动画（多消耗额度，化身可在场景中走动）</td></tr>
+<tr><td>07156</td><td>立绘建议：全身、自然站姿/T-pose、无遮挡——大头照会生成奇怪的半身像</td></tr>
+<tr><td>07157</td><td>描述你想要的物体...</td></tr>
+<tr><td>07158</td><td>选择图片（可多选）</td></tr>
+<tr><td>07159</td><td>1张=单图生成 · 多张=多视角生成（效果更好）</td></tr>
+<tr><td>07160</td><td>开始生成</td></tr>
+<tr><td>07161</td><td>手动下载模型</td></tr>
+<tr><td>07162</td><td>模型名称</td></tr>
+<tr><td>07163</td><td>输入新分类名</td></tr>
+<tr><td>07164</td><td>添加到库</td></tr>
+<tr><td>07165</td><td>丢弃</td></tr>
+<tr><td>07166</td><td>导入模型</td></tr>
+<tr><td>07167</td><td>选择 GLB / GLTF 文件</td></tr>
+<tr><td>07168</td><td>删除模型</td></tr>
+<tr><td>07169</td><td>旋转</td></tr>
+<tr><td>07170</td><td>缩放</td></tr>
+<tr><td>07171</td><td>展开单轴缩放</td></tr>
+<tr><td>07172</td><td>灯光</td></tr>
+<tr><td>07173</td><td>强度</td></tr>
+<tr><td>07174</td><td>范围</td></tr>
+<tr><td>07175</td><td>锥角</td></tr>
+<tr><td>07176</td><td>柔和</td></tr>
+<tr><td>07177</td><td>宽</td></tr>
+<tr><td>07178</td><td>高</td></tr>
+<tr><td>07179</td><td>阵列</td></tr>
+<tr><td>07180</td><td>轴向</td></tr>
+<tr><td>07181</td><td>数量</td></tr>
+<tr><td>07182</td><td>间距</td></tr>
+<tr><td>07183</td><td>生成阵列</td></tr>
+<tr><td>07184</td><td>保存场景</td></tr>
+<tr><td>07185</td><td>加载场景</td></tr>
+<tr><td>07186</td><td>输入场景名称</td></tr>
+<tr><td>07187</td><td>覆盖已有存档</td></tr>
+<tr><td>07188</td><td>选择存档</td></tr>
+<tr><td>07189</td><td>个物体 ·</td></tr>
+<tr><td>07190</td><td>覆盖</td></tr>
+<tr><td>07191</td><td>加载</td></tr>
+<tr><td>07192</td><td>暂无存档</td></tr>
+<tr><td>07193</td><td>正在加载</td></tr>
+<tr><td>07194</td><td>点击地面放置「</td></tr>
+<tr><td>07195</td><td>」· 按 Esc 取消</td></tr>
+<tr><td>07196</td><td>正在加载「</td></tr>
+<tr><td>07197</td><td>奶白</td></tr>
+<tr><td>07198</td><td>深空</td></tr>
+<tr><td>07199</td><td>偏好设置</td></tr>
+<tr><td>07200</td><td>阴影</td></tr>
+<tr><td>07201</td><td>化身走动</td></tr>
+<tr><td>07202</td><td>环境反射</td></tr>
+<tr><td>07203</td><td>双面渲染</td></tr>
+<tr><td>07204</td><td>物体吸附</td></tr>
+<tr><td>07205</td><td>光晕效果</td></tr>
+<tr><td>07206</td><td>亮度</td></tr>
+<tr><td>07207</td><td>色温</td></tr>
+<tr><td>07208</td><td>暖</td></tr>
+<tr><td>07209</td><td>冷</td></tr>
+<tr><td>07210</td><td>中性</td></tr>
+<tr><td>07211</td><td>关闭选项可提升性能</td></tr>
+<tr><td>07212</td><td>重做</td></tr>
+<tr><td>07213</td><td>导出失败: </td></tr>
+<tr><td>07214</td><td>导出模型</td></tr>
+<tr><td>07215</td><td>正在搭建筑境</td></tr>
+<tr><td>07216</td><td>场景出现后会自动进入。</td></tr>
+<tr><td>07217</td><td>返回小手机</td></tr>
+<tr><td>07218</td><td>还没有简介，可在角色档案里生成简量人设。</td></tr>
+<tr><td>07219</td><td>该角色档案已不存在。</td></tr>
+<tr><td>07220</td><td>解析模型…</td></tr>
+<tr><td>07221</td><td>减面中…</td></tr>
+<tr><td>07222</td><td>压缩贴图…</td></tr>
+<tr><td>07223</td><td>打包…</td></tr>
+<tr><td>07224</td><td>红砖墙</td></tr>
+<tr><td>07225</td><td>/models/tavern/lowpoly/红砖墙面板glb.glb</td></tr>
+<tr><td>07226</td><td>结构</td></tr>
+<tr><td>07227</td><td>木地板</td></tr>
+<tr><td>07228</td><td>/models/tavern/lowpoly/木地板面板第二版.glb</td></tr>
+<tr><td>07229</td><td>木墙板</td></tr>
+<tr><td>07230</td><td>/models/tavern/lowpoly/单块木墙板.glb</td></tr>
+<tr><td>07231</td><td>木质横梁</td></tr>
+<tr><td>07232</td><td>/models/tavern/lowpoly/木质横梁.glb</td></tr>
+<tr><td>07233</td><td>木质护墙板</td></tr>
+<tr><td>07234</td><td>/models/tavern/lowpoly/木质护墙板.glb</td></tr>
+<tr><td>07235</td><td>砖柱</td></tr>
+<tr><td>07236</td><td>/models/tavern/lowpoly/砖柱.glb</td></tr>
+<tr><td>07237</td><td>拱形砖门框</td></tr>
+<tr><td>07238</td><td>/models/tavern/lowpoly/拱形砖门框.glb</td></tr>
+<tr><td>07239</td><td>木门板</td></tr>
+<tr><td>07240</td><td>/models/tavern/lowpoly/古典木质门板.glb</td></tr>
+<tr><td>07241</td><td>圆桌</td></tr>
+<tr><td>07242</td><td>/models/tavern/lowpoly/圆形桌子.glb</td></tr>
+<tr><td>07243</td><td>家具</td></tr>
+<tr><td>07244</td><td>吧台柜台</td></tr>
+<tr><td>07245</td><td>/models/tavern/lowpoly/木制吧台柜台.glb</td></tr>
+<tr><td>07246</td><td>酒馆椅子</td></tr>
+<tr><td>07247</td><td>/models/tavern/lowpoly/木制酒馆椅子.glb</td></tr>
+<tr><td>07248</td><td>吧台椅</td></tr>
+<tr><td>07249</td><td>/models/tavern/lowpoly/吧台椅.glb</td></tr>
+<tr><td>07250</td><td>方椅子</td></tr>
+<tr><td>07251</td><td>/models/tavern/lowpoly/带椅背方椅子.glb</td></tr>
+<tr><td>07252</td><td>竖式钢琴</td></tr>
+<tr><td>07253</td><td>/models/tavern/lowpoly/竖式钢琴.glb</td></tr>
+<tr><td>07254</td><td>壁炉</td></tr>
+<tr><td>07255</td><td>/models/tavern/lowpoly/壁炉.glb</td></tr>
+<tr><td>07256</td><td>酒瓶陈列架</td></tr>
+<tr><td>07257</td><td>/models/tavern/lowpoly/酒瓶陈列架.glb</td></tr>
+<tr><td>07258</td><td>吊灯</td></tr>
+<tr><td>07259</td><td>/models/tavern/lowpoly/工业风吊灯.glb</td></tr>
+<tr><td>07260</td><td>装饰</td></tr>
+<tr><td>07261</td><td>蜡烛灯</td></tr>
+<tr><td>07262</td><td>/models/tavern/lowpoly/立式蜡烛灯.glb</td></tr>
+<tr><td>07263</td><td>招牌木板</td></tr>
+<tr><td>07264</td><td>/models/tavern/lowpoly/酒馆招牌木板.glb</td></tr>
+<tr><td>07265</td><td>装饰边框</td></tr>
+<tr><td>07266</td><td>/models/tavern/lowpoly/装饰木质边框.glb</td></tr>
+<tr><td>07267</td><td>装饰面板</td></tr>
+<tr><td>07268</td><td>/models/tavern/lowpoly/木质复古装饰面板.glb</td></tr>
+<tr><td>07269</td><td>酒桶</td></tr>
+<tr><td>07270</td><td>/models/tavern/lowpoly/重叠的酒桶.glb</td></tr>
+<tr><td>07271</td><td>左轮手枪</td></tr>
+<tr><td>07272</td><td>/models/tavern/lowpoly/左轮手枪.glb</td></tr>
+<tr><td>07273</td><td>道具</td></tr>
+<tr><td>07274</td><td>威士忌酒瓶</td></tr>
+<tr><td>07275</td><td>/models/tavern/lowpoly/威士忌酒瓶.glb</td></tr>
+<tr><td>07276</td><td>扑克牌</td></tr>
+<tr><td>07277</td><td>/models/tavern/lowpoly/扑克牌.glb</td></tr>
+<tr><td>07278</td><td>护墙板</td></tr>
+<tr><td>07279</td><td>/models/modern/木质护墙板.glb</td></tr>
+<tr><td>07280</td><td>暖黄灯泡</td></tr>
+<tr><td>07281</td><td>冷白灯泡</td></tr>
+<tr><td>07282</td><td>聚光灯</td></tr>
+<tr><td>07283</td><td>方向光</td></tr>
+<tr><td>07284</td><td>新的笔记</td></tr>
+<tr><td>07285</td><td>点赞评论</td></tr>
+<tr><td>07286</td><td>点踩评论</td></tr>
+<tr><td>07287</td><td>暂时无法完成小红书操作。</td></tr>
+<tr><td>07288</td><td>点赞和收藏</td></tr>
+<tr><td>07289</td><td>收到的赞和收藏</td></tr>
+<tr><td>07290</td><td>人赞了你的笔记</td></tr>
+<tr><td>07291</td><td>赞了你的笔记</td></tr>
+</table></body></html>

@@ -20,8 +20,8 @@ import { STICKERS, stickerDataUrl } from "./pixel-stickers";
  *  execCommand 产出的是 x-large/small 关键字，插入后会被归一化成 em。 */
 const CSS_BY_SIZE_TAG: Record<string, string> = { 大: "1.3em", 小: "0.85em" };
 const SIZE_TAG_BY_CSS: Record<string, string> = {
-    "1.3em": "大", "0.85em": "小",
-    "x-large": "大", small: "小",
+    "1.3em": "Besar", "0.85em": "Kecil",
+    "x-large": "Besar", small: "Kecil",
 };
 /** execCommand fontSize 的档位（1-7） */
 const EXEC_SIZE_LEVEL: Record<string, string> = { 大: "5", 小: "2" };
@@ -103,7 +103,7 @@ function tagsForElement(el: HTMLElement): string[] {
     const weight = el.style.fontWeight;
     if (el.tagName === "B" || el.tagName === "STRONG"
         || weight === "bold" || (weight !== "" && Number(weight) >= 600)) {
-        tags.push("粗");
+        tags.push("Tebal");
     }
     const colorTag = COLOR_TAG_BY_HEX[normalizeColor(el.style.color || el.getAttribute("color") || "")];
     if (colorTag) tags.push(colorTag);

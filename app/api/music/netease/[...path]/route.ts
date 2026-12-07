@@ -17,7 +17,7 @@ function proxyDisabled() {
         {
             code: 410,
             error: "netease_proxy_disabled",
-            message: "网易云音乐代理已关闭，请刷新页面使用浏览器直连。",
+            message: "Agen Musik NetEase Cloud telah ditutup, harap segarkan halaman dan gunakan koneksi langsung browser.",
         },
         { status: 410, headers: corsHeaders() },
     );

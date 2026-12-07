@@ -27,7 +27,7 @@ function baseRespError(payload: unknown): string | null {
 
 function voiceName(item: Record<string, unknown>, voiceId: string): string {
     const description = typeof item.description === "string" ? item.description.trim() : "";
-    return description || `克隆音色 (${voiceId})`;
+    return description || `suara klon ( ${voiceId})`;
 }
 
 function extractVoiceCloning(payload: unknown): { id: string; name: string; createdAt?: number }[] {

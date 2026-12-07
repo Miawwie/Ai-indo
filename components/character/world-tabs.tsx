@@ -28,7 +28,7 @@ export function WorldTabStrip({
   onOpenCreate: () => void;
 }) {
   return (
-    <div className="wt-strip" role="tablist" aria-label="世界卷宗">
+    <div className="wt-strip" role="tablist" aria-label="berkas dunia">
       {groups.map(group => {
         const active = group.id === currentWorldId;
         const dropping = group.id === dropTargetWorldId;
@@ -41,7 +41,7 @@ export function WorldTabStrip({
             data-world-tab-id={group.id}
             className={`wt-tab ${active ? "wt-tab-active" : ""} ${dropping ? "wt-tab-drop" : ""}`}
             onClick={() => (active ? onOpenEditor() : onSelect(group.id))}
-            title={active ? "点按编辑这份卷宗" : `打开「${group.name}」`}
+            title={active ? "Klik untuk mengedit profil ini" : `Membuka" ${group.name}」`}
           >
             <span className="wt-tab-name">{group.name}</span>
             <span className="wt-tab-count">{memberCounts.get(group.id) ?? 0}</span>
@@ -49,7 +49,7 @@ export function WorldTabStrip({
           </button>
         );
       })}
-      <button type="button" className="wt-tab wt-tab-new" onClick={onOpenCreate} aria-label="新建世界">
+      <button type="button" className="wt-tab wt-tab-new" onClick={onOpenCreate} aria-label="Ciptakan dunia baru">
         ＋
       </button>
     </div>
@@ -86,36 +86,36 @@ export function WorldCaseSheet({
       <div className="wt-paper" onClick={e => e.stopPropagation()}>
         <div className="wt-paper-tape" aria-hidden />
         <div className="wt-paper-kicker">CASE FILE</div>
-        <label className="wt-paper-label">卷宗名称</label>
+        <label className="wt-paper-label">Nama berkas</label>
         <input
           className="wt-paper-input"
           value={name}
           onChange={e => setName(e.target.value)}
-          placeholder="世界名称"
+          placeholder="nama dunia"
           disabled={isDefault}
         />
-        {isDefault && <p className="wt-paper-hint">默认世界不可改名或删除，删除其他世界时角色会回到这里。</p>}
-        <label className="wt-paper-label">世界观描述（会注入该世界所有角色的上下文）</label>
+        {isDefault && <p className="wt-paper-hint">Dunia default tidak dapat diubah namanya atau dihapus. Karakter akan kembali ke sini ketika dunia lain dihapus.</p>}
+        <label className="wt-paper-label">Deskripsi pandangan dunia (akan memasukkan konteks untuk semua karakter di dunia)</label>
         <textarea
           className="wt-paper-textarea"
           value={description}
           onChange={e => setDescription(e.target.value)}
-          placeholder="写下这个世界的背景、时代、阵营边界、共同常识或角色互动前提…"
+          placeholder="Tuliskan latar belakang, zaman, batasan kubu, pengetahuan umum, atau premis interaksi karakter dunia ini..."
         />
         <div className="wt-paper-actions">
           {!isDefault && (
             confirmDelete ? (
               <>
-                <span className="wt-paper-confirm">确认删除？角色将并回默认世界</span>
-                <button type="button" className="wt-btn wt-btn-danger" onClick={onDelete}>删除</button>
-                <button type="button" className="wt-btn" onClick={() => setConfirmDelete(false)}>取消</button>
+                <span className="wt-paper-confirm">Konfirmasi penghapusan? Karakter akan digabungkan kembali ke dunia default</span>
+                <button type="button" className="wt-btn wt-btn-danger" onClick={onDelete}>Hapus</button>
+                <button type="button" className="wt-btn" onClick={() => setConfirmDelete(false)}>Batal</button>
               </>
             ) : (
-              <button type="button" className="wt-btn wt-btn-danger" onClick={() => setConfirmDelete(true)}>删除卷宗</button>
+              <button type="button" className="wt-btn wt-btn-danger" onClick={() => setConfirmDelete(true)}>menghapus berkas</button>
             )
           )}
           <span className="wt-paper-spacer" />
-          <button type="button" className="wt-btn wt-btn-primary" onClick={save}>完成</button>
+          <button type="button" className="wt-btn wt-btn-primary" onClick={save}>Menyelesaikan</button>
         </div>
       </div>
     </div>
@@ -140,19 +140,19 @@ export function NewWorldSheet({
       <div className="wt-paper" onClick={e => e.stopPropagation()}>
         <div className="wt-paper-tape" aria-hidden />
         <div className="wt-paper-kicker">NEW CASE</div>
-        <label className="wt-paper-label">新卷宗名称</label>
+        <label className="wt-paper-label">Nama file baru</label>
         <input
           className="wt-paper-input"
           value={name}
           autoFocus
           onChange={e => setName(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter") submit(); }}
-          placeholder="例如：现代都市 / 仙侠界"
+          placeholder="Misalnya: kota modern/dunia peri"
         />
         <div className="wt-paper-actions">
-          <button type="button" className="wt-btn" onClick={onClose}>取消</button>
+          <button type="button" className="wt-btn" onClick={onClose}>Batal</button>
           <span className="wt-paper-spacer" />
-          <button type="button" className="wt-btn wt-btn-primary" disabled={!name.trim()} onClick={submit}>建立</button>
+          <button type="button" className="wt-btn wt-btn-primary" disabled={!name.trim()} onClick={submit}>Mendirikan</button>
         </div>
       </div>
     </div>

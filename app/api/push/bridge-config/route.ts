@@ -27,11 +27,11 @@ function normalizeCloudOrigin(value: unknown): string {
 export async function GET(request: Request) {
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "未登录。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Tidak masuk." }, { status: 401 });
     }
     const existing = await supabaseRestFetch<ConfigRow[]>(
       `push_bridge_config?user_id=eq.${encodeSupabaseFilter(account.id)}&select=bridge_token,updated_at&limit=1`,
@@ -65,18 +65,18 @@ export async function POST(request: Request) {
   try {
     const supabase = getSupabaseServerConfig();
     if (!supabase) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "未登录。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Tidak masuk." }, { status: 401 });
     }
     const body = await request.json().catch(() => ({})) as Record<string, unknown>;
     // 缺省即「不改这一项」：个人云模式下客户端只来登记 cloudOrigin，规则和触发
     // 状态留在用户自己的项目里，不能被这次调用洗成空。
     const rules = Array.isArray(body.rules) ? body.rules : null;
     if (rules && JSON.stringify(rules).length > 200_000) {
-      return NextResponse.json({ ok: false, error: "规则快照过大。" }, { status: 413 });
+      return NextResponse.json({ ok: false, error: "Cuplikan aturan terlalu besar." }, { status: 413 });
     }
     const cloudConfig = body.cloudConfig && typeof body.cloudConfig === "object"
       ? encryptPushJobPayload(JSON.stringify(body.cloudConfig), await getOrCreatePushPayloadKey())
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     // 个人云 Supabase 源站（明文，非密钥）：云端代发邮件时用来校验结果回传地址。
     const cloudOrigin = normalizeCloudOrigin(body.cloudOrigin);
     if (body.cloudOrigin !== undefined && !cloudOrigin) {
-      return NextResponse.json({ ok: false, error: "个人云地址无效。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Alamat cloud pribadi tidak valid." }, { status: 400 });
     }
     // 允许云端代发的邮件动作白名单：只收 actionId，代发路由据此拒绝表外动作。
     const emailActionIds = Array.isArray(body.emailActionIds)

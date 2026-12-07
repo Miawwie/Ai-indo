@@ -99,17 +99,17 @@ export function QaFileCard({ file }: { file: QaFileCardInfo }) {
             </button>
             <div className="qa-file-card-actions">
                 {previewable && (
-                    <button type="button" className="qa-file-card-btn" aria-label="查看" onClick={() => void view()}>
+                    <button type="button" className="qa-file-card-btn" aria-label="Memeriksa" onClick={() => void view()}>
                         {busy === "view" ? <Loader2 size={15} className="qa-spin" /> : <Eye size={15} />}
                     </button>
                 )}
-                <button type="button" className="qa-file-card-btn" aria-label="保存" onClick={() => void save()}>
+                <button type="button" className="qa-file-card-btn" aria-label="Simpan" onClick={() => void save()}>
                     {busy === "save" ? <Loader2 size={15} className="qa-spin" /> : <Download size={15} />}
                 </button>
             </div>
             {ready && (
                 <button type="button" className="qa-file-card-ready" onClick={() => void saveReady()}>
-                    文件已就绪 · 点此保存
+                    File siap · Klik di sini untuk menyimpan
                 </button>
             )}
             {error && <div className="qa-file-card-error">{error}</div>}
@@ -134,18 +134,18 @@ export function QaFileCard({ file }: { file: QaFileCardInfo }) {
                                 />
                             ) : (
                                 <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "inherit", fontSize: 14, lineHeight: 1.8, margin: 0 }}>
-                                    {preview.content}{preview.truncated ? "\n…（文件较长，完整内容请保存后查看）" : ""}
+                                    {preview.content}{preview.truncated ? "\n…(Filenya panjang, silakan simpan dan lihat konten lengkapnya)" : ""}
                                 </pre>
                             )}
                         </div>
                         <div className="modal-footer" data-ui="modal-footer">
                             {preview.kind === "html" && (
                                 <button className="ui-btn" onClick={() => setHtmlSourceView(v => !v)}>
-                                    {htmlSourceView ? "预览网页" : "查看源码"}
+                                    {htmlSourceView ? "Pratinjau Web" : "Lihat Kode Sumber"}
                                 </button>
                             )}
-                            <button className="ui-btn" onClick={() => setPreview(null)}>关闭</button>
-                            <button className="ui-btn ui-btn-primary" onClick={() => void save()}>保存</button>
+                            <button className="ui-btn" onClick={() => setPreview(null)}>penutup</button>
+                            <button className="ui-btn ui-btn-primary" onClick={() => void save()}>Simpan</button>
                         </div>
                     </div>
                 </div>

@@ -20,8 +20,8 @@ type CheckPhoneTakeoutPageProps = {
   onBack: () => void;
 };
 
-const TAKEOUT_TABS = ["美食", "饮品", "商超", "药品", "其他"] as const;
-const TAKEOUT_FILTERS = ["全部", ...TAKEOUT_TABS] as const;
+const TAKEOUT_TABS = ["Makanan", "Minuman", "Minimarket", "Obat", "Lainnya"] as const;
+const TAKEOUT_FILTERS = ["semua", ...TAKEOUT_TABS] as const;
 
 type TakeoutFilter = (typeof TAKEOUT_FILTERS)[number];
 
@@ -37,8 +37,8 @@ function formatTakeoutTime(iso: string): string {
     minute: "2-digit",
     hour12: false,
   });
-  if (value >= todayStart) return `今天 ${hhmm}`;
-  if (value >= yesterdayStart) return `昨天 ${hhmm}`;
+  if (value >= todayStart) return `Hari Ini ${hhmm}`;
+  if (value >= yesterdayStart) return `Kemarin ${hhmm}`;
   return value.toLocaleDateString("zh-CN", {
     month: "2-digit",
     day: "2-digit",
@@ -62,13 +62,13 @@ function getTakeoutItemIcon(item: RenderableTakeoutItem, orderIcon: string): str
 function buildOrderPreview(order: CheckPhoneTakeoutOrder): string {
   if (order.items.length === 1) return getTakeoutItemName(order.items[0] ?? "");
   const first = getTakeoutItemName(order.items[0] ?? "");
-  return `${first} 等 ${order.items.length} 件`;
+  return `${first} Dll ${order.items.length} Item`;
 }
 
 export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPageProps) {
   const [snapshot, setSnapshot] = useState<CheckPhoneSnapshot<CheckPhoneTakeoutPayload> | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<TakeoutFilter>("全部");
+  const [selectedCategory, setSelectedCategory] = useState<TakeoutFilter>("semua");
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useCheckPhoneRefresh(character.id, "takeout", setSnapshot);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +85,7 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
     setError(null);
     setSnapshot(null);
     setSelectedOrderId(null);
-    setSelectedCategory("全部");
+    setSelectedCategory("semua");
     setDebugRawOutput(null);
     setDebugSanitizedOutput(null);
     setDebugParseMode(null);
@@ -135,7 +135,7 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
       await savePhoneSnapshot(nextSnapshot);
       setSnapshot(nextSnapshot);
       setSelectedOrderId(null);
-      setSelectedCategory("全部");
+      setSelectedCategory("semua");
     }
     setError(nextError ?? null);
     setDebugRawOutput(nextDebugRawOutput ?? null);
@@ -152,7 +152,7 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
     await clearPhoneSnapshot(character.id, "takeout");
     setSnapshot(null);
     setSelectedOrderId(null);
-    setSelectedCategory("全部");
+    setSelectedCategory("semua");
     setError(null);
     setDebugRawOutput(null);
     setDebugSanitizedOutput(null);
@@ -210,7 +210,7 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
           }}
         >
           <Search size={16} />
-          <span>{payload?.headerTitle || "搜索我的订单"}</span>
+          <span>{payload?.headerTitle || "Cari pesanan saya"}</span>
         </div>
         <div style={{ display: "flex", gap: "16px", marginLeft: "4px" }}>
           <button
@@ -231,7 +231,7 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
             }}
           >
             <RotateCcw size={18} strokeWidth={2} className={loading ? "cp-spin" : ""} />
-            <span>刷新</span>
+            <span>menyegarkan</span>
           </button>
           <button
             type="button"
@@ -251,14 +251,14 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
             }}
           >
             <Eraser size={18} strokeWidth={2} />
-            <span>清空</span>
+            <span>Jernih</span>
           </button>
         </div>
       </header>
 
       {loading && (
         <div className="cp-refresh-indicator cp-refresh-indicator--floating" aria-live="polite">
-          <span className="cp-refresh-indicator-text">正在刷新外卖</span>
+          <span className="cp-refresh-indicator-text">Sedang memuat ulang pesan-antar makanan</span>
           <span className="cp-refresh-indicator-dots" aria-hidden="true">
             <i></i><i></i><i></i>
           </span>
@@ -266,18 +266,18 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
       )}
 
       <div className="cp-takeout-body" style={{ marginTop: 0 }}>
-        {!loaded && <div className="cp-takeout-status">正在同步订单...</div>}
+        {!loaded && <div className="cp-takeout-status">Sedang menyinkronkan pesanan...</div>}
 
         {loaded && !payload && !loading && (
           <div className="cp-takeout-status cp-empty-copy">
-            <p>暂无外卖内容</p>
-            <span className="cp-takeout-hint">点刷新同步最近订单</span>
+            <p>Belum ada konten pesan-antar makanan</p>
+            <span className="cp-takeout-hint">Ketuk muat ulang untuk menyinkronkan pesanan terbaru</span>
           </div>
         )}
 
         {error ? (
           <CheckPhoneDebugErrorCard
-            title="暂时无法解析外卖内容。"
+            title="Sementara tidak dapat mengurai konten pesan-antar makanan."
             error={error}
             debugParseMode={debugParseMode}
             debugParseError={debugParseError}
@@ -291,14 +291,14 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
           <>
             <section className="cp-takeout-hero">
               <div className="cp-takeout-hero-copy">
-                <h2>外卖</h2>
-                <p>生活的片段，藏在每一单里。</p>
+                <h2>Pesan-antar</h2>
+                <p>Potongan kehidupan, tersembunyi di setiap pesanan.</p>
               </div>
 
               <div
                 className="cp-takeout-tabs"
                 role="tablist"
-                aria-label="外卖分类"
+                aria-label="Kategori pesan-antar"
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -328,8 +328,8 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
 
             {visibleOrders.length === 0 ? (
               <div className="cp-takeout-status">
-                <p>这个分类下暂时没有订单。</p>
-                <span className="cp-takeout-hint">切换上方分类，或刷新同步最近订单。</span>
+                <p>Belum ada pesanan di kategori ini.</p>
+                <span className="cp-takeout-hint">Ganti kategori di atas, atau muat ulang untuk menyinkronkan pesanan terbaru.</span>
               </div>
             ) : (
           <div className="cp-takeout-list">
@@ -353,10 +353,10 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
                   <div className="cp-takeout-order-price">{formatAmount(order.amount)}</div>
                 </div>
                 <div className="cp-takeout-order-footer">
-                  <div className="cp-takeout-order-time">下单: {formatTakeoutTime(order.createdAt)}</div>
+                  <div className="cp-takeout-order-time">Dipesan: {formatTakeoutTime(order.createdAt)}</div>
                   <div className="cp-takeout-order-actions">
-                    <div className="cp-takeout-btn">更多</div>
-                    <div className="cp-takeout-btn cp-takeout-btn-primary">再来一单</div>
+                    <div className="cp-takeout-btn">Lagi</div>
+                    <div className="cp-takeout-btn cp-takeout-btn-primary">Pesan lagi</div>
                   </div>
                 </div>
               </button>
@@ -370,28 +370,28 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
           <div className="cp-takeout-detail-backdrop" onClick={() => setSelectedOrderId(null)}>
             <div className="cp-takeout-detail" onClick={(event) => event.stopPropagation()}>
               <div className="cp-takeout-detail-topbar" style={{ position: "sticky", top: 0, zIndex: 10, background: "#f5f5f5" }}>
-                <button type="button" onClick={() => setSelectedOrderId(null)} aria-label="返回">
+                <button type="button" onClick={() => setSelectedOrderId(null)} aria-label="kembali">
                   <ChevronLeft size={24} strokeWidth={2.5} />
                 </button>
                 <div style={{ display: 'flex', gap: '16px' }}>
-                  <button type="button" style={{ fontSize: 'calc(14px*var(--app-text-scale,1))', fontWeight: 500 }}>联系客服</button>
+                  <button type="button" style={{ fontSize: 'calc(14px*var(--app-text-scale,1))', fontWeight: 500 }}>Hubungi Layanan Pelanggan</button>
                 </div>
               </div>
 
               <div className="cp-takeout-detail-status-header">
-                {activeOrder.status === "已完成" ? "订单已完成" :
-                 activeOrder.status === "已取消" ? "订单已取消" : activeOrder.status}
+                {activeOrder.status === "已完成" ? "Pesanan Selesai" :
+                 activeOrder.status === "已取消" ? "Pesanan Dibatalkan" : activeOrder.status}
                 <div style={{ fontSize: 'calc(13px*var(--app-text-scale,1))', color: '#666', marginTop: '4px', fontWeight: 'normal' }}>
-                  感谢您对我们的信任，期待再次光临。
+                  Terima kasih atas kepercayaan Anda, nantikan kunjungan berikutnya.
                 </div>
               </div>
 
               <div className="cp-takeout-detail-actions">
-                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>更多</button>
-                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>申请售后</button>
-                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>联系商家</button>
-                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>致电骑手</button>
-                <button type="button" className="cp-takeout-btn cp-takeout-btn-primary" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>再来一单</button>
+                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>Lagi</button>
+                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>Ajukan Layanan Purna Jual</button>
+                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>Hubungi Penjual</button>
+                <button type="button" className="cp-takeout-btn" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>Telepon Kurir</button>
+                <button type="button" className="cp-takeout-btn cp-takeout-btn-primary" style={{ whiteSpace: "nowrap", padding: "6px 8px", fontSize: "calc(11px*var(--app-text-scale,1))" }}>Pesan lagi</button>
               </div>
 
               <div className="cp-takeout-detail-card">
@@ -417,16 +417,16 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
                 </div>
 
                 <div className="cp-takeout-detail-fee">
-                  <span>打包费</span>
+                  <span>Biaya Kemasan</span>
                   <span>¥1</span>
                 </div>
                 <div className="cp-takeout-detail-fee">
-                  <span>配送费</span>
-                  <span>免配送费</span>
+                  <span>Biaya Pengiriman</span>
+                  <span>Bebas Ongkir</span>
                 </div>
 
                 <div className="cp-takeout-detail-total">
-                  实付款 <strong>{formatAmount(activeOrder.amount)}</strong>
+                  Total Dibayar <strong>{formatAmount(activeOrder.amount)}</strong>
                 </div>
               </div>
 
@@ -434,13 +434,13 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
                 <div className="cp-takeout-detail-section">
                   {activeOrder.scenario && (
                     <>
-                      <h4>情境记录</h4>
+                      <h4>Catatan Situasi</h4>
                       <p style={{ marginBottom: '16px' }}><CheckPhoneBilingualText text={activeOrder.scenario} tone="takeout" /></p>
                     </>
                   )}
                   {activeOrder.innerVoice && (
                     <>
-                      <h4>心声</h4>
+                      <h4>Suara Hati</h4>
                       <p><CheckPhoneBilingualText text={activeOrder.innerVoice} tone="takeout" /></p>
                     </>
                   )}
@@ -449,14 +449,14 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
 
               {activeOrder.note ? (
                 <div className="cp-takeout-detail-section">
-                  <h4>订单备注</h4>
+                  <h4>Catatan Pesanan</h4>
                   <p><CheckPhoneBilingualText text={activeOrder.note} tone="takeout" /></p>
                 </div>
               ) : null}
 
               {activeOrder.review ? (
                 <div className="cp-takeout-detail-section">
-                  <h4>评价</h4>
+                  <h4>Ulasan</h4>
                   <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-start' }}>
                     <StickyNote size={14} style={{ marginTop: 2, flexShrink: 0, color: '#999' }} />
                     <p><CheckPhoneBilingualText text={activeOrder.review} tone="takeout" /></p>
@@ -470,11 +470,11 @@ export function CheckPhoneTakeoutPage({ character, onBack }: CheckPhoneTakeoutPa
 
       {confirmClearOpen && (
         <ConfirmDialog
-          title="清空外卖内容？"
-          message="确认后会清空这位角色已生成的外卖缓存。之后重新刷新时，不会再带入旧内容。"
+          title="Kosongkan konten pesan-antar makanan?"
+          message="Setelah konfirmasi, cache pesan-antar makanan karakter ini akan dikosongkan. Saat dimuat ulang nanti, konten lama tidak akan disertakan lagi."
           variant="danger"
-          confirmLabel="确认清空"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Pengosongan"
+          cancelLabel="Batal"
           onConfirm={handleClear}
           onCancel={() => setConfirmClearOpen(false)}
         />

@@ -96,7 +96,7 @@ export function useHoldToTalk(options: HoldToTalkOptions): HoldToTalkHandle {
         const heldMs = Date.now() - startedAtRef.current;
         if (heldMs < MIN_RECORDING_MS) {
             recording.cancel();
-            fail("说话时间太短，请按住说完再松开");
+            fail("Waktu bicaranya terlalu singkat. Silakan tekan dan tahan untuk menyelesaikan pembicaraan lalu lepaskan.");
             return;
         }
 
@@ -104,13 +104,13 @@ export function useHoldToTalk(options: HoldToTalkOptions): HoldToTalkHandle {
         optionsRef.current.onTranscribeStart?.();
         try {
             const blob = await recording.stop();
-            if (!blob) { fail("没有录到声音"); return; }
+            if (!blob) { fail("Tidak ada suara yang direkam"); return; }
             const config = resolveCloudSttConfig(optionsRef.current.characterId);
-            if (!config) { fail("未找到可用的语音识别配置"); return; }
+            if (!config) { fail("Tidak ditemukan konfigurasi pengenalan ucapan yang tersedia"); return; }
             const text = await transcribeAudioBlob(blob, config);
             if (!mountedRef.current) return;
             setRecState("idle");
-            if (!text.trim()) { fail("没有识别到内容"); return; }
+            if (!text.trim()) { fail("Tidak ada konten yang dikenali"); return; }
             setError("");
             optionsRef.current.onTranscript(text.trim());
         } catch (e) {

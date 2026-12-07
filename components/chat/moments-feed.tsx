@@ -295,7 +295,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
 
         const photoFailureHandler = (event: Event) => {
             const reason = (event as CustomEvent<{ message?: string }>).detail?.message;
-            setPhotoFailureNotice(prev => prev ?? (reason || "生图配置未启用或生成失败"));
+            setPhotoFailureNotice(prev => prev ?? (reason || "Konfigurasi grafik tidak diaktifkan atau pembuatannya gagal."));
         };
         window.addEventListener(MOMENT_PHOTO_GENERATION_FAILED_EVENT, photoFailureHandler);
 
@@ -380,15 +380,15 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
             />
         )}
         <PageShell
-            title="动态"
+            title="dinamis"
             onBack={onCloseApp}
             rightAction={
                 <button
                     onClick={() => setShowCompose(true)}
                     className="page-back-btn"
-                    title="发布朋友圈"
+                    title="Posting ke Momen"
                     type="button"
-                    aria-label="发布朋友圈"
+                    aria-label="Posting ke Momen"
                 >
                     <svg width={22} height={22} viewBox="0 0 24 24" fill="none" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" stroke="currentColor">
                         <rect x="2" y="6" width="20" height="14" rx="2" />
@@ -409,7 +409,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                     <button
                         type="button"
                         className="feed-comment-modal-backdrop"
-                        aria-label="关闭评论输入"
+                        aria-label="Tutup masukan komentar"
                         onClick={closeComposer}
                     />
                     <div
@@ -417,10 +417,10 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                         data-ui="modal-dialog"
                         role="dialog"
                         aria-modal="true"
-                        aria-label={activeComposer.replyTo ? `回复 ${activeComposer.replyTo.name}` : "发表评论"}
+                        aria-label={activeComposer.replyTo ? `membalas ${activeComposer.replyTo.name}` : "Tinggalkan komentar"}
                     >
                         <div className="feed-comment-modal-title">
-                            {activeComposer.replyTo ? `回复 ${activeComposer.replyTo.name}` : "发表评论"}
+                            {activeComposer.replyTo ? `membalas ${activeComposer.replyTo.name}` : "Tinggalkan komentar"}
                         </div>
                         <textarea
                             ref={composerInputRef}
@@ -434,7 +434,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                                     closeComposer();
                                 }
                             }}
-                            placeholder={activeComposer.replyTo ? `回复 ${activeComposer.replyTo.name}` : "说点什么吧"}
+                            placeholder={activeComposer.replyTo ? `membalas ${activeComposer.replyTo.name}` : "Katakan sesuatu"}
                             className="feed-comment-modal-input"
                         />
                         <div className="feed-comment-modal-actions">
@@ -443,7 +443,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                                 className="feed-comment-modal-cancel"
                                 onClick={closeComposer}
                             >
-                                取消
+                                Batal
                             </button>
                             <button
                                 type="button"
@@ -451,7 +451,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                                 disabled={!composerText.trim()}
                                 onClick={submitComposer}
                             >
-                                发送
+                                mengirim
                             </button>
                         </div>
                     </div>
@@ -496,17 +496,17 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                             {userIdentity?.avatarUrl ? (
                                 <img src={userIdentity.avatarUrl} alt="" className="feed-profile-avatar-image w-full h-full object-cover" />
                             ) : (
-                                <span className="feed-profile-avatar-fallback ts-24 text-[var(--c-icon)] font-bold">{(userIdentity?.name ?? "我")[0]}</span>
+                                <span className="feed-profile-avatar-fallback ts-24 text-[var(--c-icon)] font-bold">{(userIdentity?.name ?? "SAYA")[0]}</span>
                             )}
                         </div>
                         
                         {/* Name and Flex Data */}
                         <div className="feed-profile-info flex flex-col gap-1 mt-3 ml-[6px] pointer-events-auto">
-                            <span className="feed-profile-name ts-20 font-bold text-[var(--c-text-title)]">{userIdentity?.name ?? "我"}</span>
+                            <span className="feed-profile-name ts-20 font-bold text-[var(--c-text-title)]">{userIdentity?.name ?? "SAYA"}</span>
                             <div className="feed-profile-stats flex gap-4 ts-13 text-[var(--c-icon)] font-medium mt-[2px]">
-                                <span className="feed-profile-stat"><strong className="feed-profile-stat-value text-[var(--c-text-title)]">128</strong> 关注</span>
-                                <span className="feed-profile-stat"><strong className="feed-profile-stat-value text-[var(--c-text-title)]">12.4K</strong> 粉丝</span>
-                                <span className="feed-profile-stat"><strong className="feed-profile-stat-value text-[var(--c-text-title)]">8.2M</strong> 获赞与收藏</span>
+                                <span className="feed-profile-stat"><strong className="feed-profile-stat-value text-[var(--c-text-title)]">128</strong> fokus pada</span>
+                                <span className="feed-profile-stat"><strong className="feed-profile-stat-value text-[var(--c-text-title)]">12.4K</strong> penggemar</span>
+                                <span className="feed-profile-stat"><strong className="feed-profile-stat-value text-[var(--c-text-title)]">8.2M</strong> Suka dan favorit</span>
                             </div>
                             
                             {/* Signature */}
@@ -522,7 +522,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                                     />
                                 ) : (
                                     <span className="feed-profile-signature-text cursor-pointer ts-14 opacity-90 leading-[1.6]" onClick={() => setEditingSignature(true)}>
-                                        {signature || "编写你的个性签名..."}
+                                        {signature || "Tulis tanda tangan Anda sendiri..."}
                                     </span>
                                 )}
                             </div>
@@ -536,14 +536,14 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                         className="feed-notif-banner"
                         onClick={() => setShowNotifModal(true)}
                     >
-                        {unreadNotifs.length}条新评论/回复/点赞
+                        {unreadNotifs.length}{" "}komentar/balasan/suka baru
                     </button>
                 )}
 
                 {/* Posts list */}
                 {posts.length === 0 ? (
                     <div className="feed-empty-state py-10 text-center text-[var(--c-icon)] ts-14">
-                        还没有动态，发一条吧
+                        Belum ada pembaruan, silakan posting satu.
                     </div>
                 ) : (
                     visiblePosts.map(post => (
@@ -564,7 +564,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                             className="chat-sys-msg chat-load-more-button"
                             onClick={handleLoadMorePosts}
                         >
-                            <span>查看更多动态</span>
+                            <span>Lihat pembaruan lainnya</span>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                 <polyline points="18 15 12 9 6 15" />
                             </svg>
@@ -576,12 +576,12 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
             {/* Delete confirm dialog */}
             {confirmDeleteId && (
                 <ConfirmDialog
-                    title="确定删除这条朋友圈吗？"
-                    message="删除后无法恢复，评论也会一并删除。"
+                    title="Apakah Anda yakin ingin menghapus lingkaran pertemanan ini?"
+                    message="Penghapusan tidak dapat dipulihkan dan komentar juga akan dihapus."
                     icon={AlertCircle}
                     variant="danger"
-                    confirmLabel="删除"
-                    cancelLabel="取消"
+                    confirmLabel="Hapus"
+                    cancelLabel="Batal"
                     onConfirm={handleDeleteConfirm}
                     onCancel={() => setConfirmDeleteId(null)}
                 />
@@ -591,16 +591,16 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
             {showNotifModal && (
                 <div className="modal-overlay" onClick={() => { setShowNotifModal(false); saveMomentsLastSeen(); setUnreadNotifs([]); }}>
                     <div className="modal-dialog" onClick={e => e.stopPropagation()} style={{ maxHeight: "60vh", overflow: "auto" }}>
-                        <div className="ts-16 font-semibold text-center text-[var(--c-text)] mb-3">新消息</div>
+                        <div className="ts-16 font-semibold text-center text-[var(--c-text)] mb-3">berita baru</div>
                         {unreadNotifs.length === 0 ? (
-                            <div className="ts-14 text-[var(--c-icon)] text-center py-4">暂无新消息</div>
+                            <div className="ts-14 text-[var(--c-icon)] text-center py-4">Belum ada berita baru</div>
                         ) : (
                             <div className="flex flex-col gap-3">
                                 {unreadNotifs.map((n, i) => (
                                     <div key={i} className="flex flex-col gap-1 px-1">
                                         <span className="ts-13 text-[var(--c-text)]">
                                             <span className="font-semibold">{n.authorName}</span>
-                                            {n.type === "comment" ? " 评论了你：" : n.type === "reply" ? " 回复了你：" : " 赞了你的朋友圈"}
+                                            {n.type === "comment" ? " mengomentari Anda:" : n.type === "reply" ? " Membalas Anda:" : " Menyukai lingkaran pertemanan Anda"}
                                         </span>
                                         {n.content && <span className="ts-13 text-[var(--c-icon)] leading-relaxed">{n.content.slice(0, 100)}{n.content.length > 100 ? "..." : ""}</span>}
                                     </div>
@@ -610,7 +610,7 @@ export function MomentsFeed({ onCloseApp }: MomentsFeedProps) {
                         <button
                             className="ui-btn ui-btn-ghost ui-btn-bordered-ghost w-full mt-3"
                             onClick={() => { setShowNotifModal(false); saveMomentsLastSeen(); setUnreadNotifs([]); }}
-                        >知道了</button>
+                        >tahu</button>
                     </div>
                 </div>
             )}

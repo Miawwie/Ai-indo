@@ -129,7 +129,7 @@ export function PixelHourglass({ size = 14 }: { size?: number }) {
             height={size}
             shapeRendering="crispEdges"
             role="img"
-            aria-label="处理中"
+            aria-label="Pengolahan"
             style={{ display: "inline-block", verticalAlign: "-0.15em", flexShrink: 0 }}
         >
             {/* 四帧各显示 1/4 周期，靠 animation-delay 错开——同一时刻只有一帧可见。

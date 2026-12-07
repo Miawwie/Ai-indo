@@ -28,7 +28,7 @@ import { formatSupabaseRestError, getSupabaseServerConfig } from "@/lib/server/s
 
 function authSetupError(message: string): string {
   if (/app_users|activation_codes|app_sessions|schema cache|does not exist|PGRST/i.test(message)) {
-    return "账号表尚未创建：请先在 Supabase SQL Editor 执行 docs/account-supabase.sql。";
+    return "Tabel akun belum dibuat: silakan jalankan docs/account-supabase.sql di Supabase SQL Editor terlebih dahulu.";
   }
   return formatSupabaseRestError(message);
 }
@@ -36,7 +36,7 @@ function authSetupError(message: string): string {
 export async function POST(request: Request) {
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
 
     const body = await request.json().catch(() => ({}));
@@ -46,17 +46,17 @@ export async function POST(request: Request) {
     const activationCode = cleanAccountText(record.activationCode, 120);
 
     if (!isValidUsername(username)) {
-      return NextResponse.json({ ok: false, error: "账号需为 3-40 位字母、数字、下划线、邮箱符号、点或短横线。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Nomor rekening harus terdiri dari 3-40 huruf, angka, garis bawah, simbol email, titik atau garis." }, { status: 400 });
     }
     if (password.length < 6) {
-      return NextResponse.json({ ok: false, error: "密码至少需要 6 位。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Kata sandi memerlukan setidaknya 6 karakter." }, { status: 400 });
     }
 
     const clientIp = getLoginClientIp(request);
     const lockedMinutes = loginLockedMinutes(clientIp);
     if (lockedMinutes > 0) {
       return NextResponse.json(
-        { ok: false, error: `失败次数过多，请约 ${lockedMinutes} 分钟后再试。` },
+        { ok: false, error: `Terlalu banyak kegagalan, silakan buat janji ${lockedMinutes} Coba lagi dalam beberapa menit.` },
         { status: 429 },
       );
     }
@@ -65,15 +65,15 @@ export async function POST(request: Request) {
 
     if (user) {
       if (user.status === "disabled") {
-        return NextResponse.json({ ok: false, error: "账号已被停用。" }, { status: 403 });
+        return NextResponse.json({ ok: false, error: "Akun telah dinonaktifkan." }, { status: 403 });
       }
       if (!verifyPassword(password, cleanAccountText(user.password_hash, 300))) {
         recordLoginFailure(clientIp);
-        return NextResponse.json({ ok: false, error: "账号或密码错误。" }, { status: 401 });
+        return NextResponse.json({ ok: false, error: "Akun atau kata sandi salah." }, { status: 401 });
       }
     } else {
       if (!activationCode) {
-        return NextResponse.json({ ok: false, error: "首次使用该账号需要填写激活码。" }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Anda perlu mengisi kode aktivasi saat pertama kali menggunakan akun ini." }, { status: 400 });
       }
       const displayName = cleanAccountText(record.displayName, 80) || username;
       try {
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
     const publicAccount = toPublicAccount(user);
     if (!publicAccount) {
-      return NextResponse.json({ ok: false, error: "账号数据异常。" }, { status: 500 });
+      return NextResponse.json({ ok: false, error: "Data akun tidak normal." }, { status: 500 });
     }
     await touchUserLogin(publicAccount.id);
     const session = await createSession(publicAccount.id, request);

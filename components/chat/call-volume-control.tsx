@@ -53,7 +53,7 @@ export function CallVolumeControl() {
       <button
         type="button"
         className="call-volume-btn"
-        aria-label="角色语音音量"
+        aria-label="Volume suara karakter"
         onClick={() => setOpen((v) => !v)}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -73,7 +73,7 @@ export function CallVolumeControl() {
           max={1}
           step={0.01}
           value={volume}
-          aria-label="音量"
+          aria-label="volume"
           onChange={(e) => onChange(Number(e.target.value))}
           onPointerDown={scheduleHide}
         />

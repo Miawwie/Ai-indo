@@ -29,12 +29,12 @@ export async function POST(request: Request) {
     }
 
     const config = getSupabaseServerConfig();
-    if (!config) return NextResponse.json({ ok: false, error: "服务端 Supabase 未配置。" }, { status: 503 });
+    if (!config) return NextResponse.json({ ok: false, error: "Supabase sisi server tidak dikonfigurasi." }, { status: 503 });
 
     const ip = clientIp(request);
     const last = recentByIp.get(ip) || 0;
     if (Date.now() - last < THROTTLE_MS) {
-      return NextResponse.json({ ok: false, error: "提交太频繁了，请一分钟后再试。" }, { status: 429 });
+      return NextResponse.json({ ok: false, error: "Pengiriman terlalu sering terjadi, harap coba lagi dalam satu menit." }, { status: 429 });
     }
 
     const formData = await request.formData();
@@ -42,16 +42,16 @@ export async function POST(request: Request) {
     const file = formData.get("file");
 
     if (!contact) {
-      return NextResponse.json({ ok: false, error: "请填写小红书昵称（便于审核时对上号）。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Silakan isi nama panggilan Xiaohongshu Anda (untuk memudahkan identifikasi selama peninjauan)." }, { status: 400 });
     }
     if (!(file instanceof File) || file.size === 0) {
-      return NextResponse.json({ ok: false, error: "请上传一张证明图片。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Silakan unggah gambar pendukung." }, { status: 400 });
     }
     if (!ALLOWED_TYPES.has(file.type)) {
-      return NextResponse.json({ ok: false, error: "只支持 JPG、PNG、WebP 图片。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Hanya gambar JPG, PNG, dan WebP yang didukung." }, { status: 400 });
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      return NextResponse.json({ ok: false, error: "图片过大，请压缩到 4MB 以内。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Gambar terlalu besar, harap kompres hingga kurang dari 4MB." }, { status: 400 });
     }
 
     const queryCode = generateQueryCode();
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         message = parsed.message || parsed.error || message;
       } catch { /* 保留原始文本 */ }
       if (/bucket/i.test(message)) {
-        message = "审核图片存储桶尚未创建：请先在 Supabase SQL Editor 执行 docs/verify-supabase.sql。";
+        message = "Keranjang gambar audit belum dibuat: harap jalankan docs/verify-supabase.sql di Supabase SQL Editor terlebih dahulu.";
       }
       return NextResponse.json({ ok: false, error: message }, { status: 502 });
     }

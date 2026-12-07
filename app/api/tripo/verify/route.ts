@@ -6,7 +6,7 @@ const BASE = "https://api.tripo3d.ai/v2/openapi";
 export async function POST(req: NextRequest) {
   try {
     const { apiKey } = await req.json();
-    if (!apiKey) return NextResponse.json({ ok: false, error: "缺少 API Key" });
+    if (!apiKey) return NextResponse.json({ ok: false, error: "Kunci API tidak ada" });
 
     const res = await tripoFetch(`${BASE}/user/balance`, {
       headers: { Authorization: `Bearer ${apiKey}` },
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     if (data.code === 0) {
       return NextResponse.json({ ok: true, balance: data.data?.balance });
     }
-    return NextResponse.json({ ok: false, error: data.message || "验证失败" });
+    return NextResponse.json({ ok: false, error: data.message || "Otentikasi gagal" });
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e.message });
   }

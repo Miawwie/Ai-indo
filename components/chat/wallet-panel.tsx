@@ -23,14 +23,14 @@ type WalletPanelProps = {
 };
 
 const WALLET_STYLE_OPTIONS: Array<{ id: WalletCardStyle; label: string }> = [
-  { id: "obsidian", label: "黑金" },
-  { id: "graphite", label: "石墨" },
-  { id: "silver", label: "银灰" },
+  { id: "obsidian", label: "Emas Hitam" },
+  { id: "graphite", label: "Grafit" },
+  { id: "silver", label: "Abu-abu Perak" },
 ];
 
 function formatWalletTimeLabel(value: string): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "刚刚";
+  if (Number.isNaN(date.getTime())) return "hanya";
   return date.toLocaleString("zh-CN", {
     month: "2-digit",
     day: "2-digit",
@@ -121,7 +121,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
   const [transferLockedCardId, setTransferLockedCardId] = useState<string | null>(null);
   const [transferAmount, setTransferAmount] = useState("100");
   const [addOpen, setAddOpen] = useState(false);
-  const [newCardTitle, setNewCardTitle] = useState("储蓄卡");
+  const [newCardTitle, setNewCardTitle] = useState("Kartu debit");
   const [newCardTail, setNewCardTail] = useState("");
   const [newCardBalance, setNewCardBalance] = useState("0");
   const [newCardStyle, setNewCardStyle] = useState<WalletCardStyle>("graphite");
@@ -237,8 +237,8 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
     if (!result.ok) {
       setError(result.error ?? (
         transferScope === "card"
-          ? balanceTransferMode === "deposit" ? "转入账户失败。" : "转出账户失败。"
-          : balanceTransferMode === "deposit" ? "转入失败。" : "提现失败。"
+          ? balanceTransferMode === "deposit" ? "Gagal mentransfer ke akun." : "Gagal mentransfer dari akun."
+          : balanceTransferMode === "deposit" ? "Transfer masuk gagal." : "Penarikan gagal."
       ));
       return;
     }
@@ -255,15 +255,15 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
       balance: Number(newCardBalance),
       cardStyle: newCardStyle,
       bankLabel: "CHAT WALLET",
-      accentLabel: "储蓄",
-      note: "用户手动添加的银行卡",
+      accentLabel: "Tabungan",
+      note: "Kartu bank yang ditambahkan secara manual oleh pengguna",
     });
     setError(null);
     setWallet(next);
     setActiveCardId(next.cards[0]?.id ?? next.defaultCardId);
     setTransferCardId(next.cards[0]?.id ?? next.defaultCardId);
     setAddOpen(false);
-    setNewCardTitle("储蓄卡");
+    setNewCardTitle("Kartu debit");
     setNewCardTail("");
     setNewCardBalance("0");
     setNewCardStyle("graphite");
@@ -273,7 +273,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
     if (!deleteCardId) return;
     const result = deleteWalletCard(deleteCardId);
     if (!result.ok) {
-      setError(result.error ?? "删除失败。");
+      setError(result.error ?? "Gagal menghapus.");
       setDeleteCardId(null);
       return;
     }
@@ -284,20 +284,20 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
 
   const transferCardLocked = transferScope === "card" || Boolean(transferLockedCardId);
   const transferTitle = transferScope === "card"
-    ? balanceTransferMode === "withdraw" ? "转出账户" : "转入账户"
-    : balanceTransferMode === "withdraw" ? "提现到银行卡" : "银行卡转入余额";
+    ? balanceTransferMode === "withdraw" ? "Akun sumber" : "Akun tujuan"
+    : balanceTransferMode === "withdraw" ? "Tarik ke kartu bank" : "Transfer kartu bank ke saldo";
   const transferInputLabel = transferScope === "card"
-    ? "金额"
-    : balanceTransferMode === "withdraw" ? "提现金额" : "转入金额";
+    ? "Jumlah"
+    : balanceTransferMode === "withdraw" ? "Jumlah penarikan" : "Jumlah transfer";
   const transferConfirmLabel = transferScope === "card"
-    ? balanceTransferMode === "withdraw" ? "确认转出" : "确认转入"
-    : balanceTransferMode === "withdraw" ? "确认提现" : "确认转入";
+    ? balanceTransferMode === "withdraw" ? "Konfirmasi transfer keluar" : "Konfirmasi transfer masuk"
+    : balanceTransferMode === "withdraw" ? "Konfirmasi penarikan" : "Konfirmasi transfer masuk";
   const transferLimit = transferScope === "card"
     ? balanceTransferMode === "withdraw" ? selectedTransferCard?.balance : undefined
     : balanceTransferMode === "withdraw" ? walletBalance : selectedTransferCard?.balance;
 
   return (
-    <PageShell title="余额管理" onBack={onBack} className="wallet-page-root">
+    <PageShell title="Manajemen saldo" onBack={onBack} className="wallet-page-root">
       <style>{`
         .wallet-page-root {
           background: var(--c-page-body-bg) !important;
@@ -352,20 +352,20 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
             <div>
               <div className="ts-11 font-semibold opacity-70 tracking-[0.18em] uppercase">Real Balance</div>
               <div className="ts-34 font-semibold mt-2" style={{ fontFamily: "Georgia, serif" }}>{formatWalletAmount(walletBalance)}</div>
-              <div className="ts-12 opacity-70 mt-1">红包、转账与余额支付默认使用这里</div>
+              <div className="ts-12 opacity-70 mt-1">Amplop merah, transfer, dan pembayaran saldo menggunakan ini secara default</div>
             </div>
-            <span className="ts-11 font-semibold opacity-70 tracking-[0.18em] shrink-0">{wallet.cards.length}张银行卡</span>
+            <span className="ts-11 font-semibold opacity-70 tracking-[0.18em] shrink-0">{wallet.cards.length}{" "}kartu bank</span>
           </div>
           <div className="relative flex items-end justify-between gap-3">
-            <span className="ts-12 opacity-70">{wallet.transactions.length} 条流水</span>
+            <span className="ts-12 opacity-70">{wallet.transactions.length} transaksi</span>
             <div className="flex items-center gap-2">
               <button type="button" className="wallet-balance-action" onClick={() => openBalanceTransfer("deposit")}>
                 <ArrowDownToLine size={14} />
-                转入
+                {" "}Transfer masuk
               </button>
               <button type="button" className="wallet-balance-action" onClick={() => openBalanceTransfer("withdraw")}>
                 <ArrowUpFromLine size={14} />
-                提现
+                {" "}Tarik tunai
               </button>
             </div>
           </div>
@@ -373,14 +373,14 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
 
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
-            <h2 className="ts-15 font-bold text-[var(--c-text-title)]">银行卡</h2>
+            <h2 className="ts-15 font-bold text-[var(--c-text-title)]">Kartu bank</h2>
             <button type="button" onClick={() => setAddOpen(true)} className="min-h-[36px] px-3 rounded-full flex items-center gap-1.5 ts-12 font-semibold" style={{ background: "var(--c-icon-active)", color: "#fff" }}>
               <Plus size={15} />
-              新增卡
+              {" "}Tambah kartu baru
             </button>
           </div>
 
-          <div className="cp-premium-card-stack wallet-card-stack" aria-label="银行卡" ref={cardStackRef}>
+          <div className="cp-premium-card-stack wallet-card-stack" aria-label="Kartu bank" ref={cardStackRef}>
             {wallet.cards.map(card => (
               <WalletBankCard
                 key={card.id}
@@ -394,7 +394,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
         {activeCard ? (
           <section className="rounded-2xl bg-[var(--c-card)] p-4 flex flex-col gap-4" style={{ boxShadow: "0 8px 24px rgba(0,0,0,0.025)" }}>
             <div className="min-w-0">
-              <div className="ts-11 text-[var(--c-text)] opacity-60">当前银行卡余额</div>
+              <div className="ts-11 text-[var(--c-text)] opacity-60">Saldo kartu bank saat ini</div>
               <div className="ts-26 font-bold text-[var(--c-text-title)] mt-1">{formatWalletAmount(activeCard.balance)}</div>
               <div className="ts-12 text-[var(--c-text)] opacity-65 mt-1">{activeCard.title} · {getDisplayCardNumber(activeCard.maskedNumber)}</div>
             </div>
@@ -407,7 +407,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
                 style={{ background: "color-mix(in srgb, var(--c-success) 10%, var(--c-card))" }}
               >
                 <ArrowDownToLine size={15} />
-                转入账户
+                {" "}Akun tujuan
               </button>
               <button
                 type="button"
@@ -416,7 +416,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
                 style={{ background: "color-mix(in srgb, var(--c-icon-active) 10%, var(--c-card))" }}
               >
                 <ArrowUpFromLine size={15} />
-                转出账户
+                {" "}Akun sumber
               </button>
               <button
                 type="button"
@@ -425,7 +425,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
                 style={{ background: "color-mix(in srgb, var(--c-danger) 10%, var(--c-card))" }}
               >
                 <Trash2 size={15} />
-                删除
+                {" "}Hapus
               </button>
             </div>
 
@@ -435,11 +435,11 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
 
         <section className="rounded-2xl bg-[var(--c-card)] px-4 py-2 flex flex-col" style={{ boxShadow: "0 8px 24px rgba(0,0,0,0.025)" }}>
           <div className="py-3 flex items-center justify-between">
-            <h2 className="ts-15 font-bold text-[var(--c-text-title)]">流水</h2>
-            <span className="ts-11 text-[var(--c-text)] opacity-55">余额、银行卡与购物付款实时同步</span>
+            <h2 className="ts-15 font-bold text-[var(--c-text-title)]">Riwayat</h2>
+            <span className="ts-11 text-[var(--c-text)] opacity-55">Saldo, kartu bank, dan pembayaran belanja disinkronkan secara real-time</span>
           </div>
           {recentTransactions.length === 0 ? (
-            <div className="py-8 text-center ts-12 text-[var(--c-text)] opacity-60">暂无流水</div>
+            <div className="py-8 text-center ts-12 text-[var(--c-text)] opacity-60">Belum ada riwayat</div>
           ) : (
             recentTransactions.map(transaction => {
               const outgoing = transaction.amount < 0;
@@ -461,7 +461,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
                     <div className={`ts-13 font-bold ${outgoing ? "text-[var(--c-danger)]" : "text-[var(--c-success)]"}`}>
                       {outgoing ? "-" : "+"}{formatWalletAmount(Math.abs(transaction.amount))}
                     </div>
-                    <div className="ts-10 text-[var(--c-text)] opacity-50">余 {formatWalletAmount(transaction.balanceAfter)}</div>
+                    <div className="ts-10 text-[var(--c-text)] opacity-50">Sal {formatWalletAmount(transaction.balanceAfter)}</div>
                   </div>
                 </div>
               );
@@ -476,21 +476,21 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
             <div className="flex items-center justify-between">
               <strong className="ts-16 text-[var(--c-text-title)]">{transferTitle}</strong>
               <span className="ts-12 text-[var(--c-text)] opacity-60">
-                {transferScope === "card" ? `当前卡 ${formatWalletAmount(selectedTransferCard.balance)}` : `余额 ${formatWalletAmount(walletBalance)}`}
+                {transferScope === "card" ? `Kartu saat ini ${formatWalletAmount(selectedTransferCard.balance)}` : `Saldo ${formatWalletAmount(walletBalance)}`}
               </span>
             </div>
             {transferCardLocked ? (
               <div className="min-h-[58px] rounded-2xl px-3 flex items-center gap-3 text-left border border-[var(--c-card-border)] bg-[var(--c-card)]">
                 <WalletCards size={18} className="text-[var(--c-icon)]" />
                 <span className="flex-1 min-w-0">
-                  <span className="block ts-12 text-[var(--c-text)] opacity-60">当前银行卡</span>
+                  <span className="block ts-12 text-[var(--c-text)] opacity-60">Kartu bank saat ini</span>
                   <span className="block ts-13 font-semibold text-[var(--c-text-title)] truncate">{selectedTransferCard.title}</span>
                   <span className="block ts-11 text-[var(--c-text)] opacity-60 truncate">{getDisplayCardNumber(selectedTransferCard.maskedNumber)} · {formatWalletAmount(selectedTransferCard.balance)}</span>
                 </span>
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                <span className="ts-12 font-semibold text-[var(--c-text-title)]">选择银行卡</span>
+                <span className="ts-12 font-semibold text-[var(--c-text-title)]">Pilih Kartu Bank</span>
                 <div className="grid gap-2 max-h-[28vh] overflow-y-auto">
                   {wallet.cards.map(card => {
                     const active = selectedTransferCard.id === card.id;
@@ -525,22 +525,22 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
 
       {addOpen ? (
         <div className="absolute inset-0 z-[80] flex items-end" style={{ background: "rgba(0,0,0,0.35)" }} role="presentation" onClick={() => setAddOpen(false)}>
-          <div className="w-full rounded-t-[24px] bg-[var(--c-page-body-bg)] p-4 flex flex-col gap-4" style={{ paddingBottom: "calc(18px + env(safe-area-inset-bottom, 0px))" }} role="dialog" aria-modal="true" aria-label="新增银行卡" onClick={event => event.stopPropagation()}>
+          <div className="w-full rounded-t-[24px] bg-[var(--c-page-body-bg)] p-4 flex flex-col gap-4" style={{ paddingBottom: "calc(18px + env(safe-area-inset-bottom, 0px))" }} role="dialog" aria-modal="true" aria-label="Tambah Kartu Bank" onClick={event => event.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <strong className="ts-16 text-[var(--c-text-title)]">新增银行卡</strong>
-              <span className="ts-12 text-[var(--c-text)] opacity-60">余额不能为负</span>
+              <strong className="ts-16 text-[var(--c-text-title)]">Tambah Kartu Bank</strong>
+              <span className="ts-12 text-[var(--c-text)] opacity-60">Saldo tidak boleh negatif</span>
             </div>
             <label className="flex flex-col gap-2">
-              <span className="ts-12 font-semibold text-[var(--c-text-title)]">卡片名称</span>
+              <span className="ts-12 font-semibold text-[var(--c-text-title)]">Nama Kartu</span>
               <input className="ui-input" value={newCardTitle} onChange={event => setNewCardTitle(event.target.value)} />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-2 min-w-0">
-                <span className="ts-12 font-semibold text-[var(--c-text-title)]">尾号</span>
+                <span className="ts-12 font-semibold text-[var(--c-text-title)]">Nomor Belakang</span>
                 <input className="ui-input" inputMode="numeric" maxLength={4} value={newCardTail} onChange={event => setNewCardTail(event.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="0000" />
               </label>
               <label className="flex flex-col gap-2 min-w-0">
-                <span className="ts-12 font-semibold text-[var(--c-text-title)]">初始余额</span>
+                <span className="ts-12 font-semibold text-[var(--c-text-title)]">Saldo Awal</span>
                 <input className="ui-input" type="number" min={0} step={0.01} value={newCardBalance} onChange={event => setNewCardBalance(event.target.value)} />
               </label>
             </div>
@@ -551,18 +551,18 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
                 </button>
               ))}
             </div>
-            <button type="button" onClick={handleAddCard} className="h-12 rounded-2xl text-white ts-14 font-bold" style={{ background: "var(--c-icon-active)" }}>添加银行卡</button>
+            <button type="button" onClick={handleAddCard} className="h-12 rounded-2xl text-white ts-14 font-bold" style={{ background: "var(--c-icon-active)" }}>Tambah Kartu Bank</button>
           </div>
         </div>
       ) : null}
 
       {deleteCardId ? (
         <ConfirmDialog
-          title="删除这张银行卡？"
-          message="删除后该卡余额和流水都会从余额管理中移除。"
+          title="Hapus kartu bank ini?"
+          message="Setelah dihapus, saldo dan riwayat kartu ini akan dihapus dari manajemen saldo."
           variant="danger"
-          confirmLabel="删除"
-          cancelLabel="取消"
+          confirmLabel="Hapus"
+          cancelLabel="Batal"
           onConfirm={handleDeleteCard}
           onCancel={() => setDeleteCardId(null)}
         />

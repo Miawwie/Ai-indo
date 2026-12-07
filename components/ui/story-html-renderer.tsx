@@ -55,9 +55,9 @@ function StoryFoldBlock({ label, content, scopeClass, children }: {
         try {
             const result = await translateReasoningText(content);
             if (result.content) { setTranslation(result.content); setViewMode("both"); }
-            else setError(result.error || "翻译失败，请重试");
+            else setError(result.error || "Terjemahan gagal, coba lagi");
         } catch {
-            setError("翻译失败，请重试");
+            setError("Terjemahan gagal, coba lagi");
         } finally {
             setTranslating(false);
         }
@@ -80,8 +80,8 @@ function StoryFoldBlock({ label, content, scopeClass, children }: {
                         type="button"
                         className="story-fold-translate-btn story-fold-translate-icon"
                         onClick={handleTranslate}
-                        aria-label={translating ? "翻译中" : "翻译"}
-                        title={translating ? "翻译中" : "翻译"}
+                        aria-label={translating ? "Sedang menerjemahkan" : "Terjemahkan"}
+                        title={translating ? "Sedang menerjemahkan" : "Terjemahkan"}
                     >
                         {translating
                             ? <Loader2 size={13} className="story-fold-icon-spin" aria-hidden="true" />
@@ -90,7 +90,7 @@ function StoryFoldBlock({ label, content, scopeClass, children }: {
                 )}
                 {canTranslate && translation && (
                     <span className="story-fold-view-switch">
-                        {([["zh", "中文"], ["orig", "原文"], ["both", "对照"]] as const).map(([mode, text]) => (
+                        {([["zh", "Cina"], ["orig", "asli"], ["both", "kontrol"]] as const).map(([mode, text]) => (
                             <button
                                 key={mode}
                                 type="button"

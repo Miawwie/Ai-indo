@@ -130,7 +130,7 @@ export default function MusicApp({ onClose }: Props) {
         if (musicLoadingFallbackRef.current) clearTimeout(musicLoadingFallbackRef.current);
         musicToastTimerRef.current = null;
         setPendingPlayTrackId(trackId);
-        setMusicToast("加载音乐中...");
+        setMusicToast("Memuat musik...");
         musicLoadingFallbackRef.current = setTimeout(() => {
             setMusicToast(null);
             setPendingPlayTrackId(null);
@@ -200,7 +200,7 @@ export default function MusicApp({ onClose }: Props) {
         beginMusicLoadingToast(trackId);
         const info = await getNeteasePlayInfo(result.id);
         if (!info.url) {
-            showMusicToast(info.reason || "加载失败，请稍后重试", 2600);
+            showMusicToast(info.reason || "Gagal memuat, coba lagi nanti", 2600);
             return;
         }
         const detail = await getNeteaseSongDetail(result.id);
@@ -211,7 +211,7 @@ export default function MusicApp({ onClose }: Props) {
             player.setQueue([track, ...player.queue]);
         }
         player.playUrl(info.url, track);
-        if (info.trial) showMusicToast("VIP 歌曲，当前播放 30 秒试听", 2600);
+        if (info.trial) showMusicToast("Lagu VIP, pemutaran pratinjau 30 detik saat ini", 2600);
     }, [beginMusicLoadingToast, player, showMusicToast, toMusicTrack]);
 
     /** Play all tracks from a playlist — replace queue */
@@ -234,7 +234,7 @@ export default function MusicApp({ onClose }: Props) {
         }
 
         if (!playable) {
-            showMusicToast(firstReason || "歌单内暂无可播放歌曲", 2600);
+            showMusicToast(firstReason || "Tidak ada lagu yang dapat diputar di daftar putar", 2600);
             return;
         }
 
@@ -243,8 +243,8 @@ export default function MusicApp({ onClose }: Props) {
         const lyrics = await getNeteaseLyrics(playable.song.id);
         const track = toMusicTrack(playable.song, { lyrics, coverUrl: detail?.coverUrl, name: detail?.name, artists: detail?.artists });
         player.playUrl(playable.url, track);
-        if (playable.index > 0) showMusicToast(`已跳过 ${playable.index} 首不可播放歌曲`);
-        else if (playable.trial) showMusicToast("VIP 歌曲，当前播放 30 秒试听", 2600);
+        if (playable.index > 0) showMusicToast(`Dilewati ${playable.index} lagu tidak dapat diputar`);
+        else if (playable.trial) showMusicToast("Lagu VIP, pemutaran pratinjau 30 detik saat ini", 2600);
     }, [beginMusicLoadingToast, player, showMusicToast, toMusicTrack]);
 
     const formatTime = (s: number) => {
@@ -300,17 +300,17 @@ export default function MusicApp({ onClose }: Props) {
                         if (dailyView) { setDailyView(null); }
                         else if (activePlaylist) { setActivePlaylist(null); }
                         else { onClose(); }
-                    }} title="返回">
+                    }} title="kembali">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="15 18 9 12 15 6" />
                         </svg>
                     </button>
                 </div>
                 <div className="music-header-title">
-                    {dailyView ? "每日推荐" : activePlaylist && tab === "recommend" ? "歌单详情" : tab === "recommend" ? "" : tab === "search" ? "搜索" : tab === "mine" ? "我的" : "本地音乐"}
+                    {dailyView ? "Rekomendasi Harian" : activePlaylist && tab === "recommend" ? "Detail Daftar Putar" : tab === "recommend" ? "" : tab === "search" ? "mencari" : tab === "mine" ? "Saya" : "Musik Lokal"}
                 </div>
                 <div className="music-header-right">
-                    <button className="music-header-action" onClick={() => setShowSettings(true)} title="设置">
+                    <button className="music-header-action" onClick={() => setShowSettings(true)} title="Pengaturan">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
                             <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                         </svg>
@@ -373,9 +373,9 @@ export default function MusicApp({ onClose }: Props) {
 
                     {/* Song list */}
                     {loading ? (
-                        <div className="music-empty"><div className="music-empty-text">加载中...</div></div>
+                        <div className="music-empty"><div className="music-empty-text">memuat...</div></div>
                     ) : tracks.length === 0 ? (
-                        <div className="music-empty"><div className="music-empty-icon">♪</div><div className="music-empty-text">还没有音乐</div></div>
+                        <div className="music-empty"><div className="music-empty-icon">♪</div><div className="music-empty-text">Belum ada musik</div></div>
                     ) : (
                         <SongList tracks={tracks} player={player} formatTime={formatTime} onDelete={handleDelete} onPlay={handlePlay} />
                     )}
@@ -392,7 +392,7 @@ export default function MusicApp({ onClose }: Props) {
                     <button
                         className="music-fab-add"
                         onClick={() => setShowCssEditor(true)}
-                        title="自定义样式"
+                        title="Gaya Kustom"
                         style={{ bottom: player.currentTrack ? "calc(202px + env(safe-area-inset-bottom, 0px))" : "calc(146px + env(safe-area-inset-bottom, 0px))" }}
                     >
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -403,7 +403,7 @@ export default function MusicApp({ onClose }: Props) {
                     <button
                         className="music-fab-add"
                         onClick={() => fileInputRef.current?.click()}
-                        title="添加本地音乐"
+                        title="Tambah Musik Lokal"
                         style={{ bottom: player.currentTrack ? "calc(146px + env(safe-area-inset-bottom, 0px))" : "calc(90px + env(safe-area-inset-bottom, 0px))" }}
                     >
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -462,24 +462,24 @@ export default function MusicApp({ onClose }: Props) {
                 {hasNetease && (
                     <button className="music-tabbar-item" {...(tab === "recommend" ? { "data-active": "" } : {})} onClick={() => { setTab("recommend"); setActivePlaylist(null); setDailyView(null); }}>
                         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-6h-6v6H3z" /></svg>
-                        <span>推荐</span>
+                        <span>Rekomendasi</span>
                     </button>
                 )}
                 {hasNetease && (
                     <button className="music-tabbar-item" {...(tab === "search" ? { "data-active": "" } : {})} onClick={() => setTab("search")}>
                         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                        <span>搜索</span>
+                        <span>mencari</span>
                     </button>
                 )}
                 {hasNetease && (
                     <button className="music-tabbar-item" {...(tab === "mine" ? { "data-active": "" } : {})} onClick={() => { setTab("mine"); setActivePlaylist(null); }}>
                         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5" /></svg>
-                        <span>我的</span>
+                        <span>Saya</span>
                     </button>
                 )}
                 <button className="music-tabbar-item" {...(tab === "local" ? { "data-active": "" } : {})} onClick={() => { setTab("local"); setActivePlaylist(null); }}>
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
-                    <span>本地</span>
+                    <span>Lokal</span>
                 </button>
             </div>
             </div>
@@ -509,12 +509,12 @@ export default function MusicApp({ onClose }: Props) {
 
 function greetingByHour(): { hello: string; sub: string } {
     const h = new Date().getHours();
-    if (h < 5) return { hello: "夜深了", sub: "适合戴上耳机的时刻" };
-    if (h < 11) return { hello: "早上好", sub: "用一首歌开启今天" };
-    if (h < 14) return { hello: "中午好", sub: "午后小憩，来点轻音乐" };
-    if (h < 18) return { hello: "下午好", sub: "为你准备了新的推荐" };
-    if (h < 23) return { hello: "晚上好", sub: "今晚想听点什么" };
-    return { hello: "夜深了", sub: "适合戴上耳机的时刻" };
+    if (h < 5) return { hello: "Larut malam", sub: "Waktu yang tepat untuk memakai headphone" };
+    if (h < 11) return { hello: "Selamat pagi", sub: "Awali hari ini dengan sebuah lagu" };
+    if (h < 14) return { hello: "Selamat siang", sub: "Istirahat siang, dengarkan musik ringan" };
+    if (h < 18) return { hello: "Selamat sore", sub: "Rekomendasi baru disiapkan untuk Anda" };
+    if (h < 23) return { hello: "Selamat malam", sub: "Mau dengar apa malam ini?" };
+    return { hello: "Larut malam", sub: "Waktu yang tepat untuk memakai headphone" };
 }
 
 function RecommendTab({ formatTime, onPlayNetease, onPlayAll, onGoSearch, onOpenDaily, onOpenPlaylist }: {
@@ -565,15 +565,15 @@ function RecommendTab({ formatTime, onPlayNetease, onPlayAll, onGoSearch, onOpen
             {/* Greeting + search entry */}
             <div className="music-greet">
                 <div className="music-greet-hello">{greeting.hello}</div>
-                <div className="music-greet-sub">{dailySongs.length > 0 ? `根据你的口味，今天更新了 ${dailySongs.length} 首推荐` : greeting.sub}</div>
+                <div className="music-greet-sub">{dailySongs.length > 0 ? `Diperbarui hari ini sesuai selera Anda ${dailySongs.length} rekomendasi` : greeting.sub}</div>
                 <button className="music-search-pill" onClick={onGoSearch}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                    <span>{hotSearches[0]?.keyword || "搜索歌曲、歌手、歌单"}</span>
+                    <span>{hotSearches[0]?.keyword || "Cari lagu, penyanyi, daftar putar"}</span>
                 </button>
             </div>
 
             {loading && !hasRecommendContent ? (
-                <div className="music-empty"><div className="music-empty-text">加载推荐中...</div></div>
+                <div className="music-empty"><div className="music-empty-text">Memuat rekomendasi...</div></div>
             ) : (
                 <>
                     {/* Daily recommendation hero card — opens the daily page */}
@@ -582,16 +582,16 @@ function RecommendTab({ formatTime, onPlayNetease, onPlayAll, onGoSearch, onOpen
                             {dailyCover && <img src={dailyCover} alt="" className="music-daily-bg" />}
                             <div className="music-daily-mask" />
                             <div className="music-daily-inner">
-                                <span className="music-daily-date">每日推荐 · {today.getMonth() + 1} / {today.getDate()}</span>
+                                <span className="music-daily-date">Rekomendasi Harian · {today.getMonth() + 1} / {today.getDate()}</span>
                                 <div>
-                                    <div className="music-daily-title">今天为你选了 {dailySongs.length} 首</div>
-                                    <div className="music-daily-sub">{dailySongs[0]?.name}{dailySongs[0]?.artists ? ` — ${dailySongs[0].artists}` : ""} 等</div>
+                                    <div className="music-daily-title">Dipilih untukmu hari ini {dailySongs.length} lagu</div>
+                                    <div className="music-daily-sub">{dailySongs[0]?.name}{dailySongs[0]?.artists ? ` — ${dailySongs[0].artists}` : ""} dll</div>
                                 </div>
                             </div>
                             <button
                                 className="music-daily-play"
                                 onClick={(e) => { e.stopPropagation(); onPlayAll(dailySongs); }}
-                                title="播放全部"
+                                title="Putar Semua"
                             >
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                             </button>
@@ -600,7 +600,7 @@ function RecommendTab({ formatTime, onPlayNetease, onPlayAll, onGoSearch, onOpen
 
                     {/* Recommended playlists — horizontal rail */}
                     {playlists.length > 0 && (
-                        <MusicSection title="为你推荐的歌单" action="更多灵感">
+                        <MusicSection title="Playlist untukmu" action="Inspirasi Lainnya">
                             <div className="music-rail">
                                 {playlists.slice(0, 10).map(pl => (
                                     <div key={pl.id} className="music-rail-card" onClick={() => onOpenPlaylist(pl)}>
@@ -619,7 +619,7 @@ function RecommendTab({ formatTime, onPlayNetease, onPlayAll, onGoSearch, onOpen
 
                     {/* Top charts */}
                     {toplists.length > 0 && (
-                        <MusicSection title="排行榜" action="每天更新">
+                        <MusicSection title="Tangga Lagu" action="Pembaruan harian">
                             <div className="music-chart-grid">
                                 {toplists.slice(0, 4).map(chart => (
                                     <button key={chart.id} className="music-chart-card" onClick={() => onOpenPlaylist(chart)}>
@@ -641,7 +641,7 @@ function RecommendTab({ formatTime, onPlayNetease, onPlayAll, onGoSearch, onOpen
 
                     {/* Hot searches */}
                     {hotSearches.length > 0 && (
-                        <MusicSection title="热搜" action="实时">
+                        <MusicSection title="Tren" action="Real-time">
                             <div className="music-hot-list">
                                 {hotSearches.slice(0, 8).map((item, idx) => (
                                     <button key={`${item.keyword}-${idx}`} className="music-hot-item" onClick={() => searchNetease(item.keyword, 1).then(result => result[0] && onPlayNetease(result[0]))}>
@@ -676,19 +676,19 @@ function DailySongsPage({ songs, player, formatTime, onPlayNetease, onPlayAll }:
                     <span className="music-rail-count">{today.getMonth() + 1} / {today.getDate()}</span>
                 </div>
                 <div className="music-pl-hero-info">
-                    <div className="music-pl-hero-name">每日推荐</div>
+                    <div className="music-pl-hero-name">Rekomendasi Harian</div>
                     <div className="music-pl-hero-meta">
-                        <span>根据你的口味生成</span>
-                        <span>{songs.length} 首</span>
+                        <span>Dibuat berdasarkan selera musikmu</span>
+                        <span>{songs.length} lagu</span>
                     </div>
-                    <div className="music-pl-hero-tags"><span>每天 6:00 更新</span></div>
+                    <div className="music-pl-hero-tags"><span>Diperbarui setiap hari pukul 6:00</span></div>
                 </div>
             </div>
             <div className="music-playlist-detail-header">
                 <button className="music-playlist-play-all" onClick={() => onPlayAll(songs)}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                    <span>播放全部</span>
-                    <i>{songs.length}首</i>
+                    <span>Putar Semua</span>
+                    <i>{songs.length}{" "}lagu</i>
                 </button>
             </div>
             <div className="music-list">
@@ -816,11 +816,11 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
         try {
             const likeTracks = await getPlaylistTracks(likePlaylist.id);
             const seed = likeTracks[0];
-            if (!seed) { onToast("喜欢列表是空的，先收藏几首歌"); return; }
+            if (!seed) { onToast("Daftar favorit kosong, tambahkan beberapa lagu dulu"); return; }
             const smart = await getIntelligenceList(seed.id, likePlaylist.id);
-            if (smart.length === 0) { onToast("心动模式接口不可用"); return; }
+            if (smart.length === 0) { onToast("Mode Favorit tidak tersedia"); return; }
             onPlayAll([seed, ...smart.filter(track => track.id !== seed.id)]);
-            onToast("心动模式已开启");
+            onToast("Mode Favorit diaktifkan");
         } finally {
             setHeartBusy(false);
         }
@@ -848,16 +848,16 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
 
     const playAlbum = async (album: NeteaseAlbumSub) => {
         const tracks = await getAlbumTracks(album.id);
-        if (tracks.length === 0) { onToast("专辑曲目拉取失败"); return; }
+        if (tracks.length === 0) { onToast("Gagal memuat lagu album"); return; }
         onPlayAll(tracks);
-        onToast("播放专辑「" + album.name + "」");
+        onToast("Memutar album \"" + album.name + "」");
     };
 
     const statItems: Array<{ label: string; value: string }> = [];
-    if (typeof userDetail?.follows === "number") statItems.push({ label: "关注", value: String(userDetail.follows) });
-    if (typeof userDetail?.followeds === "number") statItems.push({ label: "粉丝", value: String(userDetail.followeds) });
+    if (typeof userDetail?.follows === "number") statItems.push({ label: "fokus pada", value: String(userDetail.follows) });
+    if (typeof userDetail?.followeds === "number") statItems.push({ label: "penggemar", value: String(userDetail.followeds) });
     if (userDetail?.level) statItems.push({ label: "", value: "Lv." + userDetail.level });
-    if (userDetail?.listenSongs) statItems.push({ label: "首", value: userDetail.listenSongs.toLocaleString() });
+    if (userDetail?.listenSongs) statItems.push({ label: "lagu", value: userDetail.listenSongs.toLocaleString() });
 
     return (
         <div className="music-discovery music-mine">
@@ -865,9 +865,9 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
             <div className="music-mine-hero">
                 <div className="music-mine-hero-body">
                     <div className="music-mine-ava">
-                        {userDetail?.avatarUrl ? <img src={userDetail.avatarUrl} alt="" /> : <span>{(userDetail?.nickname || "我").slice(0, 1)}</span>}
+                        {userDetail?.avatarUrl ? <img src={userDetail.avatarUrl} alt="" /> : <span>{(userDetail?.nickname || "SAYA").slice(0, 1)}</span>}
                     </div>
-                    <div className="music-mine-name">{userDetail?.nickname || "未登录"}</div>
+                    <div className="music-mine-name">{userDetail?.nickname || "Belum masuk"}</div>
                     {userDetail?.signature && <div className="music-mine-sig">{userDetail.signature}</div>}
                     {statItems.length > 0 && (
                         <div className="music-mine-stats">
@@ -879,19 +879,19 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
                     <div className="music-mine-chips">
                         <button onClick={() => { setMineTab("music"); setMineSub("recent"); }}>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-                            最近
+                            {" "}Terbaru
                         </button>
                         <button onClick={onGoLocal}>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v10" /><path d="m8 9 4 4 4-4" /><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
-                            本地
+                            {" "}Lokal
                         </button>
                         <button onClick={() => { setMineTab("music"); setMineSub("created"); }}>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h13" /><path d="M3 12h9" /><path d="M3 18h6" /><circle cx="17.5" cy="17" r="2.5" /><path d="M20 17V9l3-1" /></svg>
-                            歌单
+                            {" "}Daftar putar
                         </button>
                         <button onClick={onOpenSettings}>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 21v-6" /><path d="M5 11V3" /><path d="M12 21v-9" /><path d="M12 8V3" /><path d="M19 21v-4" /><path d="M19 13V3" /><path d="M3 15h4" /><path d="M10 8h4" /><path d="M17 17h4" /></svg>
-                            设置
+                            {" "}Pengaturan
                         </button>
                     </div>
                 </div>
@@ -912,43 +912,43 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
             {/* 顶层 tabs：播客/笔记拿不到内容就不出现 */}
             {(djRadios.length > 0 || userEvents.length > 0) && (
                 <div className="music-mine-tabs">
-                    <button {...(mineTab === "music" ? { "data-active": "" } : {})} onClick={() => setMineTab("music")}>音乐</button>
-                    {djRadios.length > 0 && <button {...(mineTab === "podcast" ? { "data-active": "" } : {})} onClick={() => setMineTab("podcast")}>播客</button>}
-                    {userEvents.length > 0 && <button {...(mineTab === "note" ? { "data-active": "" } : {})} onClick={() => setMineTab("note")}>笔记</button>}
+                    <button {...(mineTab === "music" ? { "data-active": "" } : {})} onClick={() => setMineTab("music")}>musik</button>
+                    {djRadios.length > 0 && <button {...(mineTab === "podcast" ? { "data-active": "" } : {})} onClick={() => setMineTab("podcast")}>Podcast</button>}
+                    {userEvents.length > 0 && <button {...(mineTab === "note" ? { "data-active": "" } : {})} onClick={() => setMineTab("note")}>Catatan</button>}
                 </div>
             )}
 
             {mineTab === "music" && (
                 <>
                     <div className="music-mine-subtabs">
-                        <button {...(mineSub === "recent" ? { "data-active": "" } : {})} onClick={() => setMineSub("recent")}>近期</button>
-                        <button {...(mineSub === "created" ? { "data-active": "" } : {})} onClick={() => setMineSub("created")}>创建<sup>{createdPlaylists.length + (likePlaylist ? 1 : 0)}</sup></button>
-                        {collectedPlaylists.length > 0 && <button {...(mineSub === "collected" ? { "data-active": "" } : {})} onClick={() => setMineSub("collected")}>收藏<sup>{collectedPlaylists.length}</sup></button>}
-                        {subAlbums.length > 0 && <button {...(mineSub === "album" ? { "data-active": "" } : {})} onClick={() => setMineSub("album")}>专辑<sup>{subAlbums.length}</sup></button>}
+                        <button {...(mineSub === "recent" ? { "data-active": "" } : {})} onClick={() => setMineSub("recent")}>Terbaru</button>
+                        <button {...(mineSub === "created" ? { "data-active": "" } : {})} onClick={() => setMineSub("created")}>membuat{" "}<sup>{createdPlaylists.length + (likePlaylist ? 1 : 0)}</sup></button>
+                        {collectedPlaylists.length > 0 && <button {...(mineSub === "collected" ? { "data-active": "" } : {})} onClick={() => setMineSub("collected")}>Favorit{" "}<sup>{collectedPlaylists.length}</sup></button>}
+                        {subAlbums.length > 0 && <button {...(mineSub === "album" ? { "data-active": "" } : {})} onClick={() => setMineSub("album")}>Album{" "}<sup>{subAlbums.length}</sup></button>}
                     </div>
 
                     {mineSub === "recent" && (
                         <>
                             {topSongs.length > 0 && (
                                 <div className="music-week-card">
-                                    <div className="music-week-eyebrow">听歌周报</div>
+                                    <div className="music-week-eyebrow">Laporan Musik Mingguan</div>
                                     <div className="music-week-big">
-                                        本周听了 <em>{totalPlays}</em> 次{estimatedHours >= 0.1 ? <>，约 <em>{Math.round(estimatedHours * 10) / 10}</em> 小时</> : null}
+                                        Didengarkan minggu ini <em>{totalPlays}</em> kali{" "}{estimatedHours >= 0.1 ? <>sekitar <em>{Math.round(estimatedHours * 10) / 10}</em> Jam</> : null}
                                     </div>
-                                    {topArtist && <div className="music-week-sub">最常听：{topArtist}</div>}
+                                    {topArtist && <div className="music-week-sub">Paling sering didengarkan:{" "}{topArtist}</div>}
                                     <div className="music-week-bars">
                                         {topSongs.map(r => (
-                                            <div key={r.song.id} className="music-week-bar" title={r.song.name + " · " + r.playCount + "次"} onClick={() => onPlayNetease(r.song)}>
+                                            <div key={r.song.id} className="music-week-bar" title={r.song.name + " · " + r.playCount + "kali"} onClick={() => onPlayNetease(r.song)}>
                                                 <i style={{ height: Math.max(12, Math.round(r.playCount / maxPlay * 100)) + "%" }} />
                                                 <span>{r.song.name.slice(0, 4)}</span>
                                             </div>
                                         ))}
                                     </div>
-                                    <div className="music-week-note">时长按播放次数 × 歌曲长度估算</div>
+                                    <div className="music-week-note">Durasi diperkirakan dari jumlah pemutaran × panjang lagu</div>
                                 </div>
                             )}
                             {recentList.length > 0 ? (
-                                <MusicSection title="最近播放" action={recentList.length + " 首"}>
+                                <MusicSection title="Baru diputar" action={recentList.length + " lagu"}>
                                     <div className="music-list music-list-compact">
                                         {recentList.slice(0, 30).map((song, idx) => (
                                             <NeteaseSongRow key={song.id + "_" + idx} song={song} index={idx} formatTime={formatTime} onPlay={onPlayNetease} />
@@ -956,7 +956,7 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
                                     </div>
                                 </MusicSection>
                             ) : (
-                                <div className="music-empty"><div className="music-empty-text">还没有播放记录</div></div>
+                                <div className="music-empty"><div className="music-empty-text">Belum ada riwayat pemutaran</div></div>
                             )}
                         </>
                     )}
@@ -972,7 +972,7 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
                                     <div className="music-mine-pl-info">
                                         <div className="music-mine-pl-name">{likePlaylist.name}</div>
                                         <div className="music-mine-pl-meta">
-                                            {likePlaylist.trackCount} 首{typeof likePlaylist.playCount === "number" ? " · " + formatMusicCount(likePlaylist.playCount) + "次播放" : ""}
+                                            {likePlaylist.trackCount} lagu{" "}{typeof likePlaylist.playCount === "number" ? " · " + formatMusicCount(likePlaylist.playCount) + "kali diputar" : ""}
                                         </div>
                                     </div>
                                     <button
@@ -980,7 +980,7 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
                                         disabled={heartBusy}
                                         onClick={e => { e.stopPropagation(); void startHeartMode(); }}
                                     >
-                                        {heartBusy ? "..." : "♥ 心动模式"}
+                                        {heartBusy ? "..." : "♥ Mode Favorit"}
                                     </button>
                                 </div>
                             )}
@@ -1007,7 +1007,7 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
                                     </div>
                                     <div className="music-mine-pl-info">
                                         <div className="music-mine-pl-name">{album.name}</div>
-                                        <div className="music-mine-pl-meta">{album.artist}{album.size ? " · " + album.size + " 首" : ""}</div>
+                                        <div className="music-mine-pl-meta">{album.artist}{album.size ? " · " + album.size + " lagu" : ""}</div>
                                     </div>
                                 </div>
                             ))}
@@ -1027,7 +1027,7 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
                                 <div className="music-mine-pl-info">
                                     <div className="music-mine-pl-name">{radio.name}</div>
                                     <div className="music-mine-pl-meta">
-                                        {radio.dj}{radio.programCount ? " · " + radio.programCount + " 期" : ""}{radio.lastProgramName ? " · 最新：" + radio.lastProgramName : ""}
+                                        {radio.dj}{radio.programCount ? " · " + radio.programCount + " Episode" : ""}{radio.lastProgramName ? " · Terbaru:" + radio.lastProgramName : ""}
                                     </div>
                                 </div>
                             </div>
@@ -1039,7 +1039,7 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
                                             <span className="music-mine-ep-meta">{formatTime(program.duration / 1000)}</span>
                                         </div>
                                     ))}
-                                    {!radioPrograms[radio.id] && <div className="music-mine-ep-row music-mine-ep-loading">加载节目...</div>}
+                                    {!radioPrograms[radio.id] && <div className="music-mine-ep-row music-mine-ep-loading">Memuat acara...</div>}
                                 </div>
                             )}
                         </div>
@@ -1069,7 +1069,7 @@ function MineTab({ player, formatTime, onPlayNetease, onPlayAll, activePlaylist,
             )}
 
             {playlists.length === 0 && !loading && (
-                <div className="music-empty"><div className="music-empty-text">没有云端歌单，请先在设置中登录网易云账号</div></div>
+                <div className="music-empty"><div className="music-empty-text">Tidak ada playlist cloud, silakan masuk ke akun NetEase Cloud di pengaturan</div></div>
             )}
         </div>
     );
@@ -1084,7 +1084,7 @@ function MinePlaylistRow({ playlist, onOpen }: { playlist: NeteasePlaylist; onOp
             <div className="music-mine-pl-info">
                 <div className="music-mine-pl-name">{playlist.name}</div>
                 <div className="music-mine-pl-meta">
-                    {playlist.trackCount} 首{typeof playlist.playCount === "number" ? " · " + formatMusicCount(playlist.playCount) + "次播放" : ""}
+                    {playlist.trackCount} lagu{" "}{typeof playlist.playCount === "number" ? " · " + formatMusicCount(playlist.playCount) + "kali diputar" : ""}
                 </div>
             </div>
         </div>
@@ -1191,12 +1191,12 @@ function SongList({ tracks, player, formatTime, onDelete, onPlay }: {
             {deleteTarget && (
                 <div className="music-settings-modal-overlay" onClick={() => setDeleteTarget(null)}>
                     <div className="music-settings-modal-dialog music-confirm-dialog" onClick={e => e.stopPropagation()}>
-                        <div className="music-settings-header"><h2>删除确认</h2></div>
+                        <div className="music-settings-header"><h2>Konfirmasi Hapus</h2></div>
                         <div className="music-settings-body">
-                            <div className="music-confirm-text">确定删除「{deleteTarget.title}」吗？</div>
+                            <div className="music-confirm-text">Yakin ingin menghapus "{" "}{deleteTarget.title}{" "}"?</div>
                             <div className="music-settings-actions">
-                                <button className="music-settings-btn" onClick={() => setDeleteTarget(null)}>取消</button>
-                                <button className="music-settings-btn music-settings-btn-danger" onClick={(e) => { onDelete(deleteTarget.id, e); setDeleteTarget(null); }}>删除</button>
+                                <button className="music-settings-btn" onClick={() => setDeleteTarget(null)}>Batal</button>
+                                <button className="music-settings-btn music-settings-btn-danger" onClick={(e) => { onDelete(deleteTarget.id, e); setDeleteTarget(null); }}>Hapus</button>
                             </div>
                         </div>
                     </div>
@@ -1232,12 +1232,12 @@ function OnlineSearchTab({ player, formatTime, onPlayNetease }: {
             <div className="music-search-bar">
                 <input
                     className="music-search-input"
-                    placeholder="搜索歌曲、歌手..."
+                    placeholder="Cari lagu, artis..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && doSearch()}
                 />
-                <button className="music-search-btn" onClick={doSearch} disabled={searching} title="搜索">
+                <button className="music-search-btn" onClick={doSearch} disabled={searching} title="mencari">
                     {searching ? (
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="music-spin">
                             <line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
@@ -1270,13 +1270,13 @@ function OnlineSearchTab({ player, formatTime, onPlayNetease }: {
                     ))}
                 </div>
             ) : searching ? (
-                <div className="music-empty"><div className="music-empty-text">搜索中...</div></div>
+                <div className="music-empty"><div className="music-empty-text">Mencari...</div></div>
             ) : (
                 <div className="music-empty">
                     <div className="music-empty-icon">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
                     </div>
-                    <div className="music-empty-text">搜索网易云音乐</div>
+                    <div className="music-empty-text">Cari Musik NetEase</div>
                 </div>
             )}
         </div>
@@ -1389,7 +1389,7 @@ function PlaylistsTab({ player, formatTime, onPlayNetease, onPlayAll, activePlay
                         <div className="music-pl-hero-name">{activePlaylist.name}</div>
                         <div className="music-pl-hero-meta">
                             {(detail?.creator || activePlaylist.creator) && <span>{detail?.creator || activePlaylist.creator}</span>}
-                            <span>{detail?.trackCount || activePlaylist.trackCount} 首</span>
+                            <span>{detail?.trackCount || activePlaylist.trackCount} lagu</span>
                         </div>
                         {(detail?.tags?.length ?? 0) > 0 && (
                             <div className="music-pl-hero-tags">
@@ -1405,8 +1405,8 @@ function PlaylistsTab({ player, formatTime, onPlayNetease, onPlayAll, activePlay
                     {tracks.length > 0 && (
                         <button className="music-playlist-play-all" onClick={() => onPlayAll(tracks)}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                            <span>播放全部</span>
-                            <i>{tracks.length}首</i>
+                            <span>Putar Semua</span>
+                            <i>{tracks.length}{" "}lagu</i>
                         </button>
                     )}
                     <button
@@ -1414,18 +1414,18 @@ function PlaylistsTab({ player, formatTime, onPlayNetease, onPlayAll, activePlay
                         {...(isSubscribed ? { "data-on": "" } : {})}
                         onClick={handleCollect}
                         disabled={subscribing}
-                        title={isSubscribed ? "取消收藏" : "收藏歌单"}
+                        title={isSubscribed ? "Batal ke Favorit" : "Favoritkan Playlist"}
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill={isSubscribed ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z" /></svg>
-                        {detail?.subscribedCount ? formatMusicCount(detail.subscribedCount + subDelta) : (isSubscribed ? "已收藏" : "收藏")}
+                        {detail?.subscribedCount ? formatMusicCount(detail.subscribedCount + subDelta) : (isSubscribed ? "Disimpan" : "Favorit")}
                     </button>
-                    <button className="music-pl-chip" onClick={() => setShowComments(true)} title="查看评论">
+                    <button className="music-pl-chip" onClick={() => setShowComments(true)} title="Lihat Komentar">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.5-4.3A8.5 8.5 0 1 1 21 12z" /></svg>
-                        {detail?.commentCount ? formatMusicCount(detail.commentCount) : "评论"}
+                        {detail?.commentCount ? formatMusicCount(detail.commentCount) : "Komentar"}
                     </button>
                 </div>
                 {loadingTracks ? (
-                    <div className="music-empty"><div className="music-empty-text">加载中...</div></div>
+                    <div className="music-empty"><div className="music-empty-text">memuat...</div></div>
                 ) : (
                     <div className="music-list">
                         {tracks.map((r, idx) => {
@@ -1456,7 +1456,7 @@ function PlaylistsTab({ player, formatTime, onPlayNetease, onPlayAll, activePlay
                     songId={activePlaylist.id}
                     resType={2}
                     title={activePlaylist.name}
-                    artist={detail?.creator || activePlaylist.creator || "歌单"}
+                    artist={detail?.creator || activePlaylist.creator || "Daftar putar"}
                     coverUrl={detail?.coverUrl || activePlaylist.coverUrl}
                     onClose={() => setShowComments(false)}
                 />
@@ -1469,14 +1469,14 @@ function PlaylistsTab({ player, formatTime, onPlayNetease, onPlayAll, activePlay
     return (
         <div className="music-playlists">
             {loading ? (
-                <div className="music-empty"><div className="music-empty-text">加载歌单...</div></div>
+                <div className="music-empty"><div className="music-empty-text">Memuat playlist...</div></div>
             ) : playlists.length === 0 ? (
                 <div className="music-empty">
                     <div className="music-empty-icon">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round"><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M8 12h8M8 16h5" /></svg>
                     </div>
-                    <div className="music-empty-text">没有歌单</div>
-                    <div className="music-empty-text" style={{ fontSize: "calc(11px*var(--app-text-scale,1))", opacity: 0.5 }}>请先在设置中登录网易云账号</div>
+                    <div className="music-empty-text">Tidak ada playlist</div>
+                    <div className="music-empty-text" style={{ fontSize: "calc(11px*var(--app-text-scale,1))", opacity: 0.5 }}>Silakan masuk ke akun NetEase Cloud terlebih dahulu di pengaturan</div>
                 </div>
             ) : (
                 <div className="music-playlist-grid">
@@ -1542,7 +1542,7 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
                 setPlayerUrlDraft("");
             }
         } catch (e) {
-            setBgMsg(e instanceof Error ? e.message : "图片处理失败");
+            setBgMsg(e instanceof Error ? e.message : "Gagal memproses gambar");
         }
         if (bgFileRef.current) bgFileRef.current.value = "";
         if (playerFileRef.current) playerFileRef.current.value = "";
@@ -1551,7 +1551,7 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
     const handleBgUrl = (target: "app" | "player") => {
         const url = (target === "app" ? bgUrlDraft : playerUrlDraft).trim();
         if (!url) return;
-        if (!/^https?:\/\//.test(url)) { setBgMsg("请输入 http(s) 图片链接"); return; }
+        if (!/^https?:\/\//.test(url)) { setBgMsg("Masukkan tautan gambar http(s)"); return; }
         const secure = url.replace(/^http:\/\//, "https://");
         if (target === "app") applyBg({ ...bg, image: secure });
         else applyBg({ ...bg, playerImage: secure, playerMode: "custom" });
@@ -1603,18 +1603,18 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
     const startQrLogin = async () => {
         const base = config.baseUrl.trim();
         if (!base) return;
-        setQrStatus("获取二维码...");
+        setQrStatus("Mendapatkan kode QR...");
         setQrImg(null);
         if (pollRef.current) clearInterval(pollRef.current);
 
         const key = await getQrKey(base);
-        if (!key) { setQrStatus("获取二维码失败"); return; }
+        if (!key) { setQrStatus("Gagal mendapatkan kode QR"); return; }
         setQrKey(key);
 
         const img = await getQrImage(base, key);
-        if (!img) { setQrStatus("生成二维码失败"); return; }
+        if (!img) { setQrStatus("Gagal membuat kode QR"); return; }
         setQrImg(img);
-        setQrStatus("请用网易云音乐 App 扫码");
+        setQrStatus("Silakan pindai kode QR dengan aplikasi NetEase Cloud Music");
         setQrPolling(true);
 
         pollRef.current = setInterval(async () => {
@@ -1629,15 +1629,15 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
                 setQrPolling(false);
                 setQrImg(null);
                 setQrStatus("");
-                setLoginNickname(res.nickname || "已登录");
+                setLoginNickname(res.nickname || "Sudah masuk");
                 onSaved();
             } else if (res.code === 802) {
-                setQrStatus("已扫码，请在手机上确认");
+                setQrStatus("Dipindai, silakan konfirmasi di ponsel");
             } else if (res.code === 800) {
                 if (pollRef.current) clearInterval(pollRef.current);
                 setQrPolling(false);
                 setQrImg(null);
-                setQrStatus("二维码已过期，请重新获取");
+                setQrStatus("Kode QR kedaluwarsa, silakan ambil ulang");
             }
             // 801 = waiting, do nothing
         }, 2000);
@@ -1658,7 +1658,7 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
     return (
         <div className="music-settings">
             <div className="music-settings-header">
-                <h2>设置</h2>
+                <h2>Pengaturan</h2>
                 <button className="music-settings-close" onClick={onBack}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                 </button>
@@ -1666,8 +1666,8 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
 
             <div className="music-settings-body">
                 <div className="music-settings-section">
-                    <div className="music-settings-label">网易云 API 地址</div>
-                    <div className="music-settings-hint">默认使用公共服务，也可以改成自己的 NeteaseCloudMusicApi 地址</div>
+                    <div className="music-settings-label">Alamat API NetEase Cloud</div>
+                    <div className="music-settings-hint">Secara default menggunakan layanan publik, Anda juga dapat mengubahnya ke alamat NeteaseCloudMusicApi sendiri</div>
                     <input
                         className="music-settings-input"
                         placeholder="https://your-api.vercel.app"
@@ -1678,10 +1678,10 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
 
                 <div className="music-settings-actions">
                     <button className="music-settings-btn" onClick={handleTest} disabled={testing || !config.baseUrl.trim()}>
-                        {testing ? "测试中..." : "测试连接"}
+                        {testing ? "Menguji..." : "Uji Koneksi"}
                     </button>
                     <button className="music-settings-btn music-settings-btn-primary" onClick={handleSave}>
-                        保存
+                        Simpan
                     </button>
                 </div>
 
@@ -1694,13 +1694,13 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
                 {/* QR Login Section */}
                 {config.baseUrl.trim() && (
                     <div className="music-settings-section music-qr-section">
-                        <div className="music-settings-label">网易云账号登录</div>
-                        <div className="music-settings-hint">登录后可播放 VIP 歌曲（需扫码）</div>
+                        <div className="music-settings-label">Masuk Akun NetEase Cloud</div>
+                        <div className="music-settings-hint">Masuk untuk memutar lagu VIP (perlu pindai kode QR)</div>
 
                         {loginNickname ? (
                             <div className="music-qr-logged">
                                 <span className="music-qr-nickname">{loginNickname}</span>
-                                <span className="music-qr-badge">已登录</span>
+                                <span className="music-qr-badge">Sudah masuk</span>
                             </div>
                         ) : (
                             <>
@@ -1710,7 +1710,7 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
                                         onClick={startQrLogin}
                                         disabled={qrPolling}
                                     >
-                                        {qrPolling ? "等待扫码中..." : "扫码登录"}
+                                        {qrPolling ? "Menunggu pemindaian..." : "Masuk dengan Pindai QR"}
                                     </button>
                                 </div>
 
@@ -1732,15 +1732,15 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
                             className="music-settings-btn"
                             onClick={handleLogout}
                         >
-                            退出登录
+                            Keluar
                         </button>
                     </div>
                 )}
 
                 {/* Custom backgrounds: app pages + player page */}
                 <div className="music-settings-section music-qr-section">
-                    <div className="music-settings-label">App 页面背景</div>
-                    <div className="music-settings-hint">首页/歌单/我的等页面的背景图，上传或粘贴链接即时生效</div>
+                    <div className="music-settings-label">Latar Belakang Halaman App</div>
+                    <div className="music-settings-hint">Gambar latar untuk halaman Beranda/Playlist/Saya, dll., unggah atau tempel tautan agar langsung berlaku</div>
 
                     {bg.image && (
                         <div className="music-bg-preview" style={{ backgroundImage: `url("${bg.image}")` }}>
@@ -1750,25 +1750,25 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
 
                     <input ref={bgFileRef} type="file" accept="image/*" hidden onChange={e => { void handleBgUpload(e.target.files, "app"); }} />
                     <div className="music-settings-actions" style={{ marginTop: 8 }}>
-                        <button className="music-settings-btn" onClick={() => bgFileRef.current?.click()}>上传图片</button>
-                        {bg.image && <button className="music-settings-btn" onClick={() => applyBg({ ...bg, image: "" })}>清除此图</button>}
+                        <button className="music-settings-btn" onClick={() => bgFileRef.current?.click()}>Unggah Gambar</button>
+                        {bg.image && <button className="music-settings-btn" onClick={() => applyBg({ ...bg, image: "" })}>Hapus Gambar ini</button>}
                     </div>
 
                     <div className="music-settings-actions">
                         <input
                             className="music-settings-input"
-                            placeholder="https:// 图片链接"
+                            placeholder="Tautan gambar https://"
                             value={bgUrlDraft}
                             onChange={e => setBgUrlDraft(e.target.value)}
                             onKeyDown={e => e.key === "Enter" && handleBgUrl("app")}
                         />
-                        <button className="music-settings-btn" style={{ flex: "0 0 76px" }} onClick={() => handleBgUrl("app")} disabled={!bgUrlDraft.trim()}>使用</button>
+                        <button className="music-settings-btn" style={{ flex: "0 0 76px" }} onClick={() => handleBgUrl("app")} disabled={!bgUrlDraft.trim()}>Gunakan</button>
                     </div>
 
                     {bg.image && (
                         <>
                             <div className="music-settings-row" style={{ marginTop: 4 }}>
-                                <span className="music-settings-label">背景暗化 {bg.dim}%</span>
+                                <span className="music-settings-label">Penggelapan Latar Belakang {bg.dim}%</span>
                             </div>
                             <input
                                 type="range"
@@ -1783,13 +1783,13 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
                 </div>
 
                 <div className="music-settings-section music-qr-section">
-                    <div className="music-settings-label">播放页背景</div>
-                    <div className="music-settings-hint">全屏播放页可以单独设置背景</div>
+                    <div className="music-settings-label">Latar Belakang Halaman Putar</div>
+                    <div className="music-settings-hint">Halaman pemutaran layar penuh dapat diatur latar belakangnya secara terpisah</div>
 
                     <div className="music-bg-modes">
-                        <button className="music-bg-mode" {...(bg.playerMode === "cover" ? { "data-on": "" } : {})} onClick={() => setPlayerMode("cover")}>封面取色</button>
-                        <button className="music-bg-mode" {...(bg.playerMode === "follow" ? { "data-on": "" } : {})} onClick={() => setPlayerMode("follow")}>跟随App背景</button>
-                        <button className="music-bg-mode" {...(bg.playerMode === "custom" ? { "data-on": "" } : {})} onClick={() => setPlayerMode("custom")}>独立图片</button>
+                        <button className="music-bg-mode" {...(bg.playerMode === "cover" ? { "data-on": "" } : {})} onClick={() => setPlayerMode("cover")}>Ambil Warna dari Sampul</button>
+                        <button className="music-bg-mode" {...(bg.playerMode === "follow" ? { "data-on": "" } : {})} onClick={() => setPlayerMode("follow")}>Ikuti Latar Belakang App</button>
+                        <button className="music-bg-mode" {...(bg.playerMode === "custom" ? { "data-on": "" } : {})} onClick={() => setPlayerMode("custom")}>Gambar Mandiri</button>
                     </div>
 
                     {bg.playerMode === "custom" && (
@@ -1802,25 +1802,25 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
 
                             <input ref={playerFileRef} type="file" accept="image/*" hidden onChange={e => { void handleBgUpload(e.target.files, "player"); }} />
                             <div className="music-settings-actions" style={{ marginTop: 8 }}>
-                                <button className="music-settings-btn" onClick={() => playerFileRef.current?.click()}>上传图片</button>
-                                {bg.playerImage && <button className="music-settings-btn" onClick={() => applyBg({ ...bg, playerImage: "" })}>清除此图</button>}
+                                <button className="music-settings-btn" onClick={() => playerFileRef.current?.click()}>Unggah Gambar</button>
+                                {bg.playerImage && <button className="music-settings-btn" onClick={() => applyBg({ ...bg, playerImage: "" })}>Hapus Gambar ini</button>}
                             </div>
 
                             <div className="music-settings-actions">
                                 <input
                                     className="music-settings-input"
-                                    placeholder="https:// 图片链接"
+                                    placeholder="Tautan gambar https://"
                                     value={playerUrlDraft}
                                     onChange={e => setPlayerUrlDraft(e.target.value)}
                                     onKeyDown={e => e.key === "Enter" && handleBgUrl("player")}
                                 />
-                                <button className="music-settings-btn" style={{ flex: "0 0 76px" }} onClick={() => handleBgUrl("player")} disabled={!playerUrlDraft.trim()}>使用</button>
+                                <button className="music-settings-btn" style={{ flex: "0 0 76px" }} onClick={() => handleBgUrl("player")} disabled={!playerUrlDraft.trim()}>Gunakan</button>
                             </div>
 
                             {bg.playerImage && (
                                 <>
                                     <div className="music-settings-row" style={{ marginTop: 4 }}>
-                                        <span className="music-settings-label">背景暗化 {bg.playerDim}%</span>
+                                        <span className="music-settings-label">Penggelapan Latar Belakang {bg.playerDim}%</span>
                                     </div>
                                     <input
                                         type="range"
@@ -1837,7 +1837,7 @@ function MusicSettingsTab({ onBack, onSaved }: { onBack: () => void; onSaved: ()
 
                     {(bg.image || bg.playerImage) && (
                         <div className="music-settings-actions" style={{ marginTop: 8 }}>
-                            <button className="music-settings-btn" onClick={handleBgClear}>全部恢复默认背景</button>
+                            <button className="music-settings-btn" onClick={handleBgClear}>Pulihkan Semua Latar Belakang Default</button>
                         </div>
                     )}
                     {bgMsg && <div className="music-qr-status">{bgMsg}</div>}
@@ -1867,8 +1867,8 @@ function writeMusicCache<T>(key: string, data: T): void {
 
 function formatMusicCount(value: number): string {
     if (!Number.isFinite(value)) return "0";
-    if (value >= 100000000) return `${Math.round(value / 10000000) / 10}亿`;
-    if (value >= 10000) return `${Math.round(value / 1000) / 10}万`;
+    if (value >= 100000000) return `${Math.round(value / 10000000) / 10} Ratusan Juta`;
+    if (value >= 10000) return `${Math.round(value / 1000) / 10} ribu`;
     return String(value);
 }
 
@@ -1892,19 +1892,19 @@ function MusicCssEditor({ onClose, onSave }: { onClose: () => void; onSave: (css
     return (
         <div className="music-settings">
             <div className="music-settings-header">
-                <h2>自定义样式</h2>
+                <h2>Gaya Kustom</h2>
                 <button className="music-settings-close" onClick={onClose}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                 </button>
             </div>
             <div className="music-settings-body">
-                <div className="music-settings-hint">输入 CSS 代码，覆盖音乐页面任意样式</div>
+                <div className="music-settings-hint">Masukkan kode CSS untuk menimpa gaya apa pun di halaman musik</div>
                 <textarea
                     className="music-settings-input"
                     style={{ height: 280, resize: "none", fontFamily: "'SF Mono', 'Menlo', 'Monaco', monospace", fontSize: "calc(13px*var(--app-text-scale,1))", lineHeight: 1.6, padding: "12px 14px", whiteSpace: "pre-wrap", wordBreak: "break-all" }}
                     value={css}
                     onChange={e => setCss(e.target.value)}
-                    placeholder="/* 在此输入自定义 CSS... */"
+                    placeholder="/* Masukkan CSS kustom di sini... */"
                     spellCheck={false}
                     autoCapitalize="off"
                     autoCorrect="off"
@@ -1923,9 +1923,9 @@ function MusicCssEditor({ onClose, onSave }: { onClose: () => void; onSave: (css
                       inputBorder: "var(--c-music-surface-solid, rgba(255,255,255,0.12))",
                       accent: "var(--c-music-accent, #b49de8)",
                     }} />
-                    <button className="music-settings-btn" onClick={() => setCss(MUSIC_CSS_EXAMPLE)}>示例</button>
-                    <button className="music-settings-btn" onClick={() => setCss("")}>清空</button>
-                    <button className="music-settings-btn music-settings-btn-primary" onClick={handleSave}>保存</button>
+                    <button className="music-settings-btn" onClick={() => setCss(MUSIC_CSS_EXAMPLE)}>Contoh</button>
+                    <button className="music-settings-btn" onClick={() => setCss("")}>Jernih</button>
+                    <button className="music-settings-btn music-settings-btn-primary" onClick={handleSave}>Simpan</button>
                 </div>
             </div>
         </div>

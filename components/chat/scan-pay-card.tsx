@@ -13,7 +13,7 @@ export function ScanPayCard({ url }: { url: string }) {
   const [qr, setQr] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const isAlipay = /^alipays?:/i.test(url);
-  const wallet = isAlipay ? "支付宝" : "微信";
+  const wallet = isAlipay ? "Alipay" : "Wechat wechat";
 
   useEffect(() => {
     let alive = true;
@@ -35,18 +35,18 @@ export function ScanPayCard({ url }: { url: string }) {
 
   return (
     <div className="scan-pay-card">
-      <div className="scan-pay-title">{wallet}支付</div>
+      <div className="scan-pay-title">{wallet}{" "}membayar</div>
       {qr ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="scan-pay-qr" src={qr} alt={`${wallet}支付二维码`} draggable={false} />
+        <img className="scan-pay-qr" src={qr} alt={`${wallet} Bayar kode QR`} draggable={false} />
       ) : (
-        <div className="scan-pay-qr scan-pay-qr-fallback">二维码生成失败</div>
+        <div className="scan-pay-qr scan-pay-qr-fallback">Pembuatan kode QR gagal</div>
       )}
-      <div className="scan-pay-hint">用另一台设备打开{wallet}扫码，或长按二维码识别</div>
+      <div className="scan-pay-hint">Buka dengan perangkat lain{" "}{wallet}{" "}Pindai kodenya, atau tekan lama kode QR untuk mengidentifikasi</div>
       <div className="scan-pay-actions">
-        <a className="scan-pay-btn scan-pay-btn-primary" href={url}>打开{wallet}</a>
+        <a className="scan-pay-btn scan-pay-btn-primary" href={url}>Membuka{" "}{wallet}</a>
         <button type="button" className="scan-pay-btn" onClick={copy}>
-          {copied ? "已复制" : "复制支付码"}
+          {copied ? "Disalin" : "Salin kode pembayaran"}
         </button>
       </div>
     </div>

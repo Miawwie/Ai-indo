@@ -66,8 +66,8 @@ export async function POST(req: NextRequest) {
     const input = await req.json() as ModelListRequest;
     const apiKey = input.apiKey?.trim();
     const baseUrl = input.baseUrl?.trim();
-    if (!apiKey) return NextResponse.json({ error: "缺少 API Key" }, { status: 400 });
-    if (!baseUrl) return NextResponse.json({ error: "缺少 Base URL" }, { status: 400 });
+    if (!apiKey) return NextResponse.json({ error: "Kunci API tidak ada" }, { status: 400 });
+    if (!baseUrl) return NextResponse.json({ error: "URL Basis Hilang" }, { status: 400 });
 
     const res = await externalFetch(buildModelsUrl(baseUrl), {
       method: "GET",
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     });
     const text = await res.text();
     if (!res.ok) {
-      return NextResponse.json({ error: `模型列表 API 错误 ${res.status}: ${text.slice(0, 400)}` }, { status: 502 });
+      return NextResponse.json({ error: `Kesalahan API daftar model ${res.status}: ${text.slice(0, 400)}` }, { status: 502 });
     }
 
     const parsed = JSON.parse(text);

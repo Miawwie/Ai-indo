@@ -533,7 +533,7 @@ function ModelLoadingPlaceholder({ obj }: { obj: SceneObject }) {
         <meshBasicMaterial color="#f5c668" transparent opacity={0.28} side={THREE.DoubleSide} />
       </mesh>
       <Html center distanceFactor={8} position={[0, 0.45, 0]}>
-        <div className="wb-model-loading-label">正在加载 {obj.name}</div>
+        <div className="wb-model-loading-label">Memuat {obj.name}</div>
       </Html>
     </group>
   );
@@ -761,7 +761,7 @@ export default function SceneViewport({
               onPlace={handleClickGround}
               onTransformEnd={onTransformEnd}
               onLoaded={handleModelLoaded}
-              characterLabel={obj.characterId ? (characterNameById?.get(obj.characterId) ?? "未知角色") : undefined}
+              characterLabel={obj.characterId ? (characterNameById?.get(obj.characterId) ?? "peran yang tidak diketahui") : undefined}
               onCharacterTap={obj.characterId ? () => onCharacterTap?.(obj.characterId!) : undefined}
               motionEnabled={settings.avatarMotion !== false && motionQuota.has(obj.id)}
             />
@@ -772,15 +772,15 @@ export default function SceneViewport({
 
       {placingModel && (
         <div className="wb-placing-hint">
-          点击地面放置「{placingModel.name}」· 按 Esc 取消
+          Klik tanah untuk menempatkan "{" "}{placingModel.name}{" "}" · Tekan Esc untuk batal
         </div>
       )}
       {loadingModelNames.length > 0 && (
         <div className="wb-model-loading-toast" role="status" aria-live="polite">
           <span className="wb-thumb-loading" aria-hidden="true" />
           <span>
-            正在加载「{loadingModelNames[0]}」
-            {loadingModelNames.length > 1 ? ` 等 ${loadingModelNames.length} 个模型` : ""}
+            Memuat "{" "}{loadingModelNames[0]}」
+            {loadingModelNames.length > 1 ? ` Dll ${loadingModelNames.length} model` : ""}
           </span>
         </div>
       )}

@@ -56,11 +56,11 @@ function publicDoc(row: DocRow, viewerId: string) {
 
 function parseData(value: unknown): { ok: true; data: Record<string, unknown> } | { ok: false; error: string } {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return { ok: false, error: "data 必须是对象。" };
+    return { ok: false, error: "data harus berupa objek." };
   }
   const serialized = JSON.stringify(value);
   if (serialized.length > MAX_DATA_CHARS) {
-    return { ok: false, error: `data 过大（上限 ${MAX_DATA_CHARS} 字符）。` };
+    return { ok: false, error: `data terlalu besar (batas atas ${MAX_DATA_CHARS} karakter).` };
   }
   return { ok: true, data: value as Record<string, unknown> };
 }
@@ -68,26 +68,26 @@ function parseData(value: unknown): { ok: true; data: Record<string, unknown> } 
 export async function POST(request: NextRequest) {
   try {
     if (isSelfHostedModeEnabled()) {
-      return NextResponse.json({ ok: false, error: "云端共享数据需要账号系统（联机模式），单机模式暂不支持。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Berbagi data di cloud memerlukan sistem akun (mode online), dan mode mandiri belum didukung." }, { status: 400 });
     }
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "服务端未配置 Supabase。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Supabase tidak dikonfigurasi di server." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "请先登录账号再使用联机功能。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda sebelum menggunakan fungsi online." }, { status: 401 });
     }
     if (account.status === "disabled") {
-      return NextResponse.json({ ok: false, error: "当前账号已被停用。" }, { status: 403 });
+      return NextResponse.json({ ok: false, error: "Akun saat ini telah dinonaktifkan." }, { status: 403 });
     }
 
     const body = await request.json().catch(() => ({})) as Record<string, unknown>;
     const action = String(body.action ?? "").trim();
     const namespace = normalizeNamespace(body.namespace);
     const collection = normalizeCollection(body.collection);
-    if (!namespace) return NextResponse.json({ ok: false, error: "namespace 无效。" }, { status: 400 });
+    if (!namespace) return NextResponse.json({ ok: false, error: "ruang nama tidak valid." }, { status: 400 });
     if (action !== "get" && action !== "delete" && action !== "update" && !collection) {
-      return NextResponse.json({ ok: false, error: "collection 无效（1-60 位字母数字._-）。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Koleksi tidak valid (1-60 karakter alfanumerik._-)." }, { status: 400 });
     }
 
     const nsFilter = `namespace=eq.${encodeSupabaseFilter(namespace)}`;
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       );
       if (!countCheck.ok) return NextResponse.json({ ok: false, error: countCheck.error }, { status: 500 });
       if (countCheck.data.length >= MAX_DOCS_PER_OWNER) {
-        return NextResponse.json({ ok: false, error: `每个账号在本 APP 最多保存 ${MAX_DOCS_PER_OWNER} 条云端数据，请先清理。` }, { status: 429 });
+        return NextResponse.json({ ok: false, error: `Setiap akun paling banyak dapat disimpan di APP ini ${MAX_DOCS_PER_OWNER} Harap bersihkan data cloud terlebih dahulu.` }, { status: 429 });
       }
       const sortKeyRaw = Number(body.sortKey);
       const row = {
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
 
     if (action === "get") {
       const id = String(body.id ?? "").trim();
-      if (!id) return NextResponse.json({ ok: false, error: "缺少 id。" }, { status: 400 });
+      if (!id) return NextResponse.json({ ok: false, error: "Identitas tidak ada." }, { status: 400 });
       const found = await supabaseRestFetch<DocRow[]>(
         `online_cloud_docs?id=eq.${encodeSupabaseFilter(id)}&${nsFilter}&deleted_at=is.null&select=${DOC_COLUMNS}&limit=1`,
       );
@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
 
     if (action === "update" || action === "delete") {
       const id = String(body.id ?? "").trim();
-      if (!id) return NextResponse.json({ ok: false, error: "缺少 id。" }, { status: 400 });
+      if (!id) return NextResponse.json({ ok: false, error: "Identitas tidak ada." }, { status: 400 });
       // 只能动自己的文档
       const ownFilter = `online_cloud_docs?id=eq.${encodeSupabaseFilter(id)}&${nsFilter}&owner_id=eq.${encodeSupabaseFilter(account.id)}&deleted_at=is.null`;
       if (action === "delete") {
@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
       });
       if (!updated.ok) return NextResponse.json({ ok: false, error: updated.error }, { status: 500 });
       const doc = updated.data[0];
-      if (!doc) return NextResponse.json({ ok: false, error: "文档不存在或不属于你。" }, { status: 404 });
+      if (!doc) return NextResponse.json({ ok: false, error: "Dokumen tersebut tidak ada atau bukan milik Anda." }, { status: 404 });
       return NextResponse.json({ ok: true, doc: publicDoc(doc, account.id) });
     }
 
@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, doc: null });
     }
 
-    return NextResponse.json({ ok: false, error: "未知 action。" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Tindakan tidak diketahui." }, { status: 400 });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: formatSupabaseRestError(err) },

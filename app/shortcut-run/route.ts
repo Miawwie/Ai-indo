@@ -34,7 +34,7 @@ function shortcutUrl(
     const failed = new URL(success);
     failed.searchParams.set("status", "failed");
     const cancelled = new URL(failed);
-    cancelled.searchParams.set("errorMessage", "快捷指令已取消。");
+    cancelled.searchParams.set("errorMessage", "Pintasan telah dibatalkan.");
     target.searchParams.set("x-success", success.toString());
     target.searchParams.set("x-error", failed.toString());
     target.searchParams.set("x-cancel", cancelled.toString());
@@ -46,7 +46,7 @@ function shortcutUrl(
 export async function GET(request: Request) {
   try {
     if (!getSupabaseServerConfig()) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const requestUrl = new URL(request.url);
     const commandId = cleanAccountText(requestUrl.searchParams.get("command"), 100);
@@ -78,7 +78,7 @@ export async function GET(request: Request) {
       const update = command.result_mode === "none"
         ? {
             status: "succeeded",
-            result: { text: "快捷指令已启动。" },
+            result: { text: "Pintasan telah diaktifkan." },
             claimed_at: now.toISOString(),
             completed_at: now.toISOString(),
             updated_at: now.toISOString(),

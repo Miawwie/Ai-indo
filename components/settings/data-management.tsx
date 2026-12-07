@@ -192,9 +192,9 @@ function ModulePieChart({ modules, totalBytes }: { modules: ModuleStats[]; total
   let offset = 0;
 
   return (
-    <div className="data-pie-panel" aria-label="模块数据占比">
+    <div className="data-pie-panel" aria-label="Persentase data modul">
       <div className="data-pie-chart">
-        <svg viewBox="0 0 120 120" role="img" aria-label="模块占比饼图">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Diagram lingkaran persentase modul">
           <circle className="data-pie-track" cx="60" cy="60" r={radius} />
           {visibleModules.length > 0 ? visibleModules.map((module) => {
             const length = totalBytes > 0 ? (module.bytes / totalBytes) * circumference : 0;
@@ -218,7 +218,7 @@ function ModulePieChart({ modules, totalBytes }: { modules: ModuleStats[]; total
         </svg>
         <div className="data-pie-center">
           <span>{formatBytes(totalBytes)}</span>
-          <small>总量</small>
+          <small>Total</small>
         </div>
       </div>
       <div className="data-pie-legend">
@@ -244,7 +244,7 @@ function moduleLabel(id: DataModuleId): string {
 }
 
 function formatTime(value?: string): string {
-  if (!value) return "无记录";
+  if (!value) return "Tidak ada catatan";
   try {
     return new Intl.DateTimeFormat("zh-CN", {
       month: "2-digit",
@@ -273,9 +273,9 @@ type RestartNotice = {
 function buildRestartMessage(summary: string): string {
   const standalone = typeof window !== "undefined" && getRuntimePwaDisplayMode() !== "browser";
   const howTo = standalone
-    ? "请彻底关闭应用（从系统后台任务列表里划掉），然后重新打开。"
-    : "请彻底重启应用：点下方按钮，或手动关掉页面重新进入。";
-  return `${summary}\n\n数据已经写进本机，但当前页面还在用重启前的旧缓存运行。${howTo}\n\n在重启之前继续使用，可能让旧缓存把刚导入的数据重新覆盖掉。`;
+    ? "Silakan tutup aplikasi sepenuhnya (geser keluar dari daftar tugas latar belakang sistem), lalu buka kembali."
+    : "Silakan mulai ulang aplikasi sepenuhnya: ketuk tombol di bawah, atau tutup halaman secara manual dan masuk kembali.\\n\\n";
+  return `${summary} Data telah ditulis ke perangkat lokal, tetapi halaman utama masih berjalan menggunakan cache lama sebelum dimulai ulang.\n\n ${howTo} Melanjutkan penggunaan sebelum dimulai ulang dapat menyebabkan cache lama menimpa data yang baru saja diimpor.`;
 }
 
 export function DataManagement({ onNotice }: DataManagementProps) {
@@ -331,14 +331,14 @@ export function DataManagement({ onNotice }: DataManagementProps) {
       const result = await runCloudBackup(cloudConfig, { force: true, excludeMedia: false, onProgress: setCloudProgress });
       setCloudState(loadCloudBackupState());
       if (result.status === "anomaly") {
-        onNotice?.("数据明显变小，已存为待复核备份并保留之前的备份。");
+        onNotice?.("Data tampak jauh lebih kecil, telah disimpan sebagai cadangan untuk ditinjau dan cadangan sebelumnya dipertahankan.");
       } else if (result.status === "skipped") {
-        onNotice?.("数据没有变化，已跳过本次备份。");
+        onNotice?.("Data tidak berubah, pencadangan kali ini dilewati.");
       } else {
-        onNotice?.(`已备份：上传 ${result.uploadedModules} 个模块，${formatBytes(result.totalBytes)}。`);
+        onNotice?.(`Dicadangkan: mengunggah ${result.uploadedModules} modul, ${formatBytes(result.totalBytes)}。`);
       }
     } catch (error) {
-      onNotice?.(error instanceof Error ? error.message : "备份失败。");
+      onNotice?.(error instanceof Error ? error.message : "Pencadangan gagal.");
       setCloudState(loadCloudBackupState());
     } finally {
       setCloudBackingUp(false);
@@ -355,14 +355,14 @@ export function DataManagement({ onNotice }: DataManagementProps) {
       saveCloudBackupConfig(cloudConfig);
       setRestoreList(await listCloudBackups(cloudConfig));
     } catch (error) {
-      onNotice?.(error instanceof Error ? error.message : "读取云端备份列表失败。");
+      onNotice?.(error instanceof Error ? error.message : "Gagal membaca daftar cadangan cloud.");
       setRestoreList([]);
     } finally {
       setRestoreLoading(false);
     }
   };
 
-  const confirmRestore = (pending: PendingCloudRestore) => runAction("恢复中", async () => {
+  const confirmRestore = (pending: PendingCloudRestore) => runAction("Memulihkan", async () => {
     try {
       // Cloud restore is a recovery path: "merge" keeps extra local records, but
       // same-ID conflicts should still prefer the backup so partial/empty local
@@ -375,15 +375,15 @@ export function DataManagement({ onNotice }: DataManagementProps) {
       }
       const restoredCount = result.added + result.overwritten;
       if (restoredCount === 0 && result.errors.length > 0) {
-        throw new Error(`云端恢复失败：${result.errors[0]}`);
+        throw new Error(`Pemulihan cloud gagal: ${result.errors[0]}`);
       }
-      const errorNote = result.errors.length > 0 ? `，${result.errors.length} 项出错` : "";
+      const errorNote = result.errors.length > 0 ? `，${result.errors.length} item bermasalah` : "";
       const errorDetails = result.errors.length > 0
-        ? `\n错误详情：${result.errors.slice(0, 3).join("；")}`
+        ? `\nDetail kesalahan: ${result.errors.slice(0, 3).join("；")}`
         : "";
       setRestartNotice({
-        title: result.errors.length > 0 ? "恢复部分完成，请彻底重启应用" : "恢复完成，请彻底重启应用",
-        summary: `已从云端恢复：新增 ${result.added}，覆盖 ${result.overwritten}，跳过 ${result.skipped}${errorNote}。${errorDetails}`,
+        title: result.errors.length > 0 ? "Pemulihan sebagian selesai, silakan mulai ulang aplikasi sepenuhnya." : "Pemulihan selesai, silakan mulai ulang aplikasi sepenuhnya.",
+        summary: `Dipulihkan dari cloud: Ditambahkan ${result.added} , ditimpa ${result.overwritten} , dilewati ${result.skipped}${errorNote}。${errorDetails}`,
       });
     } finally {
       setCloudProgress(null);
@@ -411,7 +411,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
     () => pendingImport?.manifest.modules.map((module) => ({
       id: module.id,
       label: module.label,
-      meta: `${module.records} 项 · ${formatBytes(module.bytes)}`,
+      meta: `${module.records} item · ${formatBytes(module.bytes)}`,
     })) ?? [],
     [pendingImport],
   );
@@ -424,7 +424,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
   useEffect(() => {
     setPersistSupported(typeof navigator !== "undefined" && Boolean(navigator.storage?.persist));
     void reloadStats().catch((error) => {
-      onNotice?.("读取数据统计失败。");
+      onNotice?.("Gagal membaca statistik data.");
       console.warn("[DataManagement] inspect failed:", error);
     });
   }, [onNotice]);
@@ -436,7 +436,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
       if (message) onNotice?.(message);
       await reloadStats();
     } catch (error) {
-      onNotice?.(error instanceof Error ? error.message : "操作失败，请稍后再试。");
+      onNotice?.(error instanceof Error ? error.message : "Operasi gagal, coba lagi nanti.");
       console.warn("[DataManagement] action failed:", error);
     } finally {
       setBusy(null);
@@ -445,26 +445,26 @@ export function DataManagement({ onNotice }: DataManagementProps) {
 
   const handleExport = (moduleIds: DataModuleId[]) => {
     if (moduleIds.length === 0) {
-      onNotice?.("请选择要导出的模块。");
+      onNotice?.("Silakan pilih modul yang ingin diekspor.");
       return;
     }
     const labels = moduleIds.map(moduleLabel).join("、");
     setConfirmRequest({ type: "export", moduleIds, labels });
   };
 
-  const executeExport = (moduleIds: DataModuleId[]) => runAction("导出中", async () => {
+  const executeExport = (moduleIds: DataModuleId[]) => runAction("Mengekspor", async () => {
     // 本地文件带上云服务连接信息：恢复后云备份直接是通的，不用再走一遍部署
     const { blob, manifest, warnings } = await createBackupBlob(moduleIds, { excludeMedia: cloudConfig.excludeMedia, includeCloudCredentials: true });
-    const note = manifest.mediaExcluded ? "（不含图片/多媒体）" : "";
+    const note = manifest.mediaExcluded ? "(tidak termasuk gambar/multimedia)" : "";
     // 导出侧不静默：数据库打不开 / 关键模块 0 记录必须当面告知，
     // 否则用户会带着一个"看起来成功、实际缺整库"的备份走（用户实报踩坑）
     const warnNote = warnings.length > 0 ? `⚠️ ${warnings.join("；")}` : "";
     if (isIOSBrowser() || isAndroidBrowser()) {
       setPendingExport({ blob, manifest });
-      return `备份文件已生成：${manifest.modules.length} 个模块，${formatBytes(manifest.totalBytes)}${note}。请点“保存备份文件”。${warnNote}`;
+      return `File cadangan telah dibuat: ${manifest.modules.length} modul, ${formatBytes(manifest.totalBytes)}${note} . Ketuk "Simpan file cadangan". ${warnNote}`;
     }
     await downloadBackupBlob(blob, manifest, { disableNativeShare: true });
-    return `已导出 ${manifest.modules.length} 个模块，${formatBytes(manifest.totalBytes)}${note}。${warnNote}`;
+    return `Diekspor ${manifest.modules.length} modul, ${formatBytes(manifest.totalBytes)}${note}。${warnNote}`;
   });
 
   const savePendingExport = async () => {
@@ -474,9 +474,9 @@ export function DataManagement({ onNotice }: DataManagementProps) {
       const useNativeShare = isIOSBrowser();
       await downloadBackupBlob(pendingExport.blob, pendingExport.manifest, useNativeShare ? { nativeShareOnly: true } : { disableNativeShare: true });
       setPendingExport(null);
-      onNotice?.(useNativeShare ? "已打开系统分享，请选择“存储到文件”。" : "已开始下载备份文件。");
+      onNotice?.(useNativeShare ? "Berbagi sistem dibuka, silakan pilih \"Simpan ke File\"." : "Unduhan file cadangan telah dimulai.");
     } catch (error) {
-      onNotice?.(error instanceof Error ? error.message : "无法打开系统分享，请稍后再试。");
+      onNotice?.(error instanceof Error ? error.message : "Tidak dapat membuka berbagi sistem, coba lagi nanti.");
     } finally {
       setExportSaving(false);
     }
@@ -484,48 +484,48 @@ export function DataManagement({ onNotice }: DataManagementProps) {
 
   const handleFileSelected = async (file: File | undefined) => {
     if (!file) return;
-    await runAction("读取备份", async () => {
+    await runAction("Membaca cadangan", async () => {
       const manifest = await readBackupManifest(file);
       setPendingImport({ file, manifest });
       setSelectedImportModules(manifest.modules.map((module) => module.id));
-      return `已读取备份：${manifest.modules.map((module) => module.label).join("、")}`;
+      return `Cadangan dibaca: ${manifest.modules.map((module) => module.label).join("、")}`;
     });
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleImport = (overwrite = false) => {
     if (!pendingImport) {
-      onNotice?.("请先选择备份文件。");
+      onNotice?.("Silakan pilih file cadangan terlebih dahulu.");
       return;
     }
     if (selectedImportModules.length === 0) {
-      onNotice?.("请选择要导入的模块。");
+      onNotice?.("Silakan pilih modul yang akan diimpor.");
       return;
     }
     const labels = selectedImportModules.map(moduleLabel).join("、");
     setConfirmRequest({ type: "import", moduleIds: selectedImportModules, labels, overwrite });
   };
 
-  const executeImport = (moduleIds: DataModuleId[], overwrite = false) => runAction("导入中", async () => {
-    if (!pendingImport) return "请先选择备份文件。";
+  const executeImport = (moduleIds: DataModuleId[], overwrite = false) => runAction("Mengimpor", async () => {
+    if (!pendingImport) return "Silakan pilih file cadangan terlebih dahulu.";
     const result: ImportResult = await importBackupBlob(pendingImport.file, moduleIds, { overwrite });
     const importedCount = result.added + result.overwritten;
     if (importedCount === 0 && result.errors.length > 0) {
-      throw new Error(`导入失败：${result.errors[0]}`);
+      throw new Error(`Impor gagal: ${result.errors[0]}`);
     }
     setPendingImport(null);
-    const summary = `导入完成：新增 ${result.added}，跳过 ${result.skipped}，覆盖 ${result.overwritten}`;
+    const summary = `Impor selesai: Ditambahkan ${result.added} , dilewati ${result.skipped} , ditimpa ${result.overwritten}`;
     const errorNote = result.errors.length > 0
-      ? `，错误 ${result.errors.length} 个${result.errors[0] ? `\n首个错误：${result.errors[0]}` : ""}`
+      ? `，kesalahan ${result.errors.length} 个${result.errors[0] ? `\nKesalahan pertama: ${result.errors[0]}` : ""}`
       : "";
-    setRestartNotice({ title: "导入完成，请彻底重启应用", summary: `${summary}${errorNote}。` });
+    setRestartNotice({ title: "Impor selesai, silakan mulai ulang aplikasi sepenuhnya", summary: `${summary}${errorNote}。` });
   });
 
-  const handlePersist = () => runAction("申请保护", async () => {
-    if (!navigator.storage?.persist) return "当前浏览器不支持持久化存储申请。";
+  const handlePersist = () => runAction("Ajukan Perlindungan", async () => {
+    if (!navigator.storage?.persist) return "Browser saat ini tidak mendukung pengajuan penyimpanan persisten.";
     const ok = await navigator.storage.persist();
     setPersisted(ok);
-    return ok ? "已开启浏览器持久化保护。" : "浏览器未授予持久化保护，可继续使用文件备份。";
+    return ok ? "Perlindungan persisten browser telah diaktifkan." : "Browser tidak memberikan perlindungan persisten, Anda dapat terus menggunakan cadangan file.";
   });
 
   const handlePersistToggle = (next: boolean) => {
@@ -533,26 +533,26 @@ export function DataManagement({ onNotice }: DataManagementProps) {
       void handlePersist();
       return;
     }
-    void runAction("更新保护", async () => "浏览器不允许网页主动关闭持久化保护，请在浏览器的网站设置中撤销或清除站点数据。");
+    void runAction("Perbarui Perlindungan", async () => "Browser tidak mengizinkan halaman web menutup perlindungan persisten secara aktif, silakan cabut atau hapus data situs di pengaturan situs web browser.");
   };
 
   const handleClearSelected = () => {
     if (selectedClearModules.length === 0) {
-      onNotice?.("请选择要清理的模块。");
+      onNotice?.("Silakan pilih modul yang akan dibersihkan.");
       return;
     }
     const labels = selectedClearModules.map(moduleLabel).join("、");
     setConfirmRequest({ type: "clear", moduleIds: selectedClearModules, labels });
   };
 
-  const executeClearSelected = (moduleIds: DataModuleId[]) => runAction("清理中", async () => {
+  const executeClearSelected = (moduleIds: DataModuleId[]) => runAction("Sedang membersihkan", async () => {
     const result = await clearModules(moduleIds);
     setSelectedClearModules([]);
-    const errorNote = result.errors.length > 0 ? `，另有 ${result.errors.length} 个错误` : "";
-    setRestartNotice({ title: "清理完成，请彻底重启应用", summary: `已清理 ${result.removed} 项${errorNote}。` });
+    const errorNote = result.errors.length > 0 ? `，dan lainnya ${result.errors.length} kesalahan` : "";
+    setRestartNotice({ title: "Pembersihan selesai, silakan mulai ulang aplikasi sepenuhnya", summary: `Dibersihkan ${result.removed} item ${errorNote}。` });
   });
 
-  const executeMediaMaintenance = () => runAction("媒体清理中", async () => {
+  const executeMediaMaintenance = () => runAction("Sedang membersihkan media", async () => {
     const result = await runMediaMaintenance({ force: true });
     setMediaState(loadMediaMaintenanceState());
     return formatMediaMaintenanceResult(result);
@@ -566,25 +566,25 @@ export function DataManagement({ onNotice }: DataManagementProps) {
       const stats = await scanStorageSpace((detail) => setSpaceScanDetail(detail));
       setSpaceStats(stats);
     } catch (error) {
-      onNotice?.(error instanceof Error ? error.message : "扫描存储占用失败。");
+      onNotice?.(error instanceof Error ? error.message : "Gagal memindai penggunaan penyimpanan.");
     } finally {
       setSpaceScanning(false);
       setSpaceScanDetail(null);
     }
   };
 
-  const executeStorageClear = (categoryId: StorageCategoryId, label: string, keepDays?: number) => runAction("空间清理中", async () => {
+  const executeStorageClear = (categoryId: StorageCategoryId, label: string, keepDays?: number) => runAction("Sedang membersihkan ruang", async () => {
     const result = await clearStorageCategory(categoryId, { keepDays });
     // 清理完成后自动重扫，让列表反映真实占用（不清空已展示的列表，避免闪烁）
     void rescanStorageSpace(true);
-    return `已清理「${label}」${result.cleared} 项，释放约 ${formatBytes(result.freedBytes)}。`;
+    return `Telah membersihkan " ${label}」${result.cleared} item, membebaskan sekitar ${formatBytes(result.freedBytes)}。`;
   });
 
-  const executeOrphanThemeCleanup = () => runAction("孤儿素材清理中", async () => {
+  const executeOrphanThemeCleanup = () => runAction("Sedang membersihkan aset yatim piatu", async () => {
     const result = await cleanupOrphanThemeAssets();
     setMediaState(loadMediaMaintenanceState());
-    if (result.deletedAssets === 0) return "没有发现确定无引用的主题素材。";
-    return `已删除 ${result.deletedAssets} 个未引用主题素材，预计释放 ${formatBytes(result.freedBytes)}。`;
+    if (result.deletedAssets === 0) return "Tidak ditemukan materi tema yang dipastikan tidak direferensikan.";
+    return `Dihapus ${result.deletedAssets} item materi tema yang belum direferensikan, diperkirakan membebaskan ${formatBytes(result.freedBytes)}。`;
   });
 
   const handleConfirmRequest = () => {
@@ -623,8 +623,8 @@ export function DataManagement({ onNotice }: DataManagementProps) {
             <div className="menu-item data-readonly-item">
               <DataSettingsIcon icon={Database} color={BINDING_ACCENTS.api} />
               <div className="menu-label-group">
-                <span className="menu-label">正在统计</span>
-                <span className="menu-desc">读取本地存储中</span>
+                <span className="menu-label">Sedang menghitung</span>
+                <span className="menu-desc">Sedang membaca penyimpanan lokal</span>
               </div>
             </div>
           )}
@@ -637,8 +637,8 @@ export function DataManagement({ onNotice }: DataManagementProps) {
           <div className="menu-item data-readonly-item">
             <DataSettingsIcon icon={ShieldCheck} color={persisted ? BINDING_ACCENTS.embedding : BINDING_ACCENTS.regex} />
             <div className="menu-label-group">
-              <span className="menu-label">浏览器持久化保护</span>
-              <span className="menu-desc">{persistSupported ? persisted ? "已开启；关闭需到浏览器网站设置中撤销" : "降低被自动清理的概率，但不能替代备份" : "当前浏览器不支持持久化申请，请依赖文件备份"}</span>
+              <span className="menu-label">Perlindungan persisten browser</span>
+              <span className="menu-desc">{persistSupported ? persisted ? "Sudah aktif; untuk menonaktifkan, buka pengaturan situs web browser untuk mencabut" : "Mengurangi kemungkinan pembersihan otomatis, tetapi tidak dapat menggantikan cadangan" : "Browser saat ini tidak mendukung pengajuan persisten, harapandalkan cadangan file"}</span>
             </div>
             <span className="menu-right">
               <Toggle checked={Boolean(persisted)} onChange={handlePersistToggle} disabled={!persistSupported || Boolean(busy && !persisted)} />
@@ -653,8 +653,8 @@ export function DataManagement({ onNotice }: DataManagementProps) {
           <div className="menu-item data-readonly-item">
             <DataSettingsIcon icon={Archive} color={CONTENT_APP_ACCENTS.moments} />
             <div className="menu-label-group">
-              <span className="menu-label">图片/多媒体文件自动压缩及清理</span>
-              <span className="menu-desc">开启后每天最多执行一次：4 天以上压缩聊天、朋友圈、小红书动态图片；7 天以上清理聊天图片、朋友圈/小红书真实图和本地音乐。壁纸、图标、dock、字体等常驻资源不纳入自动清理。</span>
+              <span className="menu-label">Kompresi dan pembersihan otomatis gambar/file multimedia</span>
+              <span className="menu-desc">Setelah diaktifkan, dijalankan maksimal sekali sehari: Mengompres gambar chat, Moments, Xiaohongshu lebih dari 4 hari; membersihkan gambar chat, gambar asli Moments/Xiaohongshu, dan musik lokal lebih dari 7 hari. Sumber daya tetap seperti wallpaper, ikon, dock, dan font tidak termasuk dalam pembersihan otomatis.</span>
             </div>
             <span className="menu-right">
               <Toggle checked={mediaConfig.enabled} onChange={updateMediaMaintenance} disabled={Boolean(busy)} />
@@ -662,11 +662,11 @@ export function DataManagement({ onNotice }: DataManagementProps) {
           </div>
           <div className="menu-item data-readonly-item">
             <div className="menu-label-group">
-              <span className="menu-label">清理状态</span>
+              <span className="menu-label">Status pembersihan</span>
               <span className="menu-desc">
-                {mediaState.lastRunAt ? `上次执行：${formatTime(mediaState.lastRunAt)}。` : "尚未执行。"}
+                {mediaState.lastRunAt ? `Terakhir dijalankan: ${formatTime(mediaState.lastRunAt)}。` : "Belum dijalankan."}
                 {mediaState.lastResult ? formatMediaMaintenanceResult(mediaState.lastResult) : ""}
-                {mediaState.lastError ? ` 最近错误：${mediaState.lastError}` : ""}
+                {mediaState.lastError ? ` Kesalahan terbaru: ${mediaState.lastError}` : ""}
               </span>
             </div>
           </div>
@@ -677,7 +677,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
               onClick={() => setConfirmRequest({ type: "media-maintenance" })}
               disabled={Boolean(busy)}
             >
-              {busy === "媒体清理中" ? <><Loader2 size={16} className="animate-spin" /> 执行中…</> : <><Archive size={16} /> 立即执行</>}
+              {busy === "媒体清理中" ? <><Loader2 size={16} className="animate-spin" /> Sedang berjalan…</> : <><Archive size={16} /> Jalankan sekarang</>}
             </button>
             <button
               type="button"
@@ -685,7 +685,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
               onClick={() => setConfirmRequest({ type: "orphan-theme" })}
               disabled={Boolean(busy)}
             >
-              {busy === "孤儿素材清理中" ? <><Loader2 size={16} className="animate-spin" /> 清理中…</> : <><Trash2 size={16} /> 清理未引用主题素材</>}
+              {busy === "孤儿素材清理中" ? <><Loader2 size={16} className="animate-spin" /> Sedang membersihkan…</> : <><Trash2 size={16} /> Membersihkan materi tema yang belum direferensikan</>}
             </button>
           </div>
         </div>
@@ -697,13 +697,13 @@ export function DataManagement({ onNotice }: DataManagementProps) {
           <div className="menu-item data-readonly-item">
             <DataSettingsIcon icon={HardDrive} color={BINDING_ACCENTS.api} />
             <div className="menu-label-group">
-              <span className="menu-label">存储空间占用</span>
+              <span className="menu-label">Penggunaan Ruang Penyimpanan</span>
               <span className="menu-desc">
                 {spaceScanning
-                  ? (spaceScanDetail ?? "扫描中…")
+                  ? (spaceScanDetail ?? "Memindai…")
                   : spaceStats
-                    ? `共约 ${formatBytes(spaceStats.reduce((sum, item) => sum + item.bytes, 0))}，按内容类别列出，可单独清理`
-                    : "按图片、语音、音乐等内容类别统计占用，看得懂再清理"}
+                    ? `Total sekitar ${formatBytes(spaceStats.reduce((sum, item) => sum + item.bytes, 0))} , dikategorikan berdasarkan konten, dapat dibersihkan secara terpisah`
+                    : "Statistik penggunaan berdasarkan kategori seperti gambar, suara, musik, bersihkan dengan jelas"}
               </span>
             </div>
             <div className="menu-right data-inline-actions">
@@ -713,7 +713,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                 onClick={() => void rescanStorageSpace()}
                 disabled={spaceScanning || Boolean(busy)}
               >
-                {spaceScanning ? <Loader2 size={14} className="animate-spin" /> : spaceStats ? "重新扫描" : "扫描占用"}
+                {spaceScanning ? <Loader2 size={14} className="animate-spin" /> : spaceStats ? "Pindai Ulang" : "Pindai Penggunaan"}
               </button>
             </div>
           </div>
@@ -721,7 +721,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
             <div key={stat.id} className="menu-item data-readonly-item">
               <div className="menu-label-group">
                 <span className="menu-label">
-                  {stat.label} · {formatBytes(stat.bytes)}{stat.count > 0 ? `（${stat.count} 项）` : ""}
+                  {stat.label} · {formatBytes(stat.bytes)}{stat.count > 0 ? `（${stat.count} item)` : ""}
                 </span>
                 <span className="menu-desc">{stat.description}</span>
               </div>
@@ -735,7 +735,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                   }}
                   disabled={Boolean(busy) || spaceScanning || (stat.bytes === 0 && stat.count === 0)}
                 >
-                  清理
+                  membersihkan
                 </button>
               </div>
             </div>
@@ -748,8 +748,8 @@ export function DataManagement({ onNotice }: DataManagementProps) {
         <div className="menu-group">
           <div className="menu-item data-readonly-item">
             <div className="menu-label-group">
-              <span className="menu-label">本地导出·不含图片/多媒体</span>
-              <span className="menu-desc">仅【本地导出备份文件】生效：去掉壁纸、聊天图、朋友圈图等大文件（保留角色头像），文件更小、导出不卡。云端备份已支持分片上传，会完整备份图片，不受此开关影响。</span>
+              <span className="menu-label">Ekspor Lokal · Tanpa Gambar/Multimdia</span>
+              <span className="menu-desc">Hanya berlaku untuk [File Cadangan Ekspor Lokal]: Menghapus wallpaper, gambar chat, gambar momen, dan file besar lainnya (mempertahankan avatar karakter), membuat file lebih kecil dan ekspor lebih lancar. Cadangan cloud sudah mendukung unggahan terpecah, yang akan mencadangkan gambar secara lengkap dan tidak terpengaruh oleh sakelar ini.</span>
             </div>
             <span className="menu-right">
               <Toggle checked={cloudConfig.excludeMedia} onChange={(checked) => updateCloud({ excludeMedia: checked })} />
@@ -757,15 +757,15 @@ export function DataManagement({ onNotice }: DataManagementProps) {
           </div>
           <div className="menu-item data-readonly-item">
             <div className="menu-label-group">
-              <span className="menu-label">导出模块</span>
-              <span className="menu-desc">已选择 {selectedExportModules.length} / {DATA_MODULES.length} 个模块</span>
+              <span className="menu-label">Modul Ekspor</span>
+              <span className="menu-desc">Dipilih {selectedExportModules.length} / {DATA_MODULES.length} modul</span>
             </div>
             <div className="menu-right data-inline-actions">
               <button type="button" className="ui-btn ui-btn-outline py-1 px-3 ts-12" onClick={() => setSelectedExportModules(ALL_MODULE_IDS)}>
-                全选
+                Pilih semua
               </button>
               <button type="button" className="ui-btn ui-btn-outline py-1 px-3 ts-12" onClick={() => setSelectedExportModules(getLightModuleIds())}>
-                轻量
+                Ringan
               </button>
             </div>
           </div>
@@ -774,15 +774,15 @@ export function DataManagement({ onNotice }: DataManagementProps) {
               items={moduleChipItems}
               selectedIds={selectedExportModules}
               onChange={setSelectedExportModules}
-              ariaLabel="选择导出模块"
+              ariaLabel="Pilih Modul Ekspor"
             />
           </div>
           <div className="data-menu-actions">
             <button type="button" className={`ui-btn ui-btn-primary ${busy === "导出中" ? "is-busy" : ""}`} onClick={() => handleExport(selectedExportModules)} disabled={Boolean(busy)}>
-              {busy === "导出中" ? <><Loader2 size={16} className="animate-spin" /> 导出中…</> : <><Download size={16} /> 导出备份</>}
+              {busy === "导出中" ? <><Loader2 size={16} className="animate-spin" /> Mengekspor…</> : <><Download size={16} /> Ekspor Cadangan</>}
             </button>
             <button type="button" className={`ui-btn ui-btn-outline ${busy === "读取备份" ? "is-busy" : ""}`} onClick={() => fileInputRef.current?.click()} disabled={Boolean(busy)}>
-              {busy === "读取备份" ? <><Loader2 size={16} className="animate-spin" /> 读取中…</> : <><Upload size={16} /> 导入备份</>}
+              {busy === "读取备份" ? <><Loader2 size={16} className="animate-spin" /> Membaca…</> : <><Upload size={16} /> Impor Cadangan</>}
             </button>
           </div>
           <input
@@ -801,21 +801,21 @@ export function DataManagement({ onNotice }: DataManagementProps) {
           <div className="menu-item data-readonly-item">
             <DataSettingsIcon icon={CloudUpload} color={BINDING_ACCENTS.api} />
             <div className="menu-label-group">
-              <span className="menu-label">备份到你的 Supabase</span>
-              <span className="menu-desc">云端备份与恢复</span>
+              <span className="menu-label">Cadangkan ke Supabase Anda</span>
+              <span className="menu-desc">Cadangan & Pemulihan Cloud</span>
             </div>
           </div>
 
           <div className="data-cloud-form">
             <div className="flex items-center gap-3">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${isCloudBackupConfigured(cloudConfig) ? "bg-green-500" : "bg-black/20"}`} />
-              <span className="menu-label flex-1">{isCloudBackupConfigured(cloudConfig) ? "已部署" : "未部署"}</span>
+              <span className="menu-label flex-1">{isCloudBackupConfigured(cloudConfig) ? "Sudah dideploy" : "Belum dideploy"}</span>
               <button
                 type="button"
                 className="ui-btn ui-btn-outline shrink-0 py-1 px-3 ts-12"
                 onClick={() => window.dispatchEvent(new CustomEvent("settings-navigate", { detail: { page: "cloud" } }))}
               >
-                {isCloudBackupConfigured(cloudConfig) ? "重新部署" : "去部署"}
+                {isCloudBackupConfigured(cloudConfig) ? "Deploy ulang" : "Pergi deploy"}
               </button>
             </div>
 
@@ -826,7 +826,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                 onClick={() => void runBackupNow()}
                 disabled={cloudBackingUp || !isCloudBackupConfigured(cloudConfig)}
               >
-                {cloudBackingUp ? <><Loader2 size={16} className="animate-spin" /> 备份中…</> : <><CloudUpload size={16} /> 立即备份</>}
+                {cloudBackingUp ? <><Loader2 size={16} className="animate-spin" /> Mencadangkan…</> : <><CloudUpload size={16} /> Cadangkan Sekarang</>}
               </button>
               <button
                 type="button"
@@ -834,7 +834,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                 onClick={() => void openRestore()}
                 disabled={cloudBackingUp || !isCloudBackupConfigured(cloudConfig)}
               >
-                <CloudDownload size={16} /> {showRestore ? "收起" : "云端恢复"}
+                <CloudDownload size={16} /> {showRestore ? "Tutup" : "Pemulihan Cloud"}
               </button>
             </div>
 
@@ -849,44 +849,44 @@ export function DataManagement({ onNotice }: DataManagementProps) {
 
             {cloudState.lastCreatedAt && (
               <div className="data-cloud-status">
-                上次备份：{formatTime(cloudState.lastCreatedAt)}
+                Cadangan Terakhir:{" "}{formatTime(cloudState.lastCreatedAt)}
                 {typeof cloudState.lastTotalBytes === "number" ? ` · ${formatBytes(cloudState.lastTotalBytes)}` : ""}
-                {cloudState.lastResult === "anomaly" ? " · ⚠️ 待复核（数据异常变小）" : ""}
-                {cloudState.lastResult === "skipped" ? " · 无变化已跳过" : ""}
+                {cloudState.lastResult === "anomaly" ? " · ⚠️ Menunggu tinjauan (data secara tidak normal menjadi lebih kecil)" : ""}
+                {cloudState.lastResult === "skipped" ? " · Tidak ada perubahan, dilewati" : ""}
               </div>
             )}
             {cloudState.lastResult === "error" && cloudState.lastError && (
               <div className="data-cloud-result is-err" role="status">
-                最近一次云备份失败：{cloudState.lastError}
+                Cadangan cloud terakhir gagal:{" "}{cloudState.lastError}
               </div>
             )}
 
             {showRestore && (
               <div className="data-cloud-restore">
-                <div className="data-cloud-status">恢复会合并写入：同 ID 以云端为准，本机额外数据会保留。</div>
+                <div className="data-cloud-status">Pemulihan akan menggabungkan penulisan: ID yang sama didasarkan pada cloud, data tambahan perangkat lokal akan disimpan.</div>
                 {busy === "恢复中" ? (
                   <div className="data-cloud-progress" role="status">
                     <div className="data-cloud-progress-track">
                       <div className="data-cloud-progress-fill" style={{ width: `${Math.min(100, Math.round(cloudProgress?.percent ?? 0))}%` }} />
                     </div>
                     <span className="data-cloud-progress-text">
-                      {cloudProgress ? `${cloudProgress.detail} · ${Math.round(cloudProgress.percent)}%` : "正在从云端恢复，请稍候…"}
+                      {cloudProgress ? `${cloudProgress.detail} · ${Math.round(cloudProgress.percent)}%` : "Memulihkan dari cloud, mohon tunggu…"}
                     </span>
                   </div>
                 ) : restoreLoading ? (
-                  <div className="data-cloud-status"><Loader2 size={14} className="animate-spin" /> 读取云端备份…</div>
+                  <div className="data-cloud-status"><Loader2 size={14} className="animate-spin" /> Membaca cadangan cloud…</div>
                 ) : restoreList.length === 0 ? (
-                  <div className="data-cloud-status">云端还没有备份。</div>
+                  <div className="data-cloud-status">Belum ada cadangan di cloud.</div>
                 ) : (
                   <ul className="data-cloud-restore-list">
                     {restoreList.map((item) => (
                       <li key={item.name} className="data-cloud-restore-item">
                         <div className="menu-label-group">
                           <span className="menu-label">
-                            {formatTime(item.createdAt)}{item.error ? " · 清单损坏" : item.quarantine ? " · 待复核" : ""}
+                            {formatTime(item.createdAt)}{item.error ? " · Daftar rusak" : item.quarantine ? " · Menunggu tinjauan" : ""}
                           </span>
                           <span className="menu-desc">
-                            {item.error ?? `${formatBytes(item.totalBytes)} · ${item.totalRecords} 项`}
+                            {item.error ?? `${formatBytes(item.totalBytes)} · ${item.totalRecords} item`}
                           </span>
                         </div>
                         <button
@@ -895,7 +895,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                           onClick={() => setRestorePending({ item })}
                           disabled={Boolean(busy) || Boolean(item.error)}
                         >
-                          恢复
+                          Pulihkan
                         </button>
                       </li>
                     ))}
@@ -907,8 +907,8 @@ export function DataManagement({ onNotice }: DataManagementProps) {
 
           <div className="menu-item data-readonly-item">
             <div className="menu-label-group">
-              <span className="menu-label">自动备份</span>
-              <span className="menu-desc">开启后按间隔在后台静默备份。</span>
+              <span className="menu-label">Cadgangan Otomatis</span>
+              <span className="menu-desc">Setelah diaktifkan, cadangkan secara senyap di latar belakang pada interval tertentu.</span>
             </div>
             <span className="menu-right">
               <Toggle
@@ -921,28 +921,28 @@ export function DataManagement({ onNotice }: DataManagementProps) {
 
           <div className="data-cloud-options">
             <label className="data-cloud-field">
-              <span className="menu-desc ml-1">备份间隔</span>
+              <span className="menu-desc ml-1">Interval Cadangan</span>
               <Select
                 value={String(cloudConfig.intervalHours)}
                 onChange={(e) => updateCloud({ intervalHours: Number(e.target.value) })}
                 disabled={!cloudConfig.enabled}
               >
-                <option value="0.5">每 30 分钟</option>
-                <option value="1">每小时</option>
-                <option value="6">每 6 小时</option>
-                <option value="12">每 12 小时</option>
-                <option value="24">每天</option>
+                <option value="0.5">Setiap 30 menit</option>
+                <option value="1">Setiap jam</option>
+                <option value="6">Setiap 6 jam</option>
+                <option value="12">Setiap 12 jam</option>
+                <option value="24">Setiap hari</option>
               </Select>
             </label>
             <label className="data-cloud-field">
-              <span className="menu-desc ml-1">保留份数</span>
+              <span className="menu-desc ml-1">Simpan salinan</span>
               <Select
                 value={String(cloudConfig.keepCount)}
                 onChange={(e) => updateCloud({ keepCount: Number(e.target.value) })}
                 disabled={!cloudConfig.enabled}
               >
-                <option value="2">2 份</option>
-                <option value="3">3 份</option>
+                <option value="2">2 salinan</option>
+                <option value="3">3 salinan</option>
               </Select>
             </label>
           </div>
@@ -953,18 +953,18 @@ export function DataManagement({ onNotice }: DataManagementProps) {
         <div className="modal-overlay" data-ui="modal" onClick={() => { if (!busy) setSpaceClearPending(null); }}>
           <div className="modal-dialog data-import-modal" data-ui="modal-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header" data-ui="modal-header">
-              <h3 className="modal-title">清理{spaceClearPending.label}</h3>
+              <h3 className="modal-title">membersihkan{" "}{spaceClearPending.label}</h3>
             </div>
             <div className="modal-body" data-ui="modal-body" style={{ textAlign: "left", width: "100%" }}>
               <p className="menu-desc" style={{ marginBottom: 12 }}>
-                当前占用 {formatBytes(spaceClearPending.bytes)}（{spaceClearPending.count} 项）。{spaceClearPending.description}
+                Penggunaan saat ini {formatBytes(spaceClearPending.bytes)}（{spaceClearPending.count} item).{" "}{spaceClearPending.description}
               </p>
               {spaceClearPending.supportsKeepDays ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {[
-                    { value: 30, label: "清理 30 天前的内容", note: "最近 30 天的保留" },
-                    { value: 7, label: "清理 7 天前的内容", note: "最近 7 天的保留" },
-                    { value: 0, label: "全部清理", note: "该类内容全部删除" },
+                    { value: 30, label: "Bersihkan konten dari 30 hari lalu", note: "Simpan 30 hari terakhir" },
+                    { value: 7, label: "Bersihkan konten dari 7 hari lalu", note: "Simpan 7 hari terakhir" },
+                    { value: 0, label: "Bersihkan semua", note: "Semua konten jenis ini akan dihapus" },
                   ].map((option) => (
                     <button
                       key={option.value}
@@ -979,7 +979,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                   ))}
                 </div>
               ) : (
-                <p className="menu-desc">该类别将整体清理。建议先做一次备份。</p>
+                <p className="menu-desc">Kategori ini akan dibersihkan secara keseluruhan. Disarankan untuk membuat cadangan terlebih dahulu.</p>
               )}
             </div>
             <div className="modal-footer" data-ui="modal-footer" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -994,9 +994,9 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                 }}
                 disabled={Boolean(busy)}
               >
-                <Trash2 size={16} /> 确认清理
+                <Trash2 size={16} /> Konfirmasi pembersihan
               </button>
-              <button type="button" className="ui-btn ui-btn-outline" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => setSpaceClearPending(null)} disabled={Boolean(busy)}>取消</button>
+              <button type="button" className="ui-btn ui-btn-outline" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => setSpaceClearPending(null)} disabled={Boolean(busy)}>Batal</button>
             </div>
           </div>
         </div>
@@ -1006,28 +1006,28 @@ export function DataManagement({ onNotice }: DataManagementProps) {
         <div className="modal-overlay" data-ui="modal" onClick={() => { if (!exportSaving) setPendingExport(null); }}>
           <div className="modal-dialog data-import-modal" data-ui="modal-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header" data-ui="modal-header">
-              <h3 className="modal-title">保存备份文件</h3>
+              <h3 className="modal-title">Simpan file cadangan</h3>
             </div>
             <div className="modal-body" data-ui="modal-body" style={{ textAlign: "left", width: "100%" }}>
               <p className="menu-desc" style={{ marginBottom: 12 }}>
-                {pendingExport.manifest.modules.length} 个模块 · {formatBytes(pendingExport.manifest.totalBytes)}
-                {pendingExport.manifest.mediaExcluded ? " · 不含图片/多媒体" : ""}
+                {pendingExport.manifest.modules.length} modul · {formatBytes(pendingExport.manifest.totalBytes)}
+                {pendingExport.manifest.mediaExcluded ? " · Tidak termasuk gambar/multimedia" : ""}
               </p>
               <p className="menu-desc">
                 {isIOSBrowser()
-                  ? "iOS 需要从系统分享面板保存备份文件。请点击下方按钮，然后选择“存储到文件”。"
-                  : "备份文件已准备好。请点击下方按钮下载文件。"}
+                  ? "iOS perlu menyimpan file cadangan dari panel bagikan sistem. Silakan klik tombol di bawah, lalu pilih \"Simpan ke File\"."
+                  : "File cadangan sudah siap. Silakan klik tombol di bawah untuk mengunduh file."}
               </p>
             </div>
             <div className="modal-footer" data-ui="modal-footer" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <button type="button" className="ui-btn ui-btn-primary" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => void savePendingExport()} disabled={exportSaving}>
                 {exportSaving
-                  ? <><Loader2 size={16} className="animate-spin" /> {isIOSBrowser() ? "打开中…" : "下载中…"}</>
+                  ? <><Loader2 size={16} className="animate-spin" /> {isIOSBrowser() ? "Membuka…" : "Mengunduh…"}</>
                   : isIOSBrowser()
-                    ? <><Share2 size={16} /> 分享/保存文件</>
-                    : <><Download size={16} /> 下载备份文件</>}
+                    ? <><Share2 size={16} /> Bagikan/Simpan file</>
+                    : <><Download size={16} /> Unduh file cadangan</>}
               </button>
-              <button type="button" className="ui-btn ui-btn-outline" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => setPendingExport(null)} disabled={exportSaving}>取消</button>
+              <button type="button" className="ui-btn ui-btn-outline" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => setPendingExport(null)} disabled={exportSaving}>Batal</button>
             </div>
           </div>
         </div>
@@ -1037,35 +1037,35 @@ export function DataManagement({ onNotice }: DataManagementProps) {
         <div className="modal-overlay" data-ui="modal" onClick={() => { if (!busy) setPendingImport(null); }}>
           <div className="modal-dialog data-import-modal" data-ui="modal-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header" data-ui="modal-header">
-              <h3 className="modal-title">导入备份</h3>
+              <h3 className="modal-title">Impor Cadangan</h3>
             </div>
             <div className="modal-body" data-ui="modal-body" style={{ textAlign: "left", width: "100%" }}>
               <p className="menu-desc" style={{ marginBottom: 12 }}>
                 {formatTime(pendingImport.manifest.createdAt)} · {formatBytes(pendingImport.manifest.totalBytes)}
-                {pendingImport.manifest.mediaExcluded ? " · 不含图片" : ""}
+                {pendingImport.manifest.mediaExcluded ? " · Tidak termasuk gambar" : ""}
               </p>
               <div className="data-inline-actions" style={{ marginBottom: 10 }}>
-                <span className="menu-desc" style={{ marginRight: "auto" }}>选择要导入的模块（{selectedImportModules.length} / {pendingImportItems.length}）</span>
-                <button type="button" className="ui-btn ui-btn-outline py-1 px-3 ts-12" onClick={() => setSelectedImportModules(pendingImportItems.map((item) => item.id))}>全选</button>
-                <button type="button" className="ui-btn ui-btn-outline py-1 px-3 ts-12" onClick={() => setSelectedImportModules([])}>清空</button>
+                <span className="menu-desc" style={{ marginRight: "auto" }}>Pilih modul untuk diimpor ({" "}{selectedImportModules.length} / {pendingImportItems.length}）</span>
+                <button type="button" className="ui-btn ui-btn-outline py-1 px-3 ts-12" onClick={() => setSelectedImportModules(pendingImportItems.map((item) => item.id))}>Pilih semua</button>
+                <button type="button" className="ui-btn ui-btn-outline py-1 px-3 ts-12" onClick={() => setSelectedImportModules([])}>Jernih</button>
               </div>
               <div className="data-chip-panel">
                 <ModuleChipSelector
                   items={pendingImportItems}
                   selectedIds={selectedImportModules}
                   onChange={setSelectedImportModules}
-                  ariaLabel="选择导入模块"
+                  ariaLabel="Pilih modul impor"
                 />
               </div>
             </div>
             <div className="modal-footer" data-ui="modal-footer" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <button type="button" className="ui-btn ui-btn-primary" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => handleImport(false)} disabled={Boolean(busy)}>
-                {busy === "导入中" ? <Loader2 size={16} className="animate-spin" /> : null} 合并导入
+                {busy === "导入中" ? <Loader2 size={16} className="animate-spin" /> : null} Impor gabungan
               </button>
               <button type="button" className="ui-btn ui-btn-outline" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => handleImport(true)} disabled={Boolean(busy)}>
-                {busy === "导入中" ? <Loader2 size={16} className="animate-spin" /> : null} 覆盖导入
+                {busy === "导入中" ? <Loader2 size={16} className="animate-spin" /> : null} Impor timpa
               </button>
-              <button type="button" className="ui-btn ui-btn-outline" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => setPendingImport(null)} disabled={Boolean(busy)}>取消</button>
+              <button type="button" className="ui-btn ui-btn-outline" style={{ width: "100%", whiteSpace: "nowrap" }} onClick={() => setPendingImport(null)} disabled={Boolean(busy)}>Batal</button>
             </div>
           </div>
         </div>
@@ -1073,25 +1073,25 @@ export function DataManagement({ onNotice }: DataManagementProps) {
 
       <div className="data-section data-cleanup-section">
         <DataSectionTitle>Module Cleanup</DataSectionTitle>
-        <div className="data-danger-alert" role="note" aria-label="危险操作提示">
+        <div className="data-danger-alert" role="note" aria-label="Peringatan operasi berbahaya">
           <span className="data-danger-icon" aria-hidden="true">
             <AlertTriangle size={17} strokeWidth={2.1} />
           </span>
           <div className="data-danger-copy">
-            <span>危险操作</span>
-            <p>清理会删除所选模块的本地数据。执行前请先导出备份，误删后只能通过备份文件恢复。</p>
+            <span>Operasi berbahaya</span>
+            <p>Pembersihan akan menghapus data lokal dari modul yang dipilih. Harap ekspor cadangan sebelum eksekusi, penghapusan yang tidak sengaja hanya dapat dipulihkan melalui file cadangan.</p>
           </div>
         </div>
         <div className="menu-group">
           <div className="menu-item data-readonly-item">
             <DataSettingsIcon icon={Trash2} color="#E5484D" />
             <div className="menu-label-group">
-              <span className="menu-label">清理模块</span>
-              <span className="menu-desc">已选择 {selectedClearModules.length} / {DATA_MODULES.length} 个模块，清理前会先尝试备份</span>
+              <span className="menu-label">Bersihkan modul</span>
+              <span className="menu-desc">Dipilih {selectedClearModules.length} / {DATA_MODULES.length} modul, akan mencoba membuat cadangan sebelum membersihkan</span>
             </div>
             <div className="menu-right data-inline-actions">
               <button type="button" className="ui-btn ui-btn-outline py-1 px-3 ts-12" onClick={() => setSelectedClearModules([])}>
-                清空
+                Jernih
               </button>
             </div>
           </div>
@@ -1100,12 +1100,12 @@ export function DataManagement({ onNotice }: DataManagementProps) {
               items={moduleChipItems}
               selectedIds={selectedClearModules}
               onChange={setSelectedClearModules}
-              ariaLabel="选择清理模块"
+              ariaLabel="Pilih modul untuk dibersihkan"
             />
           </div>
           <div className="data-menu-actions data-menu-actions-single">
             <button type="button" className="ui-btn ui-btn-danger" onClick={handleClearSelected} disabled={Boolean(busy)}>
-              <Trash2 size={16} /> 清理选中模块
+              <Trash2 size={16} /> Bersihkan modul yang dipilih
             </button>
           </div>
         </div>
@@ -1115,38 +1115,38 @@ export function DataManagement({ onNotice }: DataManagementProps) {
         <ConfirmDialog
           title={
             confirmRequest.type === "export"
-              ? "确认导出备份？"
+              ? "Konfirmasi ekspor cadangan?"
               : confirmRequest.type === "import"
-                ? confirmRequest.overwrite ? "确认覆盖导入？" : "确认合并导入？"
+                ? confirmRequest.overwrite ? "Konfirmasi impor timpa?" : "Konfirmasi impor gabungan?"
                 : confirmRequest.type === "media-maintenance"
-                  ? "确认立即清理媒体？"
+                  ? "Yakin ingin segera membersihkan media?"
                   : confirmRequest.type === "orphan-theme"
-                    ? "确认清理未引用主题素材？"
-                    : "确认清理模块？"
+                    ? "Yakin ingin membersihkan materi tema yang tidak digunakan?"
+                    : "Yakin ingin membersihkan modul?"
           }
           message={
             confirmRequest.type === "export"
-              ? `将导出以下模块：${confirmRequest.labels}。是否继续？`
+              ? `Modul berikut akan diekspor: ${confirmRequest.labels} . Lanjutkan?`
               : confirmRequest.type === "import"
                 ? confirmRequest.overwrite
-                  ? `覆盖导入会用备份中的数据覆盖已选模块：${confirmRequest.labels}。建议先导出当前数据。是否继续？`
-                  : `将合并导入以下模块：${confirmRequest.labels}。列表型数据会按 ID 去重合并，同 ID 项以备份为准。是否继续？`
+                  ? `Impor timpa akan mengganti modul yang dipilih dengan data cadangan: ${confirmRequest.labels} . Disarankan untuk mencadangkan data saat ini terlebih dahulu. Lanjutkan?`
+                  : `Modul berikut akan digabungkan dan diimpor: ${confirmRequest.labels} . Data berbentuk daftar akan digabungkan dengan deduplikasi berdasarkan ID, dan item dengan ID yang sama akan menggunakan data cadangan. Lanjutkan?`
                 : confirmRequest.type === "media-maintenance"
-                  ? "将按规则压缩/清理过期动态媒体：4 天以上压缩图片，7 天以上清理聊天图片、朋友圈/小红书真实图和本地音乐，并清理确定无引用的旧主题素材。壁纸、图标、dock、字体等仍在引用的常驻资源不会删除。是否继续？"
+                  ? "Media dinamis kedaluwarsa akan dikompresi/dibersihkan sesuai aturan: gambar di atas 4 hari akan dikompresi, gambar obrolan, gambar nyata Moments/Xiaohongshu, serta musik lokal di atas 7 hari akan dibersihkan, beserta materi tema lama yang dipastikan tidak terpakai. Sumber daya permanen yang masih digunakan seperti wallpaper, ikon, dock, dan font tidak akan dihapus. Lanjutkan?"
                   : confirmRequest.type === "orphan-theme"
-                    ? "将扫描当前仍被引用的主题素材，只删除确定无引用的旧图片、旧字体、旧 dock、旧图标皮肤等素材。是否继续？"
-                    : `清理 ${confirmRequest.labels} 会删除对应数据。建议先备份。是否继续？`
+                    ? "Akan memindai materi tema yang masih digunakan, dan hanya menghapus gambar lama, font lama, dock lama, kulit ikon lama, dan materi lain yang dipastikan tidak terpakai. Lanjutkan?"
+                    : `Bersihkan ${confirmRequest.labels} Akan menghapus data terkait. Disarankan untuk membuat cadangan terlebih dahulu. Lanjutkan?`
           }
           icon={confirmRequest.type === "export" ? Download : confirmRequest.type === "import" ? Upload : confirmRequest.type === "media-maintenance" ? Archive : AlertTriangle}
           variant={confirmRequest.type === "clear" || confirmRequest.type === "media-maintenance" || confirmRequest.type === "orphan-theme" || (confirmRequest.type === "import" && confirmRequest.overwrite) ? "danger" : "action"}
           confirmLabel={
             confirmRequest.type === "export"
-              ? "确认导出"
+              ? "Konfirmasi Ekspor"
               : confirmRequest.type === "import"
-                ? confirmRequest.overwrite ? "确认覆盖" : "确认导入"
+                ? confirmRequest.overwrite ? "Konfirmasi Timpa" : "Konfirmasi Impor"
                 : confirmRequest.type === "media-maintenance"
-                  ? "立即执行"
-                  : "确认清理"
+                  ? "Jalankan sekarang"
+                  : "Konfirmasi pembersihan"
           }
           onConfirm={handleConfirmRequest}
           onCancel={() => setConfirmRequest(null)}
@@ -1155,11 +1155,11 @@ export function DataManagement({ onNotice }: DataManagementProps) {
 
       {restorePending && (
         <ConfirmDialog
-          title="确认从云端恢复？"
-          message={`将把 ${formatTime(restorePending.item.createdAt)} 这份云端备份合并到本机数据；本机没有的数据会新增，同 ID 数据以云端为准，本机额外数据会保留。建议先「立即备份」当前数据。是否继续？`}
+          title="Yakin ingin memulihkan dari cloud?"
+          message={`Akan ${formatTime(restorePending.item.createdAt)} menggabungkan cadangan cloud ini ke data perangkat; data yang tidak ada di perangkat akan ditambahkan, data dengan ID yang sama akan menggunakan data cloud, dan data tambahan di perangkat akan tetap disimpan. Disarankan untuk melakukan "Cadangkan Sekarang" untuk data saat ini terlebih dahulu. Lanjutkan?`}
           icon={CloudDownload}
           variant="action"
-          confirmLabel="确认恢复"
+          confirmLabel="Konfirmasi Pemulihan"
           onConfirm={() => { const pending = restorePending; setRestorePending(null); if (pending) void confirmRestore(pending); }}
           onCancel={() => setRestorePending(null)}
         />
@@ -1183,7 +1183,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
                 style={{ width: "100%", whiteSpace: "nowrap" }}
                 onClick={() => window.location.reload()}
               >
-                <RotateCcw size={16} /> 立即重启
+                <RotateCcw size={16} /> Mulai Ulang Sekarang
               </button>
             </div>
           </div>

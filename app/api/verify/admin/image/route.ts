@@ -7,14 +7,14 @@ import { cleanText, requireAdminKey, VERIFY_BUCKET, type VerificationRequestRow 
 export async function GET(request: Request) {
   try {
     const config = getSupabaseServerConfig();
-    if (!config) return NextResponse.json({ ok: false, error: "服务端 Supabase 未配置。" }, { status: 503 });
+    if (!config) return NextResponse.json({ ok: false, error: "Supabase sisi server tidak dikonfigurasi." }, { status: 503 });
     if (!requireAdminKey(request)) {
-      return NextResponse.json({ ok: false, error: "管理密钥不正确。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Kunci manajemen salah." }, { status: 401 });
     }
 
     const url = new URL(request.url);
     const id = cleanText(url.searchParams.get("id"), 64);
-    if (!id) return NextResponse.json({ ok: false, error: "缺少 id。" }, { status: 400 });
+    if (!id) return NextResponse.json({ ok: false, error: "Identitas tidak ada." }, { status: 400 });
 
     const result = await supabaseRestFetch<VerificationRequestRow[]>(
       `verification_requests?id=eq.${encodeSupabaseFilter(id)}&select=image_path&limit=1`,
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     }
     const imagePath = result.data[0]?.image_path;
     if (!imagePath) {
-      return NextResponse.json({ ok: false, error: "图片不存在（可能已审核删除）。" }, { status: 404 });
+      return NextResponse.json({ ok: false, error: "Gambar tidak ada (mungkin telah ditinjau dan dihapus)." }, { status: 404 });
     }
 
     const file = await fetch(`${config.url}/storage/v1/object/authenticated/${VERIFY_BUCKET}/${imagePath}`, {
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       cache: "no-store",
     });
     if (!file.ok) {
-      return NextResponse.json({ ok: false, error: `读取图片失败（${file.status}）。` }, { status: 502 });
+      return NextResponse.json({ ok: false, error: `Gagal membaca gambar ( ${file.status}）。` }, { status: 502 });
     }
     const bytes = await file.arrayBuffer();
     return new NextResponse(bytes, {

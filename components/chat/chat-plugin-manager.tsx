@@ -24,7 +24,7 @@ import { getChatPluginRuntime, isChatPluginSafeMode, setChatPluginSafeMode } fro
 import { ChatPluginSlot } from "@/components/chat/chat-plugin-slot";
 import { CHAT_PLUGIN_FULL_DOC } from "@/lib/chat-plugin-docs";
 
-const INSTALL_WARNING = "插件将与应用本身拥有相同的能力（包括访问你的 API 配置与全部聊天数据）。只安装你信任来源的插件。确认安装吗？";
+const INSTALL_WARNING = "Plugin akan memiliki kemampuan yang sama dengan aplikasi itu sendiri (termasuk akses ke konfigurasi API Anda dan semua data chat). Hanya instal plugin dari sumber yang Anda percayai. Konfirmasikan pemasangan?";
 
 function iconWrap(color: string) {
     return { background: `color-mix(in srgb, ${color} 15%, transparent)`, color } as const;
@@ -91,11 +91,11 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                 setHint({
                     ok: true,
                     text: result.upgraded
-                        ? `已升级「${result.name}」${vers}，配置与数据已保留`
-                        : `已安装「${result.name}」`,
+                        ? `Ditingkatkan " ${result.name}」${vers} , konfigurasi dan data telah dipertahankan`
+                        : `Dipasang " ${result.name}」`,
                 });
             } else {
-                setHint({ ok: false, text: result.error || "安装失败" });
+                setHint({ ok: false, text: result.error || "Instalasi gagal" });
             }
         } finally {
             setInstalling(false);
@@ -126,10 +126,10 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                 const vers = result.fromVersion && result.toVersion && result.fromVersion !== result.toVersion
                     ? ` v${result.fromVersion} → v${result.toVersion}`
                     : "";
-                setUpdateHint({ id, ok: true, text: `已更新${vers}，配置与数据已保留` });
+                setUpdateHint({ id, ok: true, text: `diperbarui ${vers} , konfigurasi dan data telah dipertahankan` });
                 window.setTimeout(() => setUpdateHint(cur => (cur?.id === id && cur.ok ? null : cur)), 5000);
             } else {
-                setUpdateHint({ id, ok: false, text: result.error || "更新失败" });
+                setUpdateHint({ id, ok: false, text: result.error || "Pembaruan gagal" });
             }
         } finally {
             setUpdating(false);
@@ -147,14 +147,14 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
 
     const pluginErrors = (pluginId: string) => errors.filter(e => e.pluginId === pluginId && e.level === "error").length;
     const statusText = safeMode
-        ? "安全模式 · 插件全部未加载"
+        ? "Mode aman · Semua plug-in tidak dimuat"
         : runtimeState.started
-            ? `运行时已启动 · ${runtimeState.activeIds.length} 个插件运行中`
-            : "运行时启动中…";
+            ? `Waktu proses dimulai · ${runtimeState.activeIds.length} plugin sedang berjalan`
+            : "Memulai waktu proses...";
     const statusColor = safeMode ? "#f59e0b" : runtimeState.started ? "var(--c-success)" : "var(--c-icon)";
 
     return (
-        <PageShell title="扩展插件" onBack={onBack} className="absolute inset-0 z-[100]">
+        <PageShell title="Ekstensi" onBack={onBack} className="absolute inset-0 z-[100]">
             <div className="page-menu" style={{ paddingBottom: 40 }}>
 
                 {/* 安全模式 */}
@@ -165,15 +165,15 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                 <AlertTriangle size={17} strokeWidth={1.8} />
                             </div>
                             <div className="menu-label-group">
-                                <span className="menu-label">安全模式已开启</span>
-                                <span className="menu-desc">所有插件已跳过加载。先禁用有问题的插件，再退出安全模式。</span>
+                                <span className="menu-label">Mode aman aktif</span>
+                                <span className="menu-desc">Semua plugin telah dilewati memuat. Nonaktifkan plug-in yang bermasalah terlebih dahulu, lalu keluar dari mode aman.</span>
                             </div>
                         </div>
                         <button
                             className="menu-item"
-                            onClick={() => { setChatPluginSafeMode(false); setSafeMode(false); setHint({ ok: true, text: "已退出安全模式，刷新页面后插件恢复加载" }); }}
+                            onClick={() => { setChatPluginSafeMode(false); setSafeMode(false); setHint({ ok: true, text: "Mode aman telah keluar, dan plugin akan melanjutkan pemuatan setelah menyegarkan halaman." }); }}
                         >
-                            <div className="menu-label-group"><span className="menu-label" style={{ color: "#f59e0b" }}>退出安全模式（刷新后生效）</span></div>
+                            <div className="menu-label-group"><span className="menu-label" style={{ color: "#f59e0b" }}>Keluar dari mode aman (berlaku setelah penyegaran)</span></div>
                             <div className="menu-right"><ChevronRight size={16} /></div>
                         </button>
                     </div>
@@ -181,7 +181,7 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
 
                 {/* 已安装插件 */}
                 <div>
-                    <div className="settings-menu-section-title">已安装插件</div>
+                    <div className="settings-menu-section-title">Plugin terpasang</div>
                     <span className="menu-desc" style={{ margin: "6px 8px 12px", display: "flex", alignItems: "center", gap: 6 }}>
                         <span style={{ width: 7, height: 7, borderRadius: 999, background: statusColor, flex: "0 0 auto" }} />
                         {statusText}
@@ -192,8 +192,8 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                             <div className="ui-empty">
                                 <Puzzle size={30} strokeWidth={1.2} />
                                 <div>
-                                    <div style={{ color: "var(--c-text-title)" }}>还没有安装插件</div>
-                                    <div style={{ marginTop: 4, opacity: 0.8 }}>插件可以拦截聊天管线、注入提示词、自由渲染界面——玩法由你创造</div>
+                                    <div style={{ color: "var(--c-text-title)" }}>Belum ada plugin yang terpasang</div>
+                                    <div style={{ marginTop: 4, opacity: 0.8 }}>Plug-in ini dapat mencegat saluran obrolan, memasukkan kata-kata cepat, dan merender antarmuka dengan bebas - gameplaynya dibuat oleh Anda</div>
                                 </div>
                             </div>
                         </div>
@@ -217,10 +217,10 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                                     {p.manifest.name}
                                                     {p.manifest.version && <span style={{ opacity: 0.5, fontWeight: 400, marginLeft: 6 }}>v{p.manifest.version}</span>}
                                                     {p.manifest.author && <span style={{ opacity: 0.5, fontWeight: 400, marginLeft: 6 }}>{p.manifest.author}</span>}
-                                                    {notRunning && <span style={{ color: "var(--c-danger)", fontWeight: 400, marginLeft: 6 }}>未运行</span>}
+                                                    {notRunning && <span style={{ color: "var(--c-danger)", fontWeight: 400, marginLeft: 6 }}>Tidak berjalan</span>}
                                                 </span>
                                                 {p.manifest.description && <span className="menu-desc">{p.manifest.description}</span>}
-                                                {!!p.manifest.permissions?.length && <span className="menu-desc" style={{ opacity: 0.6 }}>声明用途：{p.manifest.permissions.join("、")}</span>}
+                                                {!!p.manifest.permissions?.length && <span className="menu-desc" style={{ opacity: 0.6 }}>Tujuan yang dinyatakan:{" "}{p.manifest.permissions.join("、")}</span>}
                                             </div>
                                             <div className="menu-right" style={{ gap: 8 }}>
                                                 {hasSettings && (
@@ -228,7 +228,7 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                                         className="ui-btn ui-btn-ghost"
                                                         style={{ padding: 6 }}
                                                         onClick={() => setSettingsOpenId(settingsOpen ? null : p.manifest.id)}
-                                                        aria-label="插件设置"
+                                                        aria-label="Pengaturan plugin"
                                                     >
                                                         <Settings2 size={17} strokeWidth={1.6} />
                                                     </button>
@@ -266,7 +266,7 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                         )}
                                         {confirmDeleteId === p.manifest.id && (
                                             <div style={{ padding: "10px 16px 0" }}>
-                                                <span className="menu-desc" style={{ color: "var(--c-danger)" }}>卸载将清除该插件的配置与数据；只是升级请点「更新」，配置会保留</span>
+                                                <span className="menu-desc" style={{ color: "var(--c-danger)" }}>Menghapus instalasi akan menghapus konfigurasi dan data plugin; cukup klik "Perbarui" untuk meningkatkan, dan konfigurasi akan dipertahankan.</span>
                                             </div>
                                         )}
 
@@ -282,7 +282,7 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                                     handlePickFile(p.manifest.id);
                                                 }}
                                             >
-                                                {updating ? "更新中…" : "更新"}
+                                                {updating ? "Memperbarui…" : "memperbarui"}
                                             </button>
                                             <button
                                                 className={`ui-btn ${confirmDeleteId === p.manifest.id ? "ui-btn-danger" : "ui-btn-outline"}`}
@@ -290,7 +290,7 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                                 onClick={() => handleDelete(p.manifest.id)}
                                                 onBlur={() => setConfirmDeleteId(null)}
                                             >
-                                                {confirmDeleteId === p.manifest.id ? "确认卸载" : "卸载"}
+                                                {confirmDeleteId === p.manifest.id ? "Konfirmasikan pencopotan pemasangan" : "hapus instalan"}
                                             </button>
                                         </div>
                                     </div>
@@ -302,13 +302,13 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
 
                 {/* 安装 */}
                 <div>
-                    <div className="settings-menu-section-title">安装插件</div>
+                    <div className="settings-menu-section-title">Instal plugin</div>
                     <div className="menu-group" style={{ marginTop: 10 }}>
                         <button className="menu-item" disabled={installing} onClick={() => { setHint(null); handlePickFile(); }}>
                             <div className="menu-icon" style={iconWrap("#38bdf8")}>
                                 <Download size={17} strokeWidth={1.6} />
                             </div>
-                            <div className="menu-label-group"><span className="menu-label">{installing ? "安装中…" : "导入插件"}</span><span className="menu-desc">选择 .js 插件文件</span></div>
+                            <div className="menu-label-group"><span className="menu-label">{installing ? "Memasang…" : "Impor plugin"}</span><span className="menu-desc">Pilih file plugin .js</span></div>
                             <div className="menu-right"><ChevronRight size={16} /></div>
                         </button>
                         {hint && (
@@ -322,22 +322,22 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
 
                 {/* 运行日志 */}
                 <div>
-                    <div className="settings-menu-section-title">运行日志</div>
+                    <div className="settings-menu-section-title">Jalankan log</div>
                     <div className="menu-group" style={{ marginTop: 10 }}>
                         <button className="menu-item" onClick={() => setShowErrors(v => !v)}>
                             <div className="menu-icon" style={iconWrap("#94a3b8")}>
                                 <ScrollText size={17} strokeWidth={1.6} />
                             </div>
-                            <div className="menu-label-group"><span className="menu-label">运行日志</span></div>
+                            <div className="menu-label-group"><span className="menu-label">Jalankan log</span></div>
                             <div className="menu-right">
-                                {errors.length > 0 && <span className="menu-desc mr-1">{errors.length} 条</span>}
+                                {errors.length > 0 && <span className="menu-desc mr-1">{errors.length} mengupas</span>}
                                 {showErrors ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                             </div>
                         </button>
                         {showErrors && (
                             <div style={{ padding: "0 16px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
                                 {errors.length === 0 ? (
-                                    <span className="menu-desc">暂无日志</span>
+                                    <span className="menu-desc">Belum ada log</span>
                                 ) : (
                                     <>
                                         <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 256, overflowY: "auto" }}>
@@ -348,7 +348,7 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                                 </div>
                                             ))}
                                         </div>
-                                        <button className="ui-btn ui-btn-ghost" style={{ alignSelf: "flex-start", padding: "6px 12px" }} onClick={() => clearChatPluginErrors()}>清空日志</button>
+                                        <button className="ui-btn ui-btn-ghost" style={{ alignSelf: "flex-start", padding: "6px 12px" }} onClick={() => clearChatPluginErrors()}>Hapus catatan</button>
                                     </>
                                 )}
                             </div>
@@ -358,20 +358,19 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
 
                 {/* 制作说明 */}
                 <div>
-                    <div className="settings-menu-section-title">制作说明</div>
+                    <div className="settings-menu-section-title">Instruksi produksi</div>
                     <div className="menu-group" style={{ marginTop: 10 }}>
                         <button className="menu-item" onClick={() => setShowGuide(v => !v)}>
                             <div className="menu-icon" style={iconWrap("#f472b6")}>
                                 <FileText size={17} strokeWidth={1.6} />
                             </div>
-                            <div className="menu-label-group"><span className="menu-label">开发文档</span><span className="menu-desc">复制给 AI 代写插件</span></div>
+                            <div className="menu-label-group"><span className="menu-label">Dokumentasi pengembangan</span><span className="menu-desc">Salin ke plugin AI ghostwriting</span></div>
                             <div className="menu-right">{showGuide ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</div>
                         </button>
                         {showGuide && (
                             <div style={{ padding: "0 16px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
                                 <p className="menu-desc" style={{ lineHeight: 1.6 }}>
-                                    不会写代码？把下面这份完整文档发给任意 AI，描述你想要的玩法，让它生成插件代码回来安装。
-                                    同 id 重复安装视为升级覆盖（保留设置）；插件报错自动记入运行日志，连续失败 5 次自动禁用。
+                                    Tidak bisa menulis kode? Kirimkan dokumen lengkap di bawah ini ke AI mana pun, jelaskan gameplay yang Anda inginkan, dan biarkan AI menghasilkan kode plug-in untuk instalasi. Penginstalan berulang dengan ID yang sama dianggap sebagai penimpaan pemutakhiran (pengaturan dipertahankan); kesalahan plugin secara otomatis dicatat dalam log berjalan, dan secara otomatis dinonaktifkan setelah 5 kegagalan berturut-turut.
                                 </p>
                                 <textarea
                                     className="ui-textarea"
@@ -379,10 +378,10 @@ export function ChatPluginManager({ onBack }: { onBack: () => void }) {
                                     rows={18}
                                     readOnly
                                     spellCheck={false}
-                                    aria-label="插件开发文档全文"
+                                    aria-label="Teks lengkap dokumentasi pengembangan plugin"
                                     style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 11.5, lineHeight: 1.55 }}
                                 />
-                                <button className="ui-btn ui-btn-primary" onClick={handleCopyDoc}>{docCopied ? "已复制 ✓" : "复制全文"}</button>
+                                <button className="ui-btn ui-btn-primary" onClick={handleCopyDoc}>{docCopied ? "Disalin ✓" : "Salin teks lengkap"}</button>
                             </div>
                         )}
                     </div>

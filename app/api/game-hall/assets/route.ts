@@ -33,8 +33,8 @@ function formatSupabaseError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
   const cause = err instanceof Error && "cause" in err ? String((err as { cause?: unknown }).cause ?? "") : "";
   const details = `${message} ${cause}`;
-  if (/getaddrinfo|EAI_AGAIN|ENOTFOUND/i.test(details)) return "Supabase 域名解析失败，请检查当前 Next 运行环境的网络/DNS。";
-  if (/fetch failed/i.test(message)) return "无法连接 Supabase Storage，请检查当前 Next 运行环境是否能访问 Supabase。";
+  if (/getaddrinfo|EAI_AGAIN|ENOTFOUND/i.test(details)) return "Resolusi nama domain Supabase gagal, silakan periksa jaringan/DNS lingkungan operasi Berikutnya saat ini.";
+  if (/fetch failed/i.test(message)) return "Tidak dapat terhubung ke Penyimpanan Supabase, periksa apakah lingkungan operasi Berikutnya saat ini dapat mengakses Supabase.";
   return message;
 }
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     if (!config) return NextResponse.json({ ok: false, error: "missing_supabase_env" }, { status: 503 });
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     }
     const formData = await request.formData();
     const file = formData.get("file");
@@ -53,10 +53,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "missing_image_file" }, { status: 400 });
     }
     if (!["image/webp", "image/png", "image/jpeg", "image/jpg"].includes(file.type)) {
-      return NextResponse.json({ ok: false, error: "只支持 WebP、PNG、JPG 图片。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Hanya mendukung gambar WebP, PNG, dan JPG." }, { status: 400 });
     }
     if (file.size > MAX_ASSET_BYTES) {
-      return NextResponse.json({ ok: false, error: "图片过大，请压缩到 900KB 以内。" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Gambar terlalu besar, harap kompres hingga kurang dari 900KB." }, { status: 400 });
     }
     const ext = extensionForType(file.type, file.name);
     const baseName = safeFilename(file.name).replace(/\.[a-z0-9]+$/, "");
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
         // ignore non-json storage errors
       }
       if (/bucket/i.test(message)) {
-        message = "游戏图片存储桶尚未创建：请先在 Supabase SQL Editor 执行 docs/game-hall-supabase.sql。";
+        message = "Keranjang gambar permainan belum dibuat: silakan jalankan docs/game-hall-supabase.sql di Supabase SQL Editor terlebih dahulu.";
       }
       return NextResponse.json({ ok: false, error: message }, { status: upload.status });
     }

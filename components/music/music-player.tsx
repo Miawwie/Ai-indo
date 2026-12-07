@@ -21,15 +21,15 @@ import { loadMusicBg, playerBgStyle, MUSIC_BG_EVENT, type MusicBgConfig } from "
 const PLAY_MODE_ICONS: Record<PlayMode, { svg: string; label: string }> = {
     sequence: {
         svg: `<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`,
-        label: "顺序播放",
+        label: "Putar berurutan",
     },
     shuffle: {
         svg: `<path d="M18 4l3 3-3 3M18 14l3 3-3 3M3 7h3a5 5 0 0 1 5 5 5 5 0 0 0 5 5h5M21 7h-5a5 5 0 0 0-3.16 1.13M3 17h3a5 5 0 0 0 3.16-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
-        label: "随机播放",
+        label: "Acak",
     },
     "repeat-one": {
         svg: `<path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="12" y="15" text-anchor="middle" fill="currentColor" font-size="8" font-weight="bold">1</text>`,
-        label: "单曲循环",
+        label: "Ulangi satu lagu",
     },
 };
 
@@ -49,8 +49,8 @@ function waveHeights(seedText: string): number[] {
 
 function formatCount(value: number): string {
     if (!Number.isFinite(value) || value <= 0) return "";
-    if (value >= 100000000) return `${Math.round(value / 10000000) / 10}亿`;
-    if (value >= 10000) return `${Math.round(value / 1000) / 10}万`;
+    if (value >= 100000000) return `${Math.round(value / 10000000) / 10} Ratusan Juta`;
+    if (value >= 10000) return `${Math.round(value / 1000) / 10} ribu`;
     return String(value);
 }
 
@@ -138,7 +138,7 @@ export default function MusicPlayer() {
         if (musicLoadingFallbackRef.current) clearTimeout(musicLoadingFallbackRef.current);
         musicToastTimerRef.current = null;
         setPendingPlayTrackId(trackId);
-        setMusicToast("加载音乐中...");
+        setMusicToast("Memuat musik...");
         musicLoadingFallbackRef.current = setTimeout(() => {
             setMusicToast(null);
             setPendingPlayTrackId(null);
@@ -219,7 +219,7 @@ export default function MusicPlayer() {
         setPlayerStyle(prev => {
             const next: PlayerStyle = prev === "modern" ? "vinyl" : "modern";
             try { kvSet("music-player-style", next); } catch { /* ignore */ }
-            showMusicToast(next === "vinyl" ? "已切换为黑胶唱片样式" : "已切换为现代封面样式");
+            showMusicToast(next === "vinyl" ? "Beralih ke gaya piringan hitam" : "Beralih ke gaya sampul modern");
             return next;
         });
     }, [showMusicToast]);
@@ -340,13 +340,13 @@ export default function MusicPlayer() {
     const openArtistPage = useCallback(async () => {
         if (!player.currentTrack) return;
         if (!isNeteaseTrack || !isNeteaseConfigured()) {
-            showMusicToast("本地歌曲暂无歌手主页");
+            showMusicToast("Lagu lokal tidak memiliki beranda penyanyi");
             return;
         }
         const detail = await getNeteaseSongDetail(neteaseId);
         const first = detail?.artistList?.[0];
         if (!first) {
-            showMusicToast("没有找到歌手信息");
+            showMusicToast("Info penyanyi tidak ditemukan");
             return;
         }
         setArtistView(first);
@@ -374,11 +374,11 @@ export default function MusicPlayer() {
             const nid = parseInt(target.id.replace("netease_", ""), 10);
             const info = await getNeteasePlayInfo(nid);
             if (!info.url) {
-                showMusicToast(info.reason || "加载失败，请稍后重试", 2600);
+                showMusicToast(info.reason || "Gagal memuat, coba lagi nanti", 2600);
                 return;
             }
             player.playUrl(info.url, target);
-            if (info.trial) showMusicToast("VIP 歌曲，当前播放 30 秒试听", 2600);
+            if (info.trial) showMusicToast("Lagu VIP, pemutaran pratinjau 30 detik saat ini", 2600);
             return;
         }
         player.playTrack(target);
@@ -455,22 +455,22 @@ export default function MusicPlayer() {
                 <div className="mp-titles">
                     <div className="mp-song" {...(view === "lyrics" ? { "data-glow": "" } : {})}>{track.title}</div>
                     <button className="mp-artist" onClick={openArtistPage}>
-                        {track.artist || "未知歌手"}
+                        {track.artist || "Penyanyi tidak diketahui"}
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 5 7 7-7 7" /></svg>
                     </button>
                 </div>
                 <div className="mp-top-actions">
-                    <button className="music-player-ctrl-btn mp-top-btn" onClick={togglePlayerStyle} title={playerStyle === "vinyl" ? "切换现代样式" : "切换黑胶样式"}>
+                    <button className="music-player-ctrl-btn mp-top-btn" onClick={togglePlayerStyle} title={playerStyle === "vinyl" ? "Ganti ke gaya modern" : "Ganti ke gaya piringan hitam"}>
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                             <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
                         </svg>
                     </button>
-                    <button className="music-player-ctrl-btn mp-top-btn" onClick={openMiniChat} title="聊天小窗">
+                    <button className="music-player-ctrl-btn mp-top-btn" onClick={openMiniChat} title="Jendela chat kecil">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
                     </button>
-                    <button className="music-player-ctrl-btn mp-top-btn" onClick={openShareViaChat} title="分享到聊天">
+                    <button className="music-player-ctrl-btn mp-top-btn" onClick={openShareViaChat} title="Bagikan ke chat">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                             <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
                             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
@@ -501,7 +501,7 @@ export default function MusicPlayer() {
                             </div>
                         ) : (
                             <div className="mp-lyrics mp-lyrics-empty">
-                                <div className="mp-lyric-line" data-active="">暂无歌词</div>
+                                <div className="mp-lyric-line" data-active="">Lirik tidak tersedia</div>
                             </div>
                         )}
                     </div>
@@ -547,9 +547,9 @@ export default function MusicPlayer() {
                         </div>
                         <div className="mp-lyric-peek">
                             {activeLyricText ? (
-                                <>「{activeLyricText}」<span>点击查看歌词</span></>
+                                <>「{activeLyricText}」<span>Ketuk untuk melihat lirik</span></>
                             ) : hasLyrics ? (
-                                <span>点击查看歌词</span>
+                                <span>Ketuk untuk melihat lirik</span>
                             ) : null}
                         </div>
                     </div>
@@ -608,7 +608,7 @@ export default function MusicPlayer() {
                     className="music-player-ctrl-btn mp-ctrl-side"
                     onClick={() => setShowQueue(true)}
                     disabled={player.queue.length === 0}
-                    title="播放列表"
+                    title="Daftar putar"
                 >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                         <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
@@ -628,26 +628,26 @@ export default function MusicPlayer() {
                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                         </svg>
                     )}
-                    <span>喜欢</span>
+                    <span>Suka</span>
                 </button>
                 <button
                     className="mp-social-btn"
                     onClick={() => {
-                        if (!isNeteaseTrack) { showMusicToast("本地歌曲暂无评论区"); return; }
+                        if (!isNeteaseTrack) { showMusicToast("Lagu lokal tidak memiliki kolom komentar"); return; }
                         setShowComments(true);
                     }}
                 >
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.5-4.3A8.5 8.5 0 1 1 21 12z" />
                     </svg>
-                    <span>{commentTotal > 0 ? formatCount(commentTotal) : "评论"}</span>
+                    <span>{commentTotal > 0 ? formatCount(commentTotal) : "Komentar"}</span>
                 </button>
                 <button className="mp-social-btn" onClick={openShareViaChat}>
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
                         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
                     </svg>
-                    <span>分享</span>
+                    <span>Bagikan</span>
                 </button>
             </div>
 
@@ -656,8 +656,8 @@ export default function MusicPlayer() {
                 <div className="music-queue-overlay" onClick={() => setShowQueue(false)}>
                     <div className="music-queue-drawer" onClick={e => e.stopPropagation()}>
                         <div className="music-queue-header">
-                            <span>播放列表</span>
-                            <span className="music-queue-count">{player.queue.length}首</span>
+                            <span>Daftar putar</span>
+                            <span className="music-queue-count">{player.queue.length}{" "}lagu</span>
                             <button className="music-playlist-picker-close" onClick={() => setShowQueue(false)}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                             </button>
@@ -703,22 +703,22 @@ export default function MusicPlayer() {
                 <div className="music-playlist-picker-overlay" onClick={() => setShowPlaylistPicker(false)}>
                     <div className="music-playlist-picker" onClick={e => e.stopPropagation()}>
                         <div className="music-playlist-picker-header">
-                            <span>收藏到歌单</span>
+                            <span>Simpan ke daftar lagu</span>
                             <button className="music-playlist-picker-close" onClick={() => setShowPlaylistPicker(false)}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                             </button>
                         </div>
                         <div className="music-playlist-picker-list">
                             {loadingPlaylists ? (
-                                <div className="music-playlist-picker-loading">加载歌单...</div>
+                                <div className="music-playlist-picker-loading">Memuat playlist...</div>
                             ) : playlists.length === 0 ? (
-                                <div className="music-playlist-picker-loading">没有找到歌单</div>
+                                <div className="music-playlist-picker-loading">Daftar lagu tidak ditemukan</div>
                             ) : playlists.map(pl => (
                                 <button key={pl.id} className="music-playlist-picker-item" onClick={() => handleAddToPlaylist(pl)}>
                                     <img src={pl.coverUrl} alt="" className="music-playlist-picker-cover" />
                                     <div className="music-playlist-picker-info">
                                         <div className="music-playlist-picker-name">{pl.name}</div>
-                                        <div className="music-playlist-picker-count">{pl.trackCount}首</div>
+                                        <div className="music-playlist-picker-count">{pl.trackCount}{" "}lagu</div>
                                     </div>
                                 </button>
                             ))}

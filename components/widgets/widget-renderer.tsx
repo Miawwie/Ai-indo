@@ -83,7 +83,7 @@ function WidgetContent({
      const templates = loadDIYTemplates();
      const t = templates.find(temp => temp.id === type);
      if (t) return <DIYWidgetRenderer widget={widget} preview={preview} template={t} onConfigChange={onConfigChange} />;
-     return <div className="text-gray-400 text-xs p-2 text-center h-full flex items-center">找不到此 DIY 组件</div>;
+     return <div className="text-gray-400 text-xs p-2 text-center h-full flex items-center">Komponen DIY ini tidak ditemukan</div>;
   }
 
   const props = { config, widgetId, onConfigChange, preview };
@@ -171,7 +171,7 @@ function CameraFrameWidget({ config, widgetId, onConfigChange, preview }: any) {
     <div 
       className="wg-camera-frame" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击上传取景框底图"
+      title="Klik untuk mengunggah gambar dasar bingkai bidik"
     >
       {input}
       <div 
@@ -197,7 +197,7 @@ function ColorPickerFrameWidget({ config, widgetId, onConfigChange, preview }: a
     <div 
       className="wg-color-picker-frame" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击上传底图"
+      title="Klik untuk mengunggah gambar dasar"
     >
       {input}
       <div className="wg-cp-wrapper">
@@ -222,7 +222,7 @@ function FreestyleFrame18Widget({ config, widgetId, onConfigChange, preview }: a
   return (
     <div 
       className="wg-frame18" 
-      title="老橙子装饰素材"
+      title="Bahan Dekorasi Jeruk Tua"
     >
       <div className="wg-f18-wrapper">
         <img 
@@ -246,7 +246,7 @@ function FreestyleFrame4Widget({ config, widgetId, onConfigChange, preview }: an
     <div 
       className="wg-frame4" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击上传底图"
+      title="Klik untuk mengunggah gambar dasar"
     >
       {input}
       <div className="wg-f4-wrapper">
@@ -275,7 +275,7 @@ function FreestyleFrame31Widget({ config, widgetId, onConfigChange, preview }: a
     <div 
       className="wg-frame31" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击上传底图"
+      title="Klik untuk mengunggah gambar dasar"
     >
       {input}
       <div className="wg-f31-wrapper">
@@ -304,7 +304,7 @@ function FreestyleFrame33Widget({ config, widgetId, onConfigChange, preview }: a
     <div 
       className="wg-frame33" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击上传底图"
+      title="Klik untuk mengunggah gambar dasar"
     >
       {input}
       <div className="wg-f33-wrapper">
@@ -334,7 +334,7 @@ function FreestyleFrame36Widget(_props: {
   return (
     <div 
       className="wg-frame36" 
-      title="老橙子装饰素材36"
+      title="Bahan Dekorasi Jeruk Tua 36"
     >
       <div className="wg-f36-wrapper">
         <img 
@@ -358,7 +358,7 @@ function FreestyleFrame49Widget({ config, widgetId, onConfigChange, preview }: a
     <div 
       className="wg-frame49" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击上传底图"
+      title="Klik untuk mengunggah gambar dasar"
     >
       {input}
       <div className="wg-f49-wrapper">
@@ -387,7 +387,7 @@ function FreestyleFrame54Widget({ config, widgetId, onConfigChange, preview }: a
     <div 
       className="wg-frame54" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击配置右侧头像"
+      title="Klik untuk mengonfigurasi avatar di sebelah kanan"
     >
       {input}
       <div className="wg-f54-wrapper">
@@ -447,25 +447,25 @@ function FreestyleFrame72Widget({ config, widgetId, onConfigChange, preview }: a
           className="wg-f72-slot wg-f72-s1" 
           style={img1 ? { backgroundImage: `url(${img1})` } : {}}
           onClick={preview ? undefined : () => up1.triggerUpload()}
-          title="点击上传左上图"
+          title="Klik untuk unggah foto kiri atas"
         />
         <div 
           className="wg-f72-slot wg-f72-s2" 
           style={img2 ? { backgroundImage: `url(${img2})` } : {}}
           onClick={preview ? undefined : () => up2.triggerUpload()}
-          title="点击上传右上图"
+          title="Klik untuk unggah foto kanan atas"
         />
         <div 
           className="wg-f72-slot wg-f72-s3" 
           style={img3 ? { backgroundImage: `url(${img3})` } : {}}
           onClick={preview ? undefined : () => up3.triggerUpload()}
-          title="点击上传左下图"
+          title="Klik untuk unggah foto kiri bawah"
         />
         <div 
           className="wg-f72-slot wg-f72-s4" 
           style={img4 ? { backgroundImage: `url(${img4})` } : {}}
           onClick={preview ? undefined : () => up4.triggerUpload()}
-          title="点击马上右下图"
+          title="Klik untuk unggah foto kanan bawah"
         />
         
         <img 
@@ -489,7 +489,7 @@ function FreestyleFrame88Widget({ config, widgetId, onConfigChange, preview }: a
     <div 
       className="wg-frame88" 
       onClick={preview ? undefined : () => triggerUpload()}
-      title="点击上传专辑封面"
+      title="Klik untuk unggah sampul album"
     >
       {input}
       <div className="wg-f88-wrapper">
@@ -532,25 +532,25 @@ function FreestyleFrame90Widget({ config, widgetId, onConfigChange, preview }: a
           className="wg-f90-slot wg-f90-s1" 
           style={img1 ? { backgroundImage: `url(${img1})` } : {}}
           onClick={preview ? undefined : () => up1.triggerUpload()}
-          title="点击上传图1"
+          title="Klik untuk unggah Foto 1"
         />
         <div 
           className="wg-f90-slot wg-f90-s2" 
           style={img2 ? { backgroundImage: `url(${img2})` } : {}}
           onClick={preview ? undefined : () => up2.triggerUpload()}
-          title="点击上传图2"
+          title="Klik untuk unggah Foto 2"
         />
         <div 
           className="wg-f90-slot wg-f90-s3" 
           style={img3 ? { backgroundImage: `url(${img3})` } : {}}
           onClick={preview ? undefined : () => up3.triggerUpload()}
-          title="点击上传图3"
+          title="Klik untuk unggah Foto 3"
         />
         <div 
           className="wg-f90-slot wg-f90-s4" 
           style={img4 ? { backgroundImage: `url(${img4})` } : {}}
           onClick={preview ? undefined : () => up4.triggerUpload()}
-          title="点击上传图4"
+          title="Klik untuk unggah Foto 4"
         />
         
         <img 
@@ -622,20 +622,20 @@ function ProfileCardWidget({ config, widgetId, onConfigChange, preview }: any) {
         className="wg-pc-cover"
         style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}
         onClick={preview ? undefined : () => coverUp.triggerUpload()}
-        title="点击更换上方背景图"
+        title="Klik untuk ganti latar atas"
       />
       <div
         className="wg-pc-body"
         style={cardUrl ? { backgroundImage: `url(${cardUrl})` } : undefined}
         onClick={preview ? undefined : () => cardUp.triggerUpload()}
-        title="点击更换下方背景图"
+        title="Klik untuk ganti latar bawah"
       >
         <div
           className="wg-pc-texts"
           onClick={openEdit}
           role={preview ? undefined : "button"}
           tabIndex={preview ? undefined : 0}
-          title="点击编辑文字"
+          title="Klik untuk edit teks"
         >
           <div className="wg-pc-name">{name}</div>
           {handle && <div className="wg-pc-handle">{handle}</div>}
@@ -658,20 +658,20 @@ function ProfileCardWidget({ config, widgetId, onConfigChange, preview }: any) {
         onClick={preview ? undefined : (e) => { e.stopPropagation(); avatarUp.triggerUpload(); }}
         role={preview ? undefined : "button"}
         tabIndex={preview ? undefined : 0}
-        title="点击更换头像"
+        title="Klik untuk ganti avatar"
       >
         {avatarUrl
           ? <img src={avatarUrl} alt="" className="wg-pc-avatar-img" />
-          : <div className="wg-pc-avatar-mock"><span className="wg-upload-hint">头像</span></div>}
+          : <div className="wg-pc-avatar-mock"><span className="wg-upload-hint">Avatar</span></div>}
       </div>
 
       {showEdit && !preview && createPortal(
         <ContentDialog
-          title="编辑名片文字"
+          title="Edit teks kartu nama"
           onConfirm={handleSave}
           onCancel={() => setShowEdit(false)}
         >
-          <label style={{ ...editFieldLabel, marginTop: 0 }}>名字</label>
+          <label style={{ ...editFieldLabel, marginTop: 0 }}>Nama</label>
           <input
             className="ui-input"
             value={draft.name}
@@ -679,7 +679,7 @@ function ProfileCardWidget({ config, widgetId, onConfigChange, preview }: any) {
             placeholder={PROFILE_CARD_DEFAULTS.name}
             style={{ width: "100%" }}
           />
-          <label style={editFieldLabel}>小标题（留空隐藏）</label>
+          <label style={editFieldLabel}>Subjudul (kosongkan jika disembunyikan)</label>
           <input
             className="ui-input"
             value={draft.handle}
@@ -687,7 +687,7 @@ function ProfileCardWidget({ config, widgetId, onConfigChange, preview }: any) {
             placeholder={PROFILE_CARD_DEFAULTS.handle}
             style={{ width: "100%" }}
           />
-          <label style={editFieldLabel}>签名（留空隐藏）</label>
+          <label style={editFieldLabel}>Bio (kosongkan jika disembunyikan)</label>
           <input
             className="ui-input"
             value={draft.motto}
@@ -695,7 +695,7 @@ function ProfileCardWidget({ config, widgetId, onConfigChange, preview }: any) {
             placeholder={PROFILE_CARD_DEFAULTS.motto}
             style={{ width: "100%" }}
           />
-          <label style={editFieldLabel}>位置（留空隐藏）</label>
+          <label style={editFieldLabel}>Lokasi (kosongkan jika disembunyikan)</label>
           <input
             className="ui-input"
             value={draft.location}
@@ -767,7 +767,7 @@ function MySpaceWidget({ config, widgetId, onConfigChange, preview }: any) {
            role={preview ? undefined : "button"}
            tabIndex={preview ? undefined : 0}
         >
-          {avatarUrl ? <img src={avatarUrl} alt="" className="wg-ms-avatar-img"/> : <div className="wg-ms-avatar-mock"><span className="wg-upload-hint">点击换图</span></div>}
+          {avatarUrl ? <img src={avatarUrl} alt="" className="wg-ms-avatar-img"/> : <div className="wg-ms-avatar-mock"><span className="wg-upload-hint">Klik untuk ganti foto</span></div>}
         </div>
         <div className="wg-ms-name" onClick={handleNameClick} role={preview ? undefined : "button"} tabIndex={preview ? undefined : 0}>
           @{username}
@@ -782,11 +782,11 @@ function MySpaceWidget({ config, widgetId, onConfigChange, preview }: any) {
 
       {showEdit && !preview && createPortal(
         <ContentDialog
-          title="修改空间昵称"
+          title="Ubah nama panggilan Ruang"
           onConfirm={handleSave}
           onCancel={() => setShowEdit(false)}
         >
-          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>输入新昵称</label>
+          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>Masukkan nama panggilan baru</label>
           <input
             className="ui-input"
             value={editText}
@@ -835,7 +835,7 @@ function SocialPostWidget({ config, widgetId, onConfigChange, preview }: any) {
       
       <div className="wg-sp-header">
         <div className="wg-sp-avatar" onClick={preview ? undefined : triggerAvatar} role={preview ? undefined : "button"} tabIndex={preview ? undefined : 0}>
-          {avatarUrl ? <img src={avatarUrl} alt=""/> : <div className="wg-sp-avatar-mock"><span className="wg-upload-hint" style={{fontSize: "calc(8px*var(--app-text-scale,1))"}}>换图</span></div>}
+          {avatarUrl ? <img src={avatarUrl} alt=""/> : <div className="wg-sp-avatar-mock"><span className="wg-upload-hint" style={{fontSize: "calc(8px*var(--app-text-scale,1))"}}>Ganti foto</span></div>}
         </div>
         <div className="wg-sp-user-info" onClick={handleNameClick} role={preview ? undefined : "button"} tabIndex={preview ? undefined : 0}>
           <div className="wg-sp-username">{username}</div>
@@ -849,7 +849,7 @@ function SocialPostWidget({ config, widgetId, onConfigChange, preview }: any) {
       </div>
       
       <div className="wg-sp-post-image" onClick={preview ? undefined : triggerPost} role={preview ? undefined : "button"} tabIndex={preview ? undefined : 0}>
-        {postImageUrl ? <img src={postImageUrl} alt=""/> : <div className="wg-sp-post-mock"><span className="wg-upload-hint">点击换图</span></div>}
+        {postImageUrl ? <img src={postImageUrl} alt=""/> : <div className="wg-sp-post-mock"><span className="wg-upload-hint">Klik untuk ganti foto</span></div>}
       </div>
       
       <div className="wg-sp-likes">
@@ -876,11 +876,11 @@ function SocialPostWidget({ config, widgetId, onConfigChange, preview }: any) {
 
       {showEdit && !preview && createPortal(
         <ContentDialog
-          title="修改发帖人昵称"
+          title="Ubah nama pembuat postingan"
           onConfirm={handleSave}
           onCancel={() => setShowEdit(false)}
         >
-          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>输入新昵称</label>
+          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>Masukkan nama panggilan baru</label>
           <input
             className="ui-input"
             value={editText}
@@ -983,8 +983,8 @@ function MusicWidget({
 
   const customTitle = typeof config?.placeholderTitle === "string" ? config.placeholderTitle : "";
   const customArtist = typeof config?.placeholderArtist === "string" ? config.placeholderArtist : "";
-  const placeholderTitle = customTitle || "\u6682\u65E0\u64AD\u653E";
-  const placeholderArtist = customArtist || "\u70B9\u51FB\u64AD\u653E\u97F3\u4E50";
+  const placeholderTitle = customTitle || "Tidak ada pemutaran";
+  const placeholderArtist = customArtist || "Klik untuk putar musik";
 
   const [showEdit, setShowEdit] = useState(false);
   const [editTitle, setEditTitle] = useState(customTitle);
@@ -1056,24 +1056,24 @@ function MusicWidget({
       </div>
       {showEdit && createPortal(
         <ContentDialog
-          title={"\u7F16\u8F91\u663E\u793A\u6587\u5B57"}
+          title={"Edit teks tampilan"}
           onConfirm={handleSave}
           onCancel={() => setShowEdit(false)}
         >
-          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"\u6807\u9898"}</label>
+          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"Judul"}</label>
           <input
             className="ui-input"
             value={editTitle}
             onChange={(e) => setEditTitle(e.target.value)}
-            placeholder={"\u6682\u65E0\u64AD\u653E"}
+            placeholder={"Tidak ada pemutaran"}
             style={{ width: "100%", marginBottom: 12 }}
           />
-          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"\u526F\u6807\u9898"}</label>
+          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"Subjudul"}</label>
           <input
             className="ui-input"
             value={editArtist}
             onChange={(e) => setEditArtist(e.target.value)}
-            placeholder={"\u70B9\u51FB\u64AD\u653E\u97F3\u4E50"}
+            placeholder={"Klik untuk putar musik"}
             style={{ width: "100%" }}
           />
         </ContentDialog>,
@@ -1100,11 +1100,11 @@ function CalendarWidget() {
     <div className="wg-calendar">
       <div className="wg-calendar-header">
         <div className="wg-calendar-header-glass">
-          <span className="wg-calendar-ym">{year}{"\u5E74"}{monthNum}{"\u6708"}</span>
+          <span className="wg-calendar-ym">{year}{"Tahun"}{monthNum}{"bulan"}</span>
         </div>
       </div>
       <div className="wg-calendar-grid">
-        {["\u65E5", "\u4E00", "\u4E8C", "\u4E09", "\u56DB", "\u4E94", "\u516D"].map((d) => (
+        {["hari", "satu", "dua", "tiga", "Empat", "lima", "enam"].map((d) => (
           <span key={d} className="wg-cal-head">{d}</span>
         ))}
         {Array.from({ length: firstDay }, (_, i) => (
@@ -1139,13 +1139,13 @@ function ClockWidget() {
   const m = String(time.getMinutes()).padStart(2, "0");
   const month = time.getMonth() + 1;
   const day = time.getDate();
-  const weekdaysCn = ["\u65E5", "\u4E00", "\u4E8C", "\u4E09", "\u56DB", "\u4E94", "\u516D"];
-  const weekday = "\u5468" + weekdaysCn[time.getDay()];
+  const weekdaysCn = ["hari", "satu", "dua", "tiga", "Empat", "lima", "enam"];
+  const weekday = "Minggu" + weekdaysCn[time.getDay()];
 
   return (
     <div className="wg-clock">
       <div className="wg-clock-top">
-        <span className="wg-clock-date">{month}{"月"}{day}{"日"}</span>
+        <span className="wg-clock-date">{month}{"bulan"}{day}{"hari"}</span>
         <span className="wg-clock-weekday">{weekday}</span>
       </div>
       <div className="wg-clock-time-row">
@@ -1177,13 +1177,13 @@ function LargeTimeWidget() {
   const m = String(time.getMinutes()).padStart(2, "0");
   const month = time.getMonth() + 1;
   const day = time.getDate();
-  const weekdaysCn = ["日", "一", "二", "三", "四", "五", "六"];
-  const weekday = "周" + weekdaysCn[time.getDay()];
+  const weekdaysCn = ["hari", "satu", "dua", "tiga", "Empat", "lima", "enam"];
+  const weekday = "Minggu" + weekdaysCn[time.getDay()];
 
   return (
     <div className="wg-large-time">
       <div className="wg-lt-date">
-        {month}月{day}日 {weekday}
+        {month}{" "}bulan{" "}{day}{" "}hari {weekday}
       </div>
       <div className="wg-lt-time">
         {h}:{m}
@@ -1216,7 +1216,7 @@ function PhotoWidget({
       {imageDataUrl ? (
         <img src={imageDataUrl} alt="" className="wg-photo-img" />
       ) : (
-        <div className="wg-photo-placeholder"><span className="wg-upload-hint">点击换图</span></div>
+        <div className="wg-photo-placeholder"><span className="wg-upload-hint">Klik untuk ganti foto</span></div>
       )}
       <div className="wg-photo-deco">
         <svg viewBox="0 0 20 20" width="14" height="14">
@@ -1233,12 +1233,12 @@ function PhotoWidget({
    Love Note — 情话便签 (2x2)
    ══════════════════════════════════════════ */
 const LOVE_NOTES_DEFAULT = [
-  "\u4F60\u662F\u6211\u6700\u7F8E\u7684\u76F8\u9047",
-  "\u6BCF\u5929\u90FD\u60F3\u548C\u4F60\u5728\u4E00\u8D77",
-  "\u4F60\u7684\u7B11\u5BB9\u662F\u6211\u7684\u5168\u4E16\u754C",
-  "\u60F3\u548C\u4F60\u8D70\u904D\u6BCF\u4E00\u4E2A\u89D2\u843D",
-  "\u6709\u4F60\u7684\u65E5\u5B50\u90FD\u662F\u6674\u5929",
-  "\u4F60\u662F\u6211\u5199\u4E0D\u5B8C\u7684\u6E29\u67D4",
+  "Kamu adalah pertemuan terindahku",
+  "Ingin bersamamu setiap hari",
+  "Senyumanmu adalah duniamu",
+  "Ingin berjalan denganmu di setiap sudut",
+  "Hari bersamamu selalu cerah",
+  "Kamu adalah kelembutan yang tak habis kutulis",
 ];
 
 function LoveNoteWidget({
@@ -1294,11 +1294,11 @@ function LoveNoteWidget({
       </div>
       {showEdit && createPortal(
         <ContentDialog
-          title={"\u7F16\u8F91\u60C5\u8BDD"}
+          title={"Edit ungkapan cinta"}
           onConfirm={handleSave}
           onCancel={() => setShowEdit(false)}
         >
-          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"\u60C5\u8BDD\u5185\u5BB9"}</label>
+          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"Isi ungkapan cinta"}</label>
           <input
             className="ui-input"
             value={editText}
@@ -1317,19 +1317,19 @@ function LoveNoteWidget({
    Interview Magazine — 在场摘录 (2x4)
    ══════════════════════════════════════════ */
 const INTERVIEW_MAGAZINE_LINES = [
-  { title: "夜谈", meta: "ON RECORD" },
-  { title: "侧写", meta: "PROFILE" },
-  { title: "问答", meta: "Q & A" },
-  { title: "成刊", meta: "IN PRESS" },
-  { title: "在场", meta: "PRESENCE" },
+  { title: "Obrolan malam", meta: "ON RECORD" },
+  { title: "Profil", meta: "PROFILE" },
+  { title: "Tanya Jawab", meta: "Q & A" },
+  { title: "Buat Majalah", meta: "IN PRESS" },
+  { title: "Hadir", meta: "PRESENCE" },
 ];
 
 const INTERVIEW_MAGAZINE_QUOTES = [
-  "每个人都值得被认真采访一次",
-  "把沉默留给版心，把答案交给夜晚",
-  "问题抵达之前，人物已经在场",
-  "一句回答，也可以成为封面",
-  "所有细节都等着被照亮",
+  "Setiap orang layak untuk diwawancarai dengan serius",
+  "Tinggalkan keheningan untuk tata letak, berikan jawaban pada malam hari",
+  "Sebelum pertanyaan tiba, subjek sudah hadir",
+  "Satu jawaban pun bisa menjadi sampul",
+  "Semua detail menunggu untuk diterangi",
 ];
 
 function InterviewMagazineWidget({
@@ -1359,15 +1359,15 @@ function InterviewMagazineWidget({
       {input}
       <div className="wg-interview-magazine-photo" onClick={preview ? undefined : (e) => { e.stopPropagation(); triggerUpload(); }} role={preview ? undefined : "button"} tabIndex={preview ? undefined : 0}>
         <img src={displayImageUrl} alt="" className="wg-interview-magazine-photo-img" />
-        {!imageDataUrl && <span className="wg-interview-magazine-photo-hint">点击换图</span>}
+        {!imageDataUrl && <span className="wg-interview-magazine-photo-hint">Klik untuk ganti foto</span>}
       </div>
       <div className="wg-interview-magazine-right" onClick={() => setFlipped((f) => !f)} role="button" tabIndex={0}>
         <div className={`wg-interview-magazine-card${flipped ? " wg-interview-magazine-flipped" : ""}`}>
           <div className="wg-interview-magazine-front">
             <span className="wg-interview-magazine-front-date">{month}.{day}</span>
-            <span className="wg-interview-magazine-front-title">在场</span>
+            <span className="wg-interview-magazine-front-title">Hadir</span>
             <span className="wg-interview-magazine-front-eng">presence</span>
-            <span className="wg-interview-magazine-front-hint">- 轻触翻页 -</span>
+            <span className="wg-interview-magazine-front-hint">- Ketuk untuk membalik halaman -</span>
           </div>
           <div className="wg-interview-magazine-back">
             <span className="wg-interview-magazine-level">{line.title}</span>
@@ -1463,11 +1463,11 @@ function KaomojiWidget({
       </div>
       {showEdit && createPortal(
         <ContentDialog
-          title={"\u7F16\u8F91\u72B6\u6001\u6587\u5B57"}
+          title={"Edit teks status"}
           onConfirm={handleSave}
           onCancel={() => setShowEdit(false)}
         >
-          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"\u72B6\u6001\u6587\u5B57"}</label>
+          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-text)", marginBottom: 4, display: "block" }}>{"Teks status"}</label>
           <input
             className="ui-input"
             value={editGreeting}
@@ -1637,9 +1637,9 @@ function MascotWidget() {
       <div className="wg-mascot" data-active={isFloating ? "true" : undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="wg-mascot-img" src={mascotAvatarUrl} alt={mascotSettings.nickname || "AI助手"} />
+        <img className="wg-mascot-img" src={mascotAvatarUrl} alt={mascotSettings.nickname || "asisten AI"} />
         <div className="wg-mascot-bubble">
-          <span>{isFloating ? "✦ 在线中~" : "✦ 点击召唤我哦~ ♡"}</span>
+          <span>{isFloating ? "✦ Sedang online~" : "✦ Klik untuk panggil aku ya~ ♡"}</span>
         </div>
         <div className="wg-mascot-sparkle" style={{ top: "18%", left: "12%", animationDelay: "0s" }} />
         <div className="wg-mascot-sparkle" style={{ top: "40%", right: "10%", animationDelay: "0.7s" }} />
@@ -1663,7 +1663,7 @@ function KawaiiMusicPlayerWidget({ config, widgetId, onConfigChange, preview }: 
       {input}
       <div className="kwmp-header">
         <div className="kwmp-album-art" onClick={preview ? undefined : triggerUpload} role={preview ? undefined : "button"} tabIndex={preview ? undefined : 0}>
-          {albumUrl ? <img src={albumUrl} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"inherit"}} /> : <span className="wg-upload-hint" style={{fontSize: "calc(8px*var(--app-text-scale,1))"}}>换图</span>}
+          {albumUrl ? <img src={albumUrl} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"inherit"}} /> : <span className="wg-upload-hint" style={{fontSize: "calc(8px*var(--app-text-scale,1))"}}>Ganti foto</span>}
         </div>
         <div className="kwmp-info">
           <div className="kwmp-info-top">
@@ -1854,12 +1854,12 @@ function CoupleChatWidget({ config, widgetId, onConfigChange, preview }: any) {
           className="wg-chat-avatar" 
           onClick={preview ? undefined : triggerLeft}
           style={leftAvatar ? { backgroundImage: `url(${leftAvatar})` } : {}}
-          title="点击更换左侧头像"
+          title="Klik untuk ganti avatar kiri"
         >
           {!leftAvatar && <span className="wg-chat-avatar-ph">AI</span>}
         </div>
         <div className="wg-chat-bubble wg-bubble-text">
-          <div className="wg-bubble-content">我也很想你～明天见哦！</div>
+          <div className="wg-bubble-content">Aku juga sangat merindukanmu~ Sampai jumpa besok!</div>
         </div>
       </div>
       
@@ -1885,7 +1885,7 @@ function CoupleChatWidget({ config, widgetId, onConfigChange, preview }: any) {
           className="wg-chat-avatar" 
           onClick={preview ? undefined : triggerRight}
           style={rightAvatar ? { backgroundImage: `url(${rightAvatar})` } : {}}
-          title="点击更换右侧头像"
+          title="Klik untuk ganti avatar kanan"
         >
           {!rightAvatar && <span className="wg-chat-avatar-ph">ME</span>}
         </div>
@@ -1925,11 +1925,11 @@ function MoodPillWidget({ config, widgetId, onConfigChange, preview }: any) {
       </div>
       {showEdit && createPortal(
         <ContentDialog
-          title="编辑悬浮气泡"
+          title="Edit gelembung melayang"
           onConfirm={handleSave}
           onCancel={() => setShowEdit(false)}
         >
-          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-home-text)", marginBottom: 4, display: "block" }}>气泡文字</label>
+          <label style={{ fontSize: "calc(13px*var(--app-text-scale,1))", color: "var(--c-home-text)", marginBottom: 4, display: "block" }}>Teks gelembung</label>
           <input
             className="ui-input"
             value={editText}
@@ -2044,7 +2044,7 @@ function TicketStubWidget({ config, widgetId, onConfigChange, preview }: any) {
             className="wg-ticket-poster"
             onClick={preview ? undefined : triggerUpload}
             style={posterUrl ? { backgroundImage: `url(${posterUrl})`, border: 'none' } : {}}
-            title="点击上传海报/票面图片"
+            title="Klik untuk unggah poster/gambar tiket"
           >
             {!posterUrl && <span>+<br/>IMAGE</span>}
           </div>
@@ -2079,7 +2079,7 @@ function PostcardWidget({ config, widgetId, onConfigChange, preview }: any) {
       <div 
         className="wg-pc-overlay"
         onClick={preview ? undefined : () => triggerUpload()} 
-        title="点击更换全画幅底图"
+        title="Klik untuk ganti latar belakang layar penuh"
       >
         <div className="wg-pc-top-text">
           <span className="wg-pc-micro-text">NOSTALGIA / VOL.1</span>
@@ -2090,13 +2090,13 @@ function PostcardWidget({ config, widgetId, onConfigChange, preview }: any) {
           <div 
             className="wg-pc-main-text"
             onClick={preview ? undefined : (e) => { e.stopPropagation(); setEditText(msg); setShowEdit(true); }}
-            title="点击编辑焦点英文"
+            title="Klik untuk edit teks fokus bahasa Inggris"
           >
             {msg}
           </div>
           <div className="wg-pc-sub-paragraph">
              Somewhere in time, memories are kept alive.<br/>
-             <span style={{fontFamily: '"Noto Sans JP", sans-serif', letterSpacing: '0.1em'}}>光と影の交差点・1998</span>
+             <span style={{fontFamily: '"Noto Sans JP", sans-serif', letterSpacing: '0.1em'}}>Persimpangan Cahaya & Bayangan · 1998</span>
           </div>
         </div>
 
@@ -2105,15 +2105,15 @@ function PostcardWidget({ config, widgetId, onConfigChange, preview }: any) {
             <span>EST.</span>
             <span>{new Date().getFullYear()}</span>
             <div className="wg-pc-micro-divider" />
-            <span className="wg-pc-micro-jp">記憶の破片</span>
+            <span className="wg-pc-micro-jp">Pecahan Kenangan</span>
           </div>
-          <div className="wg-pc-japanese">夢を見ている</div>
+          <div className="wg-pc-japanese">Sedang Bermimpi</div>
         </div>
       </div>
       
       {showEdit && mounted && createPortal(
         <ContentDialog 
-          title="编辑焦点文字" 
+          title="Edit teks fokus" 
           onCancel={() => setShowEdit(false)} 
           onConfirm={() => { onConfigChange?.(widgetId, { ...config, msg: editText }); setShowEdit(false); }}
         >

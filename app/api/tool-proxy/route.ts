@@ -37,10 +37,10 @@ function blockedProxyUrlReason(rawUrl: string): string | null {
     try {
         url = new URL(rawUrl);
     } catch {
-        return "URL 格式不合法";
+        return "Format URL adalah ilegal";
     }
     if (url.protocol !== "https:" && url.protocol !== "http:") {
-        return "只允许 http/https URL";
+        return "Hanya URL http/https yang diperbolehkan";
     }
     const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     const isIpv6Literal = host.includes(":");
@@ -52,7 +52,7 @@ function blockedProxyUrlReason(rawUrl: string): string | null {
         || host === "0:0:0:0:0:0:0:1"
         || (isIpv6Literal && (host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80") || host.startsWith("::ffff:")))
         || isPrivateIpv4(host);
-    return blocked ? "不允许代理访问本机或内网地址" : null;
+    return blocked ? "Proksi tidak diperbolehkan mengakses mesin lokal atau alamat intranet" : null;
 }
 
 /**
@@ -157,7 +157,7 @@ export async function POST(req: NextRequest) {
 
                 const { endpointPath, reader, decoder, buffer: initialBuffer } = await readSseEndpointKeepOpen(res);
                 if (!endpointPath || !reader) {
-                    return NextResponse.json({ error: `SSE 未返回 endpoint。收到: ${initialBuffer?.slice(0, 200) || "(空)"}` }, { status: 502 });
+                    return NextResponse.json({ error: `SSE tidak mengembalikan titik akhir. menerima: ${initialBuffer?.slice(0, 200) || "(batal)"}` }, { status: 502 });
                 }
 
                 // Resolve message URL
@@ -212,10 +212,10 @@ export async function POST(req: NextRequest) {
                     reader.cancel().catch(() => {});
                 }
 
-                return NextResponse.json({ error: `SSE 流未返回响应。缓冲: ${sseBuffer.slice(0, 300)}` }, { status: 504 });
+                return NextResponse.json({ error: `Aliran SSE tidak memberikan respons. penyangga: ${sseBuffer.slice(0, 300)}` }, { status: 504 });
             } catch (sseErr) {
                 const msg = sseErr instanceof Error ? sseErr.message : String(sseErr);
-                return NextResponse.json({ error: `SSE 请求异常: ${msg}` }, { status: 502 });
+                return NextResponse.json({ error: `Pengecualian permintaan SSE: ${msg}` }, { status: 502 });
             }
         }
 
@@ -257,17 +257,17 @@ function buildProxyErrorPayload(err: unknown, rawUrl: string): ProxyErrorPayload
     const hostname = safeHostname(rawUrl);
     const combined = `${errorName || ""} ${message} ${cause}`.toLowerCase();
 
-    let error = `工具代理请求失败：${cause || message}`;
+    let error = `Permintaan proksi alat gagal: ${cause || message}`;
     if (combined.includes("abort")) {
-        error = "工具代理请求超时（120秒）";
+        error = "Batas waktu permintaan proxy alat (120 detik)";
     } else if (combined.includes("eai_again") || combined.includes("enotfound") || combined.includes("getaddrinfo")) {
-        error = `DNS 解析失败${hostname ? `（${hostname}）` : ""}：${cause || message}`;
+        error = `Resolusi DNS gagal ${hostname ? `（${hostname}）` : ""}：${cause || message}`;
     } else if (combined.includes("etimedout")) {
-        error = `连接超时${hostname ? `（${hostname}）` : ""}：${cause || message}`;
+        error = `Batas waktu koneksi habis ${hostname ? `（${hostname}）` : ""}：${cause || message}`;
     } else if (combined.includes("econnrefused")) {
-        error = `连接被拒绝${hostname ? `（${hostname}）` : ""}：${cause || message}`;
+        error = `Koneksi ditolak ${hostname ? `（${hostname}）` : ""}：${cause || message}`;
     } else if (combined.includes("econnreset")) {
-        error = `连接被重置${hostname ? `（${hostname}）` : ""}：${cause || message}`;
+        error = `pengaturan ulang koneksi ${hostname ? `（${hostname}）` : ""}：${cause || message}`;
     }
 
     return {

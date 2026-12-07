@@ -69,7 +69,7 @@ function RichFrame({ html, inert }: { html: string; inert?: boolean }) {
     return (
         <iframe
             ref={iframeRef}
-            title="富文本"
+            title="Teks Kaya"
             sandbox="allow-scripts"
             scrolling="no"
             srcDoc={srcDoc}

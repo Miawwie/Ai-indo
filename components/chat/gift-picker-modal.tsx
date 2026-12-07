@@ -57,13 +57,13 @@ export function GiftPickerModal({ gifts, isGroup, recipients = [], onSend, onClo
                             <Gift size={19} strokeWidth={1.8} />
                         </div>
                         <div className="min-w-0">
-                            <div className="ts-16 font-semibold">送出礼物</div>
-                            <div className="ts-11 text-[var(--c-icon)] truncate">来自已到货购物订单</div>
+                            <div className="ts-16 font-semibold">memberikan hadiah</div>
+                            <div className="ts-11 text-[var(--c-icon)] truncate">Dari pesanan belanja yang tersedia</div>
                         </div>
                     </div>
                     <button
                         type="button"
-                        aria-label="关闭"
+                        aria-label="penutup"
                         onClick={onClose}
                         className="w-9 h-9 rounded-full bg-[var(--c-input)] flex items-center justify-center"
                     >
@@ -74,7 +74,7 @@ export function GiftPickerModal({ gifts, isGroup, recipients = [], onSend, onClo
                 <div className="p-4 flex flex-col gap-3 overflow-hidden">
                     {isGroup && (
                         <div className="flex flex-col gap-2">
-                            <div className="ts-12 text-[var(--c-icon)]">送给</div>
+                            <div className="ts-12 text-[var(--c-icon)]">berikan kepada</div>
                             <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
                                 {recipients.map(recipient => {
                                     const selected = recipient.id === selectedRecipientId;
@@ -107,7 +107,7 @@ export function GiftPickerModal({ gifts, isGroup, recipients = [], onSend, onClo
                         <input
                             value={query}
                             onChange={event => setQuery(event.target.value)}
-                            placeholder="搜索已到货商品"
+                            placeholder="Cari produk yang sudah sampai"
                             className="flex-1 min-w-0 bg-transparent border-none outline-none ts-13 text-[var(--c-text)]"
                         />
                     </div>
@@ -116,9 +116,9 @@ export function GiftPickerModal({ gifts, isGroup, recipients = [], onSend, onClo
                         {filteredGifts.length === 0 ? (
                             <div className="rounded-2xl bg-[var(--c-input)]/70 px-4 py-8 text-center">
                                 <PackageCheck size={28} className="mx-auto mb-2 text-[var(--c-icon)]" />
-                                <div className="ts-13 font-medium">暂无可送礼物</div>
+                                <div className="ts-13 font-medium">Belum ada hadiah untuk dikirim</div>
                                 <div className="ts-12 text-[var(--c-icon)] mt-1 leading-5">
-                                    购物订单到货后会出现在这里。
+                                    Pesanan belanja Anda akan muncul di sini ketika sudah tiba.
                                 </div>
                             </div>
                         ) : filteredGifts.map(gift => {
@@ -149,7 +149,7 @@ export function GiftPickerModal({ gifts, isGroup, recipients = [], onSend, onClo
                                         </div>
                                         <div className="ts-12 mt-2 flex items-center justify-between gap-2">
                                             <span className="font-semibold text-[var(--c-success)]">{gift.priceLabel}</span>
-                                            <span className="text-[var(--c-icon)] truncate">{gift.deliveredTimeLabel || "已到货"}</span>
+                                            <span className="text-[var(--c-icon)] truncate">{gift.deliveredTimeLabel || "Tiba"}</span>
                                         </div>
                                     </div>
                                 </button>
@@ -165,7 +165,7 @@ export function GiftPickerModal({ gifts, isGroup, recipients = [], onSend, onClo
                         className="h-11 rounded-2xl flex-1 ts-14 font-semibold text-[var(--c-text)]"
                         style={{ background: "color-mix(in srgb, var(--c-input) 82%, transparent)" }}
                     >
-                        取消
+                        Batal
                     </button>
                     <button
                         type="button"
@@ -177,7 +177,7 @@ export function GiftPickerModal({ gifts, isGroup, recipients = [], onSend, onClo
                         className="h-11 rounded-2xl flex-1 ts-14 font-semibold text-white disabled:opacity-45"
                         style={{ background: "var(--c-success)" }}
                     >
-                        送出
+                        mengirimkan
                     </button>
                 </div>
             </div>

@@ -17,8 +17,8 @@ export interface SceneSettings {
 }
 
 export const THEMES: { name: string; bg: string; light: boolean }[] = [
-  { name: "奶白", bg: "radial-gradient(circle at 50% 50%, #fff 0%, #f5f0eb 50%, #e8e0d8 100%)", light: true },
-  { name: "深空", bg: "radial-gradient(circle at 50% 50%, #706560 0%, #4a4540 40%, #353030 100%)", light: false },
+  { name: "Putih Susu", bg: "radial-gradient(circle at 50% 50%, #fff 0%, #f5f0eb 50%, #e8e0d8 100%)", light: true },
+  { name: "Ruang Angkasa", bg: "radial-gradient(circle at 50% 50%, #706560 0%, #4a4540 40%, #353030 100%)", light: false },
 ];
 
 export function isLightTheme(theme: string): boolean {
@@ -90,12 +90,12 @@ export default function SettingsModal({ open, settings, onUpdate, onClose }: Pro
     <div className="wb-modal-overlay" onClick={onClose}>
       <div className="wb-modal" onClick={(e) => e.stopPropagation()}>
         <div className="wb-modal-header">
-          <span>偏好设置</span>
+          <span>Preferensi</span>
           <button className="wb-float-close" onClick={onClose}>✕</button>
         </div>
 
         <div className="wb-modal-section">
-          <label className="wb-modal-label">主题色</label>
+          <label className="wb-modal-label">Warna Tema</label>
           <div className="wb-theme-list">
             {THEMES.map((t) => (
               <button
@@ -109,15 +109,15 @@ export default function SettingsModal({ open, settings, onUpdate, onClose }: Pro
           </div>
         </div>
 
-        <Toggle label="阴影" value={settings.shadows} onChange={(v) => onUpdate({ shadows: v })} />
-        <Toggle label="化身走动" value={settings.avatarMotion !== false} onChange={(v) => onUpdate({ avatarMotion: v })} />
-        <Toggle label="环境反射" value={settings.hdri} onChange={(v) => onUpdate({ hdri: v })} />
-        <Toggle label="双面渲染" value={settings.doubleSide} onChange={(v) => onUpdate({ doubleSide: v })} />
-        <Toggle label="物体吸附" value={settings.snap} onChange={(v) => onUpdate({ snap: v })} />
-        <Toggle label="光晕效果" value={settings.bloom} onChange={(v) => onUpdate({ bloom: v })} />
+        <Toggle label="Bayangan" value={settings.shadows} onChange={(v) => onUpdate({ shadows: v })} />
+        <Toggle label="Avatar Berjalan" value={settings.avatarMotion !== false} onChange={(v) => onUpdate({ avatarMotion: v })} />
+        <Toggle label="Refleksi Lingkungan" value={settings.hdri} onChange={(v) => onUpdate({ hdri: v })} />
+        <Toggle label="Render Dua Sisi" value={settings.doubleSide} onChange={(v) => onUpdate({ doubleSide: v })} />
+        <Toggle label="Pemberhentian Objek" value={settings.snap} onChange={(v) => onUpdate({ snap: v })} />
+        <Toggle label="Efek Cahaya" value={settings.bloom} onChange={(v) => onUpdate({ bloom: v })} />
 
         <div className="wb-setting-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 4 }}>
-          <span>亮度 {settings.globalBrightness.toFixed(1)}</span>
+          <span>Kecerahan {settings.globalBrightness.toFixed(1)}</span>
           <input type="range" className="wb-scale-slider" min={0.3} max={3} step="any"
             value={settings.globalBrightness}
             onChange={(e) => onUpdate({ globalBrightness: parseFloat(e.target.value) })}
@@ -125,7 +125,7 @@ export default function SettingsModal({ open, settings, onUpdate, onClose }: Pro
         </div>
 
         <div className="wb-setting-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 4 }}>
-          <span>色温 {settings.globalWarmth > 0 ? "暖" : settings.globalWarmth < 0 ? "冷" : "中性"}</span>
+          <span>Suhu Warna {settings.globalWarmth > 0 ? "Hangat" : settings.globalWarmth < 0 ? "Dingin" : "Netral"}</span>
           <input type="range" className="wb-scale-slider" min={-1} max={1} step="any"
             value={settings.globalWarmth}
             onChange={(e) => onUpdate({ globalWarmth: parseFloat(e.target.value) })}
@@ -133,7 +133,7 @@ export default function SettingsModal({ open, settings, onUpdate, onClose }: Pro
         </div>
 
         <div className="wb-modal-hint" style={{ marginTop: 12 }}>
-          关闭选项可提升性能
+          Nonaktifkan opsi untuk meningkatkan kinerja
         </div>
       </div>
     </div>

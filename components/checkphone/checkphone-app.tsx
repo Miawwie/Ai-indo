@@ -598,8 +598,8 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
                     </div>
                     <div className="cp-desktop-settings-row">
                       <div>
-                        <strong>双语翻译</strong>
-                        <span>外语文本自动附中文译文</span>
+                        <strong>terjemahan bilingual</strong>
+                        <span>Terjemahan bahasa Tionghoa otomatis dilampirkan pada teks bahasa asing</span>
                       </div>
                       <Toggle
                         checked={checkPhoneSettings.bilingualTranslationEnabled}
@@ -609,8 +609,8 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
                     </div>
                     <div className="cp-desktop-settings-row">
                       <div>
-                        <strong>折叠中文</strong>
-                        <span>关闭后默认直接展开中文</span>
+                        <strong>Lipat Tionghoa</strong>
+                        <span>Setelah ditutup, ini akan memperluas bahasa Mandarin secara langsung secara default.</span>
                       </div>
                       <Toggle
                         checked={checkPhoneSettings.collapseBilingualTranslation}
@@ -626,7 +626,7 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
                           onClick={openCheckPhonePromptEditor}
                           disabled={!!activeState?.loading}
                         >
-                          编辑双语提示词
+                          Edit Prompt Bilingual
                         </button>
                       </div>
                     )}
@@ -659,7 +659,7 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
 
           {manifest && activeState?.loading && (
             <div className="cp-refresh-indicator cp-refresh-indicator--floating" aria-live="polite">
-              <span className="cp-refresh-indicator-text">正在刷新桌面</span>
+              <span className="cp-refresh-indicator-text">Memuat ulang desktop</span>
               <span className="cp-refresh-indicator-dots" aria-hidden="true">
                 <i></i><i></i><i></i>
               </span>
@@ -910,11 +910,11 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
         </div>
         {confirmClearOpen && (
           <ConfirmDialog
-            title="清空当前桌面？"
-            message="确认后会清空这位角色已生成的查手机桌面缓存。之后重新刷新时，不会再带入旧桌面内容。"
+            title="Kosongkan desktop saat ini?"
+            message="Setelah dikonfirmasi, cache desktop ponsel karakter yang telah dihasilkan akan dikosongkan. Saat dimuat ulang nanti, konten desktop lama tidak akan disertakan lagi."
             variant="danger"
-            confirmLabel="确认清空"
-            cancelLabel="取消"
+            confirmLabel="Konfirmasi Pengosongan"
+            cancelLabel="Batal"
             onConfirm={handleClearManifest}
             onCancel={() => setConfirmClearOpen(false)}
           />
@@ -924,21 +924,21 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
             className="cp-prompt-modal-overlay"
             role="dialog"
             aria-modal="true"
-            aria-label="编辑查手机双语提示词"
+            aria-label="Edit Prompt Bilingual Pemeriksaan Ponsel"
             onClick={() => setPromptEditorOpen(false)}
           >
             <div className="cp-prompt-modal" onClick={(event) => event.stopPropagation()}>
               <div className="cp-prompt-modal-head">
                 <div>
-                  <h3>编辑双语提示词</h3>
-                  <p>仅影响查手机页面的双语文本生成。</p>
+                  <h3>Edit Prompt Bilingual</h3>
+                  <p>Hanya memengaruhi pembuatan teks bilingual di halaman pemeriksaan ponsel.</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPromptDraft(DEFAULT_CHECKPHONE_BILINGUAL_PROMPT)}
                   disabled={!!activeState?.loading}
                 >
-                  恢复默认
+                  Kembalikan default
                 </button>
               </div>
               <textarea
@@ -948,10 +948,10 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
               />
               <div className="cp-prompt-modal-actions">
                 <button type="button" onClick={() => setPromptEditorOpen(false)}>
-                  取消
+                  Batal
                 </button>
                 <button type="button" onClick={saveCheckPhonePromptDraft} disabled={!!activeState?.loading}>
-                  保存
+                  Simpan
                 </button>
               </div>
             </div>
@@ -967,7 +967,7 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
       loadCharacters()
         .map(character => ({
           characterId: character.id,
-          name: character.name || "未知角色",
+          name: character.name || "peran yang tidak diketahui",
           entries: loadCheckPhoneProjectionEntries(character.id),
         }))
         .filter(group => group.entries.length > 0),
@@ -1004,7 +1004,7 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
         <button
           type="button"
           className="cp-history-btn"
-          aria-label="查手机记录"
+          aria-label="Riwayat Pemeriksaan Ponsel"
           onClick={openHistory}
         >
           <History size={18} strokeWidth={1.8} />
@@ -1100,7 +1100,7 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
             className="cp-history-overlay"
             role="dialog"
             aria-modal="true"
-            aria-label="查手机记录"
+            aria-label="Riwayat Pemeriksaan Ponsel"
             onClick={() => setHistoryOpen(false)}
           >
             <div className="cp-history-modal" onClick={(event) => event.stopPropagation()}>
@@ -1110,12 +1110,12 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
                     <span>ACCESS LOG</span>
                     <span className="cp-terminal-pulse-dot" />
                   </div>
-                  <div className="cp-history-subtitle">查手机记录 · 会注入对应角色的短期记忆</div>
+                  <div className="cp-history-subtitle">Riwayat Pemeriksaan Ponsel · Akan disuntikkan ke dalam memori jangka pendek karakter terkait</div>
                 </div>
                 <button
                   type="button"
                   className="cp-history-close"
-                  aria-label="关闭"
+                  aria-label="penutup"
                   onClick={() => setHistoryOpen(false)}
                 >
                   <X size={16} strokeWidth={2} />
@@ -1129,13 +1129,13 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
                   <div key={group.characterId} className="cp-history-group">
                     <div className="cp-history-group-head">
                       <span className="cp-history-group-name">{group.name}</span>
-                      <span className="cp-history-group-count">{group.entries.length} 条</span>
+                      <span className="cp-history-group-count">{group.entries.length} mengupas</span>
                       <button
                         type="button"
                         className="cp-history-clear-btn"
                         onClick={() => setConfirmClearHistoryCharId(group.characterId)}
                       >
-                        清空
+                        Jernih
                       </button>
                     </div>
                     {[...group.entries].reverse().map((entry) => (
@@ -1146,7 +1146,7 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
                         <button
                           type="button"
                           className="cp-history-entry-delete"
-                          aria-label="删除该记录"
+                          aria-label="Hapus riwayat ini"
                           onClick={() => handleDeleteHistoryEntry(group.characterId, entry.id)}
                         >
                           <Trash2 size={14} strokeWidth={1.8} />
@@ -1161,11 +1161,11 @@ export function CheckPhoneApp({ onClose }: CheckPhoneAppProps) {
         )}
         {confirmClearHistoryCharId && (
           <ConfirmDialog
-            title="清空该角色的查手机记录？"
-            message="清空后这些记录将不再注入该角色的短期记忆，无法恢复。是否继续？"
+            title="Kosongkan riwayat pemeriksaan ponsel karakter ini?"
+            message="Setelah dikosongkan, riwayat ini tidak akan lagi disuntikkan ke dalam memori jangka pendek karakter tersebut dan tidak dapat dipulihkan. Lanjutkan?"
             variant="danger"
-            confirmLabel="清空"
-            cancelLabel="取消"
+            confirmLabel="Jernih"
+            cancelLabel="Batal"
             onConfirm={handleClearHistoryForChar}
             onCancel={() => setConfirmClearHistoryCharId(null)}
           />

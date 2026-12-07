@@ -88,11 +88,11 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
     const interimTextRef = useRef<string>("");
     const subtitleScrollRef = useRef<HTMLDivElement>(null);
     const messagesRef = useRef<ChatMessage[]>([]);
-    const userNameRef = useRef<string>("你");
+    const userNameRef = useRef<string>("Anda");
     const userAvatarRef = useRef<string | null>(null);
 
     const isVideo = type === "video";
-    const callTypeLabel = isVideo ? "视频通话" : "语音通话";
+    const callTypeLabel = isVideo ? "panggilan video" : "panggilan suara";
 
     // Pause WeChat keep-alive while the call holds the mic/audio; restore on exit.
     useEffect(() => {
@@ -164,14 +164,14 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
     useEffect(() => {
         cancelFollowUp(session.id);
         const ui = resolveUserIdentity(undefined, "group_chat");
-        userNameRef.current = ui?.name || "你";
+        userNameRef.current = ui?.name || "Anda";
         userAvatarRef.current = ui?.avatarUrl || null;
         messagesRef.current = loadChatMessages(session.id);
 
         const lastMsg = messagesRef.current[messagesRef.current.length - 1];
         const initRole = initiator === "character" ? "assistant" : "user";
-        if (!lastMsg || !(lastMsg.content.includes(`发起了${callTypeLabel}`))) {
-            const callMsg = `[我向群聊发起了${callTypeLabel}]`;
+        if (!lastMsg || !(lastMsg.content.includes(`dimulai ${callTypeLabel}`))) {
+            const callMsg = `[Saya memulai obrolan grup ${callTypeLabel}]`;
             const initCharId = initiator === "character" ? characters.find(c => c.name === initiatorName)?.id : undefined;
             const sysMsg = pushChatMessage({
                 sessionId: session.id, role: initRole, content: callMsg,
@@ -205,12 +205,12 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
 
     const stateLabel = (): string => {
         switch (callState) {
-            case "CONNECTING": return initiator === "character" ? "来电..." : "正在呼叫...";
-            case "IDLE": return isMuted && !holdToTalk ? "已静音" : (holdToTalk && inputMode === "voice" ? "按住麦克风说话" : "通话中");
-            case "USER_SPEAKING": return holdToTalk ? "松开发送" : "正在聆听...";
-            case "PROCESSING": return holdToTalk && holdInput.recState === "transcribing" ? "识别中..." : "对方正在思考...";
-            case "AI_SPEAKING": return "对方正在说话...";
-            case "ENDED": return "通话已结束";
+            case "CONNECTING": return initiator === "character" ? "Panggilan masuk..." : "Panggilan...";
+            case "IDLE": return isMuted && !holdToTalk ? "meredam" : (holdToTalk && inputMode === "voice" ? "Tekan dan tahan mikrofon untuk berbicara" : "Sedang menelepon");
+            case "USER_SPEAKING": return holdToTalk ? "Lepaskan untuk dikirim" : "Mendengarkan...";
+            case "PROCESSING": return holdToTalk && holdInput.recState === "transcribing" ? "Mengenali..." : "Orang lain sedang berpikir...";
+            case "AI_SPEAKING": return "Pihak lain sedang berbicara...";
+            case "ENDED": return "Panggilan telah berakhir";
         }
     };
 
@@ -297,7 +297,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
             if (stateRef.current !== "ENDED") {
                 setSubtitles(prev => [...prev, {
                     id: `err-${Date.now()}`, role: "assistant",
-                    text: `⚠️ ${error?.message || "发送失败"}`,
+                    text: `⚠️ ${error?.message || "Pengiriman gagal"}`,
                 }]);
                 setCallState("IDLE");
             }
@@ -423,7 +423,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
 
         pushChatMessage({
             sessionId: session.id, role: "user",
-            content: `[我挂断了群${callTypeLabel}](时长 ${formatTime(callDuration)})`,
+            content: `[Saya menutup grup ${callTypeLabel} ](lamanya ${formatTime(callDuration)})`,
         });
 
         setTimeout(() => onEnd(), 1500);
@@ -457,14 +457,14 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                         value={typedText}
                         onChange={e => setTypedText(e.target.value)}
                         className="call-text-input"
-                        placeholder={callState === "IDLE" ? "输入你想说的话..." : "稍等对方说完..."}
+                        placeholder={callState === "IDLE" ? "Masukkan apa yang ingin Anda katakan..." : "Tunggu hingga pihak lain selesai berbicara..."}
                         disabled={callState !== "IDLE"}
                     />
                     <button
                         type="submit"
                         className="call-text-send-btn"
                         disabled={!typedText.trim() || callState !== "IDLE"}
-                        aria-label="发送"
+                        aria-label="mengirim"
                     >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M12 19V5" />
@@ -485,7 +485,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                         <button
                             onClick={handleInputModeToggle}
                             className={`ui-call-btn ${isVideo ? "ui-call-btn-sm" : ""} ui-call-btn-muted`}
-                            aria-label={inputMode === "voice" ? "切换到文字输入" : "切换到语音输入"}
+                            aria-label={inputMode === "voice" ? "Beralih ke masukan teks" : "Beralih ke masukan suara"}
                         >
                             {inputMode === "voice" ? (
                                 <span className="ui-call-input-text-icon">Aa</span>
@@ -508,8 +508,8 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                                     : callState === "IDLE" ? "idle"
                                     : "busy"
                             }
-                            aria-label={inputMode === "text" ? "切换到语音输入" : "按住说话"}
-                            title={inputMode === "text" ? "切换到语音输入" : "按住说话"}
+                            aria-label={inputMode === "text" ? "Beralih ke masukan suara" : "Tahan untuk berbicara"}
+                            title={inputMode === "text" ? "Beralih ke masukan suara" : "Tahan untuk berbicara"}
                             {...(inputMode === "voice" ? holdInput.pressHandlers : { onClick: handleInputModeToggle })}
                         >
                             {inputMode === "text" ? (
@@ -523,7 +523,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                             )}
                         </button>
 
-                        <button onClick={handleHangup} className={`ui-call-btn ${isVideo ? "ui-call-btn-sm" : ""} ui-call-btn-danger`} aria-label="挂断">
+                        <button onClick={handleHangup} className={`ui-call-btn ${isVideo ? "ui-call-btn-sm" : ""} ui-call-btn-danger`} aria-label="menggantung">
                             <svg width={isVideo ? 22 : 24} height={isVideo ? 22 : 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
                                 <line x1="23" y1="1" x2="1" y2="23" />
@@ -534,7 +534,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
             }
             if (androidTextInputOnly) {
                 return (
-                    <button onClick={handleHangup} className={`ui-call-btn ${isVideo ? "ui-call-btn-sm" : ""} ui-call-btn-danger`} aria-label="挂断">
+                    <button onClick={handleHangup} className={`ui-call-btn ${isVideo ? "ui-call-btn-sm" : ""} ui-call-btn-danger`} aria-label="menggantung">
                         <svg width={isVideo ? 22 : 24} height={isVideo ? 22 : 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
                             <line x1="23" y1="1" x2="1" y2="23" />
@@ -575,8 +575,8 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                                 : callState === "IDLE" ? (isMuted ? "idle-muted" : "idle")
                                 : "busy"
                         }
-                        aria-label={androidTextInputOnly ? "文字输入" : inputMode === "voice" ? "切换到文字输入" : "切换到语音输入"}
-                        title={androidTextInputOnly ? "安卓浏览器使用文字输入" : inputMode === "voice" ? "切换到文字输入" : "切换到语音输入"}
+                        aria-label={androidTextInputOnly ? "Masukan teks" : inputMode === "voice" ? "Beralih ke masukan teks" : "Beralih ke masukan suara"}
+                        title={androidTextInputOnly ? "Browser Android menggunakan input teks" : inputMode === "voice" ? "Beralih ke masukan teks" : "Beralih ke masukan suara"}
                     >
                         {inputMode === "text" ? (
                             <span className="ui-call-input-text-icon">Aa</span>
@@ -605,7 +605,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                         onClick={() => {
                             pushChatMessage({
                                 sessionId: session.id, role: "user",
-                                content: `[我拒绝了群${callTypeLabel}]`,
+                                content: `[Saya menolak grup itu ${callTypeLabel}]`,
                             });
                             onEnd();
                         }}
@@ -630,7 +630,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                     onClick={() => {
                         pushChatMessage({
                             sessionId: session.id, role: "user",
-                            content: `[我取消了群${callTypeLabel}]`,
+                            content: `[Saya membatalkan grup ${callTypeLabel}]`,
                         });
                         onEnd();
                     }}
@@ -643,7 +643,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                 </button>
             );
         }
-        return <div className="ts-14 opacity-70">通话已结束</div>;
+        return <div className="ts-14 opacity-70">Panggilan telah berakhir</div>;
     };
 
     // ── VIDEO MODE RENDER ───────────────────────────
@@ -709,7 +709,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
                 {/* Top info overlay */}
                 <div className="absolute top-0 left-0 right-0 z-10 gcall-topbar gcall-topbar-video">
                     <div className="gcall-topbar-title videocall-name">
-                        群{callTypeLabel} ({characters.length + 1}人)
+                        kelompok{" "}{callTypeLabel} ({characters.length + 1}{" "}rakyat)
                     </div>
                     <div
                         className="gcall-topbar-sub videocall-name"
@@ -760,7 +760,7 @@ export function GroupCallScreen({ type, session, characters, onEnd, initiator = 
             <div className="gcall-body voicecall-controls">
                 {/* Top bar */}
                 <div className="gcall-topbar">
-                    <div className="gcall-topbar-title">群语音通话 ({characters.length + 1}人)</div>
+                    <div className="gcall-topbar-title">Panggilan suara grup ({" "}{characters.length + 1}{" "}rakyat)</div>
                     <div
                         className="gcall-topbar-sub"
                         {...(callState === "CONNECTING" || callState === "PROCESSING" ? { "data-anim": "" } : {})}

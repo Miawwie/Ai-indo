@@ -34,13 +34,13 @@ export function GeneratedImageErrorDialog({
                 onClick={e => e.stopPropagation()}
             >
                 <div className="modal-header" data-ui="modal-header">
-                    <h3 className="modal-title">图片生成失败</h3>
+                    <h3 className="modal-title">Pembuatan gambar gagal</h3>
                 </div>
                 <div className="modal-body" data-ui="modal-body">
                     <p className="chat-generated-image-error-text">{message}</p>
                 </div>
                 <div className="modal-footer" data-ui="modal-footer">
-                    <button className="ui-btn ui-btn-primary" onClick={onClose}>知道了</button>
+                    <button className="ui-btn ui-btn-primary" onClick={onClose}>tahu</button>
                 </div>
             </div>
         </div>,

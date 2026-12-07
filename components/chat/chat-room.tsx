@@ -269,7 +269,7 @@ function reasoningPreviewLine(text: string): string {
             .trim();
         if (line) return line;
     }
-    return "思考过程";
+    return "proses berpikir";
 }
 
 function isHiddenChatFlowMessage(msg: ChatMessage, displayContent?: string): boolean {
@@ -533,12 +533,12 @@ function MemoryWriteRequestCard({
     const content = msg.mediaData?.memoryContent || msg.content;
     const reason = msg.mediaData?.memoryReason;
     const importance = msg.mediaData?.memoryImportance;
-    const statusText = status === "approved" ? "已写入长期记忆" : status === "ignored" ? "已忽略本次写入" : "等待你确认";
+    const statusText = status === "approved" ? "Ditulis untuk memori jangka panjang" : status === "ignored" ? "Tulisan ini telah diabaikan" : "menunggu konfirmasi Anda";
 
     return (
         <div className="w-[280px] rounded-2xl border border-[var(--c-border)] bg-[var(--c-card)]/95 backdrop-blur px-4 py-3 flex flex-col gap-3 ui-bubble-shadow">
             <div className="flex items-center justify-between gap-3">
-                <span className="menu-label">对方想记住这件事</span>
+                <span className="menu-label">Pihak lain ingin mengingat ini</span>
                 <span className="menu-desc !mt-0 shrink-0">{statusText}</span>
             </div>
             <div className="rounded-xl bg-[var(--c-input)]/70 px-3 py-2">
@@ -546,14 +546,14 @@ function MemoryWriteRequestCard({
             </div>
             {(reason || typeof importance === "number") && (
                 <div className="flex flex-col gap-1">
-                    {reason && <span className="menu-desc !mt-0">原因：{reason}</span>}
-                    {typeof importance === "number" && <span className="menu-desc !mt-0">重要性：{importance.toFixed(2)}</span>}
+                    {reason && <span className="menu-desc !mt-0">alasan:{" "}{reason}</span>}
+                    {typeof importance === "number" && <span className="menu-desc !mt-0">pentingnya:{" "}{importance.toFixed(2)}</span>}
                 </div>
             )}
             {status === "pending" ? (
                 <div className="flex gap-2">
-                    <button onClick={() => void onApprove(msg)} className="ui-btn ui-btn-primary flex-1">确认写入</button>
-                    <button onClick={() => onIgnore(msg)} className="ui-btn ui-btn-outline flex-1">忽略</button>
+                    <button onClick={() => void onApprove(msg)} className="ui-btn ui-btn-primary flex-1">Konfirmasikan penulisan</button>
+                    <button onClick={() => onIgnore(msg)} className="ui-btn ui-btn-outline flex-1">menelantarkan</button>
                 </div>
             ) : null}
         </div>
@@ -564,7 +564,7 @@ function SystemInstructionCard({ content }: { content: string }) {
     return (
         <>
             <div className="chat-system-instruction-head">
-                <span className="chat-system-instruction-title">系统指令</span>
+                <span className="chat-system-instruction-title">Perintah sistem</span>
             </div>
             <div className="chat-system-instruction-body">{content}</div>
         </>
@@ -718,17 +718,17 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
     );
     const suggestEnabled = !inputLocked && !panelOpen && !suggestClosed && inputText.trim().length > 0;
     const plusMenuItems = [
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>, label: "照片墙", onClick: () => onOpenRichModal("photo") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="7" y1="8" x2="17" y2="8" /><line x1="7" y1="12" x2="14" y2="12" /><line x1="7" y1="16" x2="11" y2="16" /></svg>, label: "文字图片", onClick: () => onOpenRichModal("text_photo") },
-        { icon: <AlertCircle size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "系统指令", onClick: () => onOpenRichModal("system_instruction") },
-        { icon: <Clapperboard size={22} strokeWidth={1.5} color={theaterMode ? "var(--c-icon-active)" : "var(--c-text)"} />, label: "番外指令模式", active: theaterMode, onClick: onToggleTheaterMode },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></svg>, label: "视频通话", onClick: onStartVideoCall },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /></svg>, label: "语音通话", onClick: onStartVoiceCall },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>, label: "红包", onClick: () => onOpenRichModal("red_packet") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><text x="12" y="16" textAnchor="middle" fontSize="12" fill="var(--c-text)" stroke="none">¥</text></svg>, label: "转账", onClick: () => onOpenRichModal(isGroup ? "transfer_target" : "transfer") },
-        { icon: <Gift size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "礼物", onClick: () => onOpenRichModal("gift") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>, label: "位置", onClick: () => onOpenRichModal("location") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /><line x1="8" y1="22" x2="16" y2="22" /></svg>, label: "语音条", onClick: () => onOpenRichModal("voice_msg") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>, label: "dinding foto", onClick: () => onOpenRichModal("photo") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="7" y1="8" x2="17" y2="8" /><line x1="7" y1="12" x2="14" y2="12" /><line x1="7" y1="16" x2="11" y2="16" /></svg>, label: "gambar teks", onClick: () => onOpenRichModal("text_photo") },
+        { icon: <AlertCircle size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "Perintah sistem", onClick: () => onOpenRichModal("system_instruction") },
+        { icon: <Clapperboard size={22} strokeWidth={1.5} color={theaterMode ? "var(--c-icon-active)" : "var(--c-text)"} />, label: "Mode perintah ekstra", active: theaterMode, onClick: onToggleTheaterMode },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></svg>, label: "panggilan video", onClick: onStartVideoCall },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /></svg>, label: "panggilan suara", onClick: onStartVoiceCall },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>, label: "Amplop merah", onClick: () => onOpenRichModal("red_packet") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><text x="12" y="16" textAnchor="middle" fontSize="12" fill="var(--c-text)" stroke="none">¥</text></svg>, label: "transfer", onClick: () => onOpenRichModal(isGroup ? "transfer_target" : "transfer") },
+        { icon: <Gift size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "Hadiah", onClick: () => onOpenRichModal("gift") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>, label: "Lokasi", onClick: () => onOpenRichModal("location") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /><line x1="8" y1="22" x2="16" y2="22" /></svg>, label: "bilah suara", onClick: () => onOpenRichModal("voice_msg") },
         ...customPlusActions.map(action => ({
             icon: action.appIconDataUrl
                 ? <span className="chat-plus-custom-app-icon" style={{ backgroundImage: `url(${action.appIconDataUrl})` }} aria-hidden="true" />
@@ -745,13 +745,13 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                     <span className="chat-theater-mode-icon" aria-hidden="true">
                         <Clapperboard size={16} strokeWidth={1.8} />
                     </span>
-                    <span className="chat-theater-mode-title">番外指令模式</span>
+                    <span className="chat-theater-mode-title">Mode perintah ekstra</span>
                     <button
                         type="button"
                         className="chat-theater-mode-close"
                         onClick={onCloseTheaterMode}
-                        aria-label="关闭番外指令模式"
-                        title="关闭番外指令模式"
+                        aria-label="Matikan mode perintah tambahan"
+                        title="Matikan mode perintah tambahan"
                     >
                         <X size={14} strokeWidth={2} />
                     </button>
@@ -760,7 +760,7 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
             {quotingMessage && (
                 <div className="chat-quote-bar">
                     <div className="flex-1 ts-12 text-[var(--c-icon)] overflow-hidden text-ellipsis whitespace-nowrap">
-                        引用 {quotingMessage.role === "user" ? "你" : characterName}: {quotingMessage.content.slice(0, 40)}
+                        Mengutip {quotingMessage.role === "user" ? "Anda" : characterName}: {quotingMessage.content.slice(0, 40)}
                     </div>
                     <button onClick={onClearQuote} className="ui-bare-btn text-[var(--c-icon)] ts-16 leading-none p-[2px]">✕</button>
                 </div>
@@ -812,16 +812,16 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                 className="chat-input-textarea"
                 disabled={inputLocked}
                 placeholder={inputLocked
-                    ? (isSpectator ? "围观中，你不在这个群里" : `禁言中，剩余${Math.ceil(muteRemainingMs / 60000)}分钟`)
-                    : (theaterMode ? "写下番外指令..." : undefined)}
+                    ? (isSpectator ? "Para penonton, Anda tidak termasuk dalam grup ini" : `Dilarang, tersisa ${Math.ceil(muteRemainingMs / 60000)} menit`)
+                    : (theaterMode ? "Tulis instruksi tambahan..." : undefined)}
             />
 
             <div className="chat-input-actions">
                 <button
                     onClick={onToggleOfflineMode}
                     className="ui-bare-btn text-[var(--c-text)] chat-offline-toggle"
-                    aria-label="线下模式"
-                    title="线下模式"
+                    aria-label="Modus luring"
+                    title="Modus luring"
                 >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0Z" />
@@ -842,8 +842,8 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                     disabled={!isGenerating && (inputLocked || !inputText.trim())}
                     style={inputLocked && !isGenerating ? { opacity: 0.35 } : undefined}
                     className="ui-bare-btn text-[var(--c-text)]"
-                    aria-label={isGenerating ? "停止本轮生成" : "发送"}
-                    title={isGenerating ? "停止本轮生成" : "发送"}
+                    aria-label={isGenerating ? "Hentikan putaran generasi ini" : "mengirim"}
+                    title={isGenerating ? "Hentikan putaran generasi ini" : "mengirim"}
                 >
                     {isGenerating ? (
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -857,7 +857,7 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                 {!isGenerating && (
                     <button
                         className="ui-bare-btn text-[var(--c-text)]"
-                        title={!inputLocked && inputText.trim() ? "发送输入框内容并触发回复" : "触发 AI 主动回复"}
+                        title={!inputLocked && inputText.trim() ? "Kirim konten kotak masukan dan picu balasan" : "Memicu balasan proaktif AI"}
                         onClick={() => {
                             const trimmed = inputText.trim();
                             // 输入框已有文字：发送输入框内容并立即触发模型回复（一次按键完成），
@@ -1025,7 +1025,7 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                 enterKeyHint={enterToSendEnabled ? "send" : "enter"}
                 className="chat-input-textarea"
                 disabled={isSpectator}
-                placeholder={isSpectator ? "围观中，点右侧按钮推进他们的线下互动" : undefined}
+                placeholder={isSpectator ? "Saat menonton, klik tombol di sebelah kanan untuk mempromosikan interaksi offline mereka" : undefined}
             />
             <div className="chat-input-actions">
                 <button
@@ -1033,8 +1033,8 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                     onClick={onToggleOfflineMode}
                     disabled={isOfflineGenerating}
                     className="ui-bare-btn text-[var(--c-text)]"
-                    aria-label="返回线上模式"
-                    title="返回线上模式"
+                    aria-label="Kembali ke modus daring"
+                    title="Kembali ke modus daring"
                 >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
@@ -1047,8 +1047,8 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                     disabled={isSpectator}
                     className="ui-bare-btn text-[var(--c-text)]"
                     style={isSpectator ? { opacity: 0.35 } : undefined}
-                    aria-label="表情"
-                    title="表情"
+                    aria-label="ekspresi"
+                    title="ekspresi"
                 >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></svg>
                 </button>
@@ -1057,8 +1057,8 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                     onClick={() => { if (isOfflineGenerating) onStopGeneration(); else handleSubmit(); }}
                     disabled={!isOfflineGenerating && !isSpectator && !inputText.trim()}
                     className="ui-bare-btn text-[var(--c-text)]"
-                    aria-label={isOfflineGenerating ? "停止线下生成" : "发送"}
-                    title={isOfflineGenerating ? "停止线下生成" : "发送"}
+                    aria-label={isOfflineGenerating ? "Hentikan pembuatan offline" : "mengirim"}
+                    title={isOfflineGenerating ? "Hentikan pembuatan offline" : "mengirim"}
                 >
                     {isOfflineGenerating ? (
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1306,9 +1306,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         try {
             const result = await translateReasoningText(reasoningSheetText);
             if (result.content) { setReasoningTranslation(result.content); setReasoningViewMode("both"); }
-            else setReasoningTranslateError(result.error || "翻译失败，请重试");
+            else setReasoningTranslateError(result.error || "Terjemahan gagal, coba lagi");
         } catch {
-            setReasoningTranslateError("翻译失败，请重试");
+            setReasoningTranslateError("Terjemahan gagal, coba lagi");
         } finally {
             setReasoningTranslating(false);
         }
@@ -1608,10 +1608,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const displayRegexMacroEngine = useMemo(() => {
         const charName = session.isGroup
-            ? (session.groupName || groupCharacterNames || "群聊")
-            : (character?.name || "对方");
-        const engine = new MacroEngine(charName, userIdentity?.name || "你");
-        engine.group = groupCharacterNames || (session.isGroup ? (session.groupName || "群聊") : "");
+            ? (session.groupName || groupCharacterNames || "obrolan grup")
+            : (character?.name || "sisi lain");
+        const engine = new MacroEngine(charName, userIdentity?.name || "Anda");
+        engine.group = groupCharacterNames || (session.isGroup ? (session.groupName || "obrolan grup") : "");
         return engine;
     }, [character?.name, groupCharacterNames, session.groupName, session.isGroup, userIdentity?.name]);
 
@@ -1662,8 +1662,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     }, [session.discardInvalidStickers, session.isGroup, session.participantIds, session.contactId]);
 
     const normalizeDisplayParts = useCallback((parts: ReturnType<typeof parseAIResponse>["parts"]) => {
-        const charN = character?.name || "对方";
-        const userN = userIdentity?.name || "你";
+        const charN = character?.name || "sisi lain";
+        const userN = userIdentity?.name || "Anda";
         return parts.flatMap(part => {
             if (
                 part.mediaType === "voice_call" ||
@@ -1679,7 +1679,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }
             if (part.mediaType === "music") {
                 const title = part.mediaData?.musicTitle || part.mediaData?.label;
-                return title ? [{ content: `[音乐:${title}]` }] : [];
+                return title ? [{ content: `[musik: ${title}]` }] : [];
             }
             if (part.mediaType === "group_admin_notice") {
                 const d = part.mediaData;
@@ -1694,7 +1694,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 const pokeSender = (part.mediaData?.pokeSender === "我" ? charN : part.mediaData?.pokeSender) || charN;
                 const pokeTarget = part.mediaData?.pokeTarget || userN;
                 return [{
-                    content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                    content: `${pokeSender} ditepuk ${pokeTarget}`,
                     mediaType: "poke" as const,
                     mediaData: { pokeSender, pokeTarget },
                 }];
@@ -2121,21 +2121,21 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (actionType === "accept_red_packet") {
             newStatus = "opened";
             const amt = targetMsg.mediaData?.amount;
-            const amtStr = amt != null ? `，金额:${amt}元` : "";
-            sysText = `${charN}领取了${userN}的红包${amtStr}`;
-            rawResponseText = `[${charN}领取了${userN}的红包]`;
+            const amtStr = amt != null ? `, jumlah: ${amt} Yuan` : "";
+            sysText = `${charN} Diterima ${userN} amplop merah ${amtStr}`;
+            rawResponseText = `[${charN} Diterima ${userN} amplop merah]`;
         } else if (actionType === "decline_red_packet") {
             newStatus = "declined";
-            sysText = `${charN}退回了${userN}的红包`;
-            rawResponseText = `[${charN}退回了${userN}的红包]`;
+            sysText = `${charN} Kembali ${userN} amplop merah`;
+            rawResponseText = `[${charN} Kembali ${userN} amplop merah]`;
         } else if (actionType === "accept_transfer") {
             newStatus = "received";
-            sysText = `${charN}领取了${userN}的转账`;
-            rawResponseText = `[${charN}领取了${userN}的转账]`;
+            sysText = `${charN} Diterima ${userN} transfer`;
+            rawResponseText = `[${charN} Diterima ${userN} transfer]`;
         } else if (actionType === "accept_payment_request") {
             newStatus = "paid";
-            sysText = `${charN}接受了${userN}的代付请求`;
-            rawResponseText = `[${charN}接受了${userN}的代付]`;
+            sysText = `${charN} diterima ${userN} permintaan pembayaran`;
+            rawResponseText = `[${charN} diterima ${userN} pembayaran]`;
             settleShoppingPaymentRequest({
                 orderId: targetMsg.mediaData?.shoppingOrderId,
                 requestId: targetMsg.mediaData?.paymentRequestId,
@@ -2145,8 +2145,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             });
         } else if (actionType === "decline_payment_request") {
             newStatus = "declined";
-            sysText = `${charN}拒绝了${userN}的代付请求`;
-            rawResponseText = `[${charN}拒绝了${userN}的代付]`;
+            sysText = `${charN} ditolak ${userN} permintaan pembayaran`;
+            rawResponseText = `[${charN} ditolak ${userN} pembayaran]`;
             settleShoppingPaymentRequest({
                 orderId: targetMsg.mediaData?.shoppingOrderId,
                 requestId: targetMsg.mediaData?.paymentRequestId,
@@ -2156,11 +2156,11 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             });
         } else {
             newStatus = "declined";
-            sysText = `${charN}拒收了${userN}的转账`;
-            rawResponseText = `[${charN}拒收了${userN}的转账]`;
+            sysText = `${charN} Ditolak ${userN} transfer`;
+            rawResponseText = `[${charN} Ditolak ${userN} transfer]`;
         }
 
-        const refundReason = actionType === "decline_red_packet" ? "红包退回" : actionType === "decline_transfer" ? "转账退回" : null;
+        const refundReason = actionType === "decline_red_packet" ? "amplop merah dikembalikan" : actionType === "decline_transfer" ? "Pemindahan kembali" : null;
         const updatedMediaData = {
             ...(refundReason ? refundOutgoingMoneyMessage(targetMsg, refundReason) : targetMsg.mediaData),
             status: newStatus,
@@ -2188,7 +2188,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     // ── 群聊红包/转账动作处理 ──
     // 获取消息发送人显示名（user→用户名，assistant→角色名）
     const getMsgSender = (m: ChatMessage) =>
-        m.role === "user" ? (userIdentity?.name || "你") : (m.senderName || "未知");
+        m.role === "user" ? (userIdentity?.name || "Anda") : (m.senderName || "tidak dikenal");
 
     // 红包：按 ownerName 匹配发送人，领取/退回
     // 拼手气红包：随机分配金额（二倍均值法）
@@ -2222,7 +2222,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         // 已领过的不能重复领
         if (targetMsg.mediaData?.claimedBy?.includes(claimerName)) return;
         const owner = ownerName || getMsgSender(targetMsg);
-        const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
+        const ownerDisplay = owner === (userIdentity?.name) ? "Anda" : owner;
         // 发红包的人自己不能领
         if (claimerName === owner) return;
         const totalRecipients = targetMsg.mediaData?.count || 1;
@@ -2242,22 +2242,22 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const sysMsg = pushChatMessage({
                 sessionId: session.id,
                 role: "assistant",
-                content: `${claimerName}领取了${ownerDisplay}的红包，金额:${share}元`,
+                content: `${claimerName} Diterima ${ownerDisplay} amplop merah, jumlah: ${share} Yuan`,
                 mediaType: "accept_red_packet",
                 mediaData: { claimer: claimerName, owner: ownerDisplay },
                 senderName: claimerName,
-                ...buildAssistantActionEditMeta(`[${claimerName}领取了${ownerDisplay}的红包]`),
+                ...buildAssistantActionEditMeta(`[${claimerName} Diterima ${ownerDisplay} amplop merah]`),
             });
             setMessages(prev => [...prev, sysMsg]);
         } else {
             const sysMsg = pushChatMessage({
                 sessionId: session.id,
                 role: "assistant",
-                content: `${claimerName}退回了${ownerDisplay}的红包`,
+                content: `${claimerName} Kembali ${ownerDisplay} amplop merah`,
                 mediaType: "decline_red_packet",
                 mediaData: { claimer: claimerName, owner: ownerDisplay },
                 senderName: claimerName,
-                ...buildAssistantActionEditMeta(`[${claimerName}退回了${ownerDisplay}的红包]`),
+                ...buildAssistantActionEditMeta(`[${claimerName} Kembali ${ownerDisplay} amplop merah]`),
             });
             setMessages(prev => [...prev, sysMsg]);
         }
@@ -2277,18 +2277,18 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         const recipient = targetMsg.mediaData?.recipientName;
         if (recipient && recipient !== claimerName) return; // 非收款人，操作无效
         const owner = ownerName || targetMsg.mediaData?.senderName || getMsgSender(targetMsg);
-        const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
+        const ownerDisplay = owner === (userIdentity?.name) ? "Anda" : owner;
         const newStatus = action === "accept" ? "received" as const : "declined" as const;
         const refundData = action === "decline" && targetMsg.role === "user"
-            ? refundOutgoingMoneyMessage(targetMsg, "转账退回")
+            ? refundOutgoingMoneyMessage(targetMsg, "Pemindahan kembali")
             : targetMsg.mediaData;
         const updatedData = { ...refundData, status: newStatus };
         updateMessageMediaData(targetMsg.id, updatedData);
         setMessages(prev => prev.map(m => m.id === targetMsg.id ? { ...m, mediaData: updatedData } : m));
         const isAccept = action === "accept";
         const sysText = isAccept
-            ? `${claimerName}领取了${ownerDisplay}的转账`
-            : `${claimerName}退回了${ownerDisplay}的转账`;
+            ? `${claimerName} Diterima ${ownerDisplay} transfer`
+            : `${claimerName} Kembali ${ownerDisplay} transfer`;
         const sysMsg = pushChatMessage({
             sessionId: session.id,
             role: "assistant",
@@ -2298,8 +2298,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             senderName: claimerName,
             ...buildAssistantActionEditMeta(
                 isAccept
-                    ? `[${claimerName}领取了${ownerDisplay}的转账]`
-                    : `[${claimerName}退回了${ownerDisplay}的转账]`
+                    ? `[${claimerName} Diterima ${ownerDisplay} transfer]`
+                    : `[${claimerName} Kembali ${ownerDisplay} transfer]`
             ),
         });
         setMessages(prev => [...prev, sysMsg]);
@@ -2315,7 +2315,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         });
         if (!targetMsg) return;
         const owner = ownerName || targetMsg.mediaData?.paymentRequesterName || targetMsg.mediaData?.senderName || getMsgSender(targetMsg);
-        const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
+        const ownerDisplay = owner === (userIdentity?.name) ? "Anda" : owner;
         const isAccept = action === "accept";
         const updatedData = {
             ...targetMsg.mediaData,
@@ -2334,8 +2334,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         updateMessageMediaData(targetMsg.id, updatedData);
         setMessages(prev => prev.map(m => m.id === targetMsg.id ? { ...m, mediaData: updatedData } : m));
         const sysText = isAccept
-            ? `${claimerName}接受了${ownerDisplay}的代付请求`
-            : `${claimerName}拒绝了${ownerDisplay}的代付请求`;
+            ? `${claimerName} diterima ${ownerDisplay} permintaan pembayaran`
+            : `${claimerName} ditolak ${ownerDisplay} permintaan pembayaran`;
         const sysMsg = pushChatMessage({
             sessionId: session.id,
             role: "assistant",
@@ -2345,8 +2345,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             senderName: claimerName,
             ...buildAssistantActionEditMeta(
                 isAccept
-                    ? `[${claimerName}接受了${ownerDisplay}的代付]`
-                    : `[${claimerName}拒绝了${ownerDisplay}的代付]`
+                    ? `[${claimerName} diterima ${ownerDisplay} pembayaran]`
+                    : `[${claimerName} ditolak ${ownerDisplay} pembayaran]`
             ),
         });
         setMessages(prev => [...prev, sysMsg]);
@@ -2357,7 +2357,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const applyAIGroupAdminAction = (actorCharacterId: string, data: ChatMessage["mediaData"]) => {
         if (!session.isGroup || !data?.adminAction) return null;
         const action = data.adminAction as GroupAdminAction;
-        const userN = userIdentity?.name || "用户";
+        const userN = userIdentity?.name || "pengguna";
         const actorKey = resolveGroupMemberKeyByName(session, data.adminActorName || "", userN);
         // 执行人必须是输出该标签的角色本人
         if (!actorKey || actorKey !== actorCharacterId) return null;
@@ -2508,13 +2508,13 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 // Poke: keep it as a poke media message so UI renders it as a system notice.
                 if (part.mediaType === "poke") {
                     const pokeSender = (part.mediaData?.pokeSender === "我" ? r.characterName : part.mediaData?.pokeSender) || r.characterName;
-                    const pokeTarget = part.mediaData?.pokeTarget || "某人";
+                    const pokeTarget = part.mediaData?.pokeTarget || "seseorang";
                     if (!isFirst && !revealOptions?.instantReveal) await abortableDelay(800, guard?.signal);
                     throwIfGenerationStopped(guard);
                     isFirst = false;
                     const msg = pushChatMessage({
                         sessionId: session.id, role: "assistant",
-                        content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                        content: `${pokeSender} ditepuk ${pokeTarget}`,
                         mediaType: "poke",
                         mediaData: { pokeSender, pokeTarget },
                         responseBatchId,
@@ -2529,7 +2529,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     msgsSetter(prev => [...prev, msg]);
                     dispatchChatMessageNotice({
                         sessionId: session.id,
-                        senderName: session.groupName || "群聊",
+                        senderName: session.groupName || "obrolan grup",
                         body: `${pokeSender}: ${msg.content}`.slice(0, 80),
                         isGroup: true,
                     });
@@ -2566,11 +2566,11 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 msgsSetter(prev => [...prev, msg]);
                 const body = msg.content.trim()
                     || (msg.mediaType === "media_file" && msg.mediaData?.fileType === "image" && msg.mediaData?.label
-                        ? `发了一张照片: ${msg.mediaData.label}`
-                        : (msg.mediaType ? "发来一条消息" : ""));
+                        ? `Memposting foto: ${msg.mediaData.label}`
+                        : (msg.mediaType ? "mengirim pesan" : ""));
                 dispatchChatMessageNotice({
                     sessionId: session.id,
-                    senderName: session.groupName || "群聊",
+                    senderName: session.groupName || "obrolan grup",
                     body: `${r.characterName}: ${body}`.slice(0, 80),
                     isGroup: true,
                 });
@@ -2614,8 +2614,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         try {
             const found = await findPlayableMatch(title, artist);
             if (!found) {
-                const playMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName}播放了「${title}」`, mediaType: "music_notify" });
-                const failMsg = pushChatMessage({ sessionId: session.id, role: "system", content: "没有找到这个音乐哦~", mediaType: "music_not_found", mediaData: { musicTitle: title } });
+                const playMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName} Dimainkan " ${title}」`, mediaType: "music_notify" });
+                const failMsg = pushChatMessage({ sessionId: session.id, role: "system", content: "Musik ini tidak ditemukan~", mediaType: "music_not_found", mediaData: { musicTitle: title } });
                 setMessages(prev => [...prev, playMsg, failMsg]);
                 return;
             }
@@ -2641,12 +2641,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     addedAt: new Date().toISOString(),
                 });
             }
-            const okMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName}播放了「${playedTitle}」`, mediaType: "music_notify" });
+            const okMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName} Dimainkan " ${playedTitle}」`, mediaType: "music_notify" });
             setMessages(prev => [...prev, okMsg]);
         } catch (err) {
             console.warn("[AutoPlay] Failed:", err);
-            const playMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName}播放了「${title}」`, mediaType: "music_notify" });
-            const failMsg = pushChatMessage({ sessionId: session.id, role: "system", content: "没有找到这个音乐哦~" });
+            const playMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName} Dimainkan " ${title}」`, mediaType: "music_notify" });
+            const failMsg = pushChatMessage({ sessionId: session.id, role: "system", content: "Musik ini tidak ditemukan~" });
             setMessages(prev => [...prev, playMsg, failMsg]);
         }
     };
@@ -2679,12 +2679,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 pushChatMessage({
                     sessionId: session.id,
                     role: "tool",
-                    content: "本次动作已被用户取消。",
+                    content: "Tindakan ini telah dibatalkan oleh pengguna.",
                     mediaType: "tool_result",
                     nativeToolResult: {
                         toolCallId: call.id,
                         name: call.name,
-                        content: "本次动作已被用户取消。",
+                        content: "Tindakan ini telah dibatalkan oleh pengguna.",
                     },
                 });
             }
@@ -2694,7 +2694,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         clearGenerationLock(session.id);
         setPendingGenerate(true);
         syncMessagesFromStorage();
-        showChatToast("已停止本轮生成");
+        showChatToast("Pembuatan putaran ini telah dihentikan");
     };
 
     const clearOfflineGeneration = () => {
@@ -2705,7 +2705,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setPendingOfflineUserText("");
         offlineGenerationInputRef.current = "";
         setIsOfflineGenerating(false);
-        showChatToast("已停止线下生成");
+        showChatToast("Pembuatan offline telah dihentikan");
     };
 
     const stripEditableToolTags = (text: string) => text
@@ -2764,12 +2764,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     // ── Music Card Click-to-Play ──
     const handleMusicCardPlay = async (title: string, artist?: string) => {
         const musicBridge = getMusicControlBridge();
-        if (!musicBridge) { showChatToast("音乐播放器未就绪"); return; }
-        showPersistentChatToast("加载音乐中...");
+        if (!musicBridge) { showChatToast("Pemutar musik belum siap"); return; }
+        showPersistentChatToast("Memuat musik...");
         try {
             const found = await findPlayableMatch(title, artist);
             if (!found) {
-                showChatToast("没有找到该音乐哦~");
+                showChatToast("Musik tidak ditemukan~");
                 return;
             }
             const { result: match, playUrl } = found;
@@ -2792,7 +2792,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }
             clearChatToast();
         } catch {
-            showChatToast("没有找到该音乐哦~");
+            showChatToast("Musik tidak ditemukan~");
         }
     };
 
@@ -2823,8 +2823,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         // Detect call triggers and AI media actions, filter them out
         let triggerCall: "voice" | "video" | undefined;
         let hasDecline = false;
-        const charN = character?.name || "对方";
-        const userN = userIdentity?.name || "你";
+        const charN = character?.name || "sisi lain";
+        const userN = userIdentity?.name || "Anda";
         const filteredParts: typeof parts = [];
         const afterPublishEffects: Array<((message: ChatMessage) => void) | undefined> = [];
         const pushFilteredPart = (part: (typeof parts)[number], afterPublish?: (message: ChatMessage) => void) => {
@@ -2850,7 +2850,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 const mTitle = p.mediaData?.musicTitle || p.mediaData?.label;
                 if (mTitle) {
                     pushFilteredPart(
-                        { content: `[音乐:${mTitle}]` },
+                        { content: `[musik: ${mTitle}]` },
                         () => autoPlayMusic(mTitle, charN, p.mediaData?.musicArtist || undefined),
                     );
                     continue;
@@ -2861,7 +2861,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 const pokeSender = (p.mediaData?.pokeSender === "我" ? charN : p.mediaData?.pokeSender) || charN;
                 const pokeTarget = p.mediaData?.pokeTarget || userN;
                 pushFilteredPart({
-                    content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                    content: `${pokeSender} ditepuk ${pokeTarget}`,
                     mediaType: "poke",
                     mediaData: { pokeSender, pokeTarget },
                 });
@@ -2930,34 +2930,34 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         }
 
         const mediaLabels: Record<string, string> = {
-            red_packet: "发了一个红包",
-            transfer: "发了一笔转账",
-            payment_request: "发起了代付请求",
-            sticker: "发了一个表情",
-            image: "发了一张照片",
-            location: "分享了位置",
-            audio: "发了一条语音",
-            music_share: "分享了音乐",
-            xiaohongshu_note_share: "分享了一条小红书帖子",
-            app_card: "分享了一张应用卡片",
-            quote: "引用回复",
+            red_packet: "Mengirim amplop merah",
+            transfer: "Mengirim transfer",
+            payment_request: "Memulai permintaan pembayaran",
+            sticker: "Mengirim emotikon",
+            image: "Mengirim foto",
+            location: "lokasi bersama",
+            audio: "Mengirim pesan suara",
+            music_share: "musik bersama",
+            xiaohongshu_note_share: "Membagikan kiriman Xiaohongshu",
+            app_card: "Berbagi kartu aplikasi",
+            quote: "Balasan Kutipan",
         };
         const getNoticeBody = (m: ChatMessage): string => {
             const text = m.content.trim();
             if (text) return text;
             if (!m.mediaType) return "";
-            if (m.mediaType === "sticker") return `发了一个表情 ${m.mediaData?.label || ""}`.trim();
-            if (m.mediaType === "image") return m.mediaData?.label ? `发了一张照片: ${m.mediaData.label}` : "发了一张照片";
+            if (m.mediaType === "sticker") return `Mengirim emotikon ${m.mediaData?.label || ""}`.trim();
+            if (m.mediaType === "image") return m.mediaData?.label ? `Memposting foto: ${m.mediaData.label}` : "Mengirim foto";
             if (m.mediaType === "media_file" && m.mediaData?.fileType === "image") {
-                return m.mediaData?.label ? `发了一张照片: ${m.mediaData.label}` : "发了一张照片";
+                return m.mediaData?.label ? `Memposting foto: ${m.mediaData.label}` : "Mengirim foto";
             }
-            if (m.mediaType === "location") return `分享了位置: ${m.mediaData?.label || ""}`.trim();
-            if (m.mediaType === "audio") return `发了一条语音: ${m.mediaData?.label || ""}`.trim();
-            if (m.mediaType === "music_share") return `分享了音乐: ${m.mediaData?.musicTitle || ""}`.trim();
-            if (m.mediaType === "xiaohongshu_note_share") return `分享了一条小红书帖子: ${m.mediaData?.xiaohongshuTitle || ""}`.trim();
-            if (m.mediaType === "app_card") return `分享了${m.mediaData?.appName || "APP"}卡片: ${m.mediaData?.appCardTitle || m.mediaData?.appCardSummary || ""}`.trim();
-            if (m.mediaType === "quote") return `引用回复: ${m.mediaData?.quotePreview || ""}`.trim();
-            if (m.mediaType === "payment_request") return `发起了代付请求: ${m.mediaData?.paymentRequestAmountLabel || m.mediaData?.amount || ""}`.trim();
+            if (m.mediaType === "location") return `Lokasi bersama: ${m.mediaData?.label || ""}`.trim();
+            if (m.mediaType === "audio") return `Mengirim pesan suara: ${m.mediaData?.label || ""}`.trim();
+            if (m.mediaType === "music_share") return `Musik bersama: ${m.mediaData?.musicTitle || ""}`.trim();
+            if (m.mediaType === "xiaohongshu_note_share") return `Membagikan kiriman Xiaohongshu: ${m.mediaData?.xiaohongshuTitle || ""}`.trim();
+            if (m.mediaType === "app_card") return `dibagikan ${m.mediaData?.appName || "APP"} kartu: ${m.mediaData?.appCardTitle || m.mediaData?.appCardSummary || ""}`.trim();
+            if (m.mediaType === "quote") return `Balasan kutipan: ${m.mediaData?.quotePreview || ""}`.trim();
+            if (m.mediaType === "payment_request") return `Memulai permintaan pembayaran: ${m.mediaData?.paymentRequestAmountLabel || m.mediaData?.amount || ""}`.trim();
             return mediaLabels[m.mediaType] || "";
         };
         const dispatchVisibleNotice = (m: ChatMessage): void => {
@@ -3115,7 +3115,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const handleApproveMemoryWrite = async (msg: ChatMessage) => {
         if (msg.mediaType !== "memory_write_request") return;
-        persistHiddenToolResult("确认写入记忆");
+        persistHiddenToolResult("Konfirmasikan penulisan ke memori");
         const request: MemoryWriteRequest = {
             capabilityId: "memory_write",
             sessionId: session.id,
@@ -3136,12 +3136,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }));
         }
 
-        persistToolNotice(result.userNotice || (result.success ? "已写入长期记忆" : (result.error || "记忆写入失败")));
+        persistToolNotice(result.userNotice || (result.success ? "Ditulis untuk memori jangka panjang" : (result.error || "Penulisan memori gagal")));
     };
 
     const handleIgnoreMemoryWrite = (msg: ChatMessage) => {
         if (msg.mediaType !== "memory_write_request") return;
-        persistHiddenToolResult("忽略写入记忆");
+        persistHiddenToolResult("Abaikan menulis ke memori");
         updateTransientMessage(msg.id, current => ({
             ...current,
             mediaData: {
@@ -3149,7 +3149,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 memoryRequestStatus: "ignored",
             },
         }));
-        persistToolNotice("已忽略本次记忆写入");
+        persistToolNotice("Penulisan memori ini telah diabaikan");
     };
 
     // Helper: transform stored system message to UI display text
@@ -3157,24 +3157,24 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     // UI: XX向群聊发起了视频通话 / 你向XX发起了语音通话 / XX向你发起了语音通话
     const formatSysMsgForUI = (content: string, msg?: ChatMessage): string => {
         let text = content;
-        const charN = character?.name || "对方";
+        const charN = character?.name || "sisi lain";
         const userN = userIdentity?.name;
         // Call initiation: [我向XX发起了语音/视频通话]
         text = text.replace(/\[我向(.+?)发起了((?:群?(?:语音|视频)通话))\]/, (_, target, callType) => {
             // 单聊：target=用户名 → 角色发起；target=角色名 → 用户发起
             // 群聊：target=群聊，用 role 判断
-            if (userN && target === userN) return `${charN}向你发起了${callType}`;
+            if (userN && target === userN) return `${charN} Diprakarsai kepada Anda ${callType}`;
             if (target === "群聊" && msg?.role === "assistant") {
                 const sender = msg.senderName || charN;
-                return `${sender}向群聊发起了${callType}`;
+                return `${sender} Memulai obrolan grup ${callType}`;
             }
-            return `你向${target}发起了${callType}`;
+            return `kamu untuk ${target} dimulai ${callType}`;
         });
         // Follow-up AI initiated: [我发起了语音/视频通话]
-        text = text.replace(/\[我发起了((?:语音|视频)通话)\]/, `${charN}发起了$1`);
+        text = text.replace(/\[我发起了((?:语音|视频)通话)\]/, `${charN} Diluncurkan $1`);
         // Hangup: [我挂断了XX通话] (duration now in mediaData, not content)
         text = text.replace(/\[我挂断了(.+?通话)\](?:\(时长\s*(.+?)\))?/, (_, callType, dur) =>
-            dur ? `你挂断了${callType}，时长 ${dur}` : `你挂断了${callType}`
+            dur ? `kamu menutup telepon ${callType} , durasi ${dur}` : `kamu menutup telepon ${callType}`
         );
         // Reject: [我拒绝了XX通话]
         text = text.replace(/\[我拒绝了(.+?通话)\]/, `你拒绝了$1`);
@@ -3194,14 +3194,14 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (!session.isGroup || !senderCharacterId) return null;
         if (!(session.participantIds || []).includes(senderCharacterId)) return null;
         const role = getGroupRole(session, senderCharacterId);
-        if (role === "owner") return <span className="chat-role-badge chat-role-badge-owner">群主</span>;
-        if (role === "admin") return <span className="chat-role-badge chat-role-badge-admin">管理员</span>;
+        if (role === "owner") return <span className="chat-role-badge chat-role-badge-owner">Pemilik grup</span>;
+        if (role === "admin") return <span className="chat-role-badge chat-role-badge-admin">administrator</span>;
         return null;
     };
 
     const runManagedGeneration = async ({
         history,
-        errorPrefix = "发送失败",
+        errorPrefix = "Pengiriman gagal",
         onDecline,
     }: ManagedGenerationOptions) => {
         if (isGeneratingRef.current) {
@@ -3353,18 +3353,18 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (mediaType !== "red_packet" && mediaType !== "transfer") return { ok: true, mediaData };
         const amount = getMoneyMediaAmount(mediaData);
         if (amount <= 0) {
-            showChatToast("金额无效");
+            showChatToast("Jumlah tidak valid");
             return { ok: false };
         }
         const isRedPacket = mediaType === "red_packet";
         const result = payWithWalletBalance({
             amount,
-            title: isRedPacket ? "发红包" : "发转账",
-            detail: `${session.isGroup ? session.groupName || "群聊" : character?.name || "聊天"}：${isRedPacket ? "发红包" : "发转账"} ${amount.toFixed(2)} 元`,
-            category: isRedPacket ? "红包" : "转账",
+            title: isRedPacket ? "Kirim amplop merah" : "Kirim transfer",
+            detail: `${session.isGroup ? session.groupName || "obrolan grup" : character?.name || "mengobrol"}：${isRedPacket ? "Kirim amplop merah" : "Kirim transfer"} ${amount.toFixed(2)} Yuan`,
+            category: isRedPacket ? "Amplop merah" : "transfer",
         });
         if (!result.ok || !result.transaction) {
-            showChatToast(result.error ?? "余额不足");
+            showChatToast(result.error ?? "Saldo tidak mencukupi");
             return { ok: false };
         }
         return {
@@ -3381,7 +3381,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (!data?.walletTransactionId || data.walletRefundTransactionId) return data;
         const amount = getMoneyMediaAmount(data);
         if (amount <= 0) return data;
-        const result = creditWalletBalance(amount, reason, `${reason}：${data.label || msg.content || "聊天款项"}`, "聊天退款");
+        const result = creditWalletBalance(amount, reason, `${reason}：${data.label || msg.content || "Uang ngobrol"}`, "Ngobrol untuk pengembalian dana");
         if (!result.ok || !result.transaction) return data;
         return {
             ...data,
@@ -3393,7 +3393,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (actionType !== "accept_red_packet" && actionType !== "accept_transfer") return msg;
         const data = msg.mediaData;
         if (data?.walletDepositTransactionId) return msg;
-        const userName = userIdentity?.name || "你";
+        const userName = userIdentity?.name || "Anda";
         const amount = actionType === "accept_red_packet"
             ? Number(data?.claimedAmounts?.[userName] ?? data?.amount ?? 0)
             : Number(data?.amount ?? 0);
@@ -3401,9 +3401,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (safeAmount <= 0) return msg;
         const result = creditWalletBalance(
             safeAmount,
-            actionType === "accept_red_packet" ? "领取红包" : "收款",
-            `${actionType === "accept_red_packet" ? "领取红包" : "收款"}：${data?.label || msg.content || "聊天款项"}`,
-            actionType === "accept_red_packet" ? "红包" : "转账",
+            actionType === "accept_red_packet" ? "Terima amplop merah" : "Koleksi",
+            `${actionType === "accept_red_packet" ? "Terima amplop merah" : "Koleksi"}：${data?.label || msg.content || "Uang ngobrol"}`,
+            actionType === "accept_red_packet" ? "Amplop merah" : "transfer",
         );
         if (!result.ok || !result.transaction) return msg;
         const updatedData = {
@@ -3417,18 +3417,18 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const sendRichMessage = (mediaType: ChatMessage["mediaType"], mediaData: ChatMessage["mediaData"], content: string = "", mediaUrl?: string): boolean => {
         if (!ensureGroupSpeakPermission()) return false;
         if (isGenerating) {
-            showChatToast("请先等待对方回复");
+            showChatToast("Mohon menunggu balasan pihak lain terlebih dahulu");
             return false;
         }
         cancelFollowUp(session.id);
 
         if (mediaType === "poke") {
-            const pokeSender = userIdentity?.name || "你";
-            const pokeTarget = mediaData?.pokeTarget || character?.name || "对方";
+            const pokeSender = userIdentity?.name || "Anda";
+            const pokeTarget = mediaData?.pokeTarget || character?.name || "sisi lain";
             const sysMsg = pushChatMessage({
                 sessionId: session.id,
                 role: "user",
-                content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                content: `${pokeSender} ditepuk ${pokeTarget}`,
                 mediaType: "poke",
                 mediaData: { pokeSender, pokeTarget },
             });
@@ -3455,7 +3455,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const sendSystemInstruction = (content: string): boolean => {
         if (isGenerating) {
-            showChatToast("请先等待对方回复");
+            showChatToast("Mohon menunggu balasan pihak lain terlebih dahulu");
             return false;
         }
         const trimmed = content.trim();
@@ -3482,7 +3482,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setRichModal(null);
         const app = getInstalledCustomApp(action.appId);
         if (!app) {
-            showChatToast("这个自定义 APP 已不存在");
+            showChatToast("APP khusus ini sudah tidak ada lagi");
             setCustomPlusActions(loadCustomAppChatPlusActions());
             return;
         }
@@ -3528,7 +3528,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const sendShoppingGiftMessage = (gift: ShoppingGiftCandidate, recipient?: Character): boolean => {
         if (session.isGroup && !recipient) {
-            showChatToast("请选择收礼对象");
+            showChatToast("Silakan pilih penerima");
             return false;
         }
         const sent = sendRichMessage("gift", {
@@ -3543,10 +3543,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             giftTone: gift.tone,
             giftDeliveredAt: gift.deliveredAt,
             giftSentAt: new Date().toISOString(),
-            senderName: userIdentity?.name || "你",
+            senderName: userIdentity?.name || "Anda",
             ...(recipient ? { recipientId: recipient.id, recipientName: recipient.name } : {}),
         });
-        if (sent) showChatToast("礼物已送出");
+        if (sent) showChatToast("Hadiah telah dikirim");
         return sent;
     };
 
@@ -3854,7 +3854,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const errorMsg = pushChatMessage({
                 sessionId: session.id,
                 role: "system",
-                content: `⚠️ 发送失败: ${error?.message || String(error)}`
+                content: `⚠️Pengiriman gagal: ${error?.message || String(error)}`
             });
             setMessages(prev => [...prev, errorMsg]);
         } finally {
@@ -3926,12 +3926,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const ensureGroupSpeakPermission = (): boolean => {
         if (!session.isGroup) return true;
         if (session.isSpectator) {
-            showChatToast("围观群不能发言，只能点生成");
+            showChatToast("Penonton tidak dapat berbicara, mereka hanya dapat mengklik untuk menghasilkan");
             return false;
         }
         const muteMs = getGroupMuteRemainingMs(session, GROUP_SELF_KEY);
         if (muteMs > 0) {
-            showChatToast(`你已被禁言，剩余${formatMuteRemainingLabel(muteMs)}`);
+            showChatToast(`Anda telah dilarang, sisanya ${formatMuteRemainingLabel(muteMs)}`);
             return false;
         }
         return true;
@@ -3940,7 +3940,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const handleSendText = (text: string, options?: { autoReply?: boolean }): boolean => {
         if (!ensureGroupSpeakPermission()) return false;
         if (isGenerating) {
-            showChatToast("请先等待对方回复");
+            showChatToast("Mohon menunggu balasan pihak lain terlebih dahulu");
             return false;
         }
         const trimmed = text.trim();
@@ -4095,11 +4095,11 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const toggleOfflineMode = () => {
         if (!offlineMode && isGenerating) {
-            showChatToast("请先等待对方回复");
+            showChatToast("Mohon menunggu balasan pihak lain terlebih dahulu");
             return;
         }
         if (offlineMode && isOfflineGenerating) {
-            showChatToast("线下回复生成中");
+            showChatToast("Balasan offline sedang dibuat");
             return;
         }
         cancelFollowUp(session.id);
@@ -4137,7 +4137,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const handleOfflineSend = (inputText: string): boolean => {
         if (isOfflineGenerating) {
-            showChatToast("线下回复生成中");
+            showChatToast("Balasan offline sedang dibuat");
             return false;
         }
         const currentText = inputText.trim();
@@ -4187,8 +4187,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     : await generateOfflineChatCompletion(session, history, { signal: offlineRun.controller.signal, onStreamDelta: onOfflineDelta });
                 if (!isCurrentOfflineRun()) return;
                 const assistantContent = result.content.trim() || result.rawText.trim();
-                if (!assistantContent) throw new Error("AI 没有返回线下正文");
-                if (!result.summary.trim()) showChatToast(`未提取到 <${result.summaryTag}> 摘要`);
+                if (!assistantContent) throw new Error("AI tidak mengembalikan teks offline");
+                if (!result.summary.trim()) showChatToast(`Tidak diekstraksi ke < ${result.summaryTag} > Ringkasan`);
                 const saved = appendChatOfflineTurn({
                     sessionId: session.id,
                     userContent: currentText,
@@ -4204,7 +4204,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             } catch (error: any) {
                 if (!isCurrentOfflineRun() || isAbortLikeError(error)) return;
                 offlineTextInputRef.current?.setText(currentText);
-                showChatToast(`线下生成失败: ${error?.message || String(error)}`, 3000);
+                showChatToast(`Pembuatan offline gagal: ${error?.message || String(error)}`, 3000);
             } finally {
                 if (!finishOfflineGenerationRun(session.id, offlineRunId)) return;
                 setPendingOfflineUserText("");
@@ -4227,7 +4227,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             return;
         }
         if (!content) {
-            showChatToast("编辑内容不能为空");
+            showChatToast("Edit konten wajib diisi");
             return;
         }
 
@@ -4244,10 +4244,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         const parsed = parseOfflineResponse(nextContent, turn.summaryTag || "summary");
         const assistantContent = parsed.content.trim() || parsed.rawText.trim();
         if (!assistantContent) {
-            showChatToast("没有解析到线下正文");
+            showChatToast("Tidak ada teks offline yang diurai");
             return;
         }
-        if (!parsed.summary.trim()) showChatToast(`未提取到 <${parsed.summaryTag}> 摘要`);
+        if (!parsed.summary.trim()) showChatToast(`Tidak diekstraksi ke < ${parsed.summaryTag} > Ringkasan`);
         // 思维链：parseOfflineResponse 已回归官方两参数（不再提取 thinking）。
         // 若该条原本带标签思维链（预设开启线下标签解析），按原标签从编辑后的正文重新提取，否则保持无。
         const editedThinking = turn.thinkingText !== undefined
@@ -4278,7 +4278,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const handleOfflineRetryFrom = async (turnId: string) => {
         if (isOfflineGenerating) {
-            showChatToast("线下回复生成中");
+            showChatToast("Balasan offline sedang dibuat");
             return;
         }
         const idx = offlineTurns.findIndex(turn => turn.id === turnId);
@@ -4287,7 +4287,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         const baseTurns = offlineTurns.slice(0, idx);
         const retryInput = targetTurn.userContent.trim();
         if (!retryInput) {
-            showChatToast("这一轮没有可重试的用户输入");
+            showChatToast("Tidak ada masukan pengguna untuk mencoba kembali putaran ini");
             return;
         }
 
@@ -4337,8 +4337,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 : await generateOfflineChatCompletion(session, history, { signal: offlineRun.controller.signal, onStreamDelta: onOfflineDelta });
             if (!isCurrentOfflineRun()) return;
             const assistantContent = result.content.trim() || result.rawText.trim();
-            if (!assistantContent) throw new Error("AI 没有返回线下正文");
-            if (!result.summary.trim()) showChatToast(`未提取到 <${result.summaryTag}> 摘要`);
+            if (!assistantContent) throw new Error("AI tidak mengembalikan teks offline");
+            if (!result.summary.trim()) showChatToast(`Tidak diekstraksi ke < ${result.summaryTag} > Ringkasan`);
             const saved = appendChatOfflineTurn({
                 sessionId: session.id,
                 userContent: retryInput,
@@ -4354,7 +4354,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         } catch (error: any) {
             if (!isCurrentOfflineRun() || isAbortLikeError(error)) return;
             offlineTextInputRef.current?.setText(retryInput);
-            showChatToast(`线下重试失败: ${error?.message || String(error)}`, 3000);
+            showChatToast(`Percobaan ulang offline gagal: ${error?.message || String(error)}`, 3000);
         } finally {
             if (!finishOfflineGenerationRun(session.id, offlineRunId)) return;
             setPendingOfflineUserText("");
@@ -4381,7 +4381,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
         await runManagedGeneration({
             history: contextMessages,
-            errorPrefix: "重试失败",
+            errorPrefix: "Coba lagi gagal",
             onDecline: triggerReply,
         });
     };
@@ -4438,15 +4438,15 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     ) => {
         return parts.flatMap(part => {
             if (part.mediaType === "music") {
-                const title = part.mediaData?.musicTitle || part.mediaData?.label || "未知歌曲";
+                const title = part.mediaData?.musicTitle || part.mediaData?.label || "lagu yang tidak diketahui";
                 const artist = part.mediaData?.musicArtist ? `-${part.mediaData.musicArtist}` : "";
-                return [{ content: `[音乐:${title}${artist}]` }];
+                return [{ content: `[musik: ${title}${artist}]` }];
             }
             if (part.mediaType === "voice_call") {
-                return [{ content: "[我发起了语音通话]" }];
+                return [{ content: "[Saya memulai panggilan suara]" }];
             }
             if (part.mediaType === "video_call") {
-                return [{ content: "[我发起了视频通话]" }];
+                return [{ content: "[Saya memulai panggilan video]" }];
             }
             if (
                 options?.omitHandledFinancialActions &&
@@ -4462,30 +4462,30 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 return [];
             }
             if (part.mediaType === "accept_red_packet") {
-                return [{ content: "[领取红包]" }];
+                return [{ content: "[Terima amplop merah]" }];
             }
             if (part.mediaType === "decline_red_packet") {
-                return [{ content: "[拒收红包]" }];
+                return [{ content: "[Tolak amplop merah]" }];
             }
             if (part.mediaType === "accept_transfer") {
-                return [{ content: "[领取转账]" }];
+                return [{ content: "[Terima transfer]" }];
             }
             if (part.mediaType === "decline_transfer") {
-                return [{ content: "[拒收转账]" }];
+                return [{ content: "[Tolak transfer]" }];
             }
             if (part.mediaType === "accept_payment_request") {
-                return [{ content: "[接受代付]" }];
+                return [{ content: "[Terima pembayaran]" }];
             }
             if (part.mediaType === "decline_payment_request") {
-                return [{ content: "[拒绝代付]" }];
+                return [{ content: "[Menolak membayar]" }];
             }
             if (part.mediaType === "poke") {
                 const sender = (part.mediaData?.pokeSender === "我" ? senderNameOverride : part.mediaData?.pokeSender)
                     || senderNameOverride
-                    || (character?.name || "对方");
-                const target = part.mediaData?.pokeTarget || (userIdentity?.name || "你");
+                    || (character?.name || "sisi lain");
+                const target = part.mediaData?.pokeTarget || (userIdentity?.name || "Anda");
                 return [{
-                    content: `${sender} 拍了拍 ${target}`,
+                    content: `${sender} ditepuk ${target}`,
                     mediaType: "poke" as const,
                     mediaData: { pokeSender: sender, pokeTarget: target },
                 }];
@@ -4530,7 +4530,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const storedMessages = loadChatMessages(session.id);
             const roundMessages = storedMessages.filter(msg => msg.responseRoundId === editingResponseRoundId);
             if (roundMessages.length === 0) {
-                showChatToast("没有找到这轮群聊回复");
+                showChatToast("Tidak ada balasan yang ditemukan untuk putaran obrolan grup ini");
                 setEditingResponseRoundId(null);
                 setEditingResponseContent("");
                 return;
@@ -4544,12 +4544,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 nameToId.set(groupCharacter.name, groupCharacter.id);
             });
             if (!hasKnownGroupSenderPrefix(editedResponseContent)) {
-                showChatToast("群聊编辑内容需要保留 [角色名]: 前缀");
+                showChatToast("Konten pengeditan obrolan grup harus mempertahankan [nama peran]: awalan");
                 return;
             }
             const segments = parseGroupChatResponse(editedResponseContent, nameToId);
             if (segments.length === 0) {
-                showChatToast("没有识别到可编辑的群聊成员前缀");
+                showChatToast("Awalan anggota obrolan grup yang dapat diedit tidak dikenali");
                 return;
             }
 
@@ -4635,7 +4635,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }
 
             if (replacementMessages.length === 0) {
-                showChatToast("编辑后的群聊回复没有可显示内容");
+                showChatToast("Balasan obrolan grup yang diedit tidak memiliki konten untuk ditampilkan.");
                 return;
             }
 
@@ -4663,7 +4663,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         const storedMessages = loadChatMessages(session.id);
         const batchMessages = storedMessages.filter(msg => msg.responseBatchId === editingResponseBatchId);
         if (batchMessages.length === 0) {
-            showChatToast("没有找到这次回复的原始内容");
+            showChatToast("Konten asli balasan ini tidak ditemukan");
             setEditingResponseBatchId(null);
             setEditingResponseRoundId(null);
             setEditingResponseContent("");
@@ -4683,7 +4683,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             normalizedParts.push({ content: "" });
         }
         if (normalizedParts.length === 0) {
-            showChatToast("编辑后的回复没有可显示内容");
+            showChatToast("Balasan yang diedit tidak memiliki konten untuk ditampilkan.");
             return;
         }
         // 面板挂到第一条能显示它的消息上（编辑后第一条可能是拍一拍或通话留痕，
@@ -4773,7 +4773,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         successText?: string,
     ) => {
         if (cloudDeletePending) {
-            showChatToast("正在删除云端记录，请稍候");
+            showChatToast("Menghapus catatan cloud, harap tunggu.");
             return;
         }
         const cloudTargetCount = getWeixinCloudDeleteTargetCount(targetMessages);
@@ -4788,10 +4788,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const deletedCount = await withTimeout(
                 deleteWeixinCloudMessagesFromCloud(targetMessages),
                 WEIXIN_CLOUD_DELETE_TIMEOUT_MS,
-                "云端删除超时，请检查网络后重试。",
+                "Waktu penghapusan cloud telah habis, harap periksa jaringan dan coba lagi.",
             );
             if (deletedCount < cloudTargetCount) {
-                throw new Error("云端记录没有完全删除，请检查同步设置后重试。");
+                throw new Error("Catatan cloud tidak sepenuhnya dihapus. Silakan periksa pengaturan sinkronisasi dan coba lagi.");
             }
             applyLocalDelete();
             if (successText) showChatToast(successText);
@@ -4800,11 +4800,11 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             // 事件监听那条重同步是 3 秒防抖，这里显式先跑；成功无感，失败必须报。
             void syncAllWeixinBotRuntimesToCloud()
                 .catch(() => {
-                    emitWeixinSyncToast("微信运行包同步失败：角色可能还记得刚删的内容，请到「设置 → 微信」手动同步运行包。", { id: "weixin-runtime", duration: 4500 });
+                    emitWeixinSyncToast("Sinkronisasi paket yang dijalankan WeChat gagal: Karakter mungkin masih mengingat konten yang baru saja dihapus. Silakan buka \"Pengaturan → WeChat\" untuk menyinkronkan paket yang sedang berjalan secara manual.", { id: "weixin-runtime", duration: 4500 });
                 });
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            showChatToast(`云端删除失败：${message}`, 3500);
+            showChatToast(`Penghapusan awan gagal: ${message}`, 3500);
         } finally {
             setCloudDeletePending(null);
         }
@@ -4857,13 +4857,13 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 data-role={role}
             >
                 <div className="flex">
-                    <button onClick={() => { copyTextToClipboard(getOfflineCopyText(turn, role)); setActiveOfflineTarget(null); }} className="ctx-menu-btn">复制</button>
-                    <button onClick={() => handleOfflineEditStart(turn, role)} className="ctx-menu-btn">编辑</button>
-                    <button onClick={() => void handleOfflineRetryFrom(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">重试以下</button>
+                    <button onClick={() => { copyTextToClipboard(getOfflineCopyText(turn, role)); setActiveOfflineTarget(null); }} className="ctx-menu-btn">menyalin</button>
+                    <button onClick={() => handleOfflineEditStart(turn, role)} className="ctx-menu-btn">sunting</button>
+                    <button onClick={() => void handleOfflineRetryFrom(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">Coba lagi yang berikut ini</button>
                 </div>
                 <div className="flex">
-                    <button onClick={() => handleOfflineDeleteTurn(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">删除</button>
-                    <button onClick={() => handleOfflineDeleteTurnsFrom(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">删除以下</button>
+                    <button onClick={() => handleOfflineDeleteTurn(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">Hapus</button>
+                    <button onClick={() => handleOfflineDeleteTurnsFrom(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">Hapus yang berikut ini</button>
                 </div>
                 <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
             </div>
@@ -4904,27 +4904,27 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                             fallbackCopy();
                         }
                         setActiveMessageId(null);
-                    }} className="ctx-menu-btn">复制</button>
+                    }} className="ctx-menu-btn">menyalin</button>
                     <button onClick={() => (m.role === "assistant" ? handleEditResponseStart(m) : handleEditMessageStart(m))} className="ctx-menu-btn">
-                        {m.role === "assistant" && (m.rawResponseText || m.editableResponseText) ? "编辑回复" : "编辑"}
+                        {m.role === "assistant" && (m.rawResponseText || m.editableResponseText) ? "Sunting balasan" : "sunting"}
                     </button>
                     {m.mediaType === "audio" && m.mediaData?.label && (
-                        <button onClick={() => { setVoiceTextIds(prev => { const next = new Set(prev); if (next.has(m.id)) next.delete(m.id); else next.add(m.id); return next; }); setActiveMessageId(null); }} className="ctx-menu-btn">转文字</button>
+                        <button onClick={() => { setVoiceTextIds(prev => { const next = new Set(prev); if (next.has(m.id)) next.delete(m.id); else next.add(m.id); return next; }); setActiveMessageId(null); }} className="ctx-menu-btn">Konversi teks</button>
                     )}
                     {m.role === "user" && (
-                        <button onClick={() => handleRetractMessage(storedMessageId)} className="ctx-menu-btn">撤回消息</button>
+                        <button onClick={() => handleRetractMessage(storedMessageId)} className="ctx-menu-btn">Tarik pesan</button>
                     )}
                     {m.role === "assistant" && (
-                        <button onClick={() => handleRetry(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">重试以下</button>
+                        <button onClick={() => handleRetry(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">Coba lagi yang berikut ini</button>
                     )}
                 </div>
                 <div className="flex">
-                    <button onClick={() => { setQuotingMessage(m); setActiveMessageId(null); }} className="ctx-menu-btn">引用</button>
+                    <button onClick={() => { setQuotingMessage(m); setActiveMessageId(null); }} className="ctx-menu-btn">Mengutip</button>
                     {options?.allowMultiSelect !== false && (
-                        <button onClick={() => startMultiSelectFromMessage(m)} className="ctx-menu-btn">多选</button>
+                        <button onClick={() => startMultiSelectFromMessage(m)} className="ctx-menu-btn">Pilihan ganda</button>
                     )}
-                    <button onClick={() => handleDeleteMessage(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">删除</button>
-                    <button onClick={() => handleDeleteMessagesFrom(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">删除以下</button>
+                    <button onClick={() => handleDeleteMessage(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">Hapus</button>
+                    <button onClick={() => handleDeleteMessagesFrom(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">Hapus yang berikut ini</button>
                 </div>
                 {(() => {
                     // 聊天插件注册的消息操作菜单项
@@ -4966,7 +4966,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                             onMultiSelect();
                         }}
                         className="ctx-menu-btn"
-                    >多选</button>
+                    >Pilihan ganda</button>
                 )}
                 <button
                     onClick={(e) => {
@@ -4975,7 +4975,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         closeContextMenu();
                     }}
                     className="ctx-menu-btn ctx-menu-btn-danger"
-                >删除</button>
+                >Hapus</button>
                 <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
             </div>
         );
@@ -4998,20 +4998,20 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                             closeContextMenu();
                         }}
                         className="ctx-menu-btn"
-                    >复制</button>
+                    >menyalin</button>
                     <button
                         onClick={() => {
                             handleEditMessageStart(msg);
                         }}
                         className="ctx-menu-btn"
-                    >编辑</button>
+                    >sunting</button>
                     <button
                         onClick={() => {
                             handleDeleteMessage(storedMessageId);
                             closeContextMenu();
                         }}
                         className="ctx-menu-btn ctx-menu-btn-danger"
-                    >删除</button>
+                    >Hapus</button>
                     <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
                 </div>
             );
@@ -5034,28 +5034,28 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         closeContextMenu();
                     }}
                     className="ctx-menu-btn"
-                >复制</button>
+                >menyalin</button>
                 {(msg.rawResponseText || msg.responseBatchId || msg.editableResponseText) && (
                     <button
                         onClick={() => {
                             handleEditResponseStart(msg);
                         }}
                         className="ctx-menu-btn"
-                    >编辑</button>
+                    >sunting</button>
                 )}
                 <button
                     onClick={() => {
                         startMultiSelectFromMessage(msg);
                     }}
                     className="ctx-menu-btn"
-                >多选</button>
+                >Pilihan ganda</button>
                 <button
                     onClick={() => {
                         handleDeleteMessage(storedMessageId);
                         closeContextMenu();
                     }}
                     className="ctx-menu-btn ctx-menu-btn-danger"
-                >删除</button>
+                >Hapus</button>
                 <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
             </div>
         );
@@ -5186,7 +5186,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const isVideoStart = msg.content.includes("发起了视频通话");
             if (isVoiceStart || isVideoStart) {
                 const callType = isVideoStart ? "video" : "voice";
-                const kw = isVideoStart ? "视频通话" : "语音通话";
+                const kw = isVideoStart ? "panggilan video" : "panggilan suara";
                 let endIdx = -1;
                 let duration = "";
                 for (let j = i + 1; j < projectedMessages.length; j++) {
@@ -5195,7 +5195,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     // Another call start → separate call, stop
                     if (c.includes("发起了语音通话") || c.includes("发起了视频通话")) break;
                     // Call end: 挂断/拒绝/取消（兼容"群语音通话"/"群视频通话"）
-                    if (c.includes(`挂断了${kw}`) || c.includes(`挂断了群${kw}`) || c.includes(`拒绝了${kw}`) || c.includes(`拒绝了群${kw}`) || c.includes(`取消了${kw}`) || c.includes(`取消了群${kw}`)) {
+                    if (c.includes(`Menggantung ${kw}`) || c.includes(`Tutup grupnya ${kw}`) || c.includes(`ditolak ${kw}`) || c.includes(`menolak kelompok tersebut ${kw}`) || c.includes(`dibatalkan ${kw}`) || c.includes(`Membatalkan grup ${kw}`)) {
                         endIdx = j;
                         const match = c.match(/时长\s*(\d+:\d+)/);
                         duration = match ? match[1] : "";
@@ -5290,7 +5290,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const confirmMultiDelete = useCallback(() => {
         if (multiDeleteTargetIds.length === 0) {
-            showChatToast("请选择要删除的消息");
+            showChatToast("Silakan pilih pesan yang ingin Anda hapus");
             return;
         }
         setShowConfirmMultiDelete(true);
@@ -5304,7 +5304,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const deletedCount = deleteChatMessagesByIds(session.id, multiDeleteTargetIds);
             syncMessagesFromStorage();
             cancelMultiSelect();
-            if (deletedCount > 0) showChatToast(`已删除 ${deletedCount} 条历史`);
+            if (deletedCount > 0) showChatToast(`Dihapus ${deletedCount} sejarah`);
         });
     };
 
@@ -5421,22 +5421,22 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             <header className="page-header chat-room-main-pane" data-ui="header">
                 <div className="page-header-safe-area" />
                 <div className="page-header-content">
-                    <button className="page-back-btn" type="button" onClick={onBack} aria-label="返回">
+                    <button className="page-back-btn" type="button" onClick={onBack} aria-label="kembali">
                         <ChevronLeft size={24} strokeWidth={1.5} />
                     </button>
                     <span className="page-title" style={{ position: 'relative' }}>
-                        {offlineMode ? "线下 · " : ""}
+                        {offlineMode ? "Luring · " : ""}
                         {session.isGroup
-                            ? `${session.groupName || "群聊"}(${(session.participantIds?.length || 0) + (session.isSpectator ? 0 : 1)})`
+                            ? `${session.groupName || "obrolan grup"}(${(session.participantIds?.length || 0) + (session.isSpectator ? 0 : 1)})`
                             : (session.alias || character?.name || `User_${session.contactId.slice(-4)}`)}
                         {(isGenerating || isOfflineGenerating) && (
                             <span className="chat-typing-indicator">
-                                {offlineMode ? "线下生成中" : "对方正在输入"}<span className="chat-typing-dots"><i/><i/><i/></span>
+                                {offlineMode ? "Dihasilkan secara offline" : "Pihak lain sedang mengetik"}<span className="chat-typing-dots"><i/><i/><i/></span>
                             </span>
                         )}
                     </span>
                     <span className="page-header-right">
-                        <button className="page-back-btn" type="button" onClick={() => setShowSettings(true)} aria-label="更多">
+                        <button className="page-back-btn" type="button" onClick={() => setShowSettings(true)} aria-label="Lagi">
                             <MoreHorizontal size={22} strokeWidth={1.5} />
                         </button>
                     </span>
@@ -5467,7 +5467,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         {offlineTurns.length === 0 && !pendingOfflineUserText ? (
                             <div className="chat-offline-empty">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0Z" /><circle cx="12" cy="10" r="3" /></svg>
-                                线下模式
+                                {" "}Modus luring
                             </div>
                         ) : null}
                         {hasMoreOfflineTurns && (
@@ -5476,7 +5476,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                 className="chat-sys-msg chat-load-more-button"
                                 onClick={loadMoreOfflineTurns}
                             >
-                                <span>查看更多线下记录</span>
+                                <span>Lihat lebih banyak catatan offline</span>
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                     <polyline points="18 15 12 9 6 15" />
                                 </svg>
@@ -5496,7 +5496,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                     <div className="chat-offline-avatar" aria-hidden="true">
                                         {userIdentity?.avatarUrl ? <img src={userIdentity.avatarUrl} alt="" /> : <User size={18} color="var(--c-text)" />}
                                     </div>
-                                    <div className="chat-offline-label">你</div>
+                                    <div className="chat-offline-label">Anda</div>
                                     <div
                                         className="chat-offline-text"
                                         onPointerDown={(e) => { e.stopPropagation(); handleOfflinePointerDown(e, { turnId: turn.id, role: "user" }); }}
@@ -5527,13 +5527,13 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                         {character?.avatar ? <img src={character.avatar} alt="" /> : <ChatFallbackAvatar />}
                                     </div>
                                     <div className="chat-offline-label-row">
-                                        <div className="chat-offline-label">{session.isGroup ? (session.groupName || "群聊") : (character?.name || "对方")}</div>
+                                        <div className="chat-offline-label">{session.isGroup ? (session.groupName || "obrolan grup") : (character?.name || "sisi lain")}</div>
                                         {assistantHasHtmlPreview ? (
                                             <button
                                                 type="button"
                                                 className="chat-offline-menu-trigger"
-                                                aria-label="线下回复操作"
-                                                title="线下回复操作"
+                                                aria-label="Operasi balasan offline"
+                                                title="Operasi balasan offline"
                                                 onPointerDown={(e) => {
                                                     e.stopPropagation();
                                                     handleMessagePointerCancel();
@@ -5558,7 +5558,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                             type="button"
                                             className="chat-reasoning-trigger"
                                             onClick={(e) => { e.stopPropagation(); setReasoningSheetText(turn.thinkingText || turn.reasoningText || null); }}
-                                            aria-label="查看思考过程"
+                                            aria-label="Lihat proses berpikir"
                                         >
                                             <Clock size={13} strokeWidth={1.8} className="chat-reasoning-trigger-icon" />
                                             <span className="chat-reasoning-trigger-text">{reasoningPreviewLine(turn.thinkingText || turn.reasoningText || "")}</span>
@@ -5589,7 +5589,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                     </div>
                                     {turn.summary.trim() && (
                                         <details className="chat-offline-summary-fold">
-                                            <summary>摘要（{turn.summaryTag || "summary"}）</summary>
+                                            <summary>ringkasan({" "}{turn.summaryTag || "summary"}）</summary>
                                             <div className="chat-offline-summary-content">
                                                 <BilingualTextBlock
                                                     text={offlineDisplay.summary}
@@ -5611,7 +5611,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                     <div className="chat-offline-avatar" aria-hidden="true">
                                         {userIdentity?.avatarUrl ? <img src={userIdentity.avatarUrl} alt="" /> : <User size={18} color="var(--c-text)" />}
                                     </div>
-                                    <div className="chat-offline-label">你</div>
+                                    <div className="chat-offline-label">Anda</div>
                                     <div className="chat-offline-text">
                                         <BilingualTextBlock
                                             text={renderDisplayText(pendingOfflineUserText, 1, true)}
@@ -5628,7 +5628,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                             {character?.avatar ? <img src={character.avatar} alt="" /> : <ChatFallbackAvatar />}
                                         </div>
                                         <div className="chat-offline-label-row">
-                                            <div className="chat-offline-label">{session.isGroup ? (session.groupName || "群聊") : (character?.name || "对方")}</div>
+                                            <div className="chat-offline-label">{session.isGroup ? (session.groupName || "obrolan grup") : (character?.name || "sisi lain")}</div>
                                         </div>
                                         <div className="chat-offline-text">
                                             <div className="chat-stream-text whitespace-pre-wrap break-words">{offlineStreamPreview.content}</div>
@@ -5637,7 +5637,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                     </div>
                                 ) : (
                                     <div className="chat-offline-generating">
-                                        <span>线下回复生成中</span>
+                                        <span>Balasan offline sedang dibuat</span>
                                     </div>
                                 )}
                             </div>
@@ -5650,7 +5650,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         className="chat-sys-msg chat-load-more-button"
                         onClick={loadMore}
                     >
-                        <span>查看更多消息</span>
+                        <span>Lihat berita lainnya</span>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="18 15 12 9 6 15" />
                         </svg>
@@ -5699,7 +5699,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                                         </svg>
                                     )}
-                                    <span>{vcGroup.callType === "video" ? "视频通话" : "语音通话"}{vcGroup.duration ? ` ${vcGroup.duration}` : ""}{chatCount > 0 ? ` · ${chatCount}条消息` : ""}</span>
+                                    <span>{vcGroup.callType === "video" ? "panggilan video" : "panggilan suara"}{vcGroup.duration ? ` ${vcGroup.duration}` : ""}{chatCount > 0 ? ` · ${chatCount} pesan` : ""}</span>
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
                                         className="ui-chevron-down-flip" {...(isExpanded ? { "data-open": "" } : {})}>
                                         <polyline points="6 9 12 15 18 9" />
@@ -5836,7 +5836,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                         type="button"
                                         className="chat-reasoning-trigger"
                                         onClick={(e) => { e.stopPropagation(); setReasoningSheetText(renderMsg.reasoningText || null); }}
-                                        aria-label="查看思考过程"
+                                        aria-label="Lihat proses berpikir"
                                     >
                                         <Clock size={13} strokeWidth={1.8} className="chat-reasoning-trigger-icon" />
                                         <span className="chat-reasoning-trigger-text">{reasoningPreviewLine(renderMsg.reasoningText)}</span>
@@ -5895,11 +5895,11 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                             <>
                                                 {msg.mediaType === "poke"
                                                     ? (() => {
-                                                        const sender = msg.mediaData?.pokeSender || (msg.role === "user" ? "你" : (character?.name || "对方"));
-                                                        const target = msg.mediaData?.pokeTarget || (msg.role === "user" ? (character?.name || "对方") : "你");
-                                                        const displaySender = sender === userIdentity?.name ? "你" : sender;
-                                                        const displayTarget = target === userIdentity?.name ? "你" : target;
-                                                        return `${displaySender} 拍了拍 ${displayTarget}`;
+                                                        const sender = msg.mediaData?.pokeSender || (msg.role === "user" ? "Anda" : (character?.name || "sisi lain"));
+                                                        const target = msg.mediaData?.pokeTarget || (msg.role === "user" ? (character?.name || "sisi lain") : "Anda");
+                                                        const displaySender = sender === userIdentity?.name ? "Anda" : sender;
+                                                        const displayTarget = target === userIdentity?.name ? "Anda" : target;
+                                                        return `${displaySender} ditepuk ${displayTarget}`;
                                                     })()
                                                     : formatSysMsgForUI(msg.content, msg)}
                                             </>
@@ -5923,7 +5923,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                         className="chat-sys-msg mx-auto relative cursor-pointer"
                                         {...(activeMessageId === msg.id ? { "data-active": "" } : {})}
                                     >
-                                        {msg.role === "user" ? "你" : (character?.name || "对方")}撤回了一条消息
+                                        {msg.role === "user" ? "Anda" : (character?.name || "sisi lain")}{" "}Menarik pesan{" "}
                                         {activeMessageId === msg.id && renderDeleteOnlyContextMenu(() => handleDeleteMessage(getStoredActionMessageId(msg)), () => startMultiSelectFromMessage(msg))}
                                     </div>
                                 ) : (
@@ -5950,8 +5950,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                                         setExpandedThinkingId(prev => prev === msg.id ? null : msg.id);
                                                     }}
                                                     className="chat-monologue-heart flex items-center justify-center shrink-0 w-[40px] h-[24px] relative cursor-pointer"
-                                                    title={session.isGroup ? `${msg.senderName || "群成员"}的折叠状态` : "查看折叠状态"}
-                                                    aria-label={session.isGroup ? `${msg.senderName || "群成员"}的折叠状态` : "查看折叠状态"}
+                                                    title={session.isGroup ? `${msg.senderName || "anggota kelompok"} keadaan terlipat` : "Lihat status terlipat"}
+                                                    aria-label={session.isGroup ? `${msg.senderName || "anggota kelompok"} keadaan terlipat` : "Lihat status terlipat"}
                                                     {...(activeMessageId === msg.id ? { "data-active": "" } : {})}
                                                 >
                                                     <span className="chat-monologue-heart ts-18 leading-none inline-block" {...(expandedMonologueId === msg.id ? { "data-active": "" } : {})}><svg viewBox="0 0 16 16" width="18" height="18" style={{display:"block"}}><path d="M8 14s-6-4-6-8c0-2.5 1.5-4 3.5-4 1 0 2 .5 2.5 1.5C8.5 2.5 9.5 2 10.5 2 12.5 2 14 3.5 14 6c0 4-6 8-6 8z" fill="currentColor"/></svg></span>
@@ -6018,7 +6018,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                                 msg={renderMsg}
                                                 displayContent={msg.displayProjected ? undefined : bubbleDisplayContent}
                                                 charName={character?.name}
-                                                userName={userIdentity?.name || "你"}
+                                                userName={userIdentity?.name || "Anda"}
                                                 groupSize={session.isGroup ? (session.participantIds?.length || 0) + (session.isSpectator ? 0 : 1) : undefined}
                                                 onShowDetail={setMediaDetailMsg}
                                                 characterId={msg.senderCharacterId || session.contactId}
@@ -6042,8 +6042,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                                 onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === msg.id ? null : msg.id); }}
                                                 className="chat-monologue-heart bg-none border-none cursor-pointer p-1 ts-14 leading-none self-end shrink-0 -ml-2"
                                                 {...(expandedMonologueId === msg.id ? { "data-active": "" } : {})}
-                                                title="查看折叠状态"
-                                                aria-label="查看折叠状态"
+                                                title="Lihat status terlipat"
+                                                aria-label="Lihat status terlipat"
                                             >
                                                 <svg viewBox="0 0 16 16" width="14" height="14" style={{display:"block"}}>
                                                     <path d="M8 14s-6-4-6-8c0-2.5 1.5-4 3.5-4 1 0 2 .5 2.5 1.5C8.5 2.5 9.5 2 10.5 2 12.5 2 14 3.5 14 6c0 4-6 8-6 8z" fill="currentColor"/>
@@ -6103,7 +6103,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                     <div className="chat-thought-tape-right" />
                                     {/* Title */}
                                     <div className="chat-thought-title">
-                                        💭 内心独白
+                                        💭 Monolog internal
                                     </div>
                                     {/* State values panel */}
                                     {cardStateValues && cardStateValues.length > 0 && (
@@ -6114,7 +6114,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                     </div>
                                     {/* Signature */}
                                     <div className="chat-thought-sig">
-                                        — {session.isGroup ? (msg.senderName || "群成员") : (character?.name || "TA")}
+                                        — {session.isGroup ? (msg.senderName || "anggota kelompok") : (character?.name || "TA")}
                                     </div>
                                 </div>
                             )}
@@ -6184,17 +6184,17 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         type="button"
                         className="chat-multi-select-icon-btn"
                         onClick={cancelMultiSelect}
-                        aria-label="退出多选"
-                        title="退出多选"
+                        aria-label="Keluar dari beberapa pilihan"
+                        title="Keluar dari beberapa pilihan"
                     >
                         <X size={20} strokeWidth={1.8} />
                     </button>
                     <div className="chat-multi-select-summary">
-                        <strong>已选 {selectedMessageIds.size} 条</strong>
+                        <strong>Terpilih {selectedMessageIds.size} mengupas</strong>
                         <span>
                             {multiDeleteTargetIds.length > selectedMessageIds.size
-                                ? `实际删除 ${multiDeleteTargetIds.length} 条，含隐藏历史`
-                                : `实际删除 ${multiDeleteTargetIds.length} 条`}
+                                ? `penghapusan sebenarnya ${multiDeleteTargetIds.length} strip, termasuk sejarah tersembunyi`
+                                : `penghapusan sebenarnya ${multiDeleteTargetIds.length} mengupas`}
                         </span>
                     </div>
                     <button
@@ -6204,7 +6204,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         onClick={confirmMultiDelete}
                     >
                         <Trash2 size={18} strokeWidth={1.8} />
-                        删除
+                        {" "}Hapus
                     </button>
                 </div>
             )}
@@ -6225,7 +6225,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             ) : (
             <ChatTextInputBar
                 ref={chatTextInputRef}
-                characterName={character?.name || "对方"}
+                characterName={character?.name || "sisi lain"}
                 characterId={session.contactId}
 	                stickerCharacterIds={session.isGroup ? session.participantIds : undefined}
 	                isGroup={!!session.isGroup}
@@ -6260,16 +6260,16 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
             {showConfirmMultiDelete && (
                 <ConfirmDialog
-                    title="删除选中消息？"
+                    title="Hapus pesan yang dipilih?"
                     message={
                         multiDeleteTargetIds.length > selectedMessageIds.size
-                            ? `将删除已选消息，并一并删除相邻已选消息之间的隐藏历史。实际删除 ${multiDeleteTargetIds.length} 条，删除后无法恢复。`
-                            : `将删除已选的 ${multiDeleteTargetIds.length} 条消息，删除后无法恢复。`
+                            ? `Pesan yang dipilih akan dihapus, bersama dengan riwayat tersembunyi di antara pesan-pesan terpilih yang berdekatan. penghapusan sebenarnya ${multiDeleteTargetIds.length} Itu tidak dapat dipulihkan setelah dihapus.`
+                            : `Yang dipilih akan dihapus ${multiDeleteTargetIds.length} Pesan tidak dapat dipulihkan setelah dihapus.`
                     }
                     icon={AlertCircle}
                     variant="danger"
-                    confirmLabel="删除"
-                    cancelLabel="取消"
+                    confirmLabel="Hapus"
+                    cancelLabel="Batal"
                     onConfirm={handleMultiDeleteConfirmed}
                     onCancel={() => setShowConfirmMultiDelete(false)}
                 />
@@ -6300,7 +6300,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                             setContextMenuAnchor(null);
                             setEditingOfflineTarget(null);
                             setEditingOfflineContent("");
-                            showChatToast("已清空线下聊天记录");
+                            showChatToast("Riwayat obrolan offline telah dihapus");
                         }}
                         onDeleteFriend={() => onBack()}
                         onSessionDeleted={() => {
@@ -6351,7 +6351,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                 type="button"
                                 className="chat-custom-app-close"
                                 onClick={() => setActiveCustomChatPlus(null)}
-                                aria-label="关闭"
+                                aria-label="penutup"
                             >
                                 <X size={18} strokeWidth={2} />
                             </button>
@@ -6363,7 +6363,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                 appId={activeCustomChatPlus.app.id}
                                 appVersion={activeCustomChatPlus.app.version}
                                 manifestId={activeCustomChatPlus.app.manifest?.id}
-                                closeLabel="返回聊天"
+                                closeLabel="Kembali ke obrolan"
                                 onClose={() => setActiveCustomChatPlus(null)}
                             >
                                 <CustomAppRunner
@@ -6442,7 +6442,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         if (session.isGroup && transferTarget) {
                             const sent = sendRichMessage("transfer", {
                                 amount, label, status: "pending",
-                                senderName: userIdentity?.name || "你",
+                                senderName: userIdentity?.name || "Anda",
                                 recipientId: transferTarget.id,
                                 recipientName: transferTarget.name,
                             });
@@ -6481,7 +6481,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     data-ui="modal"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="思考过程"
+                    aria-label="proses berpikir"
                     onClick={() => setReasoningSheetText(null)}
                 >
                     <div className="modal-sheet chat-reasoning-sheet" onClick={(e) => e.stopPropagation()}>
@@ -6491,19 +6491,19 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                 type="button"
                                 className="chat-reasoning-sheet-close"
                                 onClick={handleTranslateReasoning}
-                                aria-label={reasoningTranslation ? "隐藏译文" : "翻译思考过程"}
-                                title={reasoningTranslation ? "隐藏译文" : "翻译思考过程"}
+                                aria-label={reasoningTranslation ? "Sembunyikan terjemahan" : "proses berpikir penerjemahan"}
+                                title={reasoningTranslation ? "Sembunyikan terjemahan" : "proses berpikir penerjemahan"}
                             >
                                 {reasoningTranslating
                                     ? <Loader2 size={18} strokeWidth={2} className="animate-spin" />
                                     : <Languages size={18} strokeWidth={2} {...(reasoningTranslation ? { color: "var(--c-icon-active)" } : {})} />}
                             </button>
-                            <span className="chat-reasoning-sheet-title">思考过程</span>
+                            <span className="chat-reasoning-sheet-title">proses berpikir</span>
                             <button
                                 type="button"
                                 className="chat-reasoning-sheet-close"
                                 onClick={() => setReasoningSheetText(null)}
-                                aria-label="关闭"
+                                aria-label="penutup"
                             >
                                 <X size={18} strokeWidth={2} />
                             </button>
@@ -6514,7 +6514,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                             )}
                             {reasoningTranslation && (
                                 <div className="chat-reasoning-view-switch">
-                                    {([["zh", "中文"], ["orig", "原文"], ["both", "对照"]] as const).map(([mode, text]) => (
+                                    {([["zh", "Cina"], ["orig", "asli"], ["both", "kontrol"]] as const).map(([mode, text]) => (
                                         <button
                                             key={mode}
                                             type="button"
@@ -6542,7 +6542,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             {mediaDetailMsg && (
                 <MediaDetailModal
                     msg={mediaDetailMsg}
-                    userName={userIdentity?.name || "你"}
+                    userName={userIdentity?.name || "Anda"}
                     groupSize={session.isGroup ? (session.participantIds?.length || 0) + (session.isSpectator ? 0 : 1) : undefined}
                     onAccept={(updatedMsg, sysText, actionType) => {
                         const walletUpdatedMsg = updatedMsg.role === "assistant"
@@ -6550,8 +6550,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                             : updatedMsg;
                         setMessages(prev => prev.map(m => m.id === walletUpdatedMsg.id ? walletUpdatedMsg : m));
                         setMediaDetailMsg(null);
-                        const claimerN = userIdentity?.name || "你";
-                        const ownerN = walletUpdatedMsg.senderName || (walletUpdatedMsg.role === "assistant" ? (character?.name || "对方") : claimerN);
+                        const claimerN = userIdentity?.name || "Anda";
+                        const ownerN = walletUpdatedMsg.senderName || (walletUpdatedMsg.role === "assistant" ? (character?.name || "sisi lain") : claimerN);
                         const sysMsg = pushChatMessage({
                             sessionId: session.id, role: "user", content: sysText,
                             mediaType: actionType as ChatMessage["mediaType"],
@@ -6572,12 +6572,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         <div className="flex items-center justify-between gap-3">
                             <div className="flex flex-col gap-1">
                                 <span className="menu-label">
-                                    {editingOfflineTarget.role === "user" ? "编辑线下输入" : "编辑线下回复"}
+                                    {editingOfflineTarget.role === "user" ? "Edit masukan offline" : "Edit balasan offline"}
                                 </span>
                                 <span className="menu-desc !mt-0">
                                     {editingOfflineTarget.role === "user"
-                                        ? "保存后会更新这一轮线下历史"
-                                        : "保存后会重新解析 content 和摘要，并更新短期记忆事件流"}
+                                        ? "Putaran riwayat offline ini akan diperbarui setelah disimpan."
+                                        : "Setelah disimpan, konten dan ringkasan akan diurai ulang dan aliran peristiwa memori jangka pendek akan diperbarui."}
                                 </span>
                             </div>
                             <button
@@ -6597,13 +6597,13 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                 onClick={() => { setEditingOfflineTarget(null); setEditingOfflineContent(""); }}
                                 className="ui-btn ui-btn-outline"
                                 type="button"
-                            >取消</button>
+                            >Batal</button>
                             <button
                                 onClick={handleOfflineEditSave}
                                 disabled={!editingOfflineContent.trim()}
                                 className="ui-btn ui-btn-primary"
                                 type="button"
-                            >保存</button>
+                            >Simpan</button>
                         </div>
                     </div>
                 </div>
@@ -6617,8 +6617,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     >
                         <div className="flex items-center justify-between gap-3">
                             <div className="flex flex-col gap-1">
-                                <span className="menu-label">{editingSystemInstruction ? "编辑系统指令" : "编辑消息"}</span>
-                                <span className="menu-desc !mt-0">{editingSystemInstruction ? "保存后会按当前位置更新后续上下文" : "保存后会同步更新聊天记录和后续上下文"}</span>
+                                <span className="menu-label">{editingSystemInstruction ? "Edit perintah sistem" : "Sunting pesan"}</span>
+                                <span className="menu-desc !mt-0">{editingSystemInstruction ? "Setelah disimpan, konteks selanjutnya akan diperbarui sesuai dengan lokasi saat ini." : "Setelah disimpan, riwayat obrolan dan konteks selanjutnya akan diperbarui secara bersamaan."}</span>
                             </div>
                             <button
                                 onClick={() => { setEditingMessageId(null); setEditingContent(""); }}
@@ -6637,13 +6637,13 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                 onClick={() => { setEditingMessageId(null); setEditingContent(""); }}
                                 className="ui-btn ui-btn-outline"
                                 type="button"
-                            >取消</button>
+                            >Batal</button>
                             <button
                                 onClick={handleEditMessageSave}
                                 disabled={!editingContent.trim()}
                                 className="ui-btn ui-btn-primary"
                                 type="button"
-                            >保存</button>
+                            >Simpan</button>
                         </div>
                     </div>
                 </div>
@@ -6657,8 +6657,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     >
                         <div className="flex items-center justify-between gap-3">
                             <div className="flex flex-col gap-1">
-                                <span className="menu-label">编辑本次回复</span>
-                                <span className="menu-desc !mt-0">保存后会按新的编辑文本重新拆分这次 AI 回复</span>
+                                <span className="menu-label">Edit balasan ini</span>
+                                <span className="menu-desc !mt-0">Setelah disimpan, balasan AI akan dipecah kembali sesuai dengan teks yang baru diedit.</span>
                             </div>
                             <button
                                 onClick={() => { setEditingResponseBatchId(null); setEditingResponseRoundId(null); setEditingResponseContent(""); }}
@@ -6677,29 +6677,29 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                                 onClick={() => { setEditingResponseBatchId(null); setEditingResponseRoundId(null); setEditingResponseContent(""); }}
                                 className="ui-btn ui-btn-outline"
                                 type="button"
-                            >取消</button>
+                            >Batal</button>
                             <button
                                 onClick={handleEditResponseSave}
                                 disabled={!editingResponseContent.trim()}
                                 className="ui-btn ui-btn-primary"
                                 type="button"
-                            >保存</button>
+                            >Simpan</button>
                         </div>
                     </div>
                 </div>
             )}
 
             {cloudDeletePending && (
-                <div className="modal-overlay" data-ui="modal" role="alertdialog" aria-modal="true" aria-label="正在删除云端记录">
+                <div className="modal-overlay" data-ui="modal" role="alertdialog" aria-modal="true" aria-label="Menghapus catatan cloud">
                     <div className="modal-dialog" data-ui="modal-dialog" onClick={(e) => e.stopPropagation()}>
                         <Loader2 size={30} className="animate-spin text-[var(--c-accent)]" />
                         <div className="flex flex-col items-center gap-2 text-center">
-                            <h3 className="modal-title">正在删除云端记录</h3>
+                            <h3 className="modal-title">Menghapus catatan cloud</h3>
                             <p className="menu-desc !mt-0">
-                                正在删除 {cloudDeletePending.count} 条微信云端记录，请不要关闭页面。
+                                Menghapus {cloudDeletePending.count} Catatan cloud WeChat, mohon jangan tutup halamannya.
                             </p>
                             <p className="menu-desc !mt-0">
-                                超过 {Math.round(WEIXIN_CLOUD_DELETE_TIMEOUT_MS / 1000)} 秒未完成会自动判定失败。
+                                Melampaui {Math.round(WEIXIN_CLOUD_DELETE_TIMEOUT_MS / 1000)} Jika tidak diselesaikan dalam hitungan detik, maka secara otomatis akan dianggap gagal.
                             </p>
                         </div>
                     </div>

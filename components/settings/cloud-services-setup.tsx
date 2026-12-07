@@ -104,8 +104,8 @@ async function callSupabaseAdmin<T>(payload: Record<string, unknown>): Promise<T
     } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
         throw new Error([
-            "无法连接本站的云服务部署接口，请检查当前网络后重试。",
-            detail ? `浏览器原始提示：${detail}` : "浏览器没有返回更多错误信息。",
+            "Tidak dapat terhubung ke antarmuka penyebaran layanan cloud situs ini, periksa jaringan Anda dan coba lagi.",
+            detail ? `Prompt asli browser: ${detail}` : "Browser tidak mengembalikan informasi kesalahan lebih lanjut.",
         ].join("\n"));
     }
 
@@ -121,12 +121,12 @@ async function callSupabaseAdmin<T>(payload: Record<string, unknown>): Promise<T
             ? data.error
             : readableResponseDetail(raw);
         throw new Error(detail || [
-            "云服务部署接口没有返回可识别的错误内容。",
-            `本站接口状态：HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ""}`,
+            "Antarmuka penyebaran layanan cloud tidak mengembalikan konten kesalahan yang dapat dikenali.",
+            `Status antarmuka situs ini: HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ""}`,
         ].join("\n"));
     }
     if (!data) {
-        throw new Error("云服务部署接口返回了空内容，请稍后重试。");
+        throw new Error("Antarmuka penyebaran layanan cloud mengembalikan konten kosong, coba lagi nanti.");
     }
     return data;
 }
@@ -184,10 +184,10 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                 const data = await callSupabaseAdmin<{ organizations: OrganizationOption[] }>({ action: "organizations", token });
                 if (data.organizations.length === 0) {
                     throw new Error([
-                        "Supabase 已接受这个 Access Token，但在它可访问的范围内没有返回任何组织。",
+                        "Supabase telah menerima Access Token ini, tetapi tidak mengembalikan organisasi apa pun dalam cakupan yang dapat diaksesnya.",
                         token.trim().toLowerCase().startsWith("sbp_fc")
-                            ? "这是细粒度 Token：请在 Supabase 令牌页把目标组织加入授权范围，并开启 Organizations 的读取权限。"
-                            : "请确认当前 Supabase 账号已加入至少一个组织；如果刚创建 Token，可稍等片刻后再试。",
+                            ? "Ini adalah Token berbutir halus: harap tambahkan organisasi target ke cakupan otorisasi di halaman token Supabase, dan aktifkan izin membaca Organisasi."
+                            : "Harap konfirmasikan bahwa akun Supabase saat ini telah bergabung setidaknya dengan satu organisasi; jika Token baru saja dibuat, tunggu sebentar dan coba lagi.",
                     ].join("\n"));
                 }
                 setOrganizations(data.organizations);
@@ -199,7 +199,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
             setScopePush(true);
             setDialogOpen(true);
         } catch (err) {
-            setResultDialog({ title: "Access Token 验证失败", text: err instanceof Error ? err.message : String(err) });
+            setResultDialog({ title: "Verifikasi Access Token gagal", text: err instanceof Error ? err.message : String(err) });
         } finally {
             setBusy(null);
         }
@@ -210,15 +210,15 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
             const data = await callSupabaseAdmin<{ status: string }>({ action: "project_status", token, projectRef });
             if (data.status === "ACTIVE_HEALTHY") return;
             if (["INACTIVE", "REMOVED", "PAUSED"].includes(data.status)) {
-                throw new Error(`新项目初始化停止（${data.status}），请到 Supabase Dashboard 查看。`);
+                throw new Error(`Inisialisasi proyek baru dihentikan ( ${data.status} ), silakan kunjungi Supabase Dashboard untuk melihat.`);
             }
             await wait(2_000);
         }
-        throw new Error("新项目仍在初始化。项目已经创建，请稍后再次点击部署继续。");
+        throw new Error("Proyek baru masih diinisialisasi. Proyek telah dibuat, klik sebentar lagi untuk melanjutkan penyebaran.");
     };
 
     const waitForBackupStorageReady = async (): Promise<void> => {
-        let lastError = "Storage 尚未就绪";
+        let lastError = "Storage belum siap";
         for (let attempt = 0; attempt < 30; attempt += 1) {
             const bucket = await testCloudBackupConnection(loadCloudBackupConfig());
             if (bucket.ok) return;
@@ -226,11 +226,11 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
             // 新项目可能先报告 ACTIVE_HEALTHY，Storage 的 tenant 配置稍后才就绪。
             // 只重试这个明确的初始化窗口；密钥/权限等真实错误立即反馈。
             if (!/TenantNotFound|Missing tenant config for tenant/i.test(lastError)) {
-                throw new Error(`备份桶创建失败：${lastError}`);
+                throw new Error(`Gagal membuat bucket cadangan: ${lastError}`);
             }
             await wait(2_000);
         }
-        throw new Error(`备份桶创建失败：${lastError}。项目已创建，请稍后再次点击部署继续。`);
+        throw new Error(`Gagal membuat bucket cadangan: ${lastError} . Proyek telah dibuat, klik sebentar lagi untuk melanjutkan penyebaran.`);
     };
 
     const runDeploy = async () => {
@@ -241,7 +241,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
         try {
             let projectRef = selectedRef;
             if (!projectRef) {
-                setProgress("创建专用项目…");
+                setProgress("Membuat proyek khusus...");
                 const created = await callSupabaseAdmin<{ projectRef: string }>({
                     action: "create_project",
                     token,
@@ -260,11 +260,11 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                 });
             }
 
-            setProgress("等待项目初始化…");
+            setProgress("Menunggu inisialisasi proyek...");
             await waitForProjectReady(projectRef);
 
             // 在建桶、微信函数和推送函数中的任何写入发生前做总闸检查。
-            setProgress("确认独立项目…");
+            setProgress("Mengonfirmasi proyek independen...");
             await callSupabaseAdmin({ action: "assert_dedicated_project", token, projectRef });
             await callSupabaseAdmin({
                 action: "run_sql",
@@ -282,7 +282,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
             });
 
             // 取回密钥，写入原云备份配置（保留自动备份等既有设置项）
-            setProgress("取回项目密钥…");
+            setProgress("Mengambil kunci proyek...");
             const keys = await callSupabaseAdmin<{ serviceRoleKey: string }>({ action: "api_keys", token, projectRef });
             saveCloudBackupConfig({
                 ...loadCloudBackupConfig(),
@@ -293,19 +293,19 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
             });
 
             if (scopeBackup) {
-                setProgress("创建备份桶…");
+                setProgress("Membuat bucket cadangan...");
                 await waitForBackupStorageReady();
-                done.push("云备份");
+                done.push("Cadangan cloud");
             }
 
             if (scopeWeixin) {
-                setProgress("部署微信云函数…");
+                setProgress("Menyebarkan fungsi cloud WeChat...");
                 // 部署不依赖 Bot：没有 Bot 时函数空转待命，建 Bot 后运行包自动同步。
                 // 这里只是顺手把已有 Bot 的运行包传上去，失败不阻塞部署。
                 await syncAllWeixinBotRuntimesToCloud().catch(() => []);
                 const cronSecret = await ensureWeixinCloudCronSecret();
                 await deployWeixinCloudFunction(token);
-                setProgress("写入微信定时任务…");
+                setProgress("Menulis tugas terjadwal WeChat...");
                 await callSupabaseAdmin({
                     action: "run_sql",
                     token,
@@ -314,31 +314,31 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                 });
                 markWeixinCloudDeployed();
                 saveWeixinCloudScheduled(true);
-                done.push("微信接入");
+                done.push("Akses WeChat");
             }
 
             if (scopePush) {
-                setProgress("部署离线推送…");
+                setProgress("Menyebarkan dorongan offline...");
                 const pushWasEnabled = await getOfflinePushState() === "on";
                 await deployPersonalPushCloud(token);
                 if (pushWasEnabled) {
                     const subscription = await ensurePersonalPushSubscription();
                     if (!subscription.ok) {
-                        throw new Error(`离线推送已部署，但本设备订阅迁移失败：${subscription.error || "未知错误"}。请到推送设置里重新开启离线推送。`);
+                        throw new Error(`Dorongan offline telah disebarkan, tetapi migrasi langganan perangkat ini gagal: ${subscription.error || "kesalahan yang tidak diketahui"} 。Harap aktifkan kembali dorongan offline di pengaturan dorongan.`);
                     }
                 } else {
                     markAccountPushSubscribed(false);
                 }
                 savePushCloudScheduled(true);
-                done.push("离线推送");
+                done.push("Push offline");
             }
 
             setToken("");
             setDialogOpen(false);
-            setResultDialog({ title: "部署完成", text: `${done.join("、")} 已就绪` });
+            setResultDialog({ title: "Penyebaran selesai", text: `${done.join("、")} Siap` });
         } catch (err) {
             setDialogOpen(false);
-            setResultDialog({ title: "部署失败", text: err instanceof Error ? err.message : String(err) });
+            setResultDialog({ title: "Penyebaran gagal", text: err instanceof Error ? err.message : String(err) });
         } finally {
             setProgress("");
             setBusy(null);
@@ -361,19 +361,19 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
         const lines: string[] = [];
         try {
             // ① 云备份：测通即写入配置（保留自动备份等既有设置项）
-            setProgress("连接云备份…");
+            setProgress("Menghubungkan ke cadangan awan…");
             const nextConfig = {
                 ...loadCloudBackupConfig(),
                 url: normalizeBackupUrl(connectUrl),
                 key: connectKey.trim(),
             };
             const test = await testCloudBackupConnection(nextConfig);
-            if (!test.ok) throw new Error(`云备份连接失败：${test.error}`);
+            if (!test.ok) throw new Error(`Koneksi cadangan awan gagal: ${test.error}`);
             saveCloudBackupConfig(nextConfig);
-            lines.push("云备份：已连接 ✓");
+            lines.push("Cadangan awan: Terhubung ✓");
 
             // ② 离线推送：健康检查通过就地恢复状态，并迁移本设备的推送订阅
-            setProgress("探测离线推送…");
+            setProgress("Mendeteksi dorongan offline…");
             try {
                 const push = await connectPersonalPushCloud();
                 if (push.status === "connected") {
@@ -381,42 +381,42 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                     if (pushWasEnabled) {
                         const subscription = await ensurePersonalPushSubscription();
                         if (!subscription.ok) {
-                            lines.push(`离线推送：已连接 ✓（但本设备订阅注册失败：${subscription.error || "未知错误"}，请到推送设置里重新开启）`);
+                            lines.push(`Dorongan offline: Terhubung ✓ (tetapi pendaftaran langganan perangkat ini gagal: ${subscription.error || "kesalahan yang tidak diketahui"} ，silakan buka pengaturan dorongan untuk mengaktifkannya kembali)`);
                         } else {
-                            lines.push("离线推送：已连接 ✓");
+                            lines.push("Dorongan offline: Terhubung ✓");
                         }
                     } else {
                         markAccountPushSubscribed(false);
-                        lines.push("离线推送：已连接 ✓（本设备推送未开启，需要时到推送设置里打开）");
+                        lines.push("Dorongan offline: Terhubung ✓ (dorongan perangkat ini tidak diaktifkan, aktifkan di pengaturan dorongan jika diperlukan)");
                     }
-                    if (push.note) lines.push(`　注意：${push.note}`);
+                    if (push.note) lines.push(`　Catatan: ${push.note}`);
                 } else {
-                    lines.push(`离线推送：未检测到部署${push.error ? `（${push.error}）` : ""}，如需使用请走上方部署流程`);
+                    lines.push(`Dorongan offline: Tidak ada penyebaran yang terdeteksi ${push.error ? `（${push.error}）` : ""} ，jika perlu digunakan, ikuti proses penyebaran di atas`);
                 }
             } catch (err) {
-                lines.push(`离线推送：探测失败（${err instanceof Error ? err.message : String(err)}）`);
+                lines.push(`Dorongan offline: Deteksi gagal ( ${err instanceof Error ? err.message : String(err)}）`);
             }
 
             // ③ 微信接入：备份桶里有 cron 密钥即为部署过
-            setProgress("探测微信接入…");
+            setProgress("Mendeteksi akses WeChat…");
             try {
                 if (await probeWeixinCloudDeployed()) {
                     markWeixinCloudDeployed();
                     saveWeixinCloudScheduled(true);
-                    lines.push("微信接入：已连接 ✓");
+                    lines.push("Akses WeChat: Terhubung ✓");
                 } else {
-                    lines.push("微信接入：未检测到部署，如需使用请走上方部署流程");
+                    lines.push("Akses WeChat: Tidak ada penyebaran yang terdeteksi, jika perlu digunakan ikuti proses penyebaran di atas");
                 }
             } catch (err) {
-                lines.push(`微信接入：探测失败（${err instanceof Error ? err.message : String(err)}）`);
+                lines.push(`Akses WeChat: Deteksi gagal ( ${err instanceof Error ? err.message : String(err)}）`);
             }
 
             setConnectOpen(false);
-            setResultDialog({ title: "连接完成", text: lines.join("\n") });
+            setResultDialog({ title: "Koneksi selesai", text: lines.join("\n") });
         } catch (err) {
             setConnectOpen(false);
             setResultDialog({
-                title: "连接失败",
+                title: "Koneksi gagal",
                 text: [err instanceof Error ? err.message : String(err), ...lines].join("\n"),
             });
         } finally {
@@ -435,7 +435,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
         <label className="flex items-center gap-3 rounded-[14px] bg-black/[0.03] px-3 py-2.5">
             <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
             <span className="menu-label flex-1">{label}</span>
-            {deployed && <span className="text-[11px] font-semibold text-green-600">已部署</span>}
+            {deployed && <span className="text-[11px] font-semibold text-green-600">Sudah dideploy</span>}
         </label>
     );
 
@@ -454,7 +454,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
                 <span className="menu-label">{label}</span>
-                <span className="menu-desc !mt-0 min-w-0 truncate">{deployed ? deployedText : "未部署"}</span>
+                <span className="menu-desc !mt-0 min-w-0 truncate">{deployed ? deployedText : "Belum dideploy"}</span>
             </div>
             <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${deployed ? "bg-green-500" : "bg-black/15"}`} />
         </div>
@@ -470,11 +470,11 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                     onClick={() => window.open(SUPABASE_TOKENS_URL, "_blank", "noopener")}
                 >
                     <ExternalLink size={15} strokeWidth={1.8} />
-                    打开 Supabase 令牌页
+                    {" "}Buka halaman token Supabase
                 </button>
                 <p className="text-center text-[calc(11px*var(--app-text-scale,1))] font-medium leading-relaxed text-gray-400">
-                    生成 Access Token 后复制粘贴；只用一次，不保存<br />
-                    sbp_fc… 细粒度 Token 需要授权目标组织及部署权限
+                    Salin dan tempel setelah menghasilkan Access Token; hanya digunakan sekali, tidak disimpan{" "}<br />
+                    {" "}sbp_fc… Token berbutir halus memerlukan otorisasi organisasi target dan izin penyebaran
                 </p>
             </div>
 
@@ -490,7 +490,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                 />
                 <button
                     type="button"
-                    aria-label="确认并选择 Supabase 组织与部署范围"
+                    aria-label="Konfirmasi dan pilih organisasi serta cakupan penyebaran Supabase"
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-white shadow-sm transition-all hover:bg-gray-800 active:scale-95 disabled:opacity-30 focus:outline-none"
                     onClick={() => void openScopeDialog()}
                     disabled={Boolean(busy) || !token.trim()}
@@ -506,14 +506,14 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                 onClick={openConnectDialog}
                 disabled={Boolean(busy)}
             >
-                已经部署过？换了设备只需重新连接 →
+                Sudah disebarkan? Ganti perangkat hanya perlu menyambungkan kembali →
             </button>
 
             {/* 三项状态 */}
             <div className="flex flex-col gap-2">
-                {statusCard(<CloudUpload size={17} strokeWidth={1.9} />, "云备份", cloudReady, `已部署 · ${configuredUrl.replace(/^https?:\/\//, "").replace(/\.supabase\.co$/, "")}`)}
-                {statusCard(<MessageSquare size={17} strokeWidth={1.9} />, "微信接入", weixinDeployed, "云函数与定时任务已部署")}
-                {statusCard(<Satellite size={17} strokeWidth={1.9} />, "离线推送", pushActive, "已部署到你的 Supabase")}
+                {statusCard(<CloudUpload size={17} strokeWidth={1.9} />, "Cadangan cloud", cloudReady, `Sudah disebarkan · ${configuredUrl.replace(/^https?:\/\//, "").replace(/\.supabase\.co$/, "")}`)}
+                {statusCard(<MessageSquare size={17} strokeWidth={1.9} />, "Akses WeChat", weixinDeployed, "Fungsi awan dan tugas terjadwal telah disebarkan")}
+                {statusCard(<Satellite size={17} strokeWidth={1.9} />, "Push offline", pushActive, "Telah disebarkan ke Supabase Anda")}
             </div>
 
             {/* 结果弹窗（成功/失败统一） */}
@@ -532,7 +532,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                         </div>
                         <div className="modal-footer">
                             <button type="button" className="ui-btn ui-btn-primary" onClick={() => setResultDialog(null)}>
-                                知道了
+                                tahu
                             </button>
                         </div>
                     </div>
@@ -546,18 +546,16 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                         className="modal-dialog"
                         role="dialog"
                         aria-modal="true"
-                        aria-label="连接已有云服务"
+                        aria-label="Hubungkan layanan awan yang ada"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="modal-body flex flex-col gap-3">
-                            <h3 className="modal-title">连接已有云服务</h3>
+                            <h3 className="modal-title">Hubungkan layanan awan yang ada</h3>
                             <div className="menu-desc !mt-0 rounded-[14px] bg-black/[0.03] px-3 py-2.5">
-                                云端的项目、函数和数据都还在，换设备只是本机丢了连接。填部署时的项目地址和
-                                service_role key（Supabase 控制台 Settings → API 可查），一键探测并接上，
-                                不需要 Access Token，也不会重新部署。
+                                Proyek, fungsi, dan data di awan masih ada, mengganti perangkat hanya kehilangan koneksi lokal. Masukkan alamat proyek dan kunci service_role saat penyebaran (dapat ditemukan di Supabase Console Settings → API), deteksi satu klik dan sambungkan, tidak perlu Access Token, dan tidak akan menyebarkan ulang.
                             </div>
                             <label className="flex flex-col gap-1">
-                                <span className="menu-desc !mt-0">Supabase 项目地址</span>
+                                <span className="menu-desc !mt-0">Alamat proyek Supabase</span>
                                 <Input
                                     value={connectUrl}
                                     onChange={(e) => setConnectUrl(e.target.value)}
@@ -583,7 +581,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                                 onClick={() => setConnectOpen(false)}
                                 disabled={busy === "connect"}
                             >
-                                取消
+                                Batal
                             </button>
                             <button
                                 type="button"
@@ -592,8 +590,8 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                                 disabled={Boolean(busy) || !connectUrl.trim() || !connectKey.trim()}
                             >
                                 {busy === "connect"
-                                    ? <><Loader2 size={15} className="animate-spin" /> {progress || "连接中…"}</>
-                                    : "探测并连接"}
+                                    ? <><Loader2 size={15} className="animate-spin" /> {progress || "Menghubungkan…"}</>
+                                    : "Deteksi dan hubungkan"}
                             </button>
                         </div>
                     </div>
@@ -607,25 +605,25 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                         className="modal-dialog"
                         role="dialog"
                         aria-modal="true"
-                        aria-label="创建个人云项目并选择部署范围"
+                        aria-label="Buat proyek awan pribadi dan pilih cakupan penyebaran"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="modal-body flex flex-col gap-3">
-                            <h3 className="modal-title">部署个人云</h3>
+                            <h3 className="modal-title">Sebarkan awan pribadi</h3>
                             {!selectedRef ? (
                                 <div className="menu-desc !mt-0 rounded-[14px] bg-black/[0.03] px-3 py-2.5">
-                                    将新建独立的「AI Phone Personal Cloud」项目，不会写入任何已有项目。
+                                    Akan membuat proyek mandiri "AI Phone Personal Cloud" baru, tidak akan menulis ke proyek yang sudah ada.
                                 </div>
                             ) : (
                                 <div className="menu-desc !mt-0 rounded-[14px] bg-black/[0.03] px-3 py-2.5">
-                                    将更新此前由 AI Phone 创建的专用项目。
+                                    Akan memperbarui proyek khusus yang dibuat sebelumnya oleh AI Phone.
                                 </div>
                             )}
                             {!selectedRef && (
                                 <label className="flex flex-col gap-1">
-                                    <span className="menu-desc !mt-0">创建到哪个 Supabase 组织</span>
+                                    <span className="menu-desc !mt-0">Dibuat ke organisasi Supabase mana</span>
                                     <Select value={selectedOrganizationSlug} onChange={(e) => setSelectedOrganizationSlug(e.target.value)}>
-                                        <option value="" disabled>请选择…</option>
+                                        <option value="" disabled>Silakan pilih…</option>
                                         {organizations.map(org => (
                                             <option key={org.slug} value={org.slug}>
                                                 {org.name || org.slug}
@@ -634,9 +632,9 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                                     </Select>
                                 </label>
                             )}
-                            {scopeRow("云备份", scopeBackup, setScopeBackup, cloudReady)}
-                            {scopeRow("微信接入", scopeWeixin, setScopeWeixin, weixinDeployed)}
-                            {scopeRow("离线推送", scopePush, setScopePush, pushActive)}
+                            {scopeRow("Cadangan cloud", scopeBackup, setScopeBackup, cloudReady)}
+                            {scopeRow("Akses WeChat", scopeWeixin, setScopeWeixin, weixinDeployed)}
+                            {scopeRow("Push offline", scopePush, setScopePush, pushActive)}
                         </div>
                         <div className="modal-footer">
                             <button
@@ -645,7 +643,7 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                                 onClick={() => setDialogOpen(false)}
                                 disabled={busy === "deploy"}
                             >
-                                取消
+                                Batal
                             </button>
                             <button
                                 type="button"
@@ -654,8 +652,8 @@ export function CloudServicesSetup({ onConfigChanged }: { onConfigChanged?: () =
                                 disabled={Boolean(busy) || (!selectedRef && !selectedOrganizationSlug) || (!scopeBackup && !scopeWeixin && !scopePush)}
                             >
                                 {busy === "deploy"
-                                    ? <><Loader2 size={15} className="animate-spin" /> {progress || "部署中…"}</>
-                                    : selectedRef ? "开始部署" : "创建并部署"}
+                                    ? <><Loader2 size={15} className="animate-spin" /> {progress || "Sedang menerapkan…"}</>
+                                    : selectedRef ? "Mulai terapkan" : "Buat dan terapkan"}
                             </button>
                         </div>
                     </div>

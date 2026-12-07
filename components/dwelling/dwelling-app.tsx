@@ -182,7 +182,7 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
         const { layout: newLayout, error: genError } = await generateDwellingLayout(charId, mode);
         cs.isGenerating = false;
         if (!newLayout) {
-            cs.error = genError || "生成失败";
+            cs.error = genError || "Pembuatan gagal";
             rerender();
             if (!visible && onIdle) onIdle();
             return;
@@ -270,7 +270,7 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
             if (url) roomImageUrls.set(assetId, url);
             await saveDwellingLayout(charId, layout);
         } else {
-            cs.imageErrors[roomId] = error || "生成失败";
+            cs.imageErrors[roomId] = error || "Pembuatan gagal";
         }
         rerender();
     }, []);
@@ -406,7 +406,7 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
                 cs.batchDone += 1;
                 if (!html) {
                     // 失败多半是接口或额度问题，继续只会接着失败、白白消耗，直接停下
-                    cs.lastItemError = error || "探索失败";
+                    cs.lastItemError = error || "Eksplorasi Gagal";
                     break;
                 }
                 rerender();
@@ -433,7 +433,7 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
         <div className="dwelling-app" data-haspicker={characters.length > 1 ? "true" : undefined}>
             <div className="dwelling-header">
                 <button className="dw-back" onClick={onClose}><ChevronLeft size={18} /></button>
-                <h1>栖 所<span className="dw-title-en">DWELLING</span></h1>
+                <h1>Tempat Tinggal{" "}<span className="dw-title-en">DWELLING</span></h1>
             </div>
 
             {characters.length > 1 && (
@@ -453,34 +453,34 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
             )}
 
             {!activeCharId && characters.length > 1 && (
-                <div className="dwelling-empty"><span>选择一位角色，探索 ta 的栖所</span></div>
+                <div className="dwelling-empty"><span>Pilih karakter untuk menjelajahi tempat tinggalnya</span></div>
             )}
             {characters.length === 0 && (
-                <div className="dwelling-empty"><span>还没有角色，去创建一个吧</span></div>
+                <div className="dwelling-empty"><span>Belum ada karakter, buat satu yuk</span></div>
             )}
             {cs?.isGenerating && !cs.layout && (
-                <div className="dwelling-loading"><div className="dwelling-spinner" /><span className="dwelling-loading-text">正在窥探房间…</span></div>
+                <div className="dwelling-loading"><div className="dwelling-spinner" /><span className="dwelling-loading-text">Mengintip ruangan...</span></div>
             )}
             {cs?.isGenerating && cs.layout && (
-                <div className="dwelling-loading-bar"><span className="dwelling-spinner" style={{ width: 14, height: 14, borderWidth: 2 }} /><span>刷新中…</span></div>
+                <div className="dwelling-loading-bar"><span className="dwelling-spinner" style={{ width: 14, height: 14, borderWidth: 2 }} /><span>Menyegarkan…</span></div>
             )}
             {cs && (cs.error || cs.lastItemError) && (
                 <div className="dw-confirm-overlay">
                     <div className="dw-confirm-shade" onClick={() => { cs.error = null; cs.lastItemError = null; rerender(); }} />
                     <div className="dw-confirm-card">
-                        <div className="dw-confirm-title">{cs.error ? "生成失败" : "探索失败"}</div>
+                        <div className="dw-confirm-title">{cs.error ? "Pembuatan gagal" : "Eksplorasi Gagal"}</div>
                         <div className="dw-confirm-msg dw-error-msg">{cs.error || cs.lastItemError}</div>
                         <div className="dw-confirm-actions">
-                            <button className="dw-confirm-btn" onClick={() => { cs.error = null; cs.lastItemError = null; rerender(); }}>知道了</button>
+                            <button className="dw-confirm-btn" onClick={() => { cs.error = null; cs.lastItemError = null; rerender(); }}>tahu</button>
                         </div>
                     </div>
                 </div>
             )}
             {activeCharId && cs?.loaded && !cs.layout && !cs.isGenerating && (
                 <div className="dwelling-empty">
-                    <span>还未生成 ta 的房间</span>
+                    <span>Kamar dia belum dibuat</span>
                     <button className="dwelling-generate-btn" onClick={() => doGenerate(activeCharId)}>
-                        <Wand2 size={16} />生成房间
+                        <Wand2 size={16} />{" "}Buat Ruangan
                     </button>
                 </div>
             )}
@@ -496,13 +496,13 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
                         </button>
                     ))}
                     <div className="dw-tabs-actions">
-                        <button className="dw-tab-action" onClick={() => requestExploreAll(activeCharId!)} disabled={cs.isGenerating || cs.batchExploring} title="一键探索全部物品" aria-label="一键探索全部物品">
+                        <button className="dw-tab-action" onClick={() => requestExploreAll(activeCharId!)} disabled={cs.isGenerating || cs.batchExploring} title="Jelajahi Semua Item Sekali Klik" aria-label="Jelajahi Semua Item Sekali Klik">
                             <Compass size={13} />
                         </button>
-                        <button className="dw-tab-action" onClick={() => setShowRefreshConfirm(true)} disabled={cs.isGenerating || cs.batchExploring} title="重新生成">
+                        <button className="dw-tab-action" onClick={() => setShowRefreshConfirm(true)} disabled={cs.isGenerating || cs.batchExploring} title="Diperbarui">
                             <RefreshCw size={13} />
                         </button>
-                        <button className="dw-tab-action dw-tab-action-danger" onClick={() => setShowDeleteConfirm(true)} disabled={cs.isGenerating || cs.batchExploring} title="删除布局">
+                        <button className="dw-tab-action dw-tab-action-danger" onClick={() => setShowDeleteConfirm(true)} disabled={cs.isGenerating || cs.batchExploring} title="Hapus Tata Letak">
                             <Trash2 size={13} />
                         </button>
                     </div>
@@ -513,9 +513,9 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
                 <div className="dw-batch-bar" role="status" aria-live="polite">
                     <span className="dwelling-spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />
                     <span className="dw-batch-text">
-                        {cs.batchCancelled ? "正在停止…" : `正在探索 ${cs.batchCurrent ?? "…"}`} · {cs.batchDone}/{cs.batchTotal}
+                        {cs.batchCancelled ? "Menghentikan..." : `Sedang Menjelajahi ${cs.batchCurrent ?? "…"}`} · {cs.batchDone}/{cs.batchTotal}
                     </span>
-                    <button className="dw-batch-cancel" onClick={() => handleStopExploreAll(activeCharId!)} disabled={cs.batchCancelled}>停止</button>
+                    <button className="dw-batch-cancel" onClick={() => handleStopExploreAll(activeCharId!)} disabled={cs.batchCancelled}>Berhenti</button>
                 </div>
             )}
 
@@ -571,7 +571,7 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
                                 <div className="dwelling-detail-name">{itemDetail.itemName}</div>
                                 <div className="dwelling-detail-location">{itemDetail.roomName} · {itemDetail.furnitureLabel}</div>
                             </div>
-                            <button className="dwelling-items-close" onClick={() => setItemDetail(null)} aria-label="关闭">
+                            <button className="dwelling-items-close" onClick={() => setItemDetail(null)} aria-label="penutup">
                                 <X size={13} />
                             </button>
                         </div>
@@ -591,22 +591,22 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
                 <div className="dw-confirm-overlay">
                     <div className="dw-confirm-shade" onClick={() => setShowRefreshConfirm(false)} />
                     <div className="dw-confirm-card">
-                        <div className="dw-confirm-title">刷新房间</div>
-                        <div className="dw-confirm-msg">选择刷新方式</div>
+                        <div className="dw-confirm-title">Segarkan Ruangan</div>
+                        <div className="dw-confirm-msg">Pilih Metode Segarkan</div>
                         <div className="dw-confirm-actions-col">
                             <button className="dw-confirm-option" onClick={() => { setShowRefreshConfirm(false); handleRefresh("items"); }}>
                                 <span className="dw-confirm-option-text">
-                                    <strong>刷新物品</strong>
-                                    <small>保留房间和家具，只更新物品</small>
+                                    <strong>Segarkan Item</strong>
+                                    <small>Pertahankan kamar dan furnitur, hanya perbarui item</small>
                                 </span>
                             </button>
                             <button className="dw-confirm-option" onClick={() => { setShowRefreshConfirm(false); handleRefresh("full"); }}>
                                 <span className="dw-confirm-option-text">
-                                    <strong>完全重建</strong>
-                                    <small>重新生成所有房间、家具和物品</small>
+                                    <strong>Bangun Ulang Sepenuhnya</strong>
+                                    <small>Buat ulang semua kamar, furnitur, dan item</small>
                                 </span>
                             </button>
-                            <button className="dw-confirm-btn dw-confirm-btn-cancel" style={{ marginTop: 4 }} onClick={() => setShowRefreshConfirm(false)}>取消</button>
+                            <button className="dw-confirm-btn dw-confirm-btn-cancel" style={{ marginTop: 4 }} onClick={() => setShowRefreshConfirm(false)}>Batal</button>
                         </div>
                     </div>
                 </div>
@@ -617,24 +617,24 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
                 <div className="dw-confirm-overlay">
                     <div className="dw-confirm-shade" onClick={() => setExploreAllConfirm(null)} />
                     <div className="dw-confirm-card">
-                        <div className="dw-confirm-title">一键探索</div>
+                        <div className="dw-confirm-title">Jelajahi Sekali Klik</div>
                         {exploreAllConfirm.count > 0 ? (
                             <>
                                 <div className="dw-confirm-msg">
-                                    还有 {exploreAllConfirm.count} 件物品没有探索过<br />
-                                    全部探索会调用 {exploreAllConfirm.count} 次模型<br />
-                                    过程中可以随时停止
+                                    Masih ada {exploreAllConfirm.count} item belum dijelajahi{" "}<br />
+                                    {" "}Eksplorasi penuh akan memanggil {exploreAllConfirm.count} kali model{" "}<br />
+                                    {" "}Dapat berhenti kapan saja selama proses
                                 </div>
                                 <div className="dw-confirm-actions">
-                                    <button className="dw-confirm-btn dw-confirm-btn-cancel" onClick={() => setExploreAllConfirm(null)}>再想想</button>
-                                    <button className="dw-confirm-btn" onClick={() => { const { charId } = exploreAllConfirm; setExploreAllConfirm(null); void handleExploreAll(charId); }}>开始探索</button>
+                                    <button className="dw-confirm-btn dw-confirm-btn-cancel" onClick={() => setExploreAllConfirm(null)}>Nanti dulu</button>
+                                    <button className="dw-confirm-btn" onClick={() => { const { charId } = exploreAllConfirm; setExploreAllConfirm(null); void handleExploreAll(charId); }}>Mulai Eksplorasi</button>
                                 </div>
                             </>
                         ) : (
                             <>
-                                <div className="dw-confirm-msg">这里的物品都已经探索过了</div>
+                                <div className="dw-confirm-msg">Item di sini sudah dijelajahi semua</div>
                                 <div className="dw-confirm-actions">
-                                    <button className="dw-confirm-btn" onClick={() => setExploreAllConfirm(null)}>知道了</button>
+                                    <button className="dw-confirm-btn" onClick={() => setExploreAllConfirm(null)}>tahu</button>
                                 </div>
                             </>
                         )}
@@ -647,11 +647,11 @@ export function DwellingApp({ onClose, visible, onIdle }: DwellingAppProps) {
                 <div className="dw-confirm-overlay">
                     <div className="dw-confirm-shade" onClick={() => setShowDeleteConfirm(false)} />
                     <div className="dw-confirm-card">
-                        <div className="dw-confirm-title">要离开这里吗？</div>
-                        <div className="dw-confirm-msg">房间里的一切都会消失不见哦<br />包括已经探索过的物品</div>
+                        <div className="dw-confirm-title">Mau pergi dari sini?</div>
+                        <div className="dw-confirm-msg">Semua yang ada di dalam ruangan akan hilang lho{" "}<br />{" "}Termasuk item yang sudah dijelajahi</div>
                         <div className="dw-confirm-actions">
-                            <button className="dw-confirm-btn dw-confirm-btn-cancel" onClick={() => setShowDeleteConfirm(false)}>再想想</button>
-                            <button className="dw-confirm-btn dw-confirm-btn-danger" onClick={() => { setShowDeleteConfirm(false); handleDelete(); }}>挥手告别</button>
+                            <button className="dw-confirm-btn dw-confirm-btn-cancel" onClick={() => setShowDeleteConfirm(false)}>Nanti dulu</button>
+                            <button className="dw-confirm-btn dw-confirm-btn-danger" onClick={() => { setShowDeleteConfirm(false); handleDelete(); }}>Lambaikan tangan berpisah</button>
                         </div>
                     </div>
                 </div>

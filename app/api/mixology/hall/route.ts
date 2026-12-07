@@ -80,8 +80,8 @@ function formatSupabaseError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
   const cause = err instanceof Error && "cause" in err ? String((err as { cause?: unknown }).cause ?? "") : "";
   const details = `${message} ${cause}`;
-  if (/getaddrinfo|EAI_AGAIN|ENOTFOUND/i.test(details)) return "Supabase 域名解析失败，请检查当前 Next 运行环境的网络/DNS。";
-  if (/fetch failed/i.test(message)) return "无法连接 Supabase，请检查当前 Next 运行环境是否能访问 Supabase。";
+  if (/getaddrinfo|EAI_AGAIN|ENOTFOUND/i.test(details)) return "Resolusi nama domain Supabase gagal, silakan periksa jaringan/DNS lingkungan operasi Berikutnya saat ini.";
+  if (/fetch failed/i.test(message)) return "Tidak dapat terhubung ke Supabase, periksa apakah lingkungan operasi Berikutnya saat ini dapat mengakses Supabase.";
   return message;
 }
 
@@ -99,7 +99,7 @@ async function supabaseFetch<T>(
   if (!result.ok && isMissingTableError(result.error)) {
     return {
       ok: false,
-      error: "独家特调共享表尚未创建：请先在特调 Supabase 项目的 SQL Editor 执行 docs/mixology-supabase.sql。",
+      error: "Tabel berbagi khusus eksklusif belum dibuat: silakan jalankan docs/mixology-supabase.sql di Editor SQL proyek Supabase khusus terlebih dahulu.",
       status: result.status,
     };
   }
@@ -126,7 +126,7 @@ async function verifyPartsOnShelf(parts: RecipePartRef[]): Promise<string | null
   if (!result.ok) return result.error;
   const found = new Set(result.data.map(item => cleanText(item.id, 160)));
   const missing = parts.filter(p => !p.builtin && !found.has(p.id)).map(p => p.name);
-  if (missing.length > 0) return `这些材料不在酒材页上（未上架或已下架）：${missing.join("、")}`;
+  if (missing.length > 0) return `Bahan-bahan berikut tidak ada di halaman anggur (tidak ada di rak atau telah dikeluarkan dari rak): ${missing.join("、")}`;
   return null;
 }
 
@@ -140,7 +140,7 @@ function normalizeEntry(type: HallType, value: unknown, options: { withPayload?:
     id,
     name,
     authorId: cleanText(record.author_id, 160) || "anonymous",
-    authorName: cleanText(record.author_name, 80) || "匿名调酒师",
+    authorName: cleanText(record.author_name, 80) || "Bartender anonim",
     authorAvatar: cleanText(record.author_avatar, 300_000),
     cover: cleanText(record.cover, 2_000_000),
     likeCount: clampCount(record.like_count),
@@ -241,14 +241,14 @@ export async function GET(request: Request) {
 
     if (requestedId) {
       // 完整 payload 只发给登录用户：创作者的整卡源数据不做匿名裸发
-      if (!account) return NextResponse.json({ ok: false, error: "请先登录账号再查看详情。" }, { status: 401 });
+      if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu untuk melihat detailnya." }, { status: 401 });
       const columns = type === "material" ? ITEM_COLUMNS : RECIPE_COLUMNS;
       const result = await supabaseFetch<unknown[]>(
         `${table}?id=eq.${encodeFilter(requestedId)}&deleted_at=is.null&select=${columns}&limit=1`,
       );
       if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
       const entry = normalizeEntry(type, result.data[0], { withPayload: true });
-      if (!entry) return NextResponse.json({ ok: false, error: "没有找到这份内容。" }, { status: 404 });
+      if (!entry) return NextResponse.json({ ok: false, error: "Konten ini tidak ditemukan." }, { status: 404 });
       if (type === "recipe") await hydrateRecipeParts(entry);
       await annotateMine(type, [entry], userId);
       // 浏览量 +1（尽力而为，不阻塞返回）
@@ -295,7 +295,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const account = await getCurrentAccount(request);
-    if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+    if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
     const type = parseType(record.type);
@@ -314,7 +314,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: false, error: "missing_payload" }, { status: 400 });
       }
       if (JSON.stringify(payload).length > MAX_MATERIAL_PAYLOAD) {
-        return NextResponse.json({ ok: false, error: "材料太大了（封面图请压小一点）。" }, { status: 413 });
+        return NextResponse.json({ ok: false, error: "Bahannya terlalu besar (mohon perkecil gambar sampulnya)." }, { status: 413 });
       }
       if (kind === "mechanism") {
         const invalid = validateMechanismPayload(payload);
@@ -384,7 +384,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const account = await getCurrentAccount(request);
-    if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+    if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
     const type = parseType(record.type);
@@ -405,7 +405,7 @@ export async function PUT(request: Request) {
         return NextResponse.json({ ok: false, error: "missing_payload" }, { status: 400 });
       }
       if (JSON.stringify(materialPayload).length > MAX_MATERIAL_PAYLOAD) {
-        return NextResponse.json({ ok: false, error: "材料太大了（封面图请压小一点）。" }, { status: 413 });
+        return NextResponse.json({ ok: false, error: "Bahannya terlalu besar (mohon perkecil gambar sampulnya)." }, { status: 413 });
       }
       if (kind === "mechanism") {
         const invalid = validateMechanismPayload(materialPayload);
@@ -455,7 +455,7 @@ export async function PUT(request: Request) {
     if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
     if (!Array.isArray(result.data) || result.data.length === 0) {
       // 已被自己下架、或根本不是自己的——让客户端清掉本地的发布标记，改走重新发布
-      return NextResponse.json({ ok: false, error: "没有找到可更新的发布内容，它可能已经下架了。", gone: true }, { status: 404 });
+      return NextResponse.json({ ok: false, error: "Tidak ditemukan rilis yang dapat diperbarui, mungkin telah dihapus.", gone: true }, { status: 404 });
     }
     return NextResponse.json({ ok: true, entry: normalizeEntry(type, result.data[0], { withPayload: true }) });
   } catch (err) {
@@ -466,7 +466,7 @@ export async function PUT(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const account = await getCurrentAccount(request);
-    if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+    if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
     const type = parseType(record.type);
@@ -481,7 +481,7 @@ export async function PATCH(request: Request) {
     );
     if (!currentResult.ok) return NextResponse.json({ ok: false, error: currentResult.error }, { status: currentResult.status });
     const current = currentResult.data[0] as Record<string, unknown> | undefined;
-    if (!current) return NextResponse.json({ ok: false, error: "没有找到这份内容。" }, { status: 404 });
+    if (!current) return NextResponse.json({ ok: false, error: "Konten ini tidak ditemukan." }, { status: 404 });
 
     // 补封面：存量条目上架时还没有"拍缩略图"这回事，坐在大厅里等不到封面。
     // 作者这边本地有整份材料，拍一张补上来即可。只写 cover 这一列，不动
@@ -494,7 +494,7 @@ export async function PATCH(request: Request) {
       if (!owner.ok) return NextResponse.json({ ok: false, error: owner.error }, { status: owner.status });
       const row = owner.data[0] as Record<string, unknown> | undefined;
       if (!row || cleanText(row.author_id, 160) !== userId) {
-        return NextResponse.json({ ok: false, error: "只能给自己发布的内容补封面。" }, { status: 403 });
+        return NextResponse.json({ ok: false, error: "Anda hanya dapat menambahkan sampul pada konten yang Anda terbitkan." }, { status: 403 });
       }
       const cover = await resolveCoverForWrite("material", id, record.cover);
       const patch: Record<string, unknown> = { cover };
@@ -586,7 +586,7 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const account = await getCurrentAccount(request);
-    if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+    if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     const body = await request.json().catch(() => ({}));
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
     const type = parseType(record.type);
@@ -602,7 +602,7 @@ export async function DELETE(request: Request) {
     );
     if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
     if (!Array.isArray(result.data) || result.data.length === 0) {
-      return NextResponse.json({ ok: false, error: "没有找到可下架的内容。" }, { status: 404 });
+      return NextResponse.json({ ok: false, error: "Tidak ada konten yang ditemukan untuk dihapus." }, { status: 404 });
     }
     return NextResponse.json({ ok: true, id });
   } catch (err) {

@@ -546,7 +546,7 @@ function hasPermission(app: InstalledCustomApp, permission: string): boolean {
 
 function collectionName(value: unknown): string {
   const text = String(value ?? "").trim().replace(/[^\w.-]+/g, "_").slice(0, 80);
-  if (!text) throw new Error("collection 不能为空。");
+  if (!text) throw new Error("koleksi tidak boleh kosong.");
   return text;
 }
 
@@ -568,7 +568,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(new Error("媒体读取失败"));
+    reader.onerror = () => reject(new Error("Gagal membaca media"));
     reader.readAsDataURL(blob);
   });
 }
@@ -871,8 +871,8 @@ export function CustomAppRunner({
   const [menuActionError, setMenuActionError] = useState("");
   const launchSource = launchContext && typeof launchContext === "object" ? String(launchContext.source ?? "") : "";
   const closeLabel = launchSource === "chat_plus_action" || launchSource === "chat_card" || launchSource === "chat_directive"
-    ? "返回聊天室"
-    : "返回桌面";
+    ? "Kembali ke ruang obrolan"
+    : "Kembali ke desktop";
 
   useEffect(() => {
     window.addEventListener(PWA_DISPLAY_MODE_CHANGED_EVENT, syncHostedSafeArea);
@@ -929,7 +929,7 @@ export function CustomAppRunner({
     const removal = await removeCustomAppRegistrationsAsync(app.id, { deleteResources: deleteData });
     const removalText = formatCustomAppRegistrationRemovalSummary(removal);
     await uninstallCustomAppAsync(app.id, { deleteData });
-    const base = deleteData ? `已卸载「${app.name}」并删除数据` : `已卸载「${app.name}」`;
+    const base = deleteData ? `Dicopot pemasangannya " ${app.name} ” dan hapus datanya` : `Dicopot pemasangannya " ${app.name}」`;
     onNotice?.(removalText ? `${base}，${removalText}` : base);
     onClose();
   }, [app, onNotice, onClose]);
@@ -942,8 +942,8 @@ export function CustomAppRunner({
       const result = await updateInstalledCustomAppFromMarket(app);
       setMenuOpen(false);
       onNotice?.(result.previousVersion === result.installed.version
-        ? `已同步「${result.installed.name}」`
-        : `已更新「${result.installed.name}」到 v${result.installed.version}`);
+        ? `Disinkronkan " ${result.installed.name}」`
+        : `Diperbarui " ${result.installed.name} ” ke v ${result.installed.version}`);
     } catch (err) {
       setMenuActionError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -1042,13 +1042,13 @@ export function CustomAppRunner({
 
   const requirePermission = useCallback((permission: string) => {
     if (!hasPermission(app, permission)) {
-      throw new Error(`应用未声明权限：${permission}`);
+      throw new Error(`Aplikasi belum menyatakan izin: ${permission}`);
     }
   }, [app]);
 
   const requireAnyPermission = useCallback((permissions: string[]) => {
     if (permissions.some(permission => hasPermission(app, permission))) return;
-    throw new Error(`应用未声明权限：${permissions.join(" 或 ")}`);
+    throw new Error(`Aplikasi belum menyatakan izin: ${permissions.join(" atau ")}`);
   }, [app]);
 
   const handleBridgeRequest = useCallback(async (action: string, payload: unknown): Promise<BridgeResult> => {
@@ -1108,9 +1108,9 @@ export function CustomAppRunner({
 
     if (action === "events.subscribe") {
       const eventName = String(record.event ?? record.name ?? "").trim();
-      if (!eventName) throw new Error("events.subscribe 缺少 event。");
+      if (!eventName) throw new Error("events.subscribe adalah acara yang hilang.");
       if (!declaredEvents.has(eventName) && !declaredEvents.has("*")) {
-        throw new Error(`manifest.extensions.events 未声明事件：${eventName}`);
+        throw new Error(`manifest.extensions.events acara yang tidak dideklarasikan: ${eventName}`);
       }
       if (eventName === "chat.message.created") requireAnyPermission(["chat.read", "chat.read.background"]);
       subscribedEventsRef.current.add(eventName);
@@ -1133,9 +1133,9 @@ export function CustomAppRunner({
     if (action === "tools.registerHandler") {
       requirePermission("chat.tools");
       const toolKey = String(record.name ?? record.id ?? record.tool ?? "").trim();
-      if (!toolKey) throw new Error("tools.registerHandler 缺少工具名。");
+      if (!toolKey) throw new Error("tools.registerHandler tidak memiliki nama alat.");
       if (declaredToolKeys.size > 0 && !declaredToolKeys.has(toolKey)) {
-        throw new Error(`manifest.extensions.tools 未声明工具 handler：${toolKey}`);
+        throw new Error(`manifest.extensions.tools tidak mendeklarasikan pengendali alat: ${toolKey}`);
       }
       registeredToolHandlersRef.current.add(toolKey);
       if (backgroundTool) window.setTimeout(postBackgroundToolIfReady, 0);
@@ -1163,7 +1163,7 @@ export function CustomAppRunner({
     if (action === "tools.invoke") {
       requirePermission("chat.tools");
       const name = String(record.name ?? record.tool ?? "").trim();
-      if (!name) throw new Error("tools.invoke 缺少工具名。");
+      if (!name) throw new Error("tools.invoke tidak memiliki nama alat.");
       const args = record.args && typeof record.args === "object" && !Array.isArray(record.args)
         ? record.args as Record<string, unknown>
         : {};
@@ -1180,7 +1180,7 @@ export function CustomAppRunner({
         characterId,
         sourceEngine: "custom_app",
       });
-      return result ?? { name, success: false, error: "工具没有返回结果。" };
+      return result ?? { name, success: false, error: "Alat tersebut tidak memberikan hasil apa pun." };
     }
 
     if (action.startsWith("room.") || action.startsWith("cloud.")) {
@@ -1191,7 +1191,7 @@ export function CustomAppRunner({
         const cloudAction = action.slice("cloud.".length);
         if (cloudAction === "report") {
           const reportId = String(record.id ?? "").trim();
-          if (!reportId) throw new Error("cloud.report 缺少 id。");
+          if (!reportId) throw new Error("cloud.report tidak memiliki id.");
           await submitContentReport({
             contentType: "online_doc",
             contentId: reportId,
@@ -1200,7 +1200,7 @@ export function CustomAppRunner({
           return true;
         }
         if (!["put", "get", "list", "update", "delete", "takeRandom"].includes(cloudAction)) {
-          throw new Error(`未知云端动作：${action}`);
+          throw new Error(`Tindakan cloud tidak diketahui: ${action}`);
         }
         const response = await onlineCloudApi({
           action: cloudAction,
@@ -1273,7 +1273,7 @@ export function CustomAppRunner({
         }
         return true;
       }
-      if (!current) throw new Error("当前没有已连接的联机房间，请先 room.create 或 room.join。");
+      if (!current) throw new Error("Saat ini tidak ada ruang online yang terhubung, silakan room.create atau room.join terlebih dahulu.");
       if (action === "room.report") {
         await submitContentReport({
           contentType: "online_room",
@@ -1288,7 +1288,7 @@ export function CustomAppRunner({
       }
       if (action === "room.setState") {
         const state = record.state ?? record.data;
-        if (!state || typeof state !== "object" || Array.isArray(state)) throw new Error("room.setState 需要对象 state。");
+        if (!state || typeof state !== "object" || Array.isArray(state)) throw new Error("room.setState memerlukan status objek.");
         await current.setState(state as Record<string, unknown>);
         return true;
       }
@@ -1303,7 +1303,7 @@ export function CustomAppRunner({
         onlineRoomRef.current = null;
         return true;
       }
-      throw new Error(`未知联机动作：${action}`);
+      throw new Error(`Tindakan daring yang tidak diketahui: ${action}`);
     }
 
     if (action.startsWith("db.")) {
@@ -1373,11 +1373,11 @@ export function CustomAppRunner({
       if (isMediaStoreRef(rawSrc)) {
         // 媒体库引用:宿主直接读 Blob 转 objectURL,音频数据不过桥
         const media = await loadMediaBlob(rawSrc);
-        if (!media) throw new Error("voice.play 找不到对应媒体,可能已被删除。");
+        if (!media) throw new Error("Media terkait tidak dapat ditemukan untuk voice.play dan mungkin telah dihapus.");
         mediaObjectUrl = URL.createObjectURL(media.blob);
         src = mediaObjectUrl;
       } else if (!src.startsWith("data:audio/") && !src.startsWith("blob:")) {
-        throw new Error("voice.play 需要音频 dataUrl 或 media-store:// 引用。");
+        throw new Error("voice.play memerlukan referensi audio dataUrl atau media-store://.");
       }
       const entry = getFrameAudioChannel(channel);
       const prevSettle = entry.settle;
@@ -1393,7 +1393,7 @@ export function CustomAppRunner({
       if (el.loop) {
         try { await el.play(); } catch (err) {
           cleanupFrameAudioChannel(entry);
-          throw new Error(`宿主音频播放被拦截:${err instanceof Error ? err.message : String(err)}`);
+          throw new Error(`Pemutaran audio host disadap: ${err instanceof Error ? err.message : String(err)}`);
         }
         return { ok: true, loop: true };
       }
@@ -1415,10 +1415,10 @@ export function CustomAppRunner({
         };
         entry.settle = settle;
         el.onended = settle;
-        el.onerror = () => fail("宿主音频解码或播放失败");
+        el.onerror = () => fail("Decoding atau pemutaran audio host gagal");
         const p = el.play();
         if (p && typeof p.catch === "function") {
-          p.catch(err => fail(`宿主音频播放被拦截:${err instanceof Error ? err.message : String(err)}`));
+          p.catch(err => fail(`Pemutaran audio host disadap: ${err instanceof Error ? err.message : String(err)}`));
         }
       });
     }
@@ -1429,13 +1429,13 @@ export function CustomAppRunner({
       let declaredMime = String(record.mime ?? "").trim() || undefined;
       if (dataUrl.startsWith("data:")) {
         const comma = dataUrl.indexOf(",");
-        if (comma < 0) throw new Error("media.put 的 dataUrl 格式不合法。");
+        if (comma < 0) throw new Error("Format dataUrl dari media.put adalah ilegal.");
         declaredMime = declaredMime || dataUrl.slice(5, comma).split(";")[0] || undefined;
         base64 = dataUrl.slice(comma + 1);
       }
-      if (!base64) throw new Error("media.put 需要 dataUrl 或 base64。");
+      if (!base64) throw new Error("media.put memerlukan dataUrl atau base64.");
       if (base64.length > CUSTOM_APP_MEDIA_MAX_BASE64_LENGTH) {
-        throw new Error("media.put 单个媒体不能超过 25MB。");
+        throw new Error("media.put Satu media tidak boleh melebihi 25MB.");
       }
       const stored = await storeMediaBase64(base64, declaredMime);
       const refRows = readCustomAppCollection(app.id, CUSTOM_APP_MEDIA_REFS_COLLECTION);
@@ -1448,10 +1448,10 @@ export function CustomAppRunner({
     if (action === "media.get") {
       requirePermission("app.data.read");
       const ref = String(record.ref ?? record.id ?? "");
-      if (!isMediaStoreRef(ref)) throw new Error("media.get 需要 media-store:// 引用。");
+      if (!isMediaStoreRef(ref)) throw new Error("media.get memerlukan referensi media-store://.");
       const refRows = readCustomAppCollection(app.id, CUSTOM_APP_MEDIA_REFS_COLLECTION);
       if (!refRows.some(row => String(row.id) === ref)) {
-        throw new Error("media.get 只能读取本 APP 存入的媒体。");
+        throw new Error("media.get hanya dapat membaca media yang disimpan di APP ini.");
       }
       const media = await loadMediaBlob(ref);
       if (!media) return null;
@@ -1567,7 +1567,7 @@ export function CustomAppRunner({
       requirePermission("geo.read");
       return new Promise((resolve, reject) => {
         if (typeof navigator === "undefined" || !navigator.geolocation) {
-          reject(new Error("当前设备或环境不支持定位。"));
+          reject(new Error("Perangkat atau lingkungan saat ini tidak mendukung penentuan posisi."));
           return;
         }
         navigator.geolocation.getCurrentPosition(
@@ -1577,7 +1577,7 @@ export function CustomAppRunner({
             accuracy: pos.coords.accuracy,
             timestamp: pos.timestamp,
           }),
-          err => reject(new Error(err?.message ? `定位失败：${err.message}` : "定位失败或未授权。")),
+          err => reject(new Error(err?.message ? `Pemosisian gagal: ${err.message}` : "Pemosisian gagal atau tidak sah.")),
           {
             enableHighAccuracy: record.highAccuracy !== false,
             timeout: Math.min(30000, Math.max(1000, Number(record.timeoutMs) || 10000)),
@@ -1589,7 +1589,7 @@ export function CustomAppRunner({
     if (action === "geo.watch.start") {
       requirePermission("geo.watch");
       if (typeof navigator === "undefined" || !navigator.geolocation) {
-        throw new Error("当前设备或环境不支持定位。");
+        throw new Error("Perangkat atau lingkungan saat ini tidak mendukung penentuan posisi.");
       }
       if (geoWatchIdRef.current != null) navigator.geolocation.clearWatch(geoWatchIdRef.current);
       geoWatchIdRef.current = navigator.geolocation.watchPosition(
@@ -1599,7 +1599,7 @@ export function CustomAppRunner({
           accuracy: pos.coords.accuracy,
           timestamp: pos.timestamp,
         }),
-        err => postHostEvent("geo.error", { message: err?.message ?? "定位失败" }),
+        err => postHostEvent("geo.error", { message: err?.message ?? "Penentuan posisi gagal" }),
         { enableHighAccuracy: record.highAccuracy !== false, maximumAge: Math.max(0, Number(record.maximumAgeMs) || 5000) },
       );
       return { ok: true };
@@ -1679,7 +1679,7 @@ export function CustomAppRunner({
 
     if (action === "chat.openConversation") {
       const characterId = String(record.characterId ?? "").trim();
-      if (!characterId) throw new Error("chat.openConversation 缺少 characterId。");
+      if (!characterId) throw new Error("chat.openConversation tidak memiliki characterId.");
       const session = ensureCharacterSession(characterId);
       window.dispatchEvent(new CustomEvent("open-app", { detail: { appId: "chat", sessionId: session.id } }));
       return { sessionId: session.id };
@@ -1722,7 +1722,7 @@ export function CustomAppRunner({
 
     if (action === "ui.toast") {
       requirePermission("ui.toast");
-      onNotice?.(String(record.message ?? "已完成"));
+      onNotice?.(String(record.message ?? "Selesai"));
       return true;
     }
 
@@ -1733,18 +1733,18 @@ export function CustomAppRunner({
 
     if (action === "ui.showSmsThread") {
       requirePermission("ui.sms");
-      onNotice?.("已触发短信界面（MVP 先以通知形式展示）。");
+      onNotice?.("Antarmuka SMS telah dipicu (MVP pertama kali ditampilkan sebagai pemberitahuan).");
       return true;
     }
 
     if (action === "ui.showCallScreen") {
       requirePermission("ui.call");
-      onNotice?.("已触发通话界面（MVP 先以通知形式展示）。");
+      onNotice?.("Antarmuka panggilan telah dipicu (MVP ditampilkan sebagai pemberitahuan terlebih dahulu).");
       return true;
     }
 
     if (action === "ui.confirm") {
-      const message = String(record.message ?? record.title ?? "确认操作？");
+      const message = String(record.message ?? record.title ?? "Konfirmasikan operasi?");
       return window.confirm(message);
     }
 
@@ -1848,7 +1848,7 @@ export function CustomAppRunner({
       return payCustomAppWallet(app, record);
     }
 
-    throw new Error(`未知 AiPhone 动作：${action}`);
+    throw new Error(`Tindakan AiPhone tidak diketahui: ${action}`);
   }, [app, backgroundEvent, backgroundTool, declaredEvents, declaredToolKeys, getFrameAudioChannel, launchContext, onClose, onNotice, postBackgroundEventIfReady, postBackgroundToolIfReady, postHostEvent, requireAnyPermission, requirePermission]);
 
   useEffect(() => {
@@ -1913,7 +1913,7 @@ export function CustomAppRunner({
         reason: backgroundToolSentRef.current ? "timeout" : "handler_not_registered",
         error: backgroundToolSentRef.current
           ? `AiPhone tool timeout: ${backgroundTool.payload.tool.name}`
-          : `APP 未注册工具 handler：${toolInvocationKeys(backgroundTool.payload).join(" / ")}`,
+          : `APP belum mendaftarkan penangan alat: ${toolInvocationKeys(backgroundTool.payload).join(" / ")}`,
       });
     }, Math.max(1000, backgroundTool.timeoutMs ?? CUSTOM_APP_BACKGROUND_RUNNER_TIMEOUT_MS));
     return () => window.clearTimeout(timeout);
@@ -1990,7 +1990,7 @@ export function CustomAppRunner({
     <div className={`custom-app-runner${embedded ? " custom-app-runner-embedded" : ""}`}>
       {!embedded ? (
         <div className="custom-app-runner-capsule">
-          <button type="button" className="cap-btn" onClick={() => { setMenuActionError(""); setMenuOpen(true); }} aria-label="应用菜单">
+          <button type="button" className="cap-btn" onClick={() => { setMenuActionError(""); setMenuOpen(true); }} aria-label="menu aplikasi">
             <MoreHorizontal size={15} strokeWidth={2.4} />
           </button>
           <span className="cap-divider" />
@@ -2026,10 +2026,10 @@ export function CustomAppRunner({
 
       {menuOpen ? (
         <div className="app-market-overlay app-market-drawer-overlay" role="presentation" onClick={() => setMenuOpen(false)}>
-          <div className="app-market-sheet app-market-detail-sheet" role="dialog" aria-modal="true" aria-label="应用详情" onClick={event => event.stopPropagation()}>
+          <div className="app-market-sheet app-market-detail-sheet" role="dialog" aria-modal="true" aria-label="Detail aplikasi" onClick={event => event.stopPropagation()}>
             <div className="app-market-sheet-head">
-              <strong>应用详情</strong>
-              <button type="button" onClick={() => setMenuOpen(false)} aria-label="关闭">
+              <strong>Detail aplikasi</strong>
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label="penutup">
                 <X size={20} />
               </button>
             </div>
@@ -2040,16 +2040,16 @@ export function CustomAppRunner({
                 </span>
                 <div>
                   <strong>{app.name}</strong>
-                  <p>{app.description || "本地自定义 APP"}</p>
-                  <span>{app.author || "本地作者"} · v{app.version}</span>
+                  <p>{app.description || "APLIKASI khusus lokal"}</p>
+                  <span>{app.author || "penulis lokal"} · v{app.version}</span>
                 </div>
               </div>
               <div className="app-market-declaration-strip">
                 {[
-                  { file: "presets.json", label: "预设", Icon: Layers },
-                  { file: "regex.json", label: "正则", Icon: Sparkles },
-                  { file: "worldbooks.json", label: "世界书", Icon: FileJson },
-                  { file: "bindings.json", label: "默认绑定", Icon: CheckCircle2 },
+                  { file: "presets.json", label: "Preset", Icon: Layers },
+                  { file: "regex.json", label: "biasa", Icon: Sparkles },
+                  { file: "worldbooks.json", label: "Lorebook", Icon: FileJson },
+                  { file: "bindings.json", label: "Pengikatan bawaan", Icon: CheckCircle2 },
                 ].map(item => {
                   const Icon = item.Icon;
                   const active = Object.values(app.assets).some(asset => asset.path.toLowerCase() === item.file);
@@ -2062,9 +2062,9 @@ export function CustomAppRunner({
                 })}
               </div>
               <div className="app-market-permissions">
-                <span>已授权能力</span>
+                <span>Kemampuan resmi</span>
                 {app.permissions.length === 0 ? (
-                  <p>未声明特殊权限。</p>
+                  <p>Tidak ada izin khusus yang diumumkan.</p>
                 ) : (
                   <ul>
                     {app.permissions.map(permission => (
@@ -2077,11 +2077,11 @@ export function CustomAppRunner({
               <div className="app-market-sheet-actions">
                 <button type="button" className="app-market-secondary" onClick={() => void updateCurrentApp()} disabled={updating}>
                   {updating ? <LoaderCircle className="am-spin" size={18} /> : <RefreshCw size={18} />}
-                  <span>{updating ? "更新中" : "更新"}</span>
+                  <span>{updating ? "Memperbarui" : "memperbarui"}</span>
                 </button>
                 <button type="button" className="app-market-danger" onClick={() => { setMenuOpen(false); setConfirmDelete(true); }} disabled={updating}>
                   <Trash2 size={18} />
-                  <span>卸载</span>
+                  <span>hapus instalan</span>
                 </button>
               </div>
             </div>
@@ -2091,26 +2091,26 @@ export function CustomAppRunner({
 
       {confirmDelete ? (
         <div className="app-market-overlay" role="presentation" onClick={() => setConfirmDelete(false)}>
-          <div className="app-market-sheet" role="dialog" aria-modal="true" aria-label="卸载 APP" onClick={event => event.stopPropagation()}>
+          <div className="app-market-sheet" role="dialog" aria-modal="true" aria-label="Copot pemasangan APLIKASI" onClick={event => event.stopPropagation()}>
             <div className="app-market-sheet-head">
-              <strong>卸载「{app.name}」？</strong>
-              <button type="button" onClick={() => setConfirmDelete(false)} aria-label="关闭">
+              <strong>hapus instalan"{" "}{app.name}」？</strong>
+              <button type="button" onClick={() => setConfirmDelete(false)} aria-label="penutup">
                 <X size={20} />
               </button>
             </div>
             <div className="app-market-sheet-body">
               <p className="app-market-delete-copy">
-                将移除桌面图标、权限授权和运行文件。聊天历史里的 APP 卡片会保留。
+                Ikon desktop, izin, dan file yang dijalankan akan dihapus. Kartu APP dalam riwayat obrolan akan dipertahankan.
               </p>
               <div className="app-market-sheet-actions stacked">
                 <button type="button" className="app-market-secondary" onClick={() => void handleUninstall(false)}>
-                  卸载并保留数据
+                  Bongkar dan simpan data
                 </button>
                 <button type="button" className="app-market-danger" onClick={() => void handleUninstall(true)}>
-                  卸载并删除数据
+                  Copot pemasangan dan hapus data
                 </button>
                 <button type="button" className="app-market-secondary" onClick={() => setConfirmDelete(false)}>
-                  取消
+                  Batal
                 </button>
               </div>
             </div>

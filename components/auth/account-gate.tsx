@@ -17,7 +17,7 @@ type GateStatus = "checking" | "ready" | "signed-out" | "unreachable";
 const SELF_HOSTED_ACCOUNT: AccountProfile = {
   id: "local_user",
   username: "local_user",
-  displayName: "本地用户",
+  displayName: "pengguna lokal",
   status: "active",
 };
 
@@ -119,7 +119,7 @@ export function AccountGate({ children }: AccountGateProps) {
         activationCode: activationCode.trim() || undefined,
       });
       if (!result.ok || !result.account) {
-        setError(result.error || "登录失败。");
+        setError(result.error || "Gagal masuk.");
         return;
       }
       setAccount(result.account);
@@ -151,13 +151,13 @@ export function AccountGate({ children }: AccountGateProps) {
     return (
       <main className="app-root account-gate-root" style={gateRootFallbackStyle}>
         <section className="account-gate-card account-gate-loading" style={gatePanelFallbackStyle}>
-          <span>网络连接不畅，账号校验失败</span>
+          <span>Koneksi jaringan tidak lancar dan verifikasi akun gagal.</span>
           <button
             type="button"
             className="account-gate-retry-btn"
             onClick={() => { setStatus("checking"); void refreshAccount(); }}
           >
-            重试
+            Coba lagi
           </button>
         </section>
       </main>
@@ -169,7 +169,7 @@ export function AccountGate({ children }: AccountGateProps) {
       <main className="app-root account-gate-root" style={gateRootFallbackStyle}>
         <section className="account-gate-panel" aria-live="polite" style={gatePanelFallbackStyle}>
           <Loader2 className="account-gate-spinner" size={24} />
-          <span>正在校验账号...</span>
+          <span>Memverifikasi akun...</span>
         </section>
       </main>
     );
@@ -185,45 +185,45 @@ export function AccountGate({ children }: AccountGateProps) {
 
   return (
     <main className="app-root account-gate-root" style={gateRootFallbackStyle}>
-      <section className="account-gate-card" aria-label="账号登录">
+      <section className="account-gate-card" aria-label="Masuk akun">
         <div className="account-gate-copy">
           <span>AI PHONE ACCESS</span>
-          {serviceError ? <p>账号服务尚未就绪</p> : null}
+          {serviceError ? <p>Layanan akun belum siap</p> : null}
         </div>
 
         <form className="account-gate-form" onSubmit={handleSubmit}>
           <label>
-            <span>账号</span>
+            <span>akun</span>
             <input
               value={username}
               onChange={event => setUsername(event.target.value)}
               autoComplete="username"
               inputMode="text"
-              placeholder="例如 user001"
+              placeholder="Misalnya pengguna001"
             />
           </label>
           <label>
-            <span>密码</span>
+            <span>kata sandi</span>
             <input
               value={password}
               onChange={event => setPassword(event.target.value)}
               autoComplete="current-password"
               type="password"
-              placeholder="至少 6 位"
+              placeholder="Setidaknya 6 orang"
             />
           </label>
           <label>
-            <span>激活码</span>
+            <span>kode aktivasi</span>
             <input
               value={activationCode}
               onChange={event => setActivationCode(event.target.value)}
               autoComplete="one-time-code"
               inputMode="text"
-              placeholder="首次使用该账号时填写"
+              placeholder="Isikan saat pertama kali menggunakan akun ini"
             />
             {VERIFY_APPLICATIONS_OPEN ? (
               <a className="account-gate-verify-link" href="/verify" target="_blank" rel="noreferrer">
-                没有激活码？申请访问资格 →
+                Tidak ada kode aktivasi? Terapkan untuk akses →
               </a>
             ) : (
               <span className="account-gate-verify-link" aria-disabled="true">
@@ -234,7 +234,7 @@ export function AccountGate({ children }: AccountGateProps) {
           {error ? <div className="account-gate-error" role="alert">{error}</div> : null}
           <button type="submit" disabled={busy}>
             {busy ? <Loader2 size={18} className="account-gate-spinner" /> : <LogIn size={18} />}
-            <span>{busy ? "处理中" : "登录 / 激活"}</span>
+            <span>{busy ? "Pengolahan" : "Masuk / Aktifkan"}</span>
           </button>
         </form>
       </section>

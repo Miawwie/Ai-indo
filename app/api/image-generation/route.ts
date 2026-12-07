@@ -133,7 +133,7 @@ async function fetchImageUrl(url: string): Promise<{ b64: string; mimeType: stri
   const res = await externalFetch(url, { method: "GET" });
   if (!res.ok) {
     const err = await res.text().catch(() => "");
-    throw new Error(`图片 URL 下载失败 ${res.status}: ${err.slice(0, 160)}`);
+    throw new Error(`Pengunduhan URL gambar gagal ${res.status}: ${err.slice(0, 160)}`);
   }
   const mimeType = res.headers.get("content-type") || "image/png";
   const buffer = Buffer.from(await res.arrayBuffer());
@@ -143,31 +143,31 @@ async function fetchImageUrl(url: string): Promise<{ b64: string; mimeType: stri
 async function runNovelAiGeneration(input: ImageGenerationRequest): Promise<{ status: number; body: Record<string, unknown> }> {
   try {
     if (input.apiKey !== undefined && typeof input.apiKey !== "string") {
-      return { status: 400, body: { error: "NovelAI API Token 格式无效" } };
+      return { status: 400, body: { error: "Format Token API NovelAI tidak valid" } };
     }
     if (input.model !== undefined && typeof input.model !== "string") {
-      return { status: 400, body: { error: "NovelAI 模型名格式无效" } };
+      return { status: 400, body: { error: "Format nama model NovelAI tidak valid" } };
     }
     if (input.prompt !== undefined && typeof input.prompt !== "string") {
-      return { status: 400, body: { error: "NovelAI 提示词格式无效" } };
+      return { status: 400, body: { error: "Format kata perintah NovelAI tidak valid" } };
     }
     if (input.size !== undefined && typeof input.size !== "string") {
-      return { status: 400, body: { error: "NovelAI 分辨率格式无效" } };
+      return { status: 400, body: { error: "Format resolusi NovelAI tidak valid" } };
     }
     if (input.negativePrompt !== undefined && typeof input.negativePrompt !== "string") {
-      return { status: 400, body: { error: "NovelAI 负面提示词格式无效" } };
+      return { status: 400, body: { error: "Format kata perintah negatif NovelAI tidak valid" } };
     }
     if (input.steps !== undefined && typeof input.steps !== "number") {
-      return { status: 400, body: { error: "NovelAI Steps 格式无效" } };
+      return { status: 400, body: { error: "Format Langkah NovelAI tidak valid" } };
     }
     if (input.scale !== undefined && typeof input.scale !== "number") {
-      return { status: 400, body: { error: "NovelAI CFG Scale 格式无效" } };
+      return { status: 400, body: { error: "Format Skala CFG NovelAI tidak valid" } };
     }
     if (input.sampler !== undefined && typeof input.sampler !== "string") {
-      return { status: 400, body: { error: "NovelAI 采样器格式无效" } };
+      return { status: 400, body: { error: "Format sampel NovelAI tidak valid" } };
     }
     if (input.noiseSchedule !== undefined && typeof input.noiseSchedule !== "string") {
-      return { status: 400, body: { error: "NovelAI 调度器格式无效" } };
+      return { status: 400, body: { error: "Format penjadwal NovelAI tidak valid" } };
     }
     for (const [label, value] of [
       ["Quality Toggle", input.qualityToggle],
@@ -175,7 +175,7 @@ async function runNovelAiGeneration(input: ImageGenerationRequest): Promise<{ st
       ["SMEA DYN", input.smeaDyn],
     ] as const) {
       if (value !== undefined && typeof value !== "boolean") {
-        return { status: 400, body: { error: `NovelAI ${label} 格式无效` } };
+        return { status: 400, body: { error: `NovelAI ${label} Formatnya tidak valid` } };
       }
     }
 
@@ -183,27 +183,27 @@ async function runNovelAiGeneration(input: ImageGenerationRequest): Promise<{ st
     const model = input.model?.trim() || NOVELAI_DEFAULT_MODEL;
     const prompt = input.prompt?.trim();
 
-    if (!apiKey) return { status: 400, body: { error: "缺少 NovelAI API Token" } };
-    if (!prompt) return { status: 400, body: { error: "缺少提示词" } };
-    if (prompt.length > 60_000) return { status: 400, body: { error: "NovelAI 提示词过长" } };
-    if (!isValidNovelAiModel(model)) return { status: 400, body: { error: "NovelAI 模型名格式无效" } };
+    if (!apiKey) return { status: 400, body: { error: "Token API NovelAI tidak ada" } };
+    if (!prompt) return { status: 400, body: { error: "Kata cepat tidak ada" } };
+    if (prompt.length > 60_000) return { status: 400, body: { error: "Kata cepat NovelAI terlalu panjang" } };
+    if (!isValidNovelAiModel(model)) return { status: 400, body: { error: "Format nama model NovelAI tidak valid" } };
     if (input.negativePrompt && input.negativePrompt.length > 60_000) {
-      return { status: 400, body: { error: "NovelAI 负面提示词过长" } };
+      return { status: 400, body: { error: "Kata cepat negatif NovelAI terlalu panjang" } };
     }
     if (input.size && !isNovelAiResolution(input.size)) {
-      return { status: 400, body: { error: "不支持的 NovelAI 分辨率" } };
+      return { status: 400, body: { error: "Resolusi NovelAI tidak didukung" } };
     }
     if (input.steps !== undefined && (!Number.isFinite(input.steps) || input.steps < 1 || input.steps > 50)) {
-      return { status: 400, body: { error: "NovelAI Steps 必须在 1 到 50 之间" } };
+      return { status: 400, body: { error: "Langkah NovelAI harus antara 1 dan 50" } };
     }
     if (input.scale !== undefined && (!Number.isFinite(input.scale) || input.scale < 1 || input.scale > 30)) {
-      return { status: 400, body: { error: "NovelAI CFG Scale 必须在 1 到 30 之间" } };
+      return { status: 400, body: { error: "Skala NovelAI CFG harus antara 1 dan 30" } };
     }
     if (input.sampler && !isNovelAiSampler(input.sampler)) {
-      return { status: 400, body: { error: "不支持的 NovelAI 采样器" } };
+      return { status: 400, body: { error: "Sampler NovelAI tidak didukung" } };
     }
     if (input.noiseSchedule && !isNovelAiNoiseSchedule(input.noiseSchedule)) {
-      return { status: 400, body: { error: "不支持的 NovelAI 调度器" } };
+      return { status: 400, body: { error: "Penjadwal NovelAI tidak didukung" } };
     }
 
     const { width, height } = getNovelAiResolution(input.size);
@@ -255,7 +255,7 @@ async function runNovelAiGeneration(input: ImageGenerationRequest): Promise<{ st
 
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
-      return { status: 502, body: { error: `NovelAI 生图失败 ${res.status}: ${errText.slice(0, 600)}` } };
+      return { status: 502, body: { error: `NovelAI gagal menghasilkan gambar ${res.status}: ${errText.slice(0, 600)}` } };
     }
 
     const contentType = (res.headers.get("content-type") || "").toLowerCase();
@@ -267,7 +267,7 @@ async function runNovelAiGeneration(input: ImageGenerationRequest): Promise<{ st
       const files = Object.keys(zip.files);
       const pngFilename = files.find(f => f.endsWith(".png")) || files[0];
       if (!pngFilename) {
-        return { status: 502, body: { error: "NovelAI 返回的 ZIP 压缩包内未找到图片文件" } };
+        return { status: 502, body: { error: "Tidak ada file gambar yang ditemukan dalam paket terkompresi ZIP yang dikembalikan oleh NovelAI" } };
       }
       const imageBuffer = await zip.files[pngFilename].async("nodebuffer");
       return {
@@ -283,7 +283,7 @@ async function runNovelAiGeneration(input: ImageGenerationRequest): Promise<{ st
       return { status: 200, body: { b64: buffer.toString("base64"), mimeType: contentType } };
     }
 
-    return { status: 502, body: { error: `NovelAI 返回了未知格式的响应 (${contentType || "unknown"})` } };
+    return { status: 502, body: { error: `NovelAI mengembalikan respons dalam format yang tidak diketahui ( ${contentType || "unknown"})` } };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const status = message.toLowerCase().includes("abort") ? 504 : 502;
@@ -303,10 +303,10 @@ async function runImageGeneration(input: ImageGenerationRequest): Promise<{ stat
     const prompt = input.prompt?.trim();
     const hasReference = Boolean(input.referenceImageDataUrl?.trim());
 
-    if (!apiKey) return { status: 400, body: { error: "缺少 API Key" } };
-    if (!baseUrl) return { status: 400, body: { error: "缺少 Base URL" } };
-    if (!model) return { status: 400, body: { error: "缺少模型名" } };
-    if (!prompt) return { status: 400, body: { error: "缺少提示词" } };
+    if (!apiKey) return { status: 400, body: { error: "Kunci API tidak ada" } };
+    if (!baseUrl) return { status: 400, body: { error: "URL Basis Hilang" } };
+    if (!model) return { status: 400, body: { error: "Nama model tidak ada" } };
+    if (!prompt) return { status: 400, body: { error: "Kata cepat tidak ada" } };
 
     const url = buildImageUrl(baseUrl, hasReference ? "edits" : "generations");
     const headers: Record<string, string> = { Authorization: `Bearer ${apiKey}` };
@@ -314,7 +314,7 @@ async function runImageGeneration(input: ImageGenerationRequest): Promise<{ stat
 
     if (hasReference) {
       const converted = dataUrlToBlob(input.referenceImageDataUrl || "");
-      if (!converted) return { status: 400, body: { error: "参考图格式无效" } };
+      if (!converted) return { status: 400, body: { error: "Format gambar referensi tidak valid" } };
       const form = new FormData();
       form.set("model", model);
       form.set("prompt", prompt);
@@ -344,7 +344,7 @@ async function runImageGeneration(input: ImageGenerationRequest): Promise<{ stat
     const contentType = (res.headers.get("content-type") || "").toLowerCase();
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
-      return { status: 502, body: { error: `生图 API 错误 ${res.status}: ${errText.slice(0, 600)}` } };
+      return { status: 502, body: { error: `Kesalahan API gambar mentah ${res.status}: ${errText.slice(0, 600)}` } };
     }
 
     if (contentType.startsWith("image/")) {
@@ -355,7 +355,7 @@ async function runImageGeneration(input: ImageGenerationRequest): Promise<{ stat
     const json = await res.json();
     const extracted = extractFromObject(json);
     if (!extracted) {
-      return { status: 502, body: { error: `生图 API 返回中没有找到图片字段：${JSON.stringify(Object.keys(json || {})).slice(0, 200)}` } };
+      return { status: 502, body: { error: `Bidang gambar tidak ditemukan dalam pengembalian API gambar mentah: ${JSON.stringify(Object.keys(json || {})).slice(0, 200)}` } };
     }
 
     if (extracted.kind === "url") {
@@ -385,7 +385,7 @@ export async function POST(req: NextRequest) {
   try {
     input = await req.json() as ImageGenerationRequest;
   } catch {
-    return NextResponse.json({ error: "请求体不是有效 JSON" }, { status: 400 });
+    return NextResponse.json({ error: "Isi permintaan bukan JSON yang valid" }, { status: 400 });
   }
 
   // 心跳流式模式:立刻开始返回响应并周期性发送心跳字节,把真正的结果附在流末尾。

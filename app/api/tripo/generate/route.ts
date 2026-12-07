@@ -14,8 +14,8 @@ export async function POST(req: NextRequest) {
       const apiKey = formData.get("apiKey") as string || "";
       const faceLimit = parseInt(formData.get("faceLimit") as string || "0");
 
-      if (!files.length) return NextResponse.json({ error: "缺少图片文件" }, { status: 400 });
-      if (!apiKey) return NextResponse.json({ error: "缺少 API Key" }, { status: 400 });
+      if (!files.length) return NextResponse.json({ error: "File gambar tidak ada" }, { status: 400 });
+      if (!apiKey) return NextResponse.json({ error: "Kunci API tidak ada" }, { status: 400 });
 
       // 上传所有图片获取 tokens
       const imageTokens: string[] = [];
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
         });
         const uploadData = await uploadRes.json();
         if (!uploadData.data?.image_token) {
-          return NextResponse.json({ error: uploadData.message ? `图片上传失败：${uploadData.message}` : "图片上传失败", detail: uploadData }, { status: 502 });
+          return NextResponse.json({ error: uploadData.message ? `Gagal mengunggah gambar: ${uploadData.message}` : "Gagal mengunggah gambar", detail: uploadData }, { status: 502 });
         }
         imageTokens.push(uploadData.data.image_token);
       }
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       });
       const taskData = await taskRes.json();
       if (!taskData.data?.task_id) {
-        return NextResponse.json({ error: taskData.message ? `创建任务失败：${taskData.message}` : "创建任务失败", detail: taskData }, { status: 502 });
+        return NextResponse.json({ error: taskData.message ? `Gagal membuat tugas: ${taskData.message}` : "Gagal membuat tugas", detail: taskData }, { status: 502 });
       }
       return NextResponse.json({ taskId: taskData.data.task_id });
     }
@@ -67,8 +67,8 @@ export async function POST(req: NextRequest) {
     // 文生3D：JSON body
     const body = await req.json();
     const { prompt, apiKey, faceLimit } = body;
-    if (!prompt) return NextResponse.json({ error: "缺少 prompt" }, { status: 400 });
-    if (!apiKey) return NextResponse.json({ error: "缺少 API Key" }, { status: 400 });
+    if (!prompt) return NextResponse.json({ error: "Perintah tidak ada" }, { status: 400 });
+    if (!apiKey) return NextResponse.json({ error: "Kunci API tidak ada" }, { status: 400 });
 
     const taskBody: any = { type: "text_to_model", prompt };
     if (faceLimit > 0) taskBody.face_limit = faceLimit;
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     });
     const taskData = await taskRes.json();
     if (!taskData.data?.task_id) {
-      return NextResponse.json({ error: taskData.message ? `创建任务失败：${taskData.message}` : "创建任务失败", detail: taskData }, { status: 502 });
+      return NextResponse.json({ error: taskData.message ? `Gagal membuat tugas: ${taskData.message}` : "Gagal membuat tugas", detail: taskData }, { status: 502 });
     }
     return NextResponse.json({ taskId: taskData.data.task_id });
   } catch (e: any) {

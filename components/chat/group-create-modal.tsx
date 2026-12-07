@@ -38,7 +38,7 @@ export function GroupCreateModal({ onClose, onCreate }: GroupCreateModalProps) {
         .map(id => chars.find(c => c.id === id))
         .filter(Boolean) as Character[];
 
-    const userName = resolveUserIdentity(undefined, "group_chat")?.name || "我";
+    const userName = resolveUserIdentity(undefined, "group_chat")?.name || "SAYA";
     const defaultName = isSpectator
         ? selectedChars.map(c => c.name).join("、")
         : [...selectedChars.map(c => c.name), userName].join("、");
@@ -48,9 +48,9 @@ export function GroupCreateModal({ onClose, onCreate }: GroupCreateModalProps) {
             <div className="modal-dialog" onClick={e => e.stopPropagation()}>
                 {step === "pick" ? (
                     <>
-                        <span className="modal-header-title">选择群成员</span>
+                        <span className="modal-header-title">Pilih anggota grup</span>
                         {enriched.length === 0 ? (
-                            <span className="menu-desc">暂无联系人，请先添加好友</span>
+                            <span className="menu-desc">Belum ada kontak, silakan tambahkan teman terlebih dahulu</span>
                         ) : (
                             <div className="chat-contact-list">
                                 {enriched.map(c => {
@@ -79,22 +79,22 @@ export function GroupCreateModal({ onClose, onCreate }: GroupCreateModalProps) {
                                 onClick={() => setStep("name")}
                                 className="ui-btn ui-btn-success w-full"
                             >
-                                下一步 ({selectedIds.size} 人)
+                                Langkah selanjutnya ({" "}{selectedIds.size} rakyat)
                             </button>
                         )}
                         {selectedIds.size === 1 && (
-                            <p className="ts-12 text-[var(--c-icon)] text-center m-0">至少选择 2 位成员</p>
+                            <p className="ts-12 text-[var(--c-icon)] text-center m-0">Pilih setidaknya 2 anggota</p>
                         )}
                     </>
                 ) : (
                     <>
-                        <span className="modal-header-title">群聊名称</span>
+                        <span className="modal-header-title">Nama obrolan grup</span>
                         <div className="w-full">
                             <Input
                                 autoFocus
                                 value={groupName}
                                 onChange={e => setGroupName(e.target.value)}
-                                placeholder={defaultName || "请输入群名"}
+                                placeholder={defaultName || "Silakan masukkan nama grup"}
                                 className="ui-input w-full"
                             />
                         </div>
@@ -123,8 +123,8 @@ export function GroupCreateModal({ onClose, onCreate }: GroupCreateModalProps) {
                                 className="mt-[3px] shrink-0"
                             />
                             <span className="ts-13 text-[var(--c-text)]">
-                                围观模式：我不加入群聊
-                                <span className="block ts-12 text-[var(--c-icon)]">只围观他们自己聊天，你不能发言，群主是第一位成员</span>
+                                Mode penonton: Saya tidak akan bergabung dengan obrolan grup{" "}
+                                <span className="block ts-12 text-[var(--c-icon)]">Lihat saja mereka ngobrol sendiri, tidak bisa bicara, ketua grup adalah anggota pertama</span>
                             </span>
                         </label>
                         <div className="flex gap-2 w-full">
@@ -132,13 +132,13 @@ export function GroupCreateModal({ onClose, onCreate }: GroupCreateModalProps) {
                                 onClick={() => setStep("pick")}
                                 className="ui-btn ui-btn-ghost flex-1"
                             >
-                                返回
+                                kembali
                             </button>
                             <button
                                 onClick={() => onCreate(groupName.trim() || defaultName, [...selectedIds], isSpectator)}
                                 className="ui-btn ui-btn-success flex-1"
                             >
-                                创建
+                                membuat
                             </button>
                         </div>
                     </>

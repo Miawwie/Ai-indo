@@ -96,15 +96,15 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
     };
 
     const toConnector = (): MixConnector | { err: string } => {
-        if (!draft) return { err: "没有正在编辑的连接器。" };
+        if (!draft) return { err: "Tidak ada konektor yang sedang diedit." };
         const name = draft.name.trim().toLowerCase();
-        if (!MIX_CONNECTOR_NAME_RE.test(name)) return { err: "名字只能用小写字母、数字、- 和 _，以字母或数字开头，最长 32 位。" };
+        if (!MIX_CONNECTOR_NAME_RE.test(name)) return { err: "Nama hanya boleh menggunakan huruf kecil, angka, - dan _, diawali huruf atau angka, maksimal 32 karakter." };
         const url = draft.url.trim();
         try {
             const parsed = new URL(url.replace(/\{\{[^}]*\}\}/g, "x"));
             if (!/^https?:$/.test(parsed.protocol)) throw new Error("bad");
         } catch {
-            return { err: "地址要是完整的 http(s) 链接。" };
+            return { err: "Alamat harus berupa tautan http(s) yang lengkap." };
         }
         return {
             id: draft.id,
@@ -128,7 +128,7 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
         saveMixConnector(connector);
         setList(loadMixConnectors());
         setDraft(null);
-        onToast(clash ? `「${connector.name}」已保存，顶掉了原来同名的那件。` : `连接器「${connector.name}」已保存。`);
+        onToast(clash ? `「${connector.name} " telah disimpan, menggantikan yang lama dengan nama sama.` : `Konektor " ${connector.name} " telah disimpan.`);
     };
 
     const handleTest = async () => {
@@ -138,17 +138,17 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
         try {
             params = JSON.parse(testParams || "{}");
         } catch {
-            setError("试调用的参数不是合法 JSON。");
+            setError("Parameter uji coba bukan JSON yang valid.");
             return;
         }
         const normalized = normalizeMixConnectorParams(params);
         if ("err" in normalized) { setError(normalized.err); return; }
         setError("");
         setTesting(true);
-        setTestResult("请求中…");
+        setTestResult("Memuat...");
         try {
             const result = await runMixConnector(connector, normalized.params);
-            if (!result.ok) { setTestResult(`失败：${result.error}`); return; }
+            if (!result.ok) { setTestResult(`Gagal: ${result.error}`); return; }
             const preview = typeof result.data === "string"
                 ? result.data.slice(0, 300)
                 : JSON.stringify(result.data).slice(0, 300);
@@ -162,15 +162,14 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
         <div className="mix-sheet-mask" onClick={onClose}>
             <div className="mix-sheet" onClick={(e) => e.stopPropagation()}>
                 <div className="mix-sheet-head">
-                    <div className="mix-sheet-title">{draft ? (list.some((c) => c.id === draft.id) ? "编辑连接器" : "新建连接器") : "连接器"}</div>
-                    <button type="button" className="mix-icon-btn" onClick={draft ? () => setDraft(null) : onClose} aria-label={draft ? "返回" : "关闭"}><X size={18} /></button>
+                    <div className="mix-sheet-title">{draft ? (list.some((c) => c.id === draft.id) ? "Edit Konektor" : "Konektor Baru") : "Konektor"}</div>
+                    <button type="button" className="mix-icon-btn" onClick={draft ? () => setDraft(null) : onClose} aria-label={draft ? "kembali" : "penutup"}><X size={18} /></button>
                 </div>
                 <div className="mix-sheet-body">
                     {!draft ? (
                         <>
                             <div className="mix-struct-note" style={{ marginTop: 4 }}>
-                                连接器是你自己的外部接口（地址、密钥、请求体模板都只存在本机）。机括材料只声明要用的名字，
-                                界面点击时由应用代为发请求，材料自己碰不到密钥，数据也只会发往你填的地址。
+                                Konektor adalah antarmuka eksternal Anda (alamat, kunci, templat bodi hanya disimpan secara lokal). Mekanisme hanya mendeklarasikan nama yang digunakan, aplikasi mengirimkan permintaan saat diklik, mekanisme tidak dapat mengakses kunci, dan data hanya dikirim ke alamat yang Anda masukkan.
                             </div>
                             {list.length ? (
                                 <div className="mix-conn-list">
@@ -186,7 +185,7 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
                                                 role="button"
                                                 tabIndex={0}
                                                 className="mix-icon-btn"
-                                                aria-label={`删除连接器 ${connector.name}`}
+                                                aria-label={`Hapus Konektor ${connector.name}`}
                                                 onClick={(e) => { e.stopPropagation(); setRemoving(connector); }}
                                                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setRemoving(connector); } }}
                                             >
@@ -196,10 +195,10 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
                                     ))}
                                 </div>
                             ) : (
-                                <div className="mix-empty" style={{ padding: "26px 0" }}>还没有连接器。官方机括「朗读」需要一个叫 tts 的，用下面的预设一键建好。</div>
+                                <div className="mix-empty" style={{ padding: "26px 0" }}>Belum ada konektor. Mekanisme resmi "Baca" memerlukan tts, gunakan preset di bawah untuk membuat dengan satu klik.</div>
                             )}
                             <div className="mix-conn-actions">
-                                <button type="button" className="mix-pill-btn" onClick={() => openEditor()}>自己写一个</button>
+                                <button type="button" className="mix-pill-btn" onClick={() => openEditor()}>Tulis sendiri</button>
                                 {MIX_CONNECTOR_PRESETS.map((preset) => (
                                     <button
                                         type="button"
@@ -230,58 +229,58 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
                             {draft.preset ? (
                                 <div className="mix-form-note">{MIX_CONNECTOR_PRESETS.find((p) => p.id === draft.preset)?.note}</div>
                             ) : null}
-                            <label className="mix-form-label">名字 · <b>机括按它找</b></label>
-                            <input className="mix-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="例：tts（小写字母、数字、-、_）" spellCheck={false} autoCapitalize="none" />
-                            <label className="mix-form-label">备注</label>
-                            <input className="mix-input" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} placeholder="给自己看的说明，选填" />
-                            <label className="mix-form-label">地址 · <b>必填</b></label>
+                            <label className="mix-form-label">Nama · <b>Dicari oleh mekanisme</b></label>
+                            <input className="mix-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Contoh: tts (huruf kecil, angka, -, _)" spellCheck={false} autoCapitalize="none" />
+                            <label className="mix-form-label">Komentar</label>
+                            <input className="mix-input" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} placeholder="Keterangan untuk diri sendiri, opsional" />
+                            <label className="mix-form-label">Alamat · <b>Wajib diisi</b></label>
                             <input className="mix-input" value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} placeholder="https://…" spellCheck={false} autoCapitalize="none" />
                             <div className="mix-conn-two">
                                 <label className="mix-conn-field">
-                                    <span className="mix-form-label">方法</span>
+                                    <span className="mix-form-label">Metode</span>
                                     <select className="mix-input" value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value === "GET" ? "GET" : "POST" })}>
                                         <option value="POST">POST</option>
                                         <option value="GET">GET</option>
                                     </select>
                                 </label>
                                 <label className="mix-conn-field">
-                                    <span className="mix-form-label">响应交给机括的形式</span>
+                                    <span className="mix-form-label">Format respons untuk mekanisme</span>
                                     <select className="mix-input" value={draft.response} onChange={(e) => setDraft({ ...draft, response: (e.target.value as MixConnectorResponse) })}>
-                                        <option value="json">JSON（解析成对象）</option>
-                                        <option value="text">文本</option>
-                                        <option value="blob">二进制（音频/图片，转成 data: URL）</option>
+                                        <option value="json">JSON (urai ke objek)</option>
+                                        <option value="text">Teks</option>
+                                        <option value="blob">Biner (audio/gambar, ubah ke data: URL)</option>
                                     </select>
                                 </label>
                             </div>
-                            <label className="mix-form-label">请求头 · <b>密钥写在这</b></label>
+                            <label className="mix-form-label">Header Permintaan · <b>Tulis kunci rahasia di sini</b></label>
                             <textarea
                                 className="mix-textarea"
                                 data-code="true"
                                 style={{ minHeight: 80 }}
                                 value={draft.headersText}
                                 onChange={(e) => setDraft({ ...draft, headersText: e.target.value })}
-                                placeholder={"一行一条「名字: 值」，例：\nContent-Type: application/json\nAuthorization: Bearer sk-…"}
+                                placeholder={"Satu per baris \"Nama: Nilai\", mis:\nContent-Type: application/json\nAuthorization: Bearer sk-…"}
                                 spellCheck={false}
                                 autoCapitalize="none"
                             />
                             {draft.method === "POST" ? (
                                 <>
-                                    <label className="mix-form-label">请求体模板</label>
+                                    <label className="mix-form-label">Templat Body Permintaan</label>
                                     <textarea
                                         className="mix-textarea"
                                         data-code="true"
                                         style={{ minHeight: 150 }}
                                         value={draft.body}
                                         onChange={(e) => setDraft({ ...draft, body: e.target.value })}
-                                        placeholder={'{{参数名}} 会换成机括 mix.call 传来的参数，{{参数名|默认值}} 可给默认值。模板是 JSON 时，替进去的字符串会自动转义。\n例：{ "text": "{{text}}", "voice": "{{voice|default}}" }'}
+                                        placeholder={'{{参数名}} akan diganti dengan parameter dari mix.call, {{参数名|默认值}} untuk nilai default. Jika templat berupa JSON, string yang dimasukkan akan di-escape otomatis.\nMis: { "text": "{{text}}", "voice": "{{voice|default}}" }'}
                                         spellCheck={false}
                                         autoCapitalize="none"
                                     />
                                 </>
                             ) : (
-                                <div className="mix-form-note">GET 没有请求体；参数写进地址，例：https://api.example.com/say?text{"={{text}}"}</div>
+                                <div className="mix-form-note">GET tidak memiliki body; tulis parameter di URL, mis: https://api.example.com/say?text{" "}{"={{text}}"}</div>
                             )}
-                            <label className="mix-form-label">试调用 · <b>参数 JSON</b></label>
+                            <label className="mix-form-label">Uji Panggilan · <b>JSON Parameter</b></label>
                             <textarea
                                 className="mix-textarea"
                                 data-code="true"
@@ -292,13 +291,13 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
                                 autoCapitalize="none"
                             />
                             <div className="mix-conn-actions">
-                                <button type="button" className="mix-pill-btn" data-tone="ghost" onClick={() => void handleTest()} disabled={testing}>{testing ? "请求中…" : "发一次试试"}</button>
-                                <button type="button" className="mix-pill-btn" onClick={handleSave}>保存</button>
+                                <button type="button" className="mix-pill-btn" data-tone="ghost" onClick={() => void handleTest()} disabled={testing}>{testing ? "Memuat..." : "Coba Kirim Sekali"}</button>
+                                <button type="button" className="mix-pill-btn" onClick={handleSave}>Simpan</button>
                             </div>
                             {testResult ? <div className="mix-form-note" style={{ wordBreak: "break-all" }}>{testResult}</div> : null}
                             {error ? <div className="mix-form-error">{error}</div> : null}
                             <div className="mix-struct-note" style={{ marginTop: 10 }}>
-                                接口需要允许浏览器跨域访问（CORS），否则请求发不出去。密钥只存本机，不随材料导出，也不会上大厅。
+                                API harus mengizinkan CORS, jika tidak permintaan akan gagal. Kunci hanya disimpan secara lokal, tidak ikut diekspor, dan tidak akan diunggah ke lobi.
                             </div>
                         </>
                     )}
@@ -306,9 +305,9 @@ export function MixConnectorSheet({ onClose, onToast }: { onClose: () => void; o
             </div>
             {removing ? (
                 <MixConfirm
-                    title={`删除连接器「${removing.name}」？`}
-                    body="用到它的机括会在调用时报「本机没有这个连接器」。"
-                    confirmText="删除"
+                    title={`Hapus konektor " ${removing.name}」？`}
+                    body="Skill yang menggunakannya akan memunculkan error &quot;Konektor tidak ditemukan di perangkat ini&quot; saat dipanggil."
+                    confirmText="Hapus"
                     tone="danger"
                     onConfirm={() => { deleteMixConnector(removing.id); setList(loadMixConnectors()); setRemoving(null); }}
                     onCancel={() => setRemoving(null)}

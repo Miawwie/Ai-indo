@@ -104,7 +104,7 @@ function handlePlay(
     const id = String(command.id ?? "").trim();
     const blob = audioToBlob(command.audio, command.type);
     if (!blob) {
-        onToast?.("机括递上来的音频格式不对（要 data: URL、ArrayBuffer 或 Blob，24MB 以内）。");
+        onToast?.("Format audio yang dikirim oleh skill salah (harus data: URL, ArrayBuffer, atau Blob, di bawah 24MB).");
         if (id) onMark?.(materialId, id, "");
         return;
     }
@@ -186,16 +186,16 @@ async function handleConnectorCall(
     if (!Number.isFinite(id)) return;
     const reply = (payload: Record<string, unknown>) => post({ type: "call-result", callId: id, ...payload });
     const name = String(command.connector ?? "").trim().toLowerCase();
-    if (!name) { reply({ ok: false, error: "mix.call 需要连接器名字。" }); return; }
+    if (!name) { reply({ ok: false, error: "mix.call memerlukan nama konektor." }); return; }
     if (!declared?.includes(name)) {
-        reply({ ok: false, error: `这件机括没有声明连接器「${name}」（材料的「需要的连接器」里没写它）。` });
+        reply({ ok: false, error: `Skill ini tidak mendeklarasikan konektor " ${name} " (tidak tertulis di "Konektor yang Diperlukan" pada materi).` });
         return;
     }
     const connector = findMixConnector(name);
-    if (!connector) { reply({ ok: false, error: `本机还没有叫「${name}」的连接器，到酒柜的「连接器」里创建一个。`, missing: true }); return; }
+    if (!connector) { reply({ ok: false, error: `Perangkat ini belum memiliki konektor bernama " ${name} ", buat satu di menu "Konektor" di Lemari Minuman.`, missing: true }); return; }
     const normalized = normalizeMixConnectorParams(command.params);
     if ("err" in normalized) { reply({ ok: false, error: normalized.err }); return; }
-    if (!takeMixConnectorQuota(materialId)) { reply({ ok: false, error: "调用太频繁：每件机括每分钟最多 30 次。" }); return; }
+    if (!takeMixConnectorQuota(materialId)) { reply({ ok: false, error: "Terlalu sering dipanggil: Maksimal 30 kali per menit untuk setiap skill." }); return; }
     const result = await runMixConnector(connector, normalized.params);
     reply(result.ok ? { ok: true, status: result.status, data: result.data } : { ok: false, error: result.error });
 }
@@ -784,7 +784,7 @@ export function MixMechanismPanel({
                         className="mix-panel-fold"
                         onClick={() => setOpen((v) => !v)}
                         onPointerDown={(event) => event.stopPropagation()}
-                        aria-label={`${open ? "收起" : "展开"}${name}`}
+                        aria-label={`${open ? "Tutup" : "Luaskan"}${name}`}
                     >
                         {open ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
                     </button>

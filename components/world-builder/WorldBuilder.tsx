@@ -199,16 +199,16 @@ export default function WorldBuilder() {
     <div className={`wb-layout ${isLightTheme(settings.theme) ? "wb-light" : ""} ${showInitialBoot ? "wb-layout--booting" : ""}`}>
       <div className="wb-topbar">
           <button className="wb-topbar-btn" onClick={() => window.close()}>
-            返回
+            kembali
           </button>
           <button className="wb-topbar-btn" onClick={handleUndo} disabled={history.current.length === 0}>
-            撤销
+            Batalkan
           </button>
           <button className="wb-topbar-btn" onClick={handleRedo} disabled={future.current.length === 0}>
-            重做
+            Buat ulang
           </button>
           <button className="wb-topbar-btn" onClick={() => setShowImport(true)}>
-            导入模型
+            Impor model
           </button>
           <button
             className="wb-topbar-btn"
@@ -227,23 +227,23 @@ export default function WorldBuilder() {
                 const { downloadFile } = await import("@/lib/download-utils");
                 await downloadFile(blob, `${selected.name}.glb`);
               } catch (e: any) {
-                alert("导出失败: " + e.message);
+                alert("Ekspor gagal: " + e.message);
               }
             }}
           >
-            导出模型
+            Ekspor model
           </button>
           <button className="wb-topbar-btn" onClick={() => setShowGenerate(true)}>
-            生成模型
+            Hasilkan model
           </button>
           <button className="wb-topbar-btn" onClick={() => setShowSave(true)}>
-            保存场景
+            Simpan Adegan
           </button>
           <button className="wb-topbar-btn" onClick={() => setShowLoad(true)}>
-            加载场景
+            Muat Adegan
           </button>
           <button className="wb-topbar-btn" onClick={() => setShowSettings(true)}>
-            偏好设置
+            Preferensi
           </button>
       </div>
 
@@ -256,7 +256,7 @@ export default function WorldBuilder() {
         onPlace={handlePlace}
         onTransformEnd={handleTransformEnd}
         onSceneMounted={hideInitialBoot}
-        characterNameById={new Map(characters.map((c) => [c.id, c.name || "未命名"]))}
+        characterNameById={new Map(characters.map((c) => [c.id, c.name || "Tanpa nama"]))}
         onCharacterTap={setAvatarCardId}
       />
 
@@ -268,11 +268,11 @@ export default function WorldBuilder() {
             </div>
             <div className="wb-initial-copy">
               <span>World Builder</span>
-              <h1>正在搭建筑境</h1>
-              <p>场景出现后会自动进入。</p>
+              <h1>Sedang membangun lingkungan</h1>
+              <p>Akan masuk otomatis setelah adegan muncul.</p>
             </div>
             <button className="wb-initial-back" type="button" onClick={handleInitialBootBack}>
-              返回小手机
+              Kembali ke ponsel
             </button>
           </div>
         </div>
@@ -329,11 +329,11 @@ export default function WorldBuilder() {
                   ? <img src={card.avatar} alt="" />
                   : <span>{(card?.name || "?").slice(0, 1)}</span>}
               </div>
-              <div className="wb-avatar-card-name">{card?.name || "未知角色"}</div>
+              <div className="wb-avatar-card-name">{card?.name || "peran yang tidak diketahui"}</div>
               <p className="wb-avatar-card-brief">
-                {card ? (card.briefPersona?.trim() || card.personality?.trim() || "还没有简介，可在角色档案里生成简量人设。") : "该角色档案已不存在。"}
+                {card ? (card.briefPersona?.trim() || card.personality?.trim() || "Belum ada bio, dapat dibuat di profil karakter.") : "Profil karakter tersebut sudah tidak ada."}
               </p>
-              <button className="wb-topbar-btn" onClick={() => setAvatarCardId(null)}>关闭</button>
+              <button className="wb-topbar-btn" onClick={() => setAvatarCardId(null)}>penutup</button>
             </div>
           </div>
         );

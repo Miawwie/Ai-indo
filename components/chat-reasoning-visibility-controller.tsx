@@ -125,10 +125,10 @@ function ensureSettingsControl(menu: HTMLElement, wrapper: HTMLElement, sessionI
   labels.className = "menu-label-group";
   const label = document.createElement("span");
   label.className = "menu-label";
-  label.textContent = "隐藏思维链";
+  label.textContent = "Sembunyikan Rantai Pemikiran";
   const desc = document.createElement("span");
   desc.className = "menu-desc";
-  desc.textContent = "开启后完全隐藏思维链入口";
+  desc.textContent = "Sembunyikan sepenuhnya pintu masuk rantai pemikiran saat diaktifkan";
   labels.append(label, desc);
 
   const right = document.createElement("div");

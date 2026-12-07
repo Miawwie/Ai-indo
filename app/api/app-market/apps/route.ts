@@ -231,7 +231,7 @@ function normalizeMarketItem(raw: unknown): CustomAppMarketItem | null {
     packageSize: clampCount(record.package_size ?? record.packageSize),
     authorId: cleanText(record.author_id ?? record.authorId, 160) || "anonymous",
     // 对外只暴露 manifest 里作者自己填的署名;author_name 列存的是账号名,直接透出会泄露登录账号
-    authorName: manifest.author || "匿名作者",
+    authorName: manifest.author || "Penulis anonim",
     authorAvatar: cleanText(record.author_avatar ?? record.authorAvatar, 2000) || undefined,
     reviewStatus: normalizeReviewStatus(record.review_status ?? record.reviewStatus),
     installCount: clampCount(record.install_count ?? record.installCount),
@@ -248,7 +248,7 @@ function isMissingTableError(message: string): boolean {
 
 function mapSupabaseError(message: string): string {
   if (isMissingTableError(message)) {
-    return "自定义 APP 市场表尚未创建：请先在 Supabase SQL Editor 执行 docs/custom-app-market-supabase.sql。";
+    return "Tabel pasar APP kustom belum dibuat: silakan jalankan docs/custom-app-market-supabase.sql di Supabase SQL Editor terlebih dahulu.";
   }
   return message;
 }
@@ -268,7 +268,7 @@ function requireAppMarketAdminKey(request: Request): boolean {
 }
 
 function unauthorizedAdmin() {
-  return NextResponse.json({ ok: false, error: "管理密钥不正确（需配置 APP_MARKET_ADMIN_KEY 或 VERIFY_ADMIN_KEY）。" }, { status: 401 });
+  return NextResponse.json({ ok: false, error: "Kunci pengelolaan salah (memerlukan konfigurasi APP_MARKET_ADMIN_KEY atau VERIFY_ADMIN_KEY)." }, { status: 401 });
 }
 
 function isAppMarketReviewEnabled(): boolean {
@@ -276,7 +276,7 @@ function isAppMarketReviewEnabled(): boolean {
 }
 
 function reviewDisabled() {
-  return NextResponse.json({ ok: false, error: "应用市场审核功能当前关闭。" }, { status: 403 });
+  return NextResponse.json({ ok: false, error: "Fungsi peninjauan Pasar Aplikasi saat ini ditutup." }, { status: 403 });
 }
 
 function hasOwn(input: Record<string, unknown>, key: string): boolean {
@@ -333,7 +333,7 @@ async function buildPayload(
       ? clampCount(input.packageSize ?? input.package_size)
       : existing?.packageSize ?? 0,
     author_id: account.id,
-    author_name: account.displayName || "匿名作者",
+    author_name: account.displayName || "Penulis anonim",
     author_avatar: existing?.authorAvatar ?? "",
     review_status: isAppMarketReviewEnabled() ? "pending" : "approved",
     updated_at: now,
@@ -377,22 +377,22 @@ async function validateMarketConflicts(payload: Record<string, unknown>, exclude
     const itemId = cleanId(item.id);
     if (excludeId && itemId === excludeId) continue;
     if (itemId && itemId === cleanId(payload.id)) {
-      return "该 APP 内部 ID 已被使用，请重新提交。";
+      return "ID internal APP telah digunakan, silakan kirim ulang.";
     }
     if (cleanId(item.app_id) && cleanId(item.app_id) === cleanId(payload.app_id)) {
-      return "该 APP 内部 ID 已被使用，请重新提交。";
+      return "ID internal APP telah digunakan, silakan kirim ulang.";
     }
     if (name && normalizeConflictName(item.name) === name) {
-      return `已存在同名 APP「${cleanText(item.name, 60)}」，请换一个应用名称。`;
+      return `APP dengan nama yang sama sudah ada ${cleanText(item.name, 60)} ”, silakan ganti nama aplikasinya.`;
     }
     if (packageHash && cleanText(item.package_hash, 80) === packageHash) {
-      return `该应用包与已上架的「${cleanText(item.name, 60) || "未命名 APP"}」内容完全相同，请勿重复上传或搬运他人作品。`;
+      return `Paket aplikasi ini sama dengan " ${cleanText(item.name, 60) || "APLIKASI Tanpa Nama"} “Isinya sama persis. Mohon untuk tidak mengunggah ulang atau memindahkan karya orang lain.`;
     }
     if (primaryTags.size > 0) {
       const existingTags = getManifestPrimaryTags(item.manifest);
       const overlap = existingTags.find(tag => primaryTags.has(tag));
       if (overlap) {
-        return `主标签「${overlap}」已被 APP「${cleanText(item.name, 60) || "未命名 APP"}」使用，请更换新的英文主标签。`;
+        return `Label utama" ${overlap} "Telah menjadi APLIKASI" ${cleanText(item.name, 60) || "APLIKASI Tanpa Nama"} ” gunakan, harap ubah label utama bahasa Inggris yang baru.`;
       }
     }
   }
@@ -437,9 +437,9 @@ export async function GET(request: Request) {
       );
       if (!result.ok) return NextResponse.json({ ok: false, error: mapSupabaseError(result.error) }, { status: result.status });
       const app = normalizeMarketItem(result.data[0]);
-      if (!app) return NextResponse.json({ ok: false, error: "没有找到应用。" }, { status: 404 });
+      if (!app) return NextResponse.json({ ok: false, error: "Tidak ada aplikasi yang ditemukan." }, { status: 404 });
       if (app.reviewStatus !== "approved" && app.authorId !== account?.id) {
-        return NextResponse.json({ ok: false, error: "应用尚未通过审核。" }, { status: 403 });
+        return NextResponse.json({ ok: false, error: "Aplikasi ini belum ditinjau." }, { status: 403 });
       }
       return NextResponse.json({ ok: true, app: withIconRef(stripPackageLinkForViewer(app, account?.id)) });
     }
@@ -478,12 +478,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const account = await getCurrentAccount(request);
-    if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+    if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
     if (record.validateOnly === true || record.action === "validate") {
       const payload = buildConflictCheckPayload(record);
-      if (!cleanText(payload.name, 60)) return NextResponse.json({ ok: false, error: "请先填写 APP 名称。" }, { status: 400 });
+      if (!cleanText(payload.name, 60)) return NextResponse.json({ ok: false, error: "Silakan isi nama APLIKASI terlebih dahulu." }, { status: 400 });
       const conflict = await validateMarketConflicts(payload);
       if (conflict) return NextResponse.json({ ok: false, error: conflict }, { status: 409 });
       return NextResponse.json({ ok: true });
@@ -522,7 +522,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const account = await getCurrentAccount(request);
-    if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+    if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     const body = await request.json();
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
     const id = cleanId(record.id);
@@ -532,7 +532,7 @@ export async function PUT(request: Request) {
     );
     if (!existingResult.ok) return NextResponse.json({ ok: false, error: mapSupabaseError(existingResult.error) }, { status: existingResult.status });
     const existing = normalizeMarketItem(existingResult.data[0]);
-    if (!existing) return NextResponse.json({ ok: false, error: "没有找到可修改的已发布应用。" }, { status: 404 });
+    if (!existing) return NextResponse.json({ ok: false, error: "Tidak ditemukan aplikasi yang dipublikasikan untuk diedit." }, { status: 404 });
     if (record.validateOnly === true || record.action === "validate") {
       const payload = buildConflictCheckPayload(record, existing);
       const conflict = await validateMarketConflicts(payload, existing.id);
@@ -564,7 +564,7 @@ export async function PUT(request: Request) {
     }
     if (!result.ok) return NextResponse.json({ ok: false, error: mapSupabaseError(result.error) }, { status: result.status });
     const app = normalizeMarketItem(result.data[0]);
-    if (!app) return NextResponse.json({ ok: false, error: "没有找到可修改的已发布应用。" }, { status: 404 });
+    if (!app) return NextResponse.json({ ok: false, error: "Tidak ditemukan aplikasi yang dipublikasikan untuk diedit." }, { status: 404 });
     return NextResponse.json({ ok: true, app: withIconRef(app) });
   } catch (err) {
     return NextResponse.json({ ok: false, error: formatSupabaseRestError(err) }, { status: getSupabaseServerConfig() ? 400 : 503 });
@@ -591,7 +591,7 @@ export async function PATCH(request: Request) {
       );
       if (!result.ok) return NextResponse.json({ ok: false, error: mapSupabaseError(result.error) }, { status: result.status });
       const app = normalizeMarketItem(result.data[0]);
-      if (!app) return NextResponse.json({ ok: false, error: "没有找到应用。" }, { status: 404 });
+      if (!app) return NextResponse.json({ ok: false, error: "Tidak ada aplikasi yang ditemukan." }, { status: 404 });
       return NextResponse.json({ ok: true, app: withIconRef(app) });
     }
 
@@ -621,7 +621,7 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const account = await getCurrentAccount(request);
-    if (!account) return NextResponse.json({ ok: false, error: "请先登录账号。" }, { status: 401 });
+    if (!account) return NextResponse.json({ ok: false, error: "Silakan masuk ke akun Anda terlebih dahulu." }, { status: 401 });
     const body = await request.json().catch(() => ({}));
     const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
     const id = cleanId(record.id);
@@ -636,7 +636,7 @@ export async function DELETE(request: Request) {
     );
     if (!result.ok) return NextResponse.json({ ok: false, error: mapSupabaseError(result.error) }, { status: result.status });
     if (!Array.isArray(result.data) || result.data.length === 0) {
-      return NextResponse.json({ ok: false, error: "没有找到可删除的已发布应用。" }, { status: 404 });
+      return NextResponse.json({ ok: false, error: "Tidak ditemukan aplikasi yang dipublikasikan untuk dihapus." }, { status: 404 });
     }
     return NextResponse.json({ ok: true, id });
   } catch (err) {

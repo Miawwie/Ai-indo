@@ -12,11 +12,11 @@ export async function POST(request: Request) {
   try {
     const supabase = getSupabaseServerConfig();
     if (!supabase) {
-      return NextResponse.json({ ok: false, error: "Supabase 环境变量未配置。" }, { status: 503 });
+      return NextResponse.json({ ok: false, error: "Variabel lingkungan Supabase tidak dikonfigurasi." }, { status: 503 });
     }
     const account = await getCurrentAccount(request);
     if (!account) {
-      return NextResponse.json({ ok: false, error: "未登录。" }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Tidak masuk." }, { status: 401 });
     }
     const body = await request.json().catch(() => ({})) as {
       snapshots?: { ruleId?: unknown; payload?: unknown }[];

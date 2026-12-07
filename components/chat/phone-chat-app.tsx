@@ -146,7 +146,7 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
             notifyMascotPageContext({
                 page: "chat",
                 mode: "chatting",
-                label: `聊天 · ${(activeSession as Record<string, unknown>).alias as string || char?.name || "对话"}`,
+                label: `mengobrol · ${(activeSession as Record<string, unknown>).alias as string || char?.name || "dialog"}`,
                 fields: { sessionId: activeSession.id, contactId: activeSession.contactId },
             });
         }
@@ -158,7 +158,7 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
         notifyMascotPageContext({
             page: "chat",
             mode: "chatting",
-            label: `聊天 · ${getMascotSettingsSnapshot().nickname || "AI助手"}`,
+            label: `mengobrol · ${getMascotSettingsSnapshot().nickname || "asisten AI"}`,
             fields: { sessionId: "mascot", contactId: "mascot" },
         });
     }, [activeMascot]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -273,28 +273,28 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
                     onClick={() => setActiveTab("messages")}
                 >
                     <MessageCircleIcon active={activeTab === "messages"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "messages" ? undefined : "var(--c-text)" }}>消息</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "messages" ? undefined : "var(--c-text)" }}>informasi</span>
                 </button>
                 <button
                     className={`chat-tab ${activeTab === "contacts" ? "chat-tab-active" : ""}`}
                     onClick={() => setActiveTab("contacts")}
                 >
                     <UsersIcon active={activeTab === "contacts"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "contacts" ? undefined : "var(--c-text)" }}>联系人</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "contacts" ? undefined : "var(--c-text)" }}>Kontak person</span>
                 </button>
                 <button
                     className={`chat-tab ${activeTab === "feeds" ? "chat-tab-active" : ""}`}
                     onClick={() => setActiveTab("feeds")}
                 >
                     <CompassIcon active={activeTab === "feeds"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "feeds" ? undefined : "var(--c-text)" }}>动态</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "feeds" ? undefined : "var(--c-text)" }}>dinamis</span>
                 </button>
                 <button
                     className={`chat-tab ${activeTab === "me" ? "chat-tab-active" : ""}`}
                     onClick={() => setActiveTab("me")}
                 >
                     <MeIcon active={activeTab === "me"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "me" ? undefined : "var(--c-text)" }}>主页</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "me" ? undefined : "var(--c-text)" }}>Halaman beranda</span>
                 </button>
             </nav>
 

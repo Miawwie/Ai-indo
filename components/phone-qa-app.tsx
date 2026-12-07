@@ -86,19 +86,19 @@ type PhoneQaAppProps = {
 };
 
 const SUGGESTIONS = [
-  "怎么添加我的 API？",
-  "聊天没有回复怎么排查？",
-  "怎么部署到 Netlify / Vercel？",
-  "数据存在哪里，怎么备份？",
-  "帮我写个小游戏装到本机",
+  "Bagaimana cara menambahkan API saya?",
+  "Bagaimana cara memecahkan masalah jika obrolan tidak ada balasan?",
+  "Bagaimana cara menerapkan ke Netlify / Vercel?",
+  "Di mana data disimpan dan bagaimana cara mencadangkannya?",
+  "Bantu saya menulis game kecil untuk dipasang di perangkat ini",
 ];
 
 function formatRelativeTime(ts: number): string {
   const diff = Date.now() - ts;
-  if (diff < 60_000) return "刚刚";
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} 分钟前`;
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} 小时前`;
-  return `${Math.floor(diff / 86_400_000)} 天前`;
+  if (diff < 60_000) return "hanya";
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} menit yang lalu`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} jam yang lalu`;
+  return `${Math.floor(diff / 86_400_000)} hari yang lalu`;
 }
 
 // ── 代码块（语言标签 + 一键复制）─────────────────────
@@ -122,7 +122,7 @@ function QaCodeBlock({ className, children }: { className?: string; children?: R
     <div className="qa-codeblock">
       <div className="qa-codeblock-head">
         <span className="qa-codeblock-lang">{language || "code"}</span>
-        <button type="button" className="qa-codeblock-copy" onClick={handleCopy} aria-label="复制代码">
+        <button type="button" className="qa-codeblock-copy" onClick={handleCopy} aria-label="Salin kode">
           {copied ? <Check size={13} /> : <Copy size={13} />}
         </button>
       </div>
@@ -177,9 +177,9 @@ function QaCommitCard({ msg }: { msg: QaMsg }) {
     <div className={`qa-commit-card status-${status}`}>
       <div className="qa-commit-head">
         <span className="qa-commit-title">
-          {status === "applied" ? "已提交" : status === "reverted" ? "已撤销" : status === "canceled" ? "已取消" : "修改提案"}
+          {status === "applied" ? "Telah dikirimkan" : status === "reverted" ? "Telah dibatalkan" : status === "canceled" ? "Dibatalkan" : "Ubah usulan"}
         </span>
-        <span className="qa-commit-branch">{proposal.branch || "默认分支"} · {files.length + (proposal.deletes?.length ?? 0)} 个文件</span>
+        <span className="qa-commit-branch">{proposal.branch || "Cabang default"} · {files.length + (proposal.deletes?.length ?? 0)} file</span>
       </div>
       <div className="qa-commit-msg">{proposal.message}</div>
       <ul className="qa-commit-files">
@@ -187,34 +187,34 @@ function QaCommitCard({ msg }: { msg: QaMsg }) {
           <li key={f.path}>{f.path}</li>
         ))}
         {(proposal.deletes ?? []).map((path) => (
-          <li key={`del-${path}`} className="qa-commit-file-delete">− {path}（删除）</li>
+          <li key={`del-${path}`} className="qa-commit-file-delete">− {path}{" "}(Hapus)</li>
         ))}
       </ul>
       {error && <div className="qa-commit-error">{error}</div>}
       {status === "pending" && (
         <div className="qa-commit-actions">
           <button type="button" className="qa-commit-btn is-primary" onClick={apply} disabled={busy}>
-            {busy ? <Loader2 size={13} className="qa-spin" /> : "应用"}
+            {busy ? <Loader2 size={13} className="qa-spin" /> : "aplikasi"}
           </button>
           <button type="button" className="qa-commit-btn" onClick={() => cancelQaCommit(msg.id)} disabled={busy}>
-            取消
+            Batal
           </button>
         </div>
       )}
       {(status === "applying" || status === "reverting") && (
         <div className="qa-commit-actions">
           <span className="qa-commit-progress">
-            <Loader2 size={13} className="qa-spin" /> {status === "applying" ? "提交中…" : "撤销中…"}
+            <Loader2 size={13} className="qa-spin" /> {status === "applying" ? "Mengirimkan…" : "Sedang membatalkan..."}
           </span>
         </div>
       )}
       {status === "applied" && result && (
         <div className="qa-commit-actions">
           <a className="qa-commit-link" href={result.htmlUrl} target="_blank" rel="noreferrer noopener">
-            查看 commit {result.sha.slice(0, 7)}
+            Lihat commit {result.sha.slice(0, 7)}
           </a>
           <button type="button" className="qa-commit-btn is-danger" onClick={revert} disabled={busy}>
-            撤销
+            Batalkan
           </button>
         </div>
       )}
@@ -230,7 +230,7 @@ function QaToolRow({ tool }: { tool: QaToolStatus }) {
   // 「电脑文件 op=send」的结果里带文件卡标记：卡片常显，标记从结果文本中剥离
   const { text: resultText, file } = parseQaFileMarker(tool.result || "");
   const hasDetail = Boolean(tool.detail || resultText);
-  const summary = tool.running ? `正在${tool.name}…` : tool.success === false ? `${tool.name}失败` : tool.name;
+  const summary = tool.running ? `Sedang ${tool.name}…` : tool.success === false ? `${tool.name} Gagal` : tool.name;
   return (
     <div className={`qa-tool-row ${tool.running ? "is-running" : tool.success === false ? "is-fail" : "is-done"}`}>
       <button
@@ -250,13 +250,13 @@ function QaToolRow({ tool }: { tool: QaToolStatus }) {
         <div className="qa-tool-row-body">
           {tool.detail && (
             <>
-              <div className="qa-tool-row-label">参数</div>
+              <div className="qa-tool-row-label">Parameter</div>
               <pre className="qa-tool-row-pre">{tool.detail}</pre>
             </>
           )}
           {resultText && (
             <>
-              <div className="qa-tool-row-label">结果</div>
+              <div className="qa-tool-row-label">Hasil</div>
               <pre className="qa-tool-row-pre">{resultText}</pre>
             </>
           )}
@@ -313,10 +313,10 @@ const QaMessageItem = memo(function QaMessageItem({
       {node}
       {showActions && (
         <div className="qa-msg-actions" data-role={msg.role}>
-          <button type="button" className="qa-msg-action" aria-label="复制原始内容" title="复制" onClick={() => onCopy(msg.content)}>
+          <button type="button" className="qa-msg-action" aria-label="Salin konten asli" title="menyalin" onClick={() => onCopy(msg.content)}>
             <Copy size={14} strokeWidth={2} />
           </button>
-          <button type="button" className="qa-msg-action" aria-label="修改原始内容" title="修改" onClick={() => onEdit(msg)}>
+          <button type="button" className="qa-msg-action" aria-label="Ubah konten asli" title="Ubah" onClick={() => onEdit(msg)}>
             <Pencil size={14} strokeWidth={2} />
           </button>
         </div>
@@ -349,7 +349,7 @@ const QaMessageItem = memo(function QaMessageItem({
           {msg.images && msg.images.length > 0 && (
             <div className="qa-msg-images">
               {msg.images.map((url, i) => (
-                <button key={i} type="button" className="qa-msg-image" onClick={() => onViewImage(url)} aria-label="查看图片">
+                <button key={i} type="button" className="qa-msg-image" onClick={() => onViewImage(url)} aria-label="Lihat gambar">
                   <img src={url} alt="" />
                 </button>
               ))}
@@ -401,7 +401,7 @@ const QaMessageItem = memo(function QaMessageItem({
             </div>
           )}
           {thinkingOnly ? (
-            <div className="qa-thinking">{msg.toolDrafting ? "正在编写工具调用…" : msg.reasoning ? "正在思考…" : "正在生成…"}</div>
+            <div className="qa-thinking">{msg.toolDrafting ? "Sedang menulis pemanggilan alat…" : msg.reasoning ? "Sedang berpikir…" : "Sedang menghasilkan…"}</div>
           ) : isStreaming ? (
             <div className="qa-markdown">
               <QaStreamingText text={msg.content} />
@@ -414,16 +414,16 @@ const QaMessageItem = memo(function QaMessageItem({
         </>
       )}
       {isStreaming && msg.toolDrafting && !thinkingOnly && (
-        <div className="qa-thinking qa-tool-drafting">正在编写工具调用…</div>
+        <div className="qa-thinking qa-tool-drafting">Sedang menulis pemanggilan alat…</div>
       )}
       {msg.streamNote && <div className="qa-msg-note">{msg.streamNote}</div>}
       {msg.pendingCommit && <QaCommitCard msg={msg} />}
-      {msg.aborted && <div className="qa-msg-note">已停止生成</div>}
+      {msg.aborted && <div className="qa-msg-note">Pembuatan dihentikan</div>}
       {msg.error && (
         <div className="qa-msg-error">
           <div className="qa-msg-error-text">{msg.error}</div>
           <button type="button" className="qa-retry-btn" onClick={() => onRetry(msg.id)}>
-            重试
+            Coba lagi
           </button>
         </div>
       )}
@@ -463,13 +463,13 @@ function QaSessionDrawer({
   return (
     <aside className="qa-drawer">
       <div className="qa-drawer-head">
-        <span className="qa-drawer-title">对话记录</span>
+        <span className="qa-drawer-title">Riwayat percakapan</span>
       </div>
       <div
         className="qa-drawer-list hide-scrollbar"
         onClick={() => { if (menuOpenId) setMenuOpenId(null); }}
       >
-        {sortedSessions.length === 0 && <div className="qa-drawer-empty">还没有对话</div>}
+        {sortedSessions.length === 0 && <div className="qa-drawer-empty">Belum ada percakapan</div>}
         {sortedSessions.map((session) => (
           <div
             key={session.id}
@@ -478,7 +478,7 @@ function QaSessionDrawer({
           >
             <div className="qa-drawer-item-main">
               <span className="qa-drawer-item-title">
-                {session.isPinned && <Pin size={12} className="qa-drawer-pin-mark" aria-label="已置顶" />}
+                {session.isPinned && <Pin size={12} className="qa-drawer-pin-mark" aria-label="Disematkan" />}
                 {session.title}
               </span>
               <span className="qa-drawer-item-time">{formatRelativeTime(session.updatedAt)}</span>
@@ -486,7 +486,7 @@ function QaSessionDrawer({
             <button
               type="button"
               className="qa-icon-btn qa-drawer-item-more"
-              aria-label="更多操作"
+              aria-label="Lebih banyak tindakan"
               aria-expanded={menuOpenId === session.id}
               onClick={(e) => {
                 e.stopPropagation();
@@ -509,7 +509,7 @@ function QaSessionDrawer({
                   }}
                 >
                   {session.isPinned ? <PinOff size={14} /> : <Pin size={14} />}
-                  {session.isPinned ? "取消置顶" : "置顶"}
+                  {session.isPinned ? "Batal sematkan" : "Sematkan"}
                 </button>
                 <button
                   type="button"
@@ -521,7 +521,7 @@ function QaSessionDrawer({
                     setMenuOpenId(null);
                   }}
                 >
-                  <Pencil size={14} /> 重命名
+                  <Pencil size={14} /> Ubah nama
                 </button>
                 <button
                   type="button"
@@ -533,7 +533,7 @@ function QaSessionDrawer({
                     setMenuOpenId(null);
                   }}
                 >
-                  <Trash2 size={14} /> 删除
+                  <Trash2 size={14} /> Hapus
                 </button>
               </div>
             )}
@@ -543,11 +543,11 @@ function QaSessionDrawer({
       <div className="qa-drawer-foot">
         <button type="button" className="qa-drawer-new qa-drawer-settings" onClick={onOpenSettings}>
           <Wrench size={15} strokeWidth={2} />
-          <span>工坊配置</span>
+          <span>Konfigurasi workshop</span>
         </button>
         <button type="button" className="qa-drawer-new" onClick={onCreate}>
           <Plus size={16} strokeWidth={2} />
-          <span>新对话</span>
+          <span>Percakapan baru</span>
         </button>
       </div>
     </aside>
@@ -570,23 +570,23 @@ function QaSettingsSheet({ onClose, onNotice }: { onClose: () => void; onNotice?
   const save = () => {
     const parsed = Number(budget);
     if (!Number.isFinite(parsed) || parsed < QA_CONTEXT_BUDGET_MIN || parsed > QA_CONTEXT_BUDGET_MAX) {
-      onNotice?.(`预算需为 ${QA_CONTEXT_BUDGET_MIN.toLocaleString()} - ${QA_CONTEXT_BUDGET_MAX.toLocaleString()} 之间的数字。`);
+      onNotice?.(`Anggaran harus berupa angka antara ${QA_CONTEXT_BUDGET_MIN.toLocaleString()} - ${QA_CONTEXT_BUDGET_MAX.toLocaleString()} dan`);
       return;
     }
     const parsedPage = Number(pageChars);
     if (!Number.isFinite(parsedPage) || parsedPage < QA_PAGE_CHARS_MIN || parsedPage > QA_PAGE_CHARS_MAX) {
-      onNotice?.(`单页字符数需为 ${QA_PAGE_CHARS_MIN.toLocaleString()} - ${QA_PAGE_CHARS_MAX.toLocaleString()} 之间的数字。`);
+      onNotice?.(`Karakter per halaman harus berupa ${QA_PAGE_CHARS_MIN.toLocaleString()} - ${QA_PAGE_CHARS_MAX.toLocaleString()} dan`);
       return;
     }
     const parsedRounds = Number(maxRounds);
     if (!Number.isFinite(parsedRounds) || parsedRounds < QA_MAX_ROUNDS_MIN || parsedRounds > QA_MAX_ROUNDS_MAX) {
-      onNotice?.(`工具调用上限需为 ${QA_MAX_ROUNDS_MIN} - ${QA_MAX_ROUNDS_MAX} 之间的数字。`);
+      onNotice?.(`Batas pemanggilan alat harus berupa ${QA_MAX_ROUNDS_MIN} - ${QA_MAX_ROUNDS_MAX} dan`);
       return;
     }
     const trimmedTokens = maxOutTokens.trim();
     const parsedTokens = trimmedTokens ? Number(trimmedTokens) : null;
     if (parsedTokens != null && (!Number.isFinite(parsedTokens) || parsedTokens < QA_MAX_OUTPUT_TOKENS_MIN || parsedTokens > QA_MAX_OUTPUT_TOKENS_MAX)) {
-      onNotice?.(`单次最大输出 token 需留空或为 ${QA_MAX_OUTPUT_TOKENS_MIN.toLocaleString()} - ${QA_MAX_OUTPUT_TOKENS_MAX.toLocaleString()} 之间的数字。`);
+      onNotice?.(`Token maksimum per output harus dikosongkan atau berupa ${QA_MAX_OUTPUT_TOKENS_MIN.toLocaleString()} - ${QA_MAX_OUTPUT_TOKENS_MAX.toLocaleString()} dan`);
       return;
     }
     setQaContextBudgetChars(parsed);
@@ -594,7 +594,7 @@ function QaSettingsSheet({ onClose, onNotice }: { onClose: () => void; onNotice?
     setQaMaxRounds(parsedRounds);
     // 留空 = 显式不传 max_tokens（0 哨兵），与"没设置用默认值"区分开
     setQaMaxOutputTokens(trimmedTokens ? parsedTokens : 0);
-    onNotice?.("已保存工坊配置。");
+    onNotice?.("Konfigurasi workshop disimpan.");
     onClose();
   };
 
@@ -607,15 +607,15 @@ function QaSettingsSheet({ onClose, onNotice }: { onClose: () => void; onNotice?
     setPageChars(String(QA_DEFAULT_PAGE_CHARS));
     setMaxRounds(String(QA_DEFAULT_MAX_ROUNDS));
     setMaxOutTokens(String(QA_DEFAULT_MAX_OUTPUT_TOKENS));
-    onNotice?.("已恢复默认配置。");
+    onNotice?.("Konfigurasi default dipulihkan.");
   };
 
   return (
     <div className="qa-devnotice-backdrop" onClick={onClose}>
-      <div className="qa-devnotice" role="dialog" aria-label="工坊配置" onClick={(e) => e.stopPropagation()}>
-        <div className="qa-devnotice-title">工坊配置</div>
+      <div className="qa-devnotice" role="dialog" aria-label="Konfigurasi workshop" onClick={(e) => e.stopPropagation()}>
+        <div className="qa-devnotice-title">Konfigurasi workshop</div>
         <label className="qa-settings-field">
-          <span>上下文预算（字符）</span>
+          <span>Anggaran konteks (karakter)</span>
           <input
             type="number"
             inputMode="numeric"
@@ -627,11 +627,11 @@ function QaSettingsSheet({ onClose, onNotice }: { onClose: () => void; onNotice?
           />
         </label>
         <div className="qa-settings-hint">
-          上下文满 100% 时自动压缩成摘要并重新累计。中文约 1 字符 ≈ 1 token；默认 {QA_DEFAULT_CONTEXT_BUDGET_CHARS.toLocaleString()}，小上下文（32k）模型建议 30000–50000。
+          Secara otomatis dikompresi menjadi ringkasan dan dihitung ulang saat konteks mencapai 100%. Bahasa Mandarin sekitar 1 karakter ≈ 1 token; default {QA_DEFAULT_CONTEXT_BUDGET_CHARS.toLocaleString()}{" "}, untuk model konteks kecil (32k) disarankan 30000–50000.
         </div>
-        <div className="qa-settings-hint">当前会话已用 {usedChars.toLocaleString()} 字符（约 {pct}%）。</div>
+        <div className="qa-settings-hint">Sesi saat ini telah menggunakan {usedChars.toLocaleString()} karakter (sekitar {pct}%）。</div>
         <label className="qa-settings-field">
-          <span>单页读取字符数</span>
+          <span>Jumlah karakter baca per halaman</span>
           <input
             type="number"
             inputMode="numeric"
@@ -643,10 +643,10 @@ function QaSettingsSheet({ onClose, onNotice }: { onClose: () => void; onNotice?
           />
         </label>
         <div className="qa-settings-hint">
-          小坊翻页读答疑文档 / 本机内容 / 仓库源码时，每页返回的字符数。默认 {QA_DEFAULT_PAGE_CHARS.toLocaleString()}；调大读得快但更占上下文，小上下文模型建议调小。
+          Jumlah karakter yang dikembalikan per halaman saat Xiaofang membaca dokumen Tanya Jawab / konten lokal / kode sumber repositori. Default {QA_DEFAULT_PAGE_CHARS.toLocaleString()}{" "}; memperbesar membuat pembacaan lebih cepat tetapi lebih banyak menggunakan konteks, untuk model konteks kecil disarankan memperkecil.
         </div>
         <label className="qa-settings-field">
-          <span>单轮工具调用上限（次）</span>
+          <span>Batas pemanggilan alat per putaran (kali)</span>
           <input
             type="number"
             inputMode="numeric"
@@ -658,27 +658,27 @@ function QaSettingsSheet({ onClose, onNotice }: { onClose: () => void; onNotice?
           />
         </label>
         <div className="qa-settings-hint">
-          一次提问里小坊最多连续执行多少轮工具，用完会提示「回复继续」。默认 {QA_DEFAULT_MAX_ROUNDS}；复杂任务（写游戏、改代码）可调大，想控制 token 消耗可调小。
+          Batas maksimum Xiaofang menjalankan putaran alat secara terus-menerus dalam satu pertanyaan, akan muncul prompt "Balas untuk melanjutkan" jika habis. Default {QA_DEFAULT_MAX_ROUNDS}{" "}; tugas kompleks (menulis game, mengubah kode) dapat diperbesar, ingin mengontrol konsumsi token dapat diperkecil.
         </div>
         <label className="qa-settings-field">
-          <span>单次最大输出 token</span>
+          <span>Token maksimum per output</span>
           <input
             type="number"
             inputMode="numeric"
             min={QA_MAX_OUTPUT_TOKENS_MIN}
             max={QA_MAX_OUTPUT_TOKENS_MAX}
             step={1000}
-            placeholder="留空 = 不传"
+            placeholder="Kosong = tidak dikirim"
             value={maxOutTokens}
             onChange={(e) => setMaxOutTokens(e.target.value)}
           />
         </label>
         <div className="qa-settings-hint">
-          输出长度护栏：每次请求带 max_tokens，小坊会按该预算分段写大文件，写超被安全截断后自动续接，不再整轮报废。默认 {QA_DEFAULT_MAX_OUTPUT_TOKENS.toLocaleString()}；留空 = 不传该参数（部分模型/中转不支持 max_tokens 时请留空）。
+          Pengaman panjang output: membawa max_tokens setiap permintaan, Xiaofang akan menulis file besar secara bertahap sesuai anggaran tersebut, secara otomatis dilanjutkan setelah terpotong aman jika melebihi, tidak lagi membatalkan seluruh putaran. Default {QA_DEFAULT_MAX_OUTPUT_TOKENS.toLocaleString()}{" "}; kosongkan = tidak mengirim parameter tersebut (kosongkan jika beberapa model/forwarder tidak mendukung max_tokens).
         </div>
         <div className="qa-devnotice-actions is-row">
-          <button type="button" className="qa-devnotice-btn" onClick={reset}>恢复默认</button>
-          <button type="button" className="qa-devnotice-btn is-primary" onClick={save}>保存</button>
+          <button type="button" className="qa-devnotice-btn" onClick={reset}>Kembalikan default</button>
+          <button type="button" className="qa-devnotice-btn is-primary" onClick={save}>Simpan</button>
         </div>
       </div>
     </div>
@@ -707,7 +707,7 @@ function QaRepoSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
 
   const handleVerify = useCallback(async () => {
     if (!owner.trim() || !repo.trim()) {
-      setResult({ ok: false, error: "请填写 owner 和 repo。" });
+      setResult({ ok: false, error: "Harap isi owner dan repo." });
       return;
     }
     setChecking(true);
@@ -735,55 +735,55 @@ function QaRepoSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
       <div className="qa-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="qa-sheet-head">
           <span className="qa-sheet-title">
-            <Github size={16} /> 连接 GitHub 仓库
+            <Github size={16} /> Hubungkan repositori GitHub
           </span>
-          <button type="button" className="qa-icon-btn" onClick={onClose} aria-label="关闭">
+          <button type="button" className="qa-icon-btn" onClick={onClose} aria-label="penutup">
             <X size={16} />
           </button>
         </div>
         <div className="qa-sheet-body hide-scrollbar">
           <p className="qa-sheet-note">
-            连接后可以让工坊查阅这个仓库的代码来回答问题。配置只保存在你的浏览器本地，不会上传。公开仓库可不填 PAT。
+            Setelah terhubung, workshop dapat merujuk pada kode repositori ini untuk menjawab pertanyaan. Konfigurasi hanya disimpan di browser lokal Anda dan tidak akan diunggah. Repositori publik tidak perlu mengisi PAT.
           </p>
           <label className="qa-field">
-            <span className="qa-field-label">Owner（用户名 / 组织）</span>
-            <input className="qa-input" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="例：octocat" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+            <span className="qa-field-label">Owner (Nama Pengguna / Organisasi)</span>
+            <input className="qa-input" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Contoh: octocat" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
           </label>
           <label className="qa-field">
-            <span className="qa-field-label">Repo（仓库名）</span>
-            <input className="qa-input" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="例：hello-world" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+            <span className="qa-field-label">Repo (Nama Repositori)</span>
+            <input className="qa-input" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="Contoh: hello-world" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
           </label>
           <label className="qa-field">
-            <span className="qa-field-label">分支（可选，默认仓库默认分支）</span>
+            <span className="qa-field-label">Cabang (Opsional, default ke cabang utama repo)</span>
             <input className="qa-input" value={branch} onChange={(e) => setBranch(e.target.value)} placeholder="main" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
           </label>
           <label className="qa-field">
-            <span className="qa-field-label">Fine-grained PAT（私有仓库或搜索代码需要）</span>
+            <span className="qa-field-label">Fine-grained PAT (Diperlukan untuk repo privat atau pencarian kode)</span>
             <input className="qa-input" type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="github_pat_…" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             <span className="qa-field-hint">
               GitHub → Settings → Menu 按钮 → Developer settings → Personal access tokens → Fine-grained tokens。创建时 Repository access 记得勾选目标仓库；Permissions 里：Contents——只查代码选 Read-only，要让工坊改代码选 Read and write；要用「创建PR」再加 Pull requests 的 Read and write（Metadata 会自动带上，其余权限都不用勾）。
             </span>
           </label>
           <div className="qa-field">
-            <span className="qa-field-label">改代码时的模式</span>
+            <span className="qa-field-label">Mode saat mengubah kode</span>
             <div className="qa-segment">
               <button type="button" className={`qa-segment-btn ${writeMode === "confirm" ? "is-active" : ""}`} onClick={() => setWriteMode("confirm")}>
-                确认后提交
+                Kirim setelah konfirmasi
               </button>
               <button type="button" className={`qa-segment-btn ${writeMode === "auto" ? "is-active" : ""}`} onClick={() => setWriteMode("auto")}>
-                全自动
+                Otomatis penuh
               </button>
             </div>
             <span className="qa-field-hint">
               {writeMode === "confirm"
-                ? "工坊改代码前会先展示改动，你点「应用」才真正提交。推荐。"
-                : "工坊说完直接提交推送，不再逐次确认。仍可事后一键撤销。仅在信任后开启。"}
+                ? "Workshop akan menampilkan perubahan terlebih dahulu, klik 'Terapkan' untuk benar-benar mengirim. Disarankan."
+                : "Workshop langsung mengirim dan mendorong setelah selesai, tanpa konfirmasi satu per satu. Masih dapat dibatalkan dengan satu klik nanti. Aktifkan hanya jika dipercaya."}
             </span>
           </div>
           {result && (
             <div className={`qa-verify ${result.ok ? "is-ok" : "is-fail"}`}>
               {result.ok
-                ? `✓ 已连接 ${result.fullName}（${result.private ? "私有" : "公开"}，默认分支 ${result.defaultBranch}）`
+                ? `✓ Terhubung ${result.fullName}（${result.private ? "Privat" : "publik"} , cabang default ${result.defaultBranch}）`
                 : `✗ ${result.error}`}
             </div>
           )}
@@ -791,14 +791,14 @@ function QaRepoSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
         <div className="qa-sheet-actions">
           {existing && (
             <button type="button" className="qa-sheet-btn is-danger" onClick={handleDisconnect}>
-              断开
+              Putus
             </button>
           )}
           <button type="button" className="qa-sheet-btn" onClick={handleVerify} disabled={checking}>
-            {checking ? <Loader2 size={14} className="qa-spin" /> : "验证"}
+            {checking ? <Loader2 size={14} className="qa-spin" /> : "Verifikasi"}
           </button>
           <button type="button" className="qa-sheet-btn is-primary" onClick={handleSave} disabled={!owner.trim() || !repo.trim()}>
-            保存
+            Simpan
           </button>
         </div>
       </div>
@@ -860,11 +860,11 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
   // 清理原生 tool 调用历史（防报错）：与小卷同款——移除上下文里的工具记录与原生元数据
   const handleClearToolHistory = useCallback(() => {
     if (snapshot.isGenerating) {
-      onNotice?.("小坊正在执行，完成后再清理。");
+      onNotice?.("Xiao Fang sedang berjalan, bersihkan setelah selesai.");
       return;
     }
     if (!hasQaToolHistory()) {
-      onNotice?.("没有可清理的工具调用历史。");
+      onNotice?.("Tidak ada riwayat panggilan alat yang perlu dibersihkan.");
       return;
     }
     setClearToolsOpen(true);
@@ -874,8 +874,8 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
     setClearToolsOpen(false);
     const result = clearQaToolHistory();
     onNotice?.(result && result.removed + result.cleaned > 0
-      ? `已清理 ${result.removed} 条工具记录，整理 ${result.cleaned} 条消息。`
-      : "没有可清理的工具调用历史。");
+      ? `Dibersihkan ${result.removed} Catatan alat, terorganisir ${result.cleaned} pesan.`
+      : "Tidak ada riwayat panggilan alat yang perlu dibersihkan.");
   }, [onNotice]);
 
   const toggleWriteMode = useCallback(() => {
@@ -940,7 +940,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
     const setter = target === "edit" ? setEditImages : setPendingImages;
     for (const file of Array.from(files).slice(0, 6)) {
       if (file.size > 4 * 1024 * 1024) {
-        onNotice?.(`「${file.name}」超过 4MB，已跳过。`);
+        onNotice?.(`「${file.name} melebihi 4MB, dilewati.`);
         continue;
       }
       const reader = new FileReader();
@@ -959,12 +959,12 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
     for (const file of Array.from(files).slice(0, QA_TEXT_ATTACHMENTS_MAX_COUNT)) {
       const lowerName = file.name.toLowerCase();
       if (!allowedExtensions.some((extension) => lowerName.endsWith(extension))) {
-        const extension = lowerName.includes(".") ? `.${lowerName.split(".").pop()}` : "无后缀";
-        onNotice?.(`不支持 ${extension} 文件，只能读取纯文本或代码附件。`);
+        const extension = lowerName.includes(".") ? `.${lowerName.split(".").pop()}` : "Tanpa ekstensi";
+        onNotice?.(`Tidak didukung ${extension} file, hanya dapat membaca teks murni atau lampiran kode.`);
         continue;
       }
       if (file.size > QA_TEXT_ATTACHMENT_MAX_BYTES) {
-        onNotice?.(`「${file.name}」超过 1MB，已跳过。`);
+        onNotice?.(`「${file.name} melebihi 1MB, dilewati.`);
         continue;
       }
       const reader = new FileReader();
@@ -975,7 +975,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
           const next = [...current, { name: file.name, content }];
           const totalChars = next.reduce((sum, candidate) => sum + candidate.name.length + candidate.content.length, 0);
           if (totalChars > QA_TEXT_ATTACHMENTS_MAX_CHARS) {
-            onNotice?.(`附件文本合计不能超过 ${Math.floor(QA_TEXT_ATTACHMENTS_MAX_CHARS / 1000)}K 字符。`);
+            onNotice?.(`Total teks lampiran tidak boleh melebihi ${Math.floor(QA_TEXT_ATTACHMENTS_MAX_CHARS / 1000)} K karakter.`);
             return current;
           }
           return next;
@@ -992,8 +992,8 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
 
   const handleCopyMessage = useCallback((content: string) => {
     void navigator.clipboard?.writeText(content).then(
-      () => onNotice?.("已复制原始内容"),
-      () => onNotice?.("复制失败"),
+      () => onNotice?.("Konten asli disalin"),
+      () => onNotice?.("Gagal menyalin"),
     );
   }, [onNotice]);
 
@@ -1027,7 +1027,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
       return;
     }
     setEditingMsg(null);
-    onNotice?.(andResend ? "已修改并重新发送" : "已保存消息内容");
+    onNotice?.(andResend ? "Dimodifikasi dan dikirim ulang" : "Konten pesan disimpan");
   }, [editingMsg, editText, editImages, editFiles, snapshot.activeSessionId, onNotice]);
 
   const editResendBlockReason = editingMsg?.role === "user" && snapshot.activeSessionId
@@ -1067,21 +1067,21 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
       <div className="qa-ambient" aria-hidden />
       <header className="qa-header">
         <div className="qa-header-left">
-          <button type="button" className="qa-icon-btn" onClick={onClose} aria-label="返回">
+          <button type="button" className="qa-icon-btn" onClick={onClose} aria-label="kembali">
             <ChevronLeft size={22} strokeWidth={1.75} />
           </button>
         </div>
         <div className="qa-header-center">
-          <span className="qa-header-title">工坊</span>
-          {repoConnected && <span className="qa-header-sub">已连接仓库</span>}
+          <span className="qa-header-title">Bengkel</span>
+          {repoConnected && <span className="qa-header-sub">Repositori terhubung</span>}
         </div>
         <div className="qa-header-right">
           <button
             type="button"
             className="qa-icon-btn"
             onClick={() => setApiLogOpen(true)}
-            aria-label="调用记录"
-            title="查看工坊的 AI 调用记录"
+            aria-label="Riwayat panggilan"
+            title="Lihat riwayat panggilan AI Workshop"
           >
             <FileCode2 size={17} strokeWidth={1.75} />
           </button>
@@ -1089,12 +1089,12 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
             type="button"
             className="qa-icon-btn"
             onClick={handleClearToolHistory}
-            aria-label="清理原生tool调用历史（防报错）"
-            title="清理原生tool调用历史——防报错"
+            aria-label="Bersihkan riwayat panggilan tool native (mencegah error)"
+            title="Bersihkan riwayat panggilan alat asli - cegah pelaporan kesalahan"
           >
             <BrushCleaning size={17} strokeWidth={1.75} />
           </button>
-          <button type="button" className="qa-icon-btn" onClick={() => setDrawerOpen((v) => !v)} aria-label="对话记录">
+          <button type="button" className="qa-icon-btn" onClick={() => setDrawerOpen((v) => !v)} aria-label="Riwayat percakapan">
             <Menu size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -1108,16 +1108,16 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                 <path d={mdiHammerWrench} fill="currentColor" />
               </svg>
             </div>
-            <div className="qa-welcome-title">有什么问题？</div>
+            <div className="qa-welcome-title">Ada pertanyaan?</div>
             <div className="qa-welcome-sub">
-              我是小坊，工坊的驻场工程师。使用问题、报错排查、部署配置，都可以问我。
+              Saya Xiao Fang, insinyur residen Workshop. Pertanyaan penggunaan, pemecahan masalah, atau konfigurasi deployment, silakan tanyakan kepada saya.{" "}
               <br />
-              我还能动手：写小游戏 / APP / 剧场直接装进本机试玩；连接仓库后我会查源码答疑，填了有写权限的 PAT 还能帮你改代码。
+              {" "}Saya juga bisa bertindak: menulis game mini / APP / teater untuk langsung dimuat dan dicoba di perangkat ini; setelah menghubungkan repo, saya akan memeriksa kode sumber untuk menjawab, dan mengisi PAT dengan izin tulis bahkan dapat membantu Anda mengubah kode.{" "}
               <br />
-              想创作角色、世界书或美化桌面，找桌面上的小卷更合适。
+              {" "}Jika ingin membuat karakter, buku dunia, atau mempercantik desktop, lebih cocok mencari Xiao Juan di desktop.
             </div>
             {!apiReady && (
-              <div className="qa-welcome-warn">还没有可用的 API：请先到「设置 → API 设置」添加 LLM API。</div>
+              <div className="qa-welcome-warn">Belum ada API yang tersedia: Silakan buka 'Pengaturan → Pengaturan API' untuk menambahkan LLM API.</div>
             )}
             <div className="qa-suggestions">
               {SUGGESTIONS.map((text) => (
@@ -1150,14 +1150,14 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
             <div className="qa-attach-strip">
               {pendingImages.map((url, i) => (
                 <div key={i} className="qa-attach-thumb">
-                  <button type="button" className="qa-attach-view" onClick={() => setViewerImage(url)} aria-label="查看图片">
+                  <button type="button" className="qa-attach-view" onClick={() => setViewerImage(url)} aria-label="Lihat gambar">
                     <img src={url} alt="" />
                   </button>
                   <button
                     type="button"
                     className="qa-attach-remove"
                     onClick={() => setPendingImages((current) => current.filter((_, idx) => idx !== i))}
-                    aria-label="移除图片"
+                    aria-label="Hapus gambar"
                   >
                     <X size={11} strokeWidth={2.4} />
                   </button>
@@ -1174,7 +1174,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                   <button
                     type="button"
                     onClick={() => setPendingFiles((current) => current.filter((candidate) => candidate.name !== file.name))}
-                    aria-label={`移除附件 ${file.name}`}
+                    aria-label={`Hapus lampiran ${file.name}`}
                   >
                     <X size={11} />
                   </button>
@@ -1185,7 +1185,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
           <textarea
             ref={textareaRef}
             className="qa-composer-input hide-scrollbar"
-            placeholder="输入你的问题…"
+            placeholder="Masukkan pertanyaan Anda..."
             rows={1}
             value={input}
             onChange={(e) => {
@@ -1223,7 +1223,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                 type="button"
                 className="qa-circle-btn qa-attach-btn"
                 onClick={() => setAttachMenuOpen((open) => !open)}
-                aria-label="添加附件或图片"
+                aria-label="Tambah lampiran atau gambar"
                 aria-expanded={attachMenuOpen}
               >
                 <Plus size={17} strokeWidth={2.2} />
@@ -1232,12 +1232,12 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                 <div className="qa-attach-menu">
                   <button type="button" onClick={() => { fileInputRef.current?.click(); setAttachMenuOpen(false); }}>
                     <Paperclip size={15} />
-                    上传附件
+                    {" "}Unggah lampiran
                   </button>
                   {visionEnabled && (
                     <button type="button" onClick={() => { imageInputRef.current?.click(); setAttachMenuOpen(false); }}>
                       <ImageIcon size={15} />
-                      添加图片
+                      {" "}tambahkan gambar
                     </button>
                   )}
                 </div>
@@ -1247,7 +1247,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
 
             {repoWritable && (
               <button type="button" className="qa-mode-pill" onClick={toggleWriteMode}>
-                {writeMode === "auto" ? "全自动" : "确认后提交"}
+                {writeMode === "auto" ? "Otomatis penuh" : "Kirim setelah konfirmasi"}
               </button>
             )}
 
@@ -1258,7 +1258,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                 type="button"
                 className="qa-circle-btn qa-preview-btn"
                 onClick={() => setPreviewOpen(true)}
-                aria-label="预览本轮创建的内容"
+                aria-label="Pratinjau konten putaran ini"
               >
                 <Play size={16} />
               </button>
@@ -1268,13 +1268,13 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
               type="button"
               className={`qa-circle-btn qa-github-btn ${repoConnected ? "is-active" : ""}`}
               onClick={() => setRepoSheetOpen(true)}
-              aria-label="连接仓库"
+              aria-label="Hubungkan repositori"
             >
               <Github size={16} strokeWidth={1.75} />
             </button>
 
             {snapshot.isGenerating ? (
-              <button type="button" className="qa-circle-btn qa-send-btn is-stop" onClick={stopQaGeneration} aria-label="停止生成">
+              <button type="button" className="qa-circle-btn qa-send-btn is-stop" onClick={stopQaGeneration} aria-label="Berhenti menghasilkan">
                 <Square size={14} fill="currentColor" />
               </button>
             ) : (
@@ -1283,7 +1283,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                 className="qa-circle-btn qa-send-btn"
                 onClick={handleSend}
                 disabled={(!input.trim() && pendingImages.length === 0 && pendingFiles.length === 0) || snapshot.isCompacting}
-                aria-label={snapshot.isCompacting ? "正在整理上下文" : "发送"}
+                aria-label={snapshot.isCompacting ? "Menata konteks" : "mengirim"}
               >
                 <ArrowUp size={20} strokeWidth={2.4} />
               </button>
@@ -1291,13 +1291,13 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
           </div>
           <div
             className={`qa-context-meter ${snapshot.isCompacting ? "is-compacting" : ""}`}
-            title="上下文用量：满 100% 时自动压缩成摘要并从头累计"
+            title="Penggunaan konteks: Saat mencapai 100%, otomatis dikompresi menjadi ringkasan dan diakumulasikan dari awal"
           >
             <div className="qa-context-meter-track" aria-hidden>
               <i style={{ width: `${Math.min(100, Math.round(snapshot.contextUsage * 100))}%` }} />
             </div>
             <span className="qa-context-meter-label">
-              {snapshot.isCompacting ? "压缩中" : `${Math.min(999, Math.round(snapshot.contextUsage * 100))}%`}
+              {snapshot.isCompacting ? "Sedang mengompresi" : `${Math.min(999, Math.round(snapshot.contextUsage * 100))}%`}
             </span>
           </div>
         </div>
@@ -1307,7 +1307,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
         <button
           type="button"
           className="qa-stage-scrim"
-          aria-label="关闭对话列表"
+          aria-label="Tutup daftar obrolan"
           onClick={() => setDrawerOpen(false)}
         />
       )}
@@ -1329,19 +1329,19 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
               setRenameTarget(null);
             }}
           >
-            <div id="qa-rename-dialog-title" className="qa-rename-title">重命名对话</div>
+            <div id="qa-rename-dialog-title" className="qa-rename-title">Ganti nama percakapan</div>
             <input
               className="qa-rename-input"
               autoFocus
               value={renameTitle}
               maxLength={80}
-              aria-label="新对话名称"
+              aria-label="Nama obrolan baru"
               onChange={(e) => setRenameTitle(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Escape") setRenameTarget(null); }}
             />
             <div className="qa-rename-actions">
-              <button type="button" className="qa-rename-cancel" onClick={() => setRenameTarget(null)}>取消</button>
-              <button type="submit" className="qa-drawer-new qa-rename-confirm" disabled={!renameTitle.trim()}>确认</button>
+              <button type="button" className="qa-rename-cancel" onClick={() => setRenameTarget(null)}>Batal</button>
+              <button type="submit" className="qa-drawer-new qa-rename-confirm" disabled={!renameTitle.trim()}>mengonfirmasi</button>
             </div>
           </form>
         </div>
@@ -1349,17 +1349,17 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
 
       {clearToolsOpen && (
         <div className="qa-devnotice-backdrop" onClick={() => setClearToolsOpen(false)}>
-          <div className="qa-devnotice" role="alertdialog" aria-label="清理工具历史确认" onClick={(e) => e.stopPropagation()}>
-            <div className="qa-devnotice-title">清理工具调用历史？</div>
+          <div className="qa-devnotice" role="alertdialog" aria-label="Konfirmasi bersihkan riwayat alat" onClick={(e) => e.stopPropagation()}>
+            <div className="qa-devnotice-title">Bersihkan riwayat panggilan alat?</div>
             <div className="qa-devnotice-text">
-              将移除本会话上下文中的工具调用与工具结果记录，用于修复原生工具协议的报错。普通对话内容不会删除，之前的工具结论仍保留在小坊的回复文字里。
+              Akan menghapus catatan pemanggilan dan hasil alat dalam konteks sesi ini untuk memperbaiki kesalahan protokol alat asli. Konten obrolan biasa tidak akan dihapus, dan kesimpulan alat sebelumnya akan tetap ada di teks balasan Xiaofang.
             </div>
             <div className="qa-devnotice-actions is-row">
               <button type="button" className="qa-devnotice-btn" onClick={() => setClearToolsOpen(false)}>
-                取消
+                Batal
               </button>
               <button type="button" className="qa-devnotice-btn is-primary" onClick={confirmClearToolHistory}>
-                清理
+                membersihkan
               </button>
             </div>
           </div>
@@ -1369,7 +1369,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
       {viewerImage && (
         <div className="qa-image-viewer" role="presentation" onClick={() => setViewerImage(null)}>
           <img src={viewerImage} alt="" />
-          <button type="button" className="qa-image-viewer-close" aria-label="关闭" onClick={() => setViewerImage(null)}>
+          <button type="button" className="qa-image-viewer-close" aria-label="penutup" onClick={() => setViewerImage(null)}>
             <X size={20} />
           </button>
         </div>
@@ -1377,10 +1377,10 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
 
       {editingMsg && (
         <div className="qa-edit-backdrop" onClick={() => setEditingMsg(null)}>
-          <div className="qa-edit-dialog" role="dialog" aria-label="修改消息" onClick={(e) => e.stopPropagation()}>
+          <div className="qa-edit-dialog" role="dialog" aria-label="Edit pesan" onClick={(e) => e.stopPropagation()}>
             <div className="qa-edit-head">
-              <span className="qa-edit-title">修改消息（原始内容）</span>
-              <button type="button" className="qa-icon-btn" onClick={() => setEditingMsg(null)} aria-label="关闭">
+              <span className="qa-edit-title">Edit pesan (konten asli)</span>
+              <button type="button" className="qa-icon-btn" onClick={() => setEditingMsg(null)} aria-label="penutup">
                 <X size={16} />
               </button>
             </div>
@@ -1390,21 +1390,21 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
               onChange={(e) => setEditText(e.target.value)}
               spellCheck={false}
               autoFocus
-              aria-label="消息原始内容"
-              placeholder="这里显示的是消息的原始内容，不会被前端渲染，可放心查看特殊标签。"
+              aria-label="Konten asli pesan"
+              placeholder="Ini menampilkan konten asli pesan dan tidak akan dirender oleh frontend, sehingga aman untuk melihat tag khusus."
             />
             {editingMsg.role === "user" && editImages.length > 0 && (
               <div className="qa-attach-strip">
                 {editImages.map((url, index) => (
                   <div className="qa-attach-thumb" key={index}>
-                    <button type="button" className="qa-attach-view" onClick={() => setViewerImage(url)} aria-label="查看图片">
+                    <button type="button" className="qa-attach-view" onClick={() => setViewerImage(url)} aria-label="Lihat gambar">
                       <img src={url} alt="" />
                     </button>
                     <button
                       type="button"
                       className="qa-attach-remove"
                       onClick={() => setEditImages((current) => current.filter((_, candidateIndex) => candidateIndex !== index))}
-                      aria-label="移除图片"
+                      aria-label="Hapus gambar"
                     >
                       <X size={11} />
                     </button>
@@ -1421,7 +1421,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                     <button
                       type="button"
                       onClick={() => setEditFiles((current) => current.filter((candidate) => candidate.name !== file.name))}
-                      aria-label={`移除附件 ${file.name}`}
+                      aria-label={`Hapus lampiran ${file.name}`}
                     >
                       <X size={11} />
                     </button>
@@ -1460,7 +1460,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                     type="button"
                     className="qa-circle-btn qa-attach-btn"
                     onClick={() => setEditAttachMenuOpen((open) => !open)}
-                    aria-label="添加附件或图片"
+                    aria-label="Tambah lampiran atau gambar"
                     aria-expanded={editAttachMenuOpen}
                   >
                     <Plus size={17} />
@@ -1469,12 +1469,12 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                     <div className="qa-attach-menu is-edit">
                       <button type="button" onClick={() => { editFileInputRef.current?.click(); setEditAttachMenuOpen(false); }}>
                         <Paperclip size={15} />
-                        上传附件
+                        {" "}Unggah lampiran
                       </button>
                       {visionEnabled && (
                         <button type="button" onClick={() => { editImageInputRef.current?.click(); setEditAttachMenuOpen(false); }}>
                           <ImageIcon size={15} />
-                          添加图片
+                          {" "}tambahkan gambar
                         </button>
                       )}
                     </div>
@@ -1486,11 +1486,11 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
               <div className="qa-edit-warning" role="status">{editResendBlockReason}</div>
             )}
             {editingMsg.role === "user" && !editResendBlockReason && (
-              <div className="qa-edit-hint">保存并发送会删除这条消息及其后续回复，再根据修改后的内容重新生成。</div>
+              <div className="qa-edit-hint">Simpan dan kirim akan menghapus pesan ini beserta balasan berikutnya, lalu menghasilkan ulang berdasarkan konten yang diedit.</div>
             )}
             <div className="qa-edit-actions">
               <button type="button" className="qa-devnotice-btn" onClick={() => setEditingMsg(null)}>
-                取消
+                Batal
               </button>
               <button
                 type="button"
@@ -1498,7 +1498,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                 onClick={() => handleSaveEdit(false)}
                 disabled={editIsEmpty || snapshot.isGenerating || snapshot.isCompacting}
               >
-                保存
+                Simpan
               </button>
               {editingMsg.role === "user" && (
                 <button
@@ -1507,7 +1507,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                   onClick={() => handleSaveEdit(true)}
                   disabled={editIsEmpty || Boolean(editResendBlockReason) || snapshot.isGenerating || snapshot.isCompacting}
                 >
-                  保存并发送
+                  Simpan dan kirim
                 </button>
               )}
             </div>
@@ -1532,14 +1532,14 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
           <div className="qa-sheet qa-preview-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="qa-sheet-head">
               <span className="qa-sheet-title">
-                <Play size={16} /> 预览本轮创建
+                <Play size={16} /> Pratinjau yang dibuat putaran ini
               </span>
-              <button type="button" className="qa-icon-btn" onClick={() => setPreviewOpen(false)} aria-label="关闭">
+              <button type="button" className="qa-icon-btn" onClick={() => setPreviewOpen(false)} aria-label="penutup">
                 <X size={16} />
               </button>
             </div>
             <div className="qa-sheet-body">
-              <p className="qa-sheet-note">本次对话里创建/更新的内容，点开直接测试，返回后回到聊天。</p>
+              <p className="qa-sheet-note">Konten yang dibuat/diperbarui dalam obrolan ini, klik untuk langsung menguji, dan kembali ke obrolan setelah selesai.</p>
               {createdContent.map((item) => (
                 <button
                   key={`${item.type}-${item.refId}`}
@@ -1550,7 +1550,7 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                   {item.type === "app" ? <AppWindow size={17} /> : item.type === "game" ? <Gamepad2 size={17} /> : <Drama size={17} />}
                   <span className="qa-preview-item-title">{item.title}</span>
                   <span className="qa-preview-item-type">
-                    {item.type === "app" ? "应用" : item.type === "game" ? "游戏" : "剧场"}
+                    {item.type === "app" ? "aplikasi" : item.type === "game" ? "Game" : "Teater"}
                   </span>
                   <ChevronRight size={15} />
                 </button>
@@ -1570,16 +1570,16 @@ export function PhoneQaApp({ onClose, onNotice }: PhoneQaAppProps) {
                 appId={previewApp.id}
                 appVersion={previewApp.version}
                 manifestId={previewApp.manifest?.id}
-                closeLabel="返回"
+                closeLabel="kembali"
                 onClose={() => setPreviewItem(null)}
               >
                 <CustomAppRunner app={previewApp} onClose={() => setPreviewItem(null)} />
               </CustomAppForegroundBoundary>
             ) : (
               <div className="qa-preview-missing">
-                <p>这个应用已被卸载或找不到了。</p>
+                <p>Aplikasi ini telah dihapus atau tidak ditemukan.</p>
                 <button type="button" className="qa-sheet-btn is-primary" onClick={() => setPreviewItem(null)}>
-                  返回
+                  kembali
                 </button>
               </div>
             )
@@ -1608,7 +1608,7 @@ function QaApiLogSheet({ onClose, onNotice }: { onClose: () => void; onNotice?: 
   const handleClear = () => {
     clearQaApiLogs();
     setLogs([]);
-    onNotice?.("已清空工坊调用记录");
+    onNotice?.("Riwayat pemanggilan workshop telah dibersihkan");
   };
 
   const formatTime = (ts: string) => {
@@ -1621,15 +1621,15 @@ function QaApiLogSheet({ onClose, onNotice }: { onClose: () => void; onNotice?: 
       <div className="qa-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="qa-sheet-head">
           <span className="qa-sheet-title">
-            <FileCode2 size={16} /> 调用记录
+            <FileCode2 size={16} /> Riwayat panggilan
           </span>
           <div className="qa-sheet-head-actions">
             {logs.length > 0 && (
               <button type="button" className="qa-sheet-btn" onClick={handleClear}>
-                <Trash2 size={14} /> 清空
+                <Trash2 size={14} /> Jernih
               </button>
             )}
-            <button type="button" className="qa-icon-btn" onClick={onClose} aria-label="关闭">
+            <button type="button" className="qa-icon-btn" onClick={onClose} aria-label="penutup">
               <X size={16} />
             </button>
           </div>
@@ -1637,12 +1637,12 @@ function QaApiLogSheet({ onClose, onNotice }: { onClose: () => void; onNotice?: 
         <div className="qa-sheet-body hide-scrollbar qa-log-body">
           {logs.length === 0 ? (
             <p className="qa-sheet-note">
-              还没有工坊的 AI 调用记录。调用过模型后，这里会显示每次请求的 Prompt 与 AI 原始回复（含思维链），供排查用。
+              Belum ada catatan pemanggilan AI workshop. Setelah memanggil model, Prompt dan balasan asli AI (termasuk rantai pemikiran) untuk setiap permintaan akan ditampilkan di sini untuk pemecahan masalah.
             </p>
           ) : (
             <>
               <p className="qa-sheet-note">
-                工坊每次调用大模型的记录，与聊天页「底层调用大模型日志」互相独立，互不混入。
+                Catatan setiap pemanggilan model besar oleh workshop independen dari "Log Pemanggilan Model Besar Dasar" di halaman obrolan dan tidak bercampur.
               </p>
               <div className="qa-log-list">
                 {logs.map((log) => {
@@ -1659,7 +1659,7 @@ function QaApiLogSheet({ onClose, onNotice }: { onClose: () => void; onNotice?: 
                           <span className="qa-log-item-detail">
                             {log.model ? `Model: ${log.model}` : ""}
                             {log.model && log.messages.length ? " · " : ""}
-                            {log.messages.length} 条消息
+                            {log.messages.length} pesan{" "}
                             {log.usage ? ` · Tokens: ${log.usage.prompt_tokens ?? "—"} / ${log.usage.completion_tokens ?? "—"} / ${log.usage.total_tokens ?? "—"}` : ""}
                           </span>
                         </div>
@@ -1667,7 +1667,7 @@ function QaApiLogSheet({ onClose, onNotice }: { onClose: () => void; onNotice?: 
                       </button>
                       {isOpen && (
                         <div className="qa-log-item-body">
-                          <div className="qa-log-label">Prompt（{log.messages.length} 条消息）</div>
+                          <div className="qa-log-label">Prompt（{log.messages.length} pesan)</div>
                           {log.messages.map((m, i) => (
                             <div key={i} className="qa-log-entry" data-role={m.role}>
                               <div className="qa-log-entry-role">[{i}] {m.role}</div>
@@ -1676,11 +1676,11 @@ function QaApiLogSheet({ onClose, onNotice }: { onClose: () => void; onNotice?: 
                           ))}
                           {log.reasoning && (
                             <>
-                              <div className="qa-log-label">思维链（Reasoning）</div>
+                              <div className="qa-log-label">Pemikiran</div>
                               <pre className="qa-log-response">{log.reasoning}</pre>
                             </>
                           )}
-                          <div className="qa-log-label is-danger">AI 原始回复</div>
+                          <div className="qa-log-label is-danger">Balasan asli AI</div>
                           <pre className="qa-log-response">{log.rawResponse}</pre>
                         </div>
                       )}
